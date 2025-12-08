@@ -27,6 +27,7 @@
 #include "qgslinestring.h"
 #include "qgslinevertexdata_p.h"
 #include "qgsmarkersymbol.h"
+#include "qgsmarkersymbollayer.h"
 #include "qgsmaterial3dhandler.h"
 #include "qgsmessagelog.h"
 #include "qgspoint3dbillboardmaterial.h"
@@ -90,7 +91,7 @@ void QgsRubberBand3D::setupMarker( Qt3DCore::QEntity *parentEntity )
   mMarkerGeometryRenderer->setVertexCount( 4 );
   mMarkerGeometryRenderer->setInstanceCount( 0 );
 
-  setMarkerType( mMarkerType );
+  setMarkerShape( mMarkerShape );
   mMarkerEntity->addComponent( mMarkerGeometryRenderer );
 
   mMarkerTransform = new QgsGeoTransform;
@@ -309,43 +310,46 @@ QColor QgsRubberBand3D::outlineColor() const
 void QgsRubberBand3D::setOutlineColor( const QColor color )
 {
   mOutlineColor = color;
+  const bool shapeIsFilled = QgsSimpleMarkerSymbolLayerBase::shapeIsFilled( mMarkerShape );
 
-  if ( mMarkerSymbol->symbolLayerCount() > 0 && mMarkerSymbol->symbolLayer( 0 )->layerType() == "SimpleMarker"_L1 )
+  if ( shapeIsFilled && mMarkerSymbol->symbolLayerCount() > 0 && mMarkerSymbol->symbolLayer( 0 )->layerType() == "SimpleMarker"_L1 )
   {
     mMarkerSymbol->symbolLayer( 0 )->setStrokeColor( color );
   }
   updateMarkerMaterial();
 }
 
-void QgsRubberBand3D::setMarkerType( const MarkerType marker )
+void QgsRubberBand3D::setMarkerShape( Qgis::MarkerShape shape )
 {
-  mMarkerType = marker;
+  mMarkerShape = shape;
 
   const bool lineOrPolygon = mGeometryType == Qgis::GeometryType::Line || mGeometryType == Qgis::GeometryType::Polygon;
+
+  const bool shapeIsFilled = QgsSimpleMarkerSymbolLayerBase::shapeIsFilled( mMarkerShape );
 
   const QVariantMap props {
     { u"color"_s, lineOrPolygon ? mColor.lighter( 130 ).name() : mColor.name() },
     { u"size_unit"_s, u"pixel"_s },
     { u"size"_s, QString::number( lineOrPolygon ? mWidth * 3.f : mWidth ) },
-    { u"outline_color"_s, mOutlineColor.value() ? mOutlineColor.name() : mColor.name() },
+    { u"outline_color"_s, shapeIsFilled && mOutlineColor.value() ? mOutlineColor.name() : mColor.name() },
     { u"outline_style"_s, QgsSymbolLayerUtils::encodePenStyle( mMarkerOutlineStyle ) },
     { u"outline_width"_s, QString::number( lineOrPolygon ? 0.5 : 1 ) },
-    { u"name"_s, mMarkerType == Square ? u"square"_s : u"circle"_s }
+    { u"name"_s, QgsSimpleMarkerSymbolLayerBase::encodeShape( mMarkerShape ) }
   };
 
   mMarkerSymbol = QgsMarkerSymbol::createSimple( props );
   updateMarkerMaterial();
 }
 
-QgsRubberBand3D::MarkerType QgsRubberBand3D::markerType() const
+Qgis::MarkerShape QgsRubberBand3D::markerShape() const
 {
-  return mMarkerType;
+  return mMarkerShape;
 }
 
 void QgsRubberBand3D::setMarkerOutlineStyle( const Qt::PenStyle style )
 {
   mMarkerOutlineStyle = style;
-  setMarkerType( markerType() );
+  setMarkerShape( markerShape() );
 }
 
 Qt::PenStyle QgsRubberBand3D::markerOutlineStyle() const
