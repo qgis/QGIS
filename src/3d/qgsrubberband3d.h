@@ -77,21 +77,6 @@ namespace Qt3DRender
 class _3D_EXPORT QgsRubberBand3D
 {
   public:
-    //! Icons
-    enum MarkerType
-    {
-
-      /**
-       * A box is used to highlight points (□)
-       */
-      Square,
-
-      /**
-       * A circle is used to highlight points (○)
-       */
-      Circle
-    };
-
     QgsRubberBand3D( Qgs3DMapScene *scene, Qgis::GeometryType geometryType = Qgis::GeometryType::Line );
     ~QgsRubberBand3D();
 
@@ -120,14 +105,18 @@ class _3D_EXPORT QgsRubberBand3D
     void setOutlineColor( QColor color );
 
     /**
-     * Sets the \a marker type to highlight point geometries and line vertices.
+     * Sets the \a shape of the markers used to highlight point geometries and line vertices.
+     *
+     * \since QGIS 4.6
      */
-    void setMarkerType( MarkerType marker );
+    void setMarkerShape( Qgis::MarkerShape shape );
 
     /**
-     * Returns the current marker type to highlight point geometries and line vertices.
+     * Returns the shape of the markers used to highlight point geometries and line vertices.
+     *
+     * \since QGIS 4.6
      */
-    MarkerType markerType() const;
+    Qgis::MarkerShape markerShape() const;
 
     /**
      * Sets the marker outline style
@@ -236,8 +225,8 @@ class _3D_EXPORT QgsRubberBand3D
     QgsAbstract3DEngine *mEngine = nullptr;
     Qgis::GeometryType mGeometryType = Qgis::GeometryType::Line;
 
-    //! point and vertex marker type
-    MarkerType mMarkerType = Circle;
+    //! point and vertex marker shape
+    Qgis::MarkerShape mMarkerShape = Qgis::MarkerShape::Circle;
     float mWidth = 3.f;
     QColor mColor = Qt::red;
     QColor mOutlineColor;
