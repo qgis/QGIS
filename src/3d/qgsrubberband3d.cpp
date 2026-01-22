@@ -556,4 +556,40 @@ void QgsRubberBand3D::updateMarkerMaterial()
     mMarkerMaterial = nullptr;
   }
 }
+
+bool QgsRubberBand3D::isEnabled() const
+{
+  return mEnabled;
+}
+
+void QgsRubberBand3D::setEnabled( bool enabled )
+{
+  if ( enabled == mEnabled )
+  {
+    return;
+  }
+
+  mEnabled = enabled;
+
+  if ( mJoinEntity )
+  {
+    mJoinEntity->setEnabled( enabled );
+  }
+
+  if ( mLineEntity )
+  {
+    mLineEntity->setEnabled( enabled );
+  }
+
+  if ( mMarkerEntity )
+  {
+    mMarkerEntity->setEnabled( enabled );
+  }
+
+  if ( mPolygonEntity )
+  {
+    mPolygonEntity->setEnabled( enabled );
+  }
+}
+
 /// @endcond
