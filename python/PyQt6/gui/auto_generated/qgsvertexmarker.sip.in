@@ -64,6 +64,15 @@ Returns the center point of the marker, in map coordinates.
 
     void setIconType( int iconType );
 
+    int iconType() const;
+%Docstring
+Returns the icon type of the marker.
+
+.. seealso:: :py:func:`setIconType`
+
+.. versionadded:: 4.4
+%End
+
     void setIconSize( int iconSize );
 
     void setColor( const QColor &color );
