@@ -1,0 +1,48 @@
+tests:
+
+  - algorithm: model:filtertest
+    name: Test (model:filtertest)
+    params:
+      layer:
+        name: points.gml
+        type: vector
+    results:
+      native:filter_1:OUTPUT_small:
+        name: expected/filter_points_small.gml
+        type: vector
+      native:filter_1:OUTPUT_big:
+        name: expected/filter_points_big.gml
+        type: vector
+
+  - algorithm: model:Inner model
+    name: Inner model
+    params:
+      input:
+        name: custom/points_3857.gml|layername=points_3857
+        type: vector
+    results:
+      output:
+        name: expected/inner_model.gml
+        type: vector
+        compare:
+          ignore_crs_check: true
+          geometry:
+            precision: 3
+            normalize: True
+
+  - algorithm: model:Outer model
+    name: Nested models
+    params:
+      input:
+        name: custom/points_3857.gml|layername=points_3857
+        type: vector
+    results:
+      output:
+        name: expected/nested_models.gml
+        type: vector
+        compare:
+          ignore_crs_check: true
+          geometry:
+            precision: 3
+            normalize: True
+# See ../README.md for a description of the file format
