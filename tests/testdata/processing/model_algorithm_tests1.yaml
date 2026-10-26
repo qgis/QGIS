@@ -45,4 +45,30 @@ tests:
           geometry:
             precision: 3
             normalize: True
+
+  - algorithm: model:conditional_branch
+    name: Test (model:conditional_branch) true
+    params:
+      bool_increase_buffer_size: false
+      vl:
+        name: custom/points.shp
+        type: vector
+    results:
+      output_10:
+        name: expected/conditional_branch_false_10.gml
+        type: vector
+
+  - algorithm: model:conditional_branch
+    name: Test (model:conditional_branch) false
+    params:
+      bool_increase_buffer_size: true
+      vl:
+        name: custom/points.shp
+        type: vector
+    results:
+      output_25:
+        name: expected/conditional_branch_true_25.gml
+        type: vector
+  
+  
 # See ../README.md for a description of the file format
