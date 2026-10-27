@@ -70,5 +70,17 @@ tests:
         name: expected/conditional_branch_true_25.gml
         type: vector
   
+  - algorithm: model:test_merge_vector_layers
+    name: Test (model:test_merge_vector_layers)
+    params:
+      input:
+        name: custom/points.shp
+        type: vector
+    results:
+      output:
+        name: expected/model_merge_vector_layer.gml
+        type: vector
+
+
   
 # See ../README.md for a description of the file format
