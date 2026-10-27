@@ -81,6 +81,18 @@ tests:
         name: expected/model_merge_vector_layer.gml
         type: vector
 
+  - algorithm: model:model_variable
+    name: Test (model:model_variable)
+    params:
+      input:
+        name: custom/points.shp
+        type: vector
+    results:
+      output:
+        name: expected/model_variable.gml
+        type: vector
+  
+  
 
   
 # See ../README.md for a description of the file format
