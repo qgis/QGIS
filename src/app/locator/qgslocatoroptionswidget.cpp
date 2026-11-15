@@ -91,8 +91,9 @@ QgsLocatorFiltersModel::QgsLocatorFiltersModel( QgsLocator *locator, QObject *pa
   : QAbstractTableModel( parent )
   , mLocator( locator )
 {
-  mIconSize = std::floor( std::max( Qgis::UI_SCALE_FACTOR * QgsApplication::fontMetrics().height() * 1.1, 24.0 ) );
-  mRowSize = std::floor( std::max( Qgis::UI_SCALE_FACTOR * QgsApplication::fontMetrics().height() * 1.1 * 4 / 3, 32.0 ) );
+  const double scale = Qgis::UI_SCALE_FACTOR * QFontMetricsF( QgsApplication::instance()->font() ).height();
+  mIconSize = std::floor( std::max( scale * 1.1, 24.0 ) );
+  mRowSize = std::floor( std::max( scale * 1.1 * 4 / 3, 32.0 ) );
 }
 
 QWidget *QgsLocatorFiltersModel::configButton( const QModelIndex &index, QWidget *parent ) const
