@@ -3558,7 +3558,7 @@ void QgsAttributeForm::updateFieldDependenciesDefaultValue( QgsEditorWidgetWrapp
 
     for ( const int id : allAttributeIds )
     {
-      mDefaultValueDependencies.insertMulti( id, eww );
+      mDefaultValueDependencies.insert( id, eww );
     }
   }
   else
@@ -3567,7 +3567,7 @@ void QgsAttributeForm::updateFieldDependenciesDefaultValue( QgsEditorWidgetWrapp
     const QSet<QString> referencedColumns = exp.referencedColumns();
     for ( const QString &referencedColumn : referencedColumns )
     {
-      mDefaultValueDependencies.insertMulti( mLayer->fields().lookupField( referencedColumn ), eww );
+      mDefaultValueDependencies.insert( mLayer->fields().lookupField( referencedColumn ), eww );
     }
   }
 }
@@ -3590,7 +3590,7 @@ void QgsAttributeForm::updateFieldDependenciesVirtualFields( QgsEditorWidgetWrap
 
     for ( const int id : allAttributeIds )
     {
-      mVirtualFieldsDependencies.insertMulti( id, eww );
+      mVirtualFieldsDependencies.insert( id, eww );
     }
   }
   else
@@ -3599,7 +3599,7 @@ void QgsAttributeForm::updateFieldDependenciesVirtualFields( QgsEditorWidgetWrap
     const QSet<QString> referencedColumns = exp.referencedColumns();
     for ( const QString &referencedColumn : referencedColumns )
     {
-      mVirtualFieldsDependencies.insertMulti( mLayer->fields().lookupField( referencedColumn ), eww );
+      mVirtualFieldsDependencies.insert( mLayer->fields().lookupField( referencedColumn ), eww );
     }
   }
 }
