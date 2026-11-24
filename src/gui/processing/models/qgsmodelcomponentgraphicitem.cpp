@@ -460,7 +460,11 @@ void QgsModelComponentGraphicItem::paint( QPainter *painter, const QStyleOptionG
   {
     foreColor = textColor( state() );
   }
-  painter->setFont( font() );
+  const QFont standardFont = font();
+  QFont highlightedFont = standardFont;
+  highlightedFont.setBold( true );
+
+  painter->setFont( standardFont );
   painter->setPen( QPen( foreColor ) );
 
   QString text;
@@ -484,6 +488,7 @@ void QgsModelComponentGraphicItem::paint( QPainter *painter, const QStyleOptionG
   painter->setPen( QPen( QApplication::palette().color( QPalette::Text ) ) );
 
   const QFontMetricsF fm( font() );
+  const QFontMetricsF highlightMetrics( highlightedFont );
   double y;
   QPointF pt;
   if ( linkPointCount( Qt::TopEdge ) )
@@ -496,12 +501,18 @@ void QgsModelComponentGraphicItem::paint( QPainter *painter, const QStyleOptionG
       for ( int idx = 0; idx < linkPointCount( Qt::TopEdge ); ++idx )
       {
         text = linkPointText( Qt::TopEdge, idx );
-        y = linkPoint( Qt::TopEdge, idx, false ).y() + fm.capHeight() / 2.0;
+
+        const bool highlighted = isHighlighted && shouldHighlightLinkPoint( Qt::TopEdge, idx );
+        painter->setFont( highlighted ? highlightedFont : standardFont );
+
+        const double capHeight = isHighlighted ? highlightMetrics.capHeight() : fm.capHeight();
+        y = linkPoint( Qt::TopEdge, idx, false ).y() + capHeight / 2.0;
         pt = QPointF( -componentSize.width() / 2 + SOCKET_MARGIN + 10, y );
         painter->drawText( pt, text );
       }
     }
   }
+  painter->setFont( standardFont );
   if ( linkPointCount( Qt::BottomEdge ) )
   {
     y = linkPoint( Qt::BottomEdge, -1, false ).y() + fm.capHeight() / 2.0;
@@ -513,14 +524,21 @@ void QgsModelComponentGraphicItem::paint( QPainter *painter, const QStyleOptionG
       for ( int idx = 0; idx < linkPointCount( Qt::BottomEdge ); ++idx )
       {
         text = linkPointText( Qt::BottomEdge, idx );
-        y = linkPoint( Qt::BottomEdge, idx, false ).y() + fm.capHeight() / 2.0;
-        double w = fm.boundingRect( text ).width();
+        const bool highlighted = isHighlighted && shouldHighlightLinkPoint( Qt::BottomEdge, idx );
+        painter->setFont( highlighted ? highlightedFont : standardFont );
+
+        const double capHeight = isHighlighted ? highlightMetrics.capHeight() : fm.capHeight();
+
+        y = linkPoint( Qt::BottomEdge, idx, false ).y() + capHeight / 2.0;
+        const double w = highlighted ? highlightMetrics.boundingRect( text ).width() : fm.boundingRect( text ).width();
+
         const double x = componentSize.width() / 2.0 - w - SOCKET_MARGIN - 10;
 
         painter->drawText( QPointF( x, y ), text );
       }
     }
   }
+  painter->setFont( standardFont );
 
   const QPixmap px = iconPixmap();
   if ( !px.isNull() )
@@ -764,6 +782,11 @@ int QgsModelComponentGraphicItem::linkPointCount( Qt::Edge ) const
 QString QgsModelComponentGraphicItem::linkPointText( Qt::Edge, int ) const
 {
   return QString();
+}
+
+bool QgsModelComponentGraphicItem::shouldHighlightLinkPoint( Qt::Edge, int ) const
+{
+  return false;
 }
 
 QPointF QgsModelComponentGraphicItem::linkPoint( Qt::Edge edge, int index, bool incoming ) const
@@ -1625,6 +1648,21 @@ QString QgsModelChildAlgorithmGraphicItem::linkPointText( Qt::Edge edge, int ind
   return QString();
 }
 
+bool QgsModelChildAlgorithmGraphicItem::shouldHighlightLinkPoint( Qt::Edge edge, int index ) const
+{
+  if ( mHighlightedOutputName.isEmpty() || edge != Qt::Edge::BottomEdge )
+    return false;
+
+  const QgsProcessingModelChildAlgorithm *child = dynamic_cast<const QgsProcessingModelChildAlgorithm *>( component() );
+  if ( !child || !child->algorithm() || index >= child->algorithm()->outputDefinitions().length() )
+  {
+    return false;
+  }
+
+  const QgsProcessingOutputDefinition *output = child->algorithm()->outputDefinitions().at( index );
+  return output->name() == mHighlightedOutputName;
+}
+
 void QgsModelChildAlgorithmGraphicItem::updateStoredComponentPosition( const QPointF &pos, const QSizeF &size )
 {
   if ( QgsProcessingModelChildAlgorithm *child = dynamic_cast<QgsProcessingModelChildAlgorithm *>( component() ) )
@@ -1803,6 +1841,15 @@ void QgsModelChildAlgorithmGraphicItem::applyEdit( const QgsProcessingModelChild
   model()->setChildAlgorithm( newAlgorithm );
   emit requestModelRepaint();
   emit changed();
+}
+
+void QgsModelChildAlgorithmGraphicItem::setHighlightedOutput( const QString &outputName )
+{
+  if ( mHighlightedOutputName == outputName )
+    return;
+
+  mHighlightedOutputName = outputName;
+  update();
 }
 
 void QgsModelChildAlgorithmGraphicItem::paintBackground( QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget )
