@@ -641,6 +641,8 @@ class PyQgsOGRProvider(QgisTestCase):
 
     def testSetupProxy(self):
         """Test proxy setup"""
+        # Since version 4.6 GDAL proxy settings are set as variables. This has no effect on behavior here.
+        #  The GDAL proxy settings are simply called in setupDefaultProxyAndCache instead of in the provider's constructor.
         settings = QgsSettings()
         settings.setValue("proxy/proxy-enabled", True)
         settings.setValue("proxy/proxy-port", "1234")
@@ -675,6 +677,25 @@ class PyQgsOGRProvider(QgisTestCase):
         self.assertTrue(vl.isValid())
         self.assertEqual(gdal.GetConfigOption("GDAL_HTTP_PROXY"), "myproxyhostname.com")
         self.assertEqual(gdal.GetConfigOption("GDAL_HTTP_PROXYUSERPWD"), "username")
+
+        if sys.platform.startswith("linux"):
+            # In Linux we can test the default system proxy
+            os.environ["http_proxy"] = "http://theUser:thePassword@theurl.com:1337"
+            settings.setValue("proxy/proxy-enabled", True)
+            settings.remove("proxy/proxy-port")
+            settings.remove("proxy/proxy-host")
+            settings.remove("proxy/proxy-user")
+            settings.remove("proxy/proxy-password")
+            settings.remove("proxy/proxy-excluded-urls")
+            settings.setValue("proxy/proxy-type", "DefaultProxy")
+            QgsNetworkAccessManager.instance().setupDefaultProxyAndCache()
+            vl = QgsVectorLayer(TEST_DATA_DIR + "/" + "lines.shp", "proxy_test", "ogr")
+            self.assertTrue(vl.isValid())
+            self.assertEqual(gdal.GetConfigOption("GDAL_HTTP_PROXY"), "theurl.com:1337")
+            self.assertEqual(
+                gdal.GetConfigOption("GDAL_HTTP_PROXYUSERPWD"), "theUser:thePassword"
+            )
+            os.environ.pop("http_proxy")
 
         settings.setValue("proxy/proxy-enabled", False)
         QgsNetworkAccessManager.instance().setupDefaultProxyAndCache()
