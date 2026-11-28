@@ -1365,3 +1365,15 @@ tests:
       OUTPUT:
         name: expected/coverage_edges_exterior.gml
         type: vector
+
+  - algorithm: qgis:linestopolygons
+    name: convert lines to polygon
+    params:
+      INPUT:
+        name: lines.gml
+        type: vector
+    results:
+      OUTPUT:
+        name: expected/lines_to_polygon.gml
+        type: vector
+
