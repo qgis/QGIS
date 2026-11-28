@@ -51,7 +51,7 @@ class CORE_EXPORT QgsFieldPropertyCollectorTask : public QgsTask
     /**
      * Returns the maximum length of strings in the field with the specified \a index.
      */
-    qsizetype maximumStringFieldLength( int index ) { return mMaxFieldLengths[index]; }
+    qsizetype maximumStringFieldLength( int index ) const { return mMaxFieldLengths[index]; }
 
     /**
      * Returns the fields used for data collection.
