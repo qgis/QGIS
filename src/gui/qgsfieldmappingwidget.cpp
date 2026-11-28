@@ -128,28 +128,36 @@ void QgsFieldMappingWidget::setSourceLayer( QgsVectorLayer *layer )
   }
   mMaxStringLengths.clear();
 
-  mFieldPropertyTask = new QgsFieldPropertyCollectorTask( mSourceLayer );
-  QgsFieldPropertyCollectorTask *currentTask = mFieldPropertyTask;
+  if ( mSourceLayer )
+  {
+    mFieldPropertyTask = new QgsFieldPropertyCollectorTask( mSourceLayer );
+    QgsFieldPropertyCollectorTask *currentTask = mFieldPropertyTask;
 
-  connect( mFieldPropertyTask, &QgsTask::taskCompleted, this, [this, currentTask]() {
-    if ( mFieldPropertyTask == currentTask ) // ignore outdated task results
-    {
-      const QgsFields fields = mFieldPropertyTask->fields();
-      mMaxStringLengths.clear();
-      for ( int index = 0; index < fields.size(); ++index )
+    connect( mFieldPropertyTask, &QgsTask::taskCompleted, this, [this, currentTask]() {
+      if ( mFieldPropertyTask == currentTask ) // ignore outdated task results
       {
-        const QgsField &field = fields.at( index );
-        if ( field.type() == QMetaType::Type::QString )
+        const QgsFields fields = mFieldPropertyTask->fields();
+        mMaxStringLengths.clear();
+        for ( int index = 0; index < fields.size(); ++index )
         {
-          mMaxStringLengths[field.name()] = mFieldPropertyTask->maximumStringFieldLength( index );
+          const QgsField &field = fields.at( index );
+          if ( field.type() == QMetaType::Type::QString )
+          {
+            mMaxStringLengths[field.name()] = mFieldPropertyTask->maximumStringFieldLength( index );
+          }
         }
+        model()->setMaximumStringLengths( mMaxStringLengths );
+        mFieldPropertyTask = nullptr;
       }
-      model()->setMaximumStringLengths( mMaxStringLengths );
-      mFieldPropertyTask = nullptr;
-    }
-  } );
+    } );
 
-  QgsApplication::taskManager()->addTask( mFieldPropertyTask );
+    QgsApplication::taskManager()->addTask( mFieldPropertyTask );
+  }
+  else if ( mFieldPropertyTask )
+  {
+    mFieldPropertyTask->cancel();
+    mFieldPropertyTask = nullptr;
+  }
 }
 
 QgsVectorLayer *QgsFieldMappingWidget::sourceLayer()
