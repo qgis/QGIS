@@ -17,6 +17,8 @@
 
 #include "qgsfilefiltergenerator.h"
 
+#include "qgis.h"
+
 #include <QString>
 
 using namespace Qt::StringLiterals;
