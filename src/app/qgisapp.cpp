@@ -12933,6 +12933,11 @@ void QgisApp::showOptionsDialog( QWidget *parent, const QString &currentPage, in
     double factor = QgsSettingsRegistryGui::settingsMagnifierFactorDefault->value();
     mMagnifierWidget->setDefaultFactor( factor );
     mMagnifierWidget->updateMagnification( factor );
+
+    if ( mWelcomeScreen )
+    {
+      mWelcomeScreen->templateProjectsModel()->reload();
+    }
   }
 }
 
