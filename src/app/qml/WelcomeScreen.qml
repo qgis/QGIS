@@ -420,6 +420,10 @@ Item {
                     welcomeScreenController.createBlankProject(); //#spellok
                     welcomeScreenController.hideScene();
                     return;
+                  case TemplateProjectsModel.TemplateType.Default:
+                    welcomeScreenController.createDefaultProject(); //#spellok
+                    welcomeScreenController.hideScene();
+                    return;
                   case TemplateProjectsModel.TemplateType.Basemap:
                     welcomeScreenController.createProjectFromBasemap();
                     welcomeScreenController.hideScene();
