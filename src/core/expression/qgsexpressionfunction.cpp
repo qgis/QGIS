@@ -7923,10 +7923,11 @@ static QVariant executeGeomOverlay( const QVariantList &values, const QgsExpress
   // Cache (a local spatial index) is always enabled for nearest function (as we need QgsSpatialIndex::nearestNeighbor)
   // Otherwise, it can be toggled by the user
   QgsSpatialIndex spatialIndex;
-  QgsVectorLayer *cachedTarget;
   QList<QgsFeature> features;
   if ( isNearestFunc || ( layerCanBeCached && cacheEnabled ) )
   {
+    std::shared_ptr<QgsVectorLayer> cachedTarget;
+
     // If the cache (local spatial index) is enabled, we materialize the whole
     // layer, then do the request on that layer instead.
     const QString cacheLayer { QStringLiteral( "ovrlaylyr:%1" ).arg( cacheBase ) };
@@ -7934,13 +7935,15 @@ static QVariant executeGeomOverlay( const QVariantList &values, const QgsExpress
 
     if ( !context->hasCachedValue( cacheLayer ) ) // should check for same crs. if not the same we could think to reproject target layer before charging cache
     {
-      cachedTarget = targetLayer->materialize( request );
+      cachedTarget.reset( targetLayer->materialize( request ) );
       if ( layerCanBeCached )
+      {
         context->setCachedValue( cacheLayer, QVariant::fromValue( cachedTarget ) );
+      }
     }
     else
     {
-      cachedTarget = context->cachedValue( cacheLayer ).value<QgsVectorLayer *>();
+      cachedTarget = context->cachedValue( cacheLayer ).value<std::shared_ptr<QgsVectorLayer>>();
     }
 
     if ( !context->hasCachedValue( cacheIndex ) )
