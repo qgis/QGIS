@@ -211,6 +211,11 @@ QgsOptions::QgsOptions( QWidget *parent, Qt::WindowFlags fl, const QList<QgsOpti
   connect( lstRasterDrivers, &QTreeWidget::itemChanged, this, [this, syncItem]( QTreeWidgetItem *item, int ) { syncItem( item, lstVectorDrivers ); } );
   connect( lstVectorDrivers, &QTreeWidget::itemChanged, this, [this, syncItem]( QTreeWidgetItem *item, int ) { syncItem( item, lstRasterDrivers ); } );
 
+  mProjectOnLaunchCmbBx->addItem( tr( "None" ) );
+  mProjectOnLaunchCmbBx->addItem( tr( "Most recent" ) );
+  mProjectOnLaunchCmbBx->addItem( tr( "Specific" ) );
+  mProjectOnLaunchCmbBx->addItem( tr( "New" ) );
+
   connect( mProjectOnLaunchCmbBx, static_cast<void ( QComboBox::* )( int )>( &QComboBox::currentIndexChanged ), this, &QgsOptions::mProjectOnLaunchCmbBx_currentIndexChanged );
   connect( mProxyTypeComboBox, static_cast<void ( QComboBox::* )( int )>( &QComboBox::currentIndexChanged ), this, &QgsOptions::mProxyTypeComboBox_currentIndexChanged );
   connect( mCustomVariablesChkBx, &QCheckBox::toggled, this, &QgsOptions::mCustomVariablesChkBx_toggled );
