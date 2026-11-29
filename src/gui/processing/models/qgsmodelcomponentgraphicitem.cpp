@@ -487,6 +487,7 @@ void QgsModelComponentGraphicItem::paint( QPainter *painter, const QStyleOptionG
 
   painter->setPen( QPen( QApplication::palette().color( QPalette::Text ) ) );
 
+  const bool isHighlighted = state() == State::Highlighted;
   const QFontMetricsF fm( font() );
   const QFontMetricsF highlightMetrics( highlightedFont );
   double y;
@@ -1114,6 +1115,11 @@ QString QgsModelParameterGraphicItem::linkPointText( Qt::Edge, int index ) const
   }
 
   return QString();
+}
+
+bool QgsModelParameterGraphicItem::shouldHighlightLinkPoint( Qt::Edge edge, int index ) const
+{
+  return edge == Qt::BottomEdge && index == 0;
 }
 
 QColor QgsModelParameterGraphicItem::linkColor( Qt::Edge /* unused in this implementation because parameters only have a bottom edge */, int index ) const
