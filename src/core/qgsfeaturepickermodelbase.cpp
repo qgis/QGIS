@@ -577,27 +577,30 @@ void QgsFeaturePickerModelBase::setExtraIdentifierValueUnguarded( const QVariant
   if ( mExtraValueIndex != index )
   {
     const bool isNull = identifierIsNull( identifierValue );
-    if ( !isNull || mAllowNull )
+    if ( !isNull )
     {
       beginInsertRows( QModelIndex(), 0, 0 );
-      if ( !isNull )
-      {
-        mEntries.prepend( createEntry( identifierValue ) );
-        setExtraValueDoesNotExist( true );
-        reloadCurrentFeature();
-      }
-      else
-      {
-        mEntries.prepend( QgsFeatureExpressionValuesGatherer::nullEntry( mSourceLayer ) );
-        setExtraValueDoesNotExist( false );
-      }
+      mEntries.prepend( createEntry( identifierValue ) );
+      setExtraValueDoesNotExist( true );
+      reloadCurrentFeature();
       endInsertRows();
 
       setExtraIdentifierValueIndex( 0, true );
     }
+    else if ( mAllowNull && mSourceLayer )
+    {
+      bool firstEntryIsNull = !mEntries.isEmpty() && compareEntries( mEntries.at( 0 ), QgsFeatureExpressionValuesGatherer::nullEntry( mSourceLayer ) );
+      if ( !firstEntryIsNull )
+      {
+        beginInsertRows( QModelIndex(), 0, 0 );
+        mEntries.prepend( QgsFeatureExpressionValuesGatherer::nullEntry( mSourceLayer ) );
+        setExtraValueDoesNotExist( false );
+        endInsertRows();
+      }
+      setExtraIdentifierValueIndex( 0, true );
+    }
   }
 }
-
 
 QgsConditionalStyle QgsFeaturePickerModelBase::featureStyle( const QgsFeature &feature ) const
 {
