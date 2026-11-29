@@ -1161,13 +1161,11 @@ QgisApp::QgisApp(
   connect( this, &QgisApp::projectRead, this, [] { QgsApplication::colorSchemeRegistry()->setProject( QgsProject::instance() ); } );
 
   // what type of project to auto-open
+  // 0 = No project opened / created
+  // 1 = Most recent project re-opened
+  // 2 = Specific project opened
+  // 3 = New project created (blank or from default project)
   mProjOpen = settingsProjOpenAtLaunch->value();
-  if ( mProjOpen == 3 )
-  {
-    // Pre QGIS 4.4 setting migration
-    mProjOpen = 0;
-    settingsProjOpenAtLaunch->setValue( mProjOpen );
-  }
 
   // a bar to warn the user with non-blocking messages
   startProfile( tr( "Message bar" ) );
@@ -6221,7 +6219,7 @@ void QgisApp::fileOpenAfterLaunch()
     return;
   }
 
-  if ( mProjOpen == 0 ) // new project
+  if ( mProjOpen == 3 ) // new project (blank or from default project)
   {
     // open default template, if defined
     if ( settingsNewProjectDefault->value() )
