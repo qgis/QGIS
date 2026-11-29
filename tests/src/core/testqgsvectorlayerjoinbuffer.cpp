@@ -76,6 +76,7 @@ class TestVectorLayerJoinBuffer : public QObject
     void testCollidingNameColumnCached();
     void testMemoryCacheRebuiltWhenJoinedLayerFieldsChange();
     void testCachedJoinOnLayerWithoutFeatures();
+    void testJoinExpressionIteration();
 
   private:
     QgsProject mProject;
@@ -1103,6 +1104,61 @@ void TestVectorLayerJoinBuffer::testCachedJoinOnLayerWithoutFeatures()
   QCOMPARE( f.attribute( u"id_a"_s ).toInt(), 1 );
   QVERIFY( QgsVariantUtils::isNull( f.attribute( u"B_value_b"_s ) ) );
 }
+
+void TestVectorLayerJoinBuffer::testJoinExpressionIteration()
+{
+  QgsVectorLayer *vlA = new QgsVectorLayer( u"Polygon?crs=EPSG:4326&field=id_a:integer&field=value_a"_s, u"A"_s, u"memory"_s );
+  QgsVectorLayer *vlB = new QgsVectorLayer( u"Polygon?crs=EPSG:4326&field=id_b:integer&field=value_b"_s, u"B"_s, u"memory"_s );
+
+  QgsFeature fA( vlA->dataProvider()->fields() );
+  fA.setGeometry( QgsGeometry::fromWkt( u"POLYGON((0 0, 10 0, 10 10, 0 10, 0 0))"_s ) );
+  fA.setAttribute( u"id_a"_s, 1 );
+  fA.setAttribute( u"value_a"_s, u"a1"_s );
+  QVERIFY( vlA->dataProvider()->addFeature( fA ) );
+  fA = QgsFeature( vlA->dataProvider()->fields() );
+  fA.setGeometry( QgsGeometry::fromWkt( u"POLYGON((0 0, 10 0, 10 10, 0 10, 0 0))"_s ) );
+  fA.setAttribute( u"id_a"_s, 2 );
+  fA.setAttribute( u"value_a"_s, u"a2"_s );
+  QVERIFY( vlA->dataProvider()->addFeature( fA ) );
+
+  QgsFeature fB( vlB->dataProvider()->fields() );
+  fB.setGeometry( QgsGeometry::fromWkt( u"POLYGON((0 0, 10 0, 10 10, 0 10, 0 0))"_s ) );
+  fB.setAttribute( u"id_b"_s, 1 );
+  fB.setAttribute( u"value_b"_s, u"b"_s );
+  QVERIFY( vlB->dataProvider()->addFeature( fB ) );
+  fB = QgsFeature( vlB->dataProvider()->fields() );
+  fB.setGeometry( QgsGeometry::fromWkt( u"POLYGON((0 0, 10 0, 10 10, 0 10, 0 0))"_s ) );
+  fB.setAttribute( u"id_b"_s, 2 );
+  fB.setAttribute( u"value_b"_s, u"b2"_s );
+  QVERIFY( vlB->dataProvider()->addFeature( fB ) );
+
+  vlB->addExpressionField( u"$area"_s, QgsField( u"dummy"_s, QMetaType::Type::Double ) );
+  QVERIFY( vlB->fields().count() == 3 ); // id_b, value_b, dummy
+
+  QgsVectorLayerJoinInfo joinInfo1;
+  joinInfo1.setTargetFieldName( u"id_a"_s );
+  joinInfo1.setJoinLayer( vlB );
+  joinInfo1.setJoinFieldName( u"id_b"_s );
+  joinInfo1.setUsingMemoryCache( false );
+  joinInfo1.setPrefix( u"B_"_s );
+  vlA->addJoin( joinInfo1 );
+  QVERIFY( vlA->fields().count() == 4 ); // id_a, value_a, B_value_b, B_dummy
+
+  auto project = std::make_unique<QgsProject>();
+  project->addMapLayers( { vlA, vlB } );
+
+  QgsFeatureIterator fi = vlA->getFeatures();
+  QgsFeature f;
+  int featureCount = 0;
+  while ( fi.nextFeature( f ) )
+  {
+    featureCount++;
+  }
+  QCOMPARE( featureCount, 2 );
+
+  vlA->removeJoin( vlB->id() );
+}
+
 
 QGSTEST_MAIN( TestVectorLayerJoinBuffer )
 #include "testqgsvectorlayerjoinbuffer.moc"
