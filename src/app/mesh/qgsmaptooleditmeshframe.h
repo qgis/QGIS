@@ -121,7 +121,7 @@ class QgsMeshEditForceByLineAction : public QWidgetAction
     QgsDoubleSpinBox *mToleranceSpinBox = nullptr;
 };
 
-class QgsMeshEditDigitizingAction : public QWidgetAction
+class APP_EXPORT QgsMeshEditDigitizingAction : public QWidgetAction
 {
     Q_OBJECT
   public:
