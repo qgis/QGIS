@@ -30,7 +30,7 @@
    <widget class="QgsMessageBar" name="mMessageBar" native="true"/>
   </item>
    <item>
-    <widget class="QGroupBox" name="groupBox">
+    <widget class="QGroupBox" name="mGroupBoxInputLayer">
      <property name="title">
       <string>Input</string>
      </property>
@@ -56,7 +56,7 @@
         </property>
        </widget>
       </item>
-      <item row="2" column="0">
+      <item row="2" column="0" colspan="2">
        <widget class="QCheckBox" name="mSourceLayerOnlySelected">
         <property name="text">
          <string>Selected features only</string>
@@ -174,7 +174,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QgsCollapsibleGroupBox" name="groupBox_3">
+    <widget class="QgsCollapsibleGroupBox" name="mAttributesGroupBox">
      <property name="title">
       <string>Attributes</string>
      </property>
@@ -301,7 +301,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QgsCollapsibleGroupBox" name="groupBox_2">
+    <widget class="QgsCollapsibleGroupBox" name="mFilteringGroupBox">
      <property name="title">
       <string>Filtering</string>
      </property>
@@ -339,10 +339,10 @@
   </layout>
   <zorder>mGroupBoxSettings</zorder>
   <zorder>mGroupBoxOutput</zorder>
-  <zorder>groupBox</zorder>
-  <zorder>groupBox_2</zorder>
+  <zorder>mGroupBoxInputLayer</zorder>
+  <zorder>mFilteringGroupBox</zorder>
   <zorder>mExtentGroupBox</zorder>
-  <zorder>groupBox_3</zorder>
+  <zorder>mAttributesGroupBox</zorder>
  </widget>
  <customwidgets>
  <customwidget>
