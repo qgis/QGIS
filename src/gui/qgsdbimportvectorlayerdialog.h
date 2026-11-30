@@ -114,6 +114,8 @@ class GUI_EXPORT QgsDbImportVectorLayerDialog : public QDialog, private Ui::QgsD
     void addField();
 
   private:
+    bool validate();
+
     QgsDatabaseSchemaComboBox *mSchemaCombo = nullptr;
 
     std::unique_ptr< QgsVectorLayer > mOwnedSource;
