@@ -510,7 +510,6 @@ QgsLayoutItem3DMap.type: src/3d/qgslayoutitem3dmap.h#L81
 QgsLayoutItem3DMap.writePropertiesToElement: src/3d/qgslayoutitem3dmap.h#L113
 QgsLayoutItem3DMap: src/3d/qgslayoutitem3dmap.h#L43
 QgsLightSource.clone: src/3d/lights/qgslightsource.h#L59
-QgsLightSource.createFromXml: src/3d/lights/qgslightsource.h#L95
 QgsLightSource.id: src/3d/lights/qgslightsource.h#L66
 QgsLightSource.readXml: src/3d/lights/qgslightsource.h#L85
 QgsLightSource.resolveReferences: src/3d/lights/qgslightsource.h#L90
@@ -520,7 +519,6 @@ QgsLightSource: src/3d/lights/qgslightsource.h#L46
 QgsLine3DSymbol.altitudeBinding: src/3d/symbols/qgsline3dsymbol.h#L59
 QgsLine3DSymbol.altitudeClamping: src/3d/symbols/qgsline3dsymbol.h#L54
 QgsLine3DSymbol.clone: src/3d/symbols/qgsline3dsymbol.h#L46
-QgsLine3DSymbol.create: src/3d/symbols/qgsline3dsymbol.h#L43
 QgsLine3DSymbol.extrusionHeight: src/3d/symbols/qgsline3dsymbol.h#L97
 QgsLine3DSymbol.height: src/3d/symbols/qgsline3dsymbol.h#L73
 QgsLine3DSymbol.materialSettings: src/3d/symbols/qgsline3dsymbol.h#L107
@@ -614,7 +612,6 @@ QgsPoint3DSymbol.altitudeClamping: src/3d/symbols/qgspoint3dsymbol.h#L62
 QgsPoint3DSymbol.billboardHeight: src/3d/symbols/qgspoint3dsymbol.h#L168
 QgsPoint3DSymbol.billboardSymbol: src/3d/symbols/qgspoint3dsymbol.h#L158
 QgsPoint3DSymbol.clone: src/3d/symbols/qgspoint3dsymbol.h#L54
-QgsPoint3DSymbol.create: src/3d/symbols/qgspoint3dsymbol.h#L51
 QgsPoint3DSymbol.materialSettings: src/3d/symbols/qgspoint3dsymbol.h#L67
 QgsPoint3DSymbol.readXml: src/3d/symbols/qgspoint3dsymbol.h#L57
 QgsPoint3DSymbol.setAltitudeClamping: src/3d/symbols/qgspoint3dsymbol.h#L64
@@ -695,7 +692,6 @@ QgsPolygon3DSymbol.addBackFaces: src/3d/symbols/qgspolygon3dsymbol.h#L123
 QgsPolygon3DSymbol.altitudeBinding: src/3d/symbols/qgspolygon3dsymbol.h#L62
 QgsPolygon3DSymbol.altitudeClamping: src/3d/symbols/qgspolygon3dsymbol.h#L57
 QgsPolygon3DSymbol.clone: src/3d/symbols/qgspolygon3dsymbol.h#L42
-QgsPolygon3DSymbol.create: src/3d/symbols/qgspolygon3dsymbol.h#L54
 QgsPolygon3DSymbol.cullingMode: src/3d/symbols/qgspolygon3dsymbol.h#L110
 QgsPolygon3DSymbol.edgeColor: src/3d/symbols/qgspolygon3dsymbol.h#L159
 QgsPolygon3DSymbol.edgeWidth: src/3d/symbols/qgspolygon3dsymbol.h#L147
