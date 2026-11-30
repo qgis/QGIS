@@ -35,8 +35,9 @@
 
 using namespace Qt::StringLiterals;
 
-QgsDbImportVectorLayerPanelWidget::QgsDbImportVectorLayerPanelWidget( QgsAbstractDatabaseProviderConnection *connection, QWidget *parent )
+QgsDbImportVectorLayerPanelWidget::QgsDbImportVectorLayerPanelWidget( QgsAbstractDatabaseProviderConnection *connection, Flags flags, QWidget *parent )
   : QgsPanelWidget( parent )
+  , mFlags( flags )
   , mConnection( connection )
 {
   setupUi( this );
@@ -46,6 +47,26 @@ QgsDbImportVectorLayerPanelWidget::QgsDbImportVectorLayerPanelWidget( QgsAbstrac
   connect( mCrsSelector, &QgsProjectionSelectionWidget::crsChanged, this, [this]( const QgsCoordinateReferenceSystem &crs ) { mExtentGroupBox->setOutputCrs( crs ); } );
 
   Q_ASSERT( connection );
+
+  if ( flags.testFlag( Flag::HideInputLayerWidget ) )
+  {
+    mGroupBoxInputLayer->hide();
+  }
+  if ( flags.testFlag( Flag::HideAttributesWidget ) )
+  {
+    mAttributesGroupBox->hide();
+  }
+  if ( flags.testFlag( Flag::HideFeatureFilters ) )
+  {
+    mExtentGroupBox->hide();
+    mFilteringGroupBox->hide();
+  }
+  if ( flags.testFlag( Flag::HideOutputCrs ) )
+  {
+    delete mCrsSelector;
+    mCrsSelector = nullptr;
+    delete mLabelDestinationCrs;
+  }
 
   mFieldsView->setDestinationEditable( true );
   try
@@ -125,7 +146,7 @@ QgsDbImportVectorLayerPanelWidget::QgsDbImportVectorLayerPanelWidget( QgsAbstrac
   }
 
   const bool supportsTableComments = mConnection->capabilities2().testFlag( Qgis::DatabaseProviderConnectionCapability2::SetTableComment );
-  if ( !supportsTableComments )
+  if ( !supportsTableComments || mFlags.testFlag( Flag::HideComment ) )
   {
     delete mLabelComment;
     mLabelComment = nullptr;
@@ -134,12 +155,16 @@ QgsDbImportVectorLayerPanelWidget::QgsDbImportVectorLayerPanelWidget( QgsAbstrac
   }
 
   const bool supportsStyles = mConnection->capabilities2().testFlag( Qgis::DatabaseProviderConnectionCapability2::StyleStorage );
-  if ( !supportsStyles )
+  if ( !supportsStyles || mFlags.testFlag( Flag::HideSaveSourceStyle ) )
   {
     delete mChkSaveStyleToDatabase;
     mChkSaveStyleToDatabase = nullptr;
   }
 
+  if ( mGroupBoxSettings->layout()->isEmpty() )
+  {
+    mGroupBoxSettings->hide();
+  }
   mExtentGroupBox->setTitleBase( tr( "Filter by Extent" ) );
   mExtentGroupBox->setCheckable( true );
   mExtentGroupBox->setChecked( false );

@@ -51,11 +51,31 @@ class GUI_EXPORT QgsDbImportVectorLayerPanelWidget : public QgsPanelWidget, priv
 
   public:
     /**
+     * Flags controlling behavior of the widget.
+     */
+    enum class Flag : int SIP_ENUM_BASETYPE( IntFlag )
+    {
+      HideInputLayerWidget = 1 << 0, //!< Hide the input layer widget and related settings
+      HideAttributesWidget = 1 << 1, //!< Hide the output attributes widget
+      HideFeatureFilters = 1 << 2,   //!< Hide the feature filters widgets
+      HideOutputCrs = 1 << 3,        //!< Hide the output CRS option
+      HideSaveSourceStyle = 1 << 4,  //!< Hide the save source style option
+      HideComment = 1 << 5,          //!< Hide the comment option
+    };
+    Q_ENUM( Flag )
+
+    /**
+     * Flags controlling behavior of the widget.
+     */
+    Q_DECLARE_FLAGS( Flags, Flag )
+    Q_FLAG( Flags )
+
+    /**
    * Constructor for QgsDbImportVectorLayerPanelWidget.
    *
    * Ownership of \a connection is transferred to the dialog.
    */
-    QgsDbImportVectorLayerPanelWidget( QgsAbstractDatabaseProviderConnection *connection SIP_TRANSFER, QWidget *parent = nullptr );
+    QgsDbImportVectorLayerPanelWidget( QgsAbstractDatabaseProviderConnection *connection SIP_TRANSFER, Flags flags = Flags(), QWidget *parent = nullptr );
     ~QgsDbImportVectorLayerPanelWidget() override;
 
     /**
@@ -119,6 +139,7 @@ class GUI_EXPORT QgsDbImportVectorLayerPanelWidget : public QgsPanelWidget, priv
   private:
     bool validate();
 
+    Flags mFlags;
     QgsDatabaseSchemaComboBox *mSchemaCombo = nullptr;
 
     std::unique_ptr< QgsVectorLayer > mOwnedSource;
@@ -211,5 +232,7 @@ class GUI_EXPORT QgsDbImportVectorLayerDialog : public QDialog, public QgsExpres
 
     void doImport();
 };
+
+Q_DECLARE_OPERATORS_FOR_FLAGS( QgsDbImportVectorLayerPanelWidget::Flags )
 
 #endif // QGSDBIMPORTVECTORLAYERDIALOG_H
