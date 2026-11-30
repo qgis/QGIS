@@ -253,8 +253,6 @@ Qgs3DTerrainAbstractMetadata.type: src/3d/terrain/qgs3dterrainregistry.h#L61
 Qgs3DTerrainAbstractMetadata.visibleName: src/3d/terrain/qgs3dterrainregistry.h#L66
 Qgs3DTerrainAbstractMetadata: src/3d/terrain/qgs3dterrainregistry.h#L42
 Qgs3DTerrainRegistry.addType: src/3d/terrain/qgs3dterrainregistry.h#L174
-Qgs3DTerrainRegistry.configureTerrainFromProject: src/3d/terrain/qgs3dterrainregistry.h#L199
-Qgs3DTerrainRegistry.createTerrainSettings: src/3d/terrain/qgs3dterrainregistry.h#L183
 Qgs3DTerrainRegistry.terrainMetadata: src/3d/terrain/qgs3dterrainregistry.h#L166
 Qgs3DTerrainRegistry.types: src/3d/terrain/qgs3dterrainregistry.h#L171
 Qgs3DTerrainRegistry: src/3d/terrain/qgs3dterrainregistry.h#L156
@@ -438,7 +436,6 @@ QgsCrossSection.setHalfWidth: src/3d/qgscrosssection.h#L57
 QgsCrossSection.startPoint: src/3d/qgscrosssection.h#L48
 QgsCrossSection: src/3d/qgscrosssection.h#L32
 QgsDemTerrainSettings.clone: src/3d/terrain/qgsdemterrainsettings.h#L43
-QgsDemTerrainSettings.create: src/3d/terrain/qgsdemterrainsettings.h#L41
 QgsDemTerrainSettings.equals: src/3d/terrain/qgsdemterrainsettings.h#L48
 QgsDemTerrainSettings.layer: src/3d/terrain/qgsdemterrainsettings.h#L62
 QgsDemTerrainSettings.readXml: src/3d/terrain/qgsdemterrainsettings.h#L45
@@ -472,7 +469,6 @@ QgsFixedGradientBackgroundSettings.type: src/3d/qgsfixedgradientbackgroundsettin
 QgsFixedGradientBackgroundSettings.writeXml: src/3d/qgsfixedgradientbackgroundsettings.h#L40
 QgsFixedGradientBackgroundSettings: src/3d/qgsfixedgradientbackgroundsettings.h#L31
 QgsFlatTerrainSettings.clone: src/3d/terrain/qgsflatterrainsettings.h#L45
-QgsFlatTerrainSettings.create: src/3d/terrain/qgsflatterrainsettings.h#L43
 QgsFlatTerrainSettings.equals: src/3d/terrain/qgsflatterrainsettings.h#L49
 QgsFlatTerrainSettings.readXml: src/3d/terrain/qgsflatterrainsettings.h#L47
 QgsFlatTerrainSettings.type: src/3d/terrain/qgsflatterrainsettings.h#L46
@@ -586,7 +582,6 @@ QgsMesh3DSymbol.wireframeLineWidth: src/3d/symbols/qgsmesh3dsymbol.h#L164
 QgsMesh3DSymbol.writeXml: src/3d/symbols/qgsmesh3dsymbol.h#L70
 QgsMesh3DSymbol: src/3d/symbols/qgsmesh3dsymbol.h#L37
 QgsMeshTerrainSettings.clone: src/3d/terrain/qgsmeshterrainsettings.h#L49
-QgsMeshTerrainSettings.create: src/3d/terrain/qgsmeshterrainsettings.h#L45
 QgsMeshTerrainSettings.equals: src/3d/terrain/qgsmeshterrainsettings.h#L54
 QgsMeshTerrainSettings.layer: src/3d/terrain/qgsmeshterrainsettings.h#L68
 QgsMeshTerrainSettings.readXml: src/3d/terrain/qgsmeshterrainsettings.h#L51
@@ -598,7 +593,6 @@ QgsMeshTerrainSettings.type: src/3d/terrain/qgsmeshterrainsettings.h#L50
 QgsMeshTerrainSettings.writeXml: src/3d/terrain/qgsmeshterrainsettings.h#L52
 QgsMeshTerrainSettings: src/3d/terrain/qgsmeshterrainsettings.h#L39
 QgsOnlineDemTerrainSettings.clone: src/3d/terrain/qgsonlinedemterrainsettings.h#L41
-QgsOnlineDemTerrainSettings.create: src/3d/terrain/qgsonlinedemterrainsettings.h#L39
 QgsOnlineDemTerrainSettings.equals: src/3d/terrain/qgsonlinedemterrainsettings.h#L45
 QgsOnlineDemTerrainSettings.readXml: src/3d/terrain/qgsonlinedemterrainsettings.h#L43
 QgsOnlineDemTerrainSettings.resolution: src/3d/terrain/qgsonlinedemterrainsettings.h#L60
@@ -723,7 +717,6 @@ QgsPolygon3DSymbol.type: src/3d/symbols/qgspolygon3dsymbol.h#L41
 QgsPolygon3DSymbol.writeXml: src/3d/symbols/qgspolygon3dsymbol.h#L44
 QgsPolygon3DSymbol: src/3d/symbols/qgspolygon3dsymbol.h#L35
 QgsQuantizedMeshTerrainSettings.clone: src/3d/terrain/qgsquantizedmeshterrainsettings.h#L46
-QgsQuantizedMeshTerrainSettings.create: src/3d/terrain/qgsquantizedmeshterrainsettings.h#L44
 QgsQuantizedMeshTerrainSettings.equals: src/3d/terrain/qgsquantizedmeshterrainsettings.h#L51
 QgsQuantizedMeshTerrainSettings.layer: src/3d/terrain/qgsquantizedmeshterrainsettings.h#L65
 QgsQuantizedMeshTerrainSettings.readXml: src/3d/terrain/qgsquantizedmeshterrainsettings.h#L48
