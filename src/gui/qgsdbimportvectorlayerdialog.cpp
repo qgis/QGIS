@@ -35,10 +35,10 @@
 
 using namespace Qt::StringLiterals;
 
-QgsDbImportVectorLayerPanelWidget::QgsDbImportVectorLayerPanelWidget( QgsAbstractDatabaseProviderConnection *connection, Flags flags, QWidget *parent )
+QgsDbImportVectorLayerPanelWidget::QgsDbImportVectorLayerPanelWidget( std::unique_ptr< QgsAbstractDatabaseProviderConnection > connection, Flags flags, QWidget *parent )
   : QgsPanelWidget( parent )
   , mFlags( flags )
-  , mConnection( connection )
+  , mConnection( std::move( connection ) )
 {
   setupUi( this );
 
@@ -46,7 +46,7 @@ QgsDbImportVectorLayerPanelWidget::QgsDbImportVectorLayerPanelWidget( QgsAbstrac
   connect( mSourceLayerComboBox, &QgsMapLayerComboBox::layerChanged, this, &QgsDbImportVectorLayerPanelWidget::sourceLayerComboChanged );
   connect( mCrsSelector, &QgsProjectionSelectionWidget::crsChanged, this, [this]( const QgsCoordinateReferenceSystem &crs ) { mExtentGroupBox->setOutputCrs( crs ); } );
 
-  Q_ASSERT( connection );
+  Q_ASSERT( mConnection );
 
   if ( flags.testFlag( Flag::HideInputLayerWidget ) )
   {
@@ -71,7 +71,7 @@ QgsDbImportVectorLayerPanelWidget::QgsDbImportVectorLayerPanelWidget( QgsAbstrac
   mFieldsView->setDestinationEditable( true );
   try
   {
-    mFieldsView->setNativeTypes( connection->nativeTypes() );
+    mFieldsView->setNativeTypes( mConnection->nativeTypes() );
   }
   catch ( QgsProviderConnectionException &e )
   {
@@ -496,13 +496,13 @@ void QgsDbImportVectorLayerPanelWidget::sourceLayerComboChanged()
 // QgsDbImportVectorLayerDialog
 //
 
-QgsDbImportVectorLayerDialog::QgsDbImportVectorLayerDialog( QgsAbstractDatabaseProviderConnection *connection, QWidget *parent )
+QgsDbImportVectorLayerDialog::QgsDbImportVectorLayerDialog( std::unique_ptr<QgsAbstractDatabaseProviderConnection> connection, QWidget *parent )
   : QDialog( parent )
 {
   setObjectName( "QgsDbImportVectorLayerDialog" );
   QgsGui::enableAutoGeometryRestore( this );
 
-  mWidget = new QgsDbImportVectorLayerPanelWidget( connection );
+  mWidget = new QgsDbImportVectorLayerPanelWidget( std::move( connection ) );
   auto vl = new QVBoxLayout();
   vl->addWidget( mWidget, 1 );
 

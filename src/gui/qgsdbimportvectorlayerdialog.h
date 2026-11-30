@@ -73,9 +73,9 @@ class GUI_EXPORT QgsDbImportVectorLayerPanelWidget : public QgsPanelWidget, priv
     /**
    * Constructor for QgsDbImportVectorLayerPanelWidget.
    *
-   * Ownership of \a connection is transferred to the dialog.
+   * Ownership of \a connection is transferred to the widget.
    */
-    QgsDbImportVectorLayerPanelWidget( QgsAbstractDatabaseProviderConnection *connection SIP_TRANSFER, Flags flags = Flags(), QWidget *parent = nullptr );
+    QgsDbImportVectorLayerPanelWidget( std::unique_ptr< QgsAbstractDatabaseProviderConnection > connection, Flags flags = Flags(), QWidget *parent = nullptr );
     ~QgsDbImportVectorLayerPanelWidget() override;
 
     /**
@@ -178,7 +178,7 @@ class GUI_EXPORT QgsDbImportVectorLayerDialog : public QDialog, public QgsExpres
      *
      * Ownership of \a connection is transferred to the dialog.
      */
-    QgsDbImportVectorLayerDialog( QgsAbstractDatabaseProviderConnection *connection SIP_TRANSFER, QWidget *parent = nullptr );
+    QgsDbImportVectorLayerDialog( std::unique_ptr< QgsAbstractDatabaseProviderConnection > connection, QWidget *parent = nullptr );
     ~QgsDbImportVectorLayerDialog() override;
 
     /**
