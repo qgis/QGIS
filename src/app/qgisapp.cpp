@@ -17534,8 +17534,8 @@ void QgisApp::saveProjectToProjectStorage( const QString &uri )
     msgbox.setText( QgsProject::instance()->error() );
     msgbox.setIcon( QMessageBox::Icon::Critical );
     msgbox.addButton( QMessageBox::Cancel );
-    msgbox.addButton( QMessageBox::Save );
-    msgbox.setButtonText( QMessageBox::Save, tr( "Save as Local File" ) );
+    QPushButton *saveButton = msgbox.addButton( QMessageBox::Save );
+    saveButton->setText( tr( "Save as Local File" ) );
     msgbox.setDefaultButton( QMessageBox::Cancel );
     msgbox.exec();
 
