@@ -39,6 +39,16 @@ QgsPointRotationItem::QgsPointRotationItem( QgsMapCanvas *canvas )
   setSymbol( im );
 }
 
+void QgsPointRotationItem::setOrientation( Qgis::AngularDirection o )
+{
+  mOrientation = o;
+  if ( mOrientation == Qgis::AngularDirection::NoOrientation )
+  {
+    mOrientation = Qgis::AngularDirection::Clockwise;
+  }
+}
+
+
 void QgsPointRotationItem::paint( QPainter *painter )
 {
   if ( !painter )
@@ -134,7 +144,7 @@ void QgsPointRotationItem::setSymbol( const QImage &symbolImage )
 
 int QgsPointRotationItem::painterRotation( int rotation ) const
 {
-  if ( mOrientation == Qgis::RotationDirection::Clockwise )
+  if ( mOrientation == Qgis::AngularDirection::Clockwise )
   {
     return rotation;
   }

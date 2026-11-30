@@ -59,14 +59,14 @@ class APP_EXPORT QgsPointRotationItem : public QgsMapCanvasItem
     //! Sets rotation symbol from image (takes ownership)
     void setSymbol( const QImage &symbolImage );
 
-    void setOrientation( Qgis::RotationDirection o ) { mOrientation = o; }
-    Qgis::RotationDirection orientation() const { return mOrientation; }
+    void setOrientation( Qgis::AngularDirection o );
+    Qgis::AngularDirection orientation() const { return mOrientation; }
 
   private:
     //! Converts rotation into QPainter rotation considering mOrientation
     int painterRotation( int rotation ) const;
     //! Clockwise (default) or counterclockwise
-    Qgis::RotationDirection mOrientation = Qgis::RotationDirection::Clockwise;
+    Qgis::AngularDirection mOrientation = Qgis::AngularDirection::Clockwise;
     //! Font to display the numerical rotation values
     QFont mFont;
     //! Symbol pixmap

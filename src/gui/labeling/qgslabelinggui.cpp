@@ -352,14 +352,14 @@ void QgsLabelingGui::init()
     group->addAction( action );
   };
   mCoordRotationDirectionGroup = new QActionGroup( rotationMenu );
-  addRotationAction( mCoordRotationDirectionGroup, tr( "Clockwise" ), QVariant::fromValue( Qgis::RotationDirection::Clockwise ), true );
-  addRotationAction( mCoordRotationDirectionGroup, tr( "Counter-clockwise" ), QVariant::fromValue( Qgis::RotationDirection::CounterClockwise ) );
+  addRotationAction( mCoordRotationDirectionGroup, tr( "Clockwise" ), QVariant::fromValue( Qgis::AngularDirection::Clockwise ), true );
+  addRotationAction( mCoordRotationDirectionGroup, tr( "Counter-clockwise" ), QVariant::fromValue( Qgis::AngularDirection::CounterClockwise ) );
   rotationMenu->addSeparator();
   mCoordRotationStartGroup = new QActionGroup( rotationMenu );
-  addRotationAction( mCoordRotationStartGroup, tr( "0 reads east" ), QVariant::fromValue( Qgis::CardinalDirection::East ), true );
-  addRotationAction( mCoordRotationStartGroup, tr( "0 reads north" ), QVariant::fromValue( Qgis::CardinalDirection::North ) );
-  addRotationAction( mCoordRotationStartGroup, tr( "0 reads west" ), QVariant::fromValue( Qgis::CardinalDirection::West ) );
-  addRotationAction( mCoordRotationStartGroup, tr( "0 reads south" ), QVariant::fromValue( Qgis::CardinalDirection::South ) );
+  addRotationAction( mCoordRotationStartGroup, tr( "0 is East" ), QVariant::fromValue( Qgis::CardinalDirection::East ), true );
+  addRotationAction( mCoordRotationStartGroup, tr( "0 is North" ), QVariant::fromValue( Qgis::CardinalDirection::North ) );
+  addRotationAction( mCoordRotationStartGroup, tr( "0 is West" ), QVariant::fromValue( Qgis::CardinalDirection::West ) );
+  addRotationAction( mCoordRotationStartGroup, tr( "0 is South" ), QVariant::fromValue( Qgis::CardinalDirection::South ) );
   mCoordRotationButton->setMenu( rotationMenu );
   mCoordRotationButton->setIcon( QgsApplication::getThemeIcon( u"/mActionRotateLabel.svg"_s ) );
   updateCoordRotationButtonToolTip();
@@ -575,7 +575,7 @@ void QgsLabelingGui::setLayer( QgsMapLayer *mapLayer )
   if ( mCoordRotationUnitComboBox->findData( static_cast<unsigned int>( mSettings.rotationUnit() ) ) >= 0 )
     mCoordRotationUnitComboBox->setCurrentIndex( mCoordRotationUnitComboBox->findData( static_cast<unsigned int>( mSettings.rotationUnit() ) ) );
   for ( QAction *action : mCoordRotationDirectionGroup->actions() )
-    action->setChecked( action->data().value<Qgis::RotationDirection>() == mSettings.rotationDirection() );
+    action->setChecked( action->data().value<Qgis::AngularDirection>() == mSettings.rotationDirection() );
   for ( QAction *action : mCoordRotationStartGroup->actions() )
     action->setChecked( action->data().value<Qgis::CardinalDirection>() == mSettings.rotationStart() );
   updateCoordRotationButtonToolTip();
@@ -783,7 +783,7 @@ QgsPalLayerSettings QgsLabelingGui::layerSettings()
   lyr.multilineAlign = static_cast<Qgis::LabelMultiLineAlignment>( mFontMultiLineAlignComboBox->currentData().toInt() );
   lyr.preserveRotation = chkPreserveRotation->isChecked();
   lyr.setRotationUnit( static_cast<Qgis::AngleUnit>( mCoordRotationUnitComboBox->currentData().toInt() ) );
-  lyr.setRotationDirection( static_cast<Qgis::RotationDirection>( mCoordRotationDirectionGroup->checkedAction()->data().toInt() ) );
+  lyr.setRotationDirection( static_cast<Qgis::AngularDirection>( mCoordRotationDirectionGroup->checkedAction()->data().toInt() ) );
   lyr.setRotationStart( static_cast<Qgis::CardinalDirection>( mCoordRotationStartGroup->checkedAction()->data().toInt() ) );
   lyr.geometryGenerator = mGeometryGenerator->text();
   lyr.geometryGeneratorType = mGeometryGeneratorType->currentData().value<Qgis::GeometryType>();
