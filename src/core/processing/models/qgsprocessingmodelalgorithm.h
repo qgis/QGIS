@@ -179,7 +179,7 @@ class CORE_EXPORT QgsProcessingModelAlgorithm : public QgsProcessingAlgorithm
      * \see dependentChildAlgorithms()
      * \since QGIS 4.6
      */
-    SIP_SKIP QSet< QString > directlyDependentChildAlgorithms( const QString &childId, const QString &conditionalBranch = QString() ) const;
+    SIP_SKIP QSet< QString > directlyDependentChildAlgorithms( const QString &childId ) const;
 
     /**
      * Returns a list of the child algorithm IDs on which the child
@@ -670,7 +670,7 @@ class CORE_EXPORT QgsProcessingModelAlgorithm : public QgsProcessingAlgorithm
     QString mOutputGroup;
 
     void dependsOnChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends ) const;
-    void dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends, const QString &branch, const bool directlyDependentOnly = false ) const;
+    void dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends, const bool directlyDependentOnly = false ) const;
 
     QVariantMap parametersForChildAlgorithm(
       const QgsProcessingModelChildAlgorithm &child,
