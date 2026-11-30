@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>QgsDbImportVectorLayerDialog</class>
- <widget class="QDialog" name="QgsDbImportVectorLayerDialog">
+ <class>QgsDbImportVectorLayerPanelWidgetBase</class>
+ <widget class="QgsPanelWidget" name="QgsDbImportVectorLayerPanelWidgetBase">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -13,7 +13,19 @@
   <property name="windowTitle">
    <string>Import Vector Layer</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout" stretch="0,0,0,0,1,0,0,0,0">
+  <layout class="QVBoxLayout" name="verticalLayout" stretch="0,0,0,1,0,0,0">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
   <item>
    <widget class="QgsMessageBar" name="mMessageBar" native="true"/>
   </item>
@@ -324,19 +336,8 @@
      </property>
     </spacer>
    </item>
-   <item>
-    <widget class="QDialogButtonBox" name="mButtonBox">
-     <property name="orientation">
-      <enum>Qt::Orientation::Horizontal</enum>
-     </property>
-     <property name="standardButtons">
-      <set>QDialogButtonBox::StandardButton::Cancel|QDialogButtonBox::StandardButton::Ok</set>
-     </property>
-    </widget>
-   </item>
   </layout>
   <zorder>mGroupBoxSettings</zorder>
-  <zorder>mButtonBox</zorder>
   <zorder>mGroupBoxOutput</zorder>
   <zorder>groupBox</zorder>
   <zorder>groupBox_2</zorder>
@@ -344,6 +345,12 @@
   <zorder>groupBox_3</zorder>
  </widget>
  <customwidgets>
+ <customwidget>
+  <class>QgsPanelWidget</class>
+  <extends>QWidget</extends>
+  <header>qgspanelwidget.h</header>
+  <container>1</container>
+ </customwidget>
   <customwidget>
    <class>QgsMapLayerComboBox</class>
    <extends>QComboBox</extends>
@@ -397,6 +404,7 @@
   <tabstop>mEditComment</tabstop>
  </tabstops>
  <resources>
+  <include location="../../images/images.qrc"/>
   <include location="../../images/images.qrc"/>
  </resources>
  <connections/>

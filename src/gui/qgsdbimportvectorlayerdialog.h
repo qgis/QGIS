@@ -16,12 +16,15 @@
 #ifndef QGSDBIMPORTVECTORLAYERDIALOG_H
 #define QGSDBIMPORTVECTORLAYERDIALOG_H
 
-#include "ui_qgsdbimportvectorlayerdialog.h"
+#include "ui_qgsdbimportvectorlayerpanelwidgetbase.h"
 
 #include "qgis.h"
 #include "qgis_gui.h"
 #include "qgsexpressioncontextgenerator.h"
 #include "qgsmimedatautils.h"
+#include "qgspanelwidget.h"
+
+#include <QDialog>
 
 #define SIP_NO_FILE
 
@@ -29,6 +32,102 @@ class QgsAbstractDatabaseProviderConnection;
 class QgsVectorLayerExporterTask;
 class QgsDatabaseSchemaComboBox;
 class QgsVectorLayer;
+class QDialogButtonBox;
+
+
+/**
+ * \class QgsDbImportVectorLayerPanelWidget
+ * \ingroup gui
+ *
+ * \brief A generic panel widget for customising vector layer import options for database connections.
+ *
+ * \note Not available in Python bindings
+ *
+ * \since QGIS 4.6
+ */
+class GUI_EXPORT QgsDbImportVectorLayerPanelWidget : public QgsPanelWidget, private Ui::QgsDbImportVectorLayerPanelWidgetBase, public QgsExpressionContextGenerator
+{
+    Q_OBJECT
+
+  public:
+    /**
+   * Constructor for QgsDbImportVectorLayerPanelWidget.
+   *
+   * Ownership of \a connection is transferred to the dialog.
+   */
+    QgsDbImportVectorLayerPanelWidget( QgsAbstractDatabaseProviderConnection *connection SIP_TRANSFER, QWidget *parent = nullptr );
+    ~QgsDbImportVectorLayerPanelWidget() override;
+
+    /**
+   * Sets the destination \a schema for the new table.
+   */
+    void setDestinationSchema( const QString &schema );
+
+    /**
+   * Sets the source table \a uri.
+   */
+    void setSourceUri( const QgsMimeDataUtils::Uri &uri );
+
+    /**
+   * Returns the destination schema.
+   */
+    QString schema() const;
+
+    /**
+   * Returns the destination table name.
+   */
+    QString tableName() const;
+
+    /**
+   * Returns the optional comment to use for the new table.
+   */
+    QString tableComment() const;
+
+    /**
+   * Returns TRUE if the style should be saved to the database after import.
+   */
+    bool saveStyleToDatabase() const;
+
+    /**
+   * Returns the source layer, or NULLPTR if no source layer is set.
+   */
+    QgsVectorLayer *sourceLayer() const;
+
+    /**
+   * Returns the geometry column name for the destination table.
+   */
+    QString geometryColumn() const;
+
+    /**
+   * Sets a map \a canvas to associate with the widget.
+   */
+    void setMapCanvas( QgsMapCanvas *canvas );
+
+    /**
+   * Creates a new exporter task to match the settings defined in the widget.
+   */
+    std::unique_ptr<QgsVectorLayerExporterTask> createExporterTask( const QVariantMap &extraProviderOptions = QVariantMap() );
+
+    QgsExpressionContext createExpressionContext() const override;
+
+  private slots:
+    void sourceLayerComboChanged();
+    void setSourceLayer( QgsVectorLayer *layer );
+    void loadFieldsFromLayer();
+    void addField();
+
+  private:
+    bool validate();
+
+    QgsDatabaseSchemaComboBox *mSchemaCombo = nullptr;
+
+    std::unique_ptr< QgsVectorLayer > mOwnedSource;
+    QPointer< QgsVectorLayer > mSourceLayer;
+
+    int mBlockSourceLayerChanges = 0;
+
+    std::unique_ptr< QgsAbstractDatabaseProviderConnection > mConnection;
+};
 
 
 /**
@@ -41,7 +140,7 @@ class QgsVectorLayer;
  *
  * \since QGIS 3.44
  */
-class GUI_EXPORT QgsDbImportVectorLayerDialog : public QDialog, private Ui::QgsDbImportVectorLayerDialog, public QgsExpressionContextGenerator
+class GUI_EXPORT QgsDbImportVectorLayerDialog : public QDialog, public QgsExpressionContextGenerator
 {
     Q_OBJECT
 
@@ -106,24 +205,11 @@ class GUI_EXPORT QgsDbImportVectorLayerDialog : public QDialog, private Ui::QgsD
 
     QgsExpressionContext createExpressionContext() const override;
 
-  private slots:
-    void sourceLayerComboChanged();
-    void doImport();
-    void setSourceLayer( QgsVectorLayer *layer );
-    void loadFieldsFromLayer();
-    void addField();
-
   private:
-    bool validate();
+    QgsDbImportVectorLayerPanelWidget *mWidget = nullptr;
+    QDialogButtonBox *mButtonBox = nullptr;
 
-    QgsDatabaseSchemaComboBox *mSchemaCombo = nullptr;
-
-    std::unique_ptr< QgsVectorLayer > mOwnedSource;
-    QPointer< QgsVectorLayer > mSourceLayer;
-
-    int mBlockSourceLayerChanges = 0;
-
-    std::unique_ptr< QgsAbstractDatabaseProviderConnection > mConnection;
+    void doImport();
 };
 
 #endif // QGSDBIMPORTVECTORLAYERDIALOG_H

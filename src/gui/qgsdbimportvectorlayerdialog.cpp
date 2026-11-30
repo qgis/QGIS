@@ -25,6 +25,7 @@
 #include "qgsvectorlayer.h"
 #include "qgsvectorlayerexporter.h"
 
+#include <QDialogButtonBox>
 #include <QItemSelectionModel>
 #include <QMenu>
 #include <QPushButton>
@@ -34,20 +35,15 @@
 
 using namespace Qt::StringLiterals;
 
-QgsDbImportVectorLayerDialog::QgsDbImportVectorLayerDialog( QgsAbstractDatabaseProviderConnection *connection, QWidget *parent )
-  : QDialog( parent )
+QgsDbImportVectorLayerPanelWidget::QgsDbImportVectorLayerPanelWidget( QgsAbstractDatabaseProviderConnection *connection, QWidget *parent )
+  : QgsPanelWidget( parent )
   , mConnection( connection )
 {
   setupUi( this );
-  setObjectName( "QgsDbImportVectorLayerDialog" );
-  QgsGui::enableAutoGeometryRestore( this );
 
   mSourceLayerComboBox->setFilters( Qgis::LayerFilter::VectorLayer );
-  connect( mSourceLayerComboBox, &QgsMapLayerComboBox::layerChanged, this, &QgsDbImportVectorLayerDialog::sourceLayerComboChanged );
+  connect( mSourceLayerComboBox, &QgsMapLayerComboBox::layerChanged, this, &QgsDbImportVectorLayerPanelWidget::sourceLayerComboChanged );
   connect( mCrsSelector, &QgsProjectionSelectionWidget::crsChanged, this, [this]( const QgsCoordinateReferenceSystem &crs ) { mExtentGroupBox->setOutputCrs( crs ); } );
-
-  connect( mButtonBox, &QDialogButtonBox::rejected, this, &QDialog::reject );
-  connect( mButtonBox, &QDialogButtonBox::accepted, this, &QgsDbImportVectorLayerDialog::doImport );
 
   Q_ASSERT( connection );
 
@@ -60,9 +56,8 @@ QgsDbImportVectorLayerDialog::QgsDbImportVectorLayerDialog( QgsAbstractDatabaseP
   {
     QgsDebugError( u"Could not retrieve connection native types: %1"_s.arg( e.what() ) );
   }
-
-  connect( mResetButton, &QPushButton::clicked, this, &QgsDbImportVectorLayerDialog::loadFieldsFromLayer );
-  connect( mAddButton, &QPushButton::clicked, this, &QgsDbImportVectorLayerDialog::addField );
+  connect( mResetButton, &QPushButton::clicked, this, &QgsDbImportVectorLayerPanelWidget::loadFieldsFromLayer );
+  connect( mAddButton, &QPushButton::clicked, this, &QgsDbImportVectorLayerPanelWidget::addField );
   connect( mDeleteButton, &QPushButton::clicked, mFieldsView, &QgsFieldMappingWidget::removeSelectedFields );
   connect( mUpButton, &QPushButton::clicked, mFieldsView, &QgsFieldMappingWidget::moveSelectedFieldsUp );
   connect( mDownButton, &QPushButton::clicked, mFieldsView, &QgsFieldMappingWidget::moveSelectedFieldsDown );
@@ -162,7 +157,7 @@ QgsDbImportVectorLayerDialog::QgsDbImportVectorLayerDialog( QgsAbstractDatabaseP
   validate();
 }
 
-QgsDbImportVectorLayerDialog::~QgsDbImportVectorLayerDialog()
+QgsDbImportVectorLayerPanelWidget::~QgsDbImportVectorLayerPanelWidget()
 {
   // these widgets all potentially access mOwnedSource, so we need to force
   // them to be deleted BEFORE the layer
@@ -174,13 +169,13 @@ QgsDbImportVectorLayerDialog::~QgsDbImportVectorLayerDialog()
   mFieldsView = nullptr;
 }
 
-void QgsDbImportVectorLayerDialog::setDestinationSchema( const QString &schema )
+void QgsDbImportVectorLayerPanelWidget::setDestinationSchema( const QString &schema )
 {
   if ( mSchemaCombo )
     mSchemaCombo->setSchema( schema );
 }
 
-void QgsDbImportVectorLayerDialog::setSourceUri( const QgsMimeDataUtils::Uri &uri )
+void QgsDbImportVectorLayerPanelWidget::setSourceUri( const QgsMimeDataUtils::Uri &uri )
 {
   mOwnedSource.reset();
   mSourceLayer = nullptr;
@@ -206,7 +201,7 @@ void QgsDbImportVectorLayerDialog::setSourceUri( const QgsMimeDataUtils::Uri &ur
   }
 }
 
-void QgsDbImportVectorLayerDialog::setSourceLayer( QgsVectorLayer *layer )
+void QgsDbImportVectorLayerPanelWidget::setSourceLayer( QgsVectorLayer *layer )
 {
   mSourceLayer = layer;
   if ( !mSourceLayer || !mSourceLayer->dataProvider() )
@@ -287,7 +282,7 @@ void QgsDbImportVectorLayerDialog::setSourceLayer( QgsVectorLayer *layer )
   mSourceLayerOnlySelected->setEnabled( selectedFeatures );
 }
 
-void QgsDbImportVectorLayerDialog::loadFieldsFromLayer()
+void QgsDbImportVectorLayerPanelWidget::loadFieldsFromLayer()
 {
   if ( mSourceLayer )
   {
@@ -296,7 +291,7 @@ void QgsDbImportVectorLayerDialog::loadFieldsFromLayer()
   }
 }
 
-void QgsDbImportVectorLayerDialog::addField()
+void QgsDbImportVectorLayerPanelWidget::addField()
 {
   const int rowCount = mFieldsView->model()->rowCount();
   mFieldsView->appendField( QgsField( u"new_field"_s ), u"NULL"_s );
@@ -305,7 +300,7 @@ void QgsDbImportVectorLayerDialog::addField()
   mFieldsView->scrollTo( index );
 }
 
-bool QgsDbImportVectorLayerDialog::validate()
+bool QgsDbImportVectorLayerPanelWidget::validate()
 {
   mMessageBar->clearWidgets();
   if ( tableName().isEmpty() )
@@ -330,37 +325,38 @@ bool QgsDbImportVectorLayerDialog::validate()
   return true;
 }
 
-QString QgsDbImportVectorLayerDialog::schema() const
+
+QString QgsDbImportVectorLayerPanelWidget::schema() const
 {
   return mSchemaCombo ? mSchemaCombo->currentSchema() : QString();
 }
 
-QString QgsDbImportVectorLayerDialog::tableName() const
+QString QgsDbImportVectorLayerPanelWidget::tableName() const
 {
   return mEditTable->text();
 }
 
-QString QgsDbImportVectorLayerDialog::tableComment() const
+QString QgsDbImportVectorLayerPanelWidget::tableComment() const
 {
   return mEditComment ? mEditComment->toPlainText() : QString();
 }
 
-bool QgsDbImportVectorLayerDialog::saveStyleToDatabase() const
+bool QgsDbImportVectorLayerPanelWidget::saveStyleToDatabase() const
 {
   return mChkSaveStyleToDatabase && mChkSaveStyleToDatabase->isChecked();
 }
 
-QgsVectorLayer *QgsDbImportVectorLayerDialog::sourceLayer() const
+QgsVectorLayer *QgsDbImportVectorLayerPanelWidget::sourceLayer() const
 {
   return mSourceLayer;
 }
 
-QString QgsDbImportVectorLayerDialog::geometryColumn() const
+QString QgsDbImportVectorLayerPanelWidget::geometryColumn() const
 {
   return mEditGeometryColumnName ? mEditGeometryColumnName->text() : QString();
 }
 
-void QgsDbImportVectorLayerDialog::setMapCanvas( QgsMapCanvas *canvas )
+void QgsDbImportVectorLayerPanelWidget::setMapCanvas( QgsMapCanvas *canvas )
 {
   if ( canvas )
   {
@@ -369,14 +365,7 @@ void QgsDbImportVectorLayerDialog::setMapCanvas( QgsMapCanvas *canvas )
   }
 }
 
-void QgsDbImportVectorLayerDialog::doImport()
-{
-  // TODO -- validate
-
-  accept();
-}
-
-std::unique_ptr<QgsVectorLayerExporterTask> QgsDbImportVectorLayerDialog::createExporterTask( const QVariantMap &extraProviderOptions )
+std::unique_ptr<QgsVectorLayerExporterTask> QgsDbImportVectorLayerPanelWidget::createExporterTask( const QVariantMap &extraProviderOptions )
 {
   if ( !mSourceLayer || !mSourceLayer->dataProvider() )
     return nullptr;
@@ -455,14 +444,14 @@ std::unique_ptr<QgsVectorLayerExporterTask> QgsDbImportVectorLayerDialog::create
   return std::make_unique<QgsVectorLayerExporterTask>( mSourceLayer->clone(), destinationUri, mConnection->providerKey(), exportOptions, allProviderOptions, true );
 }
 
-QgsExpressionContext QgsDbImportVectorLayerDialog::createExpressionContext() const
+QgsExpressionContext QgsDbImportVectorLayerPanelWidget::createExpressionContext() const
 {
   QgsExpressionContext expContext;
   expContext.appendScopes( QgsExpressionContextUtils::globalProjectLayerScopes( mSourceLayer ) );
   return expContext;
 }
 
-void QgsDbImportVectorLayerDialog::sourceLayerComboChanged()
+void QgsDbImportVectorLayerPanelWidget::sourceLayerComboChanged()
 {
   if ( mBlockSourceLayerChanges )
     return;
@@ -471,4 +460,91 @@ void QgsDbImportVectorLayerDialog::sourceLayerComboChanged()
     return;
 
   setSourceLayer( qobject_cast< QgsVectorLayer * >( mSourceLayerComboBox->currentLayer() ) );
+}
+
+//
+// QgsDbImportVectorLayerDialog
+//
+
+QgsDbImportVectorLayerDialog::QgsDbImportVectorLayerDialog( QgsAbstractDatabaseProviderConnection *connection, QWidget *parent )
+  : QDialog( parent )
+{
+  setObjectName( "QgsDbImportVectorLayerDialog" );
+  QgsGui::enableAutoGeometryRestore( this );
+
+  mWidget = new QgsDbImportVectorLayerPanelWidget( connection );
+  auto vl = new QVBoxLayout();
+  vl->addWidget( mWidget, 1 );
+
+  mButtonBox = new QDialogButtonBox( QDialogButtonBox::StandardButton::Cancel | QDialogButtonBox::StandardButton::Ok );
+  vl->addWidget( mButtonBox );
+
+  connect( mButtonBox, &QDialogButtonBox::rejected, this, &QDialog::reject );
+  connect( mButtonBox, &QDialogButtonBox::accepted, this, &QgsDbImportVectorLayerDialog::doImport );
+
+  setLayout( vl );
+}
+
+QgsDbImportVectorLayerDialog::~QgsDbImportVectorLayerDialog() = default;
+
+void QgsDbImportVectorLayerDialog::setDestinationSchema( const QString &schema )
+{
+  mWidget->setDestinationSchema( schema );
+}
+
+void QgsDbImportVectorLayerDialog::setSourceUri( const QgsMimeDataUtils::Uri &uri )
+{
+  mWidget->setSourceUri( uri );
+}
+
+QString QgsDbImportVectorLayerDialog::schema() const
+{
+  return mWidget->schema();
+}
+
+QString QgsDbImportVectorLayerDialog::tableName() const
+{
+  return mWidget->tableName();
+}
+
+QString QgsDbImportVectorLayerDialog::tableComment() const
+{
+  return mWidget->tableComment();
+}
+
+bool QgsDbImportVectorLayerDialog::saveStyleToDatabase() const
+{
+  return mWidget->saveStyleToDatabase();
+}
+
+QgsVectorLayer *QgsDbImportVectorLayerDialog::sourceLayer() const
+{
+  return mWidget->sourceLayer();
+}
+
+QString QgsDbImportVectorLayerDialog::geometryColumn() const
+{
+  return mWidget->geometryColumn();
+}
+
+void QgsDbImportVectorLayerDialog::setMapCanvas( QgsMapCanvas *canvas )
+{
+  mWidget->setMapCanvas( canvas );
+}
+
+std::unique_ptr<QgsVectorLayerExporterTask> QgsDbImportVectorLayerDialog::createExporterTask( const QVariantMap &extraProviderOptions )
+{
+  return mWidget->createExporterTask( extraProviderOptions );
+}
+
+QgsExpressionContext QgsDbImportVectorLayerDialog::createExpressionContext() const
+{
+  return mWidget->createExpressionContext();
+}
+
+void QgsDbImportVectorLayerDialog::doImport()
+{
+  // TODO -- validate
+
+  accept();
 }
