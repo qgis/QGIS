@@ -42,7 +42,9 @@ def _make_tmp_eslpk_dataset(
 
     layer_file = os.path.join(temp_dir, "3dSceneLayer.json.gz")
     with gzip.open(layer_file, "wt", encoding="utf-8") as f:
-        f.write(layer_json_str)
+        f.write(
+            layer_json_str.replace('"version": "1.8",', f'"version": "{i3s_version}",')
+        )
 
     nodepages_dir = os.path.join(temp_dir, "nodepages")
     os.mkdir(nodepages_dir)
@@ -93,6 +95,10 @@ class TestQgsEsriI3sLayer(unittest.TestCase):
               "layerType": "IntegratedMesh",
               "version": "1111-2222-3333",
               "capabilities": ["View", "Query"],
+              "store": {
+                "id": "0",
+                "version": "1.8"
+              },
               "spatialReference": {
                 "wkid": 4326,
                 "latestWkid": 4326,
@@ -163,6 +169,10 @@ class TestQgsEsriI3sLayer(unittest.TestCase):
               "layerType": "3DObject",
               "version": "9FC7A46A-C550-4E1D-9001-DDCF825B5501",
               "capabilities": ["View", "Query"],
+              "store": {
+                "id": "0",
+                "version": "1.8"
+              },
               "spatialReference": {
                 "wkid": 102067,
                 "latestWkid": 5514
@@ -290,6 +300,10 @@ class TestQgsEsriI3sLayer(unittest.TestCase):
               "layerType": "IntegratedMesh",
               "version": "1111-2222-3333",
               "capabilities": ["View", "Query"],
+              "store": {
+                "id": "0",
+                "version": "1.8"
+              },
               "spatialReference": {
                 "wkid": 4326,
                 "latestWkid": 4326,
