@@ -1520,12 +1520,6 @@ The development version
       West,
     };
 
-    enum class RotationDirection /BaseType=IntEnum/
-    {
-      Clockwise,
-      CounterClockwise,
-    };
-
     enum class CoordinateOrder /BaseType=IntEnum/
     {
       Default,

@@ -532,7 +532,7 @@ class CORE_EXPORT QgsPalLayerSettings
     void setRotationUnit( Qgis::AngleUnit angleUnit );
 
     /**
-     * Returns the direction of the label at a rotation of 0
+     * Returns the rotation direction of the label at a rotation of 0.
      * \see setRotationStart()
      * \see rotationDirection()
      * \since QGIS 4.6
@@ -540,26 +540,26 @@ class CORE_EXPORT QgsPalLayerSettings
     Qgis::CardinalDirection rotationStart() const { return mRotationStart; }
 
     /**
-     * Sets the \a direction of the label at a rotation of 0.
+     * Sets the rotation \a direction of the label at a rotation of 0.
      * \see rotationStart()
      * \since QGIS 4.6
      */
     void setRotationStart( Qgis::CardinalDirection direction ) { mRotationStart = direction; }
 
     /**
-     * Returns the direction of the label, clockwise by default.
+     * Returns the rotation direction of the label, clockwise by default.
      * \see setRotationDirection()
      * \see rotationStart()
      * \since QGIS 4.6
      */
-    Qgis::RotationDirection rotationDirection() const { return mRotationDirection; }
+    Qgis::AngularDirection rotationDirection() const { return mRotationDirection; }
 
     /**
-     * Sets the \a direction of the label
+     * Sets the rotation \a direction of the label.
      * \see rotationDirection()
      * \since QGIS 4.6
      */
-    void setRotationDirection( Qgis::RotationDirection direction ) { mRotationDirection = direction; }
+    void setRotationDirection( Qgis::AngularDirection direction ) { mRotationDirection = direction; }
 
     /**
      * Converts a data defined \a rotation, in the rotationUnit(), from the rotationStart() and in the rotationDirection(),
@@ -1140,7 +1140,7 @@ class CORE_EXPORT QgsPalLayerSettings
     //! Unit for rotation of labels.
     Qgis::AngleUnit mRotationUnit = Qgis::AngleUnit::Degrees;
     Qgis::CardinalDirection mRotationStart = Qgis::CardinalDirection::East;
-    Qgis::RotationDirection mRotationDirection = Qgis::RotationDirection::Clockwise;
+    Qgis::AngularDirection mRotationDirection = Qgis::AngularDirection::Clockwise;
 
     static void initPropertyDefinitions();
 

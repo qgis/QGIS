@@ -181,7 +181,7 @@ void QgsMapToolRotateLabel::canvasPressEvent( QgsMapMouseEvent *e )
         createRotationPreviewBox();
 
         mRotationItem = new QgsPointRotationItem( mCanvas );
-        mRotationItem->setOrientation( Qgis::RotationDirection::Clockwise );
+        mRotationItem->setOrientation( Qgis::AngularDirection::Clockwise );
         mRotationItem->setPointLocation( mRotationPoint );
         mRotationItem->setRotationUnit( mCurrentLabel.settings.rotationUnit() );
         mRotationItem->setSymbolRotation( static_cast<int>( mCurrentRotation ) );

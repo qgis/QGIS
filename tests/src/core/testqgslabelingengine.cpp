@@ -4193,7 +4193,7 @@ void TestQgsLabelingEngine::testLabelRotationStart()
   settings.dataDefinedProperties().setProperty( QgsPalLayerSettings::Property::LabelRotation, QgsProperty::fromExpression( QString::number( 100 ) ) );
   settings.setRotationUnit( Qgis::AngleUnit::Gon );
   settings.setRotationStart( Qgis::CardinalDirection::North );
-  settings.setRotationDirection( Qgis::RotationDirection::CounterClockwise );
+  settings.setRotationDirection( Qgis::AngularDirection::CounterClockwise );
 
   vl->setLabeling( new QgsVectorLayerSimpleLabeling( settings ) ); // TODO: this should not be necessary!
   vl->setLabelsEnabled( true );

@@ -762,7 +762,7 @@ static double rotationStartDegrees( Qgis::CardinalDirection direction )
 double QgsPalLayerSettings::rotationToDegrees( double rotation ) const
 {
   double degrees = rotation * QgsUnitTypes::fromUnitToUnitFactor( mRotationUnit, Qgis::AngleUnit::Degrees );
-  if ( mRotationDirection == Qgis::RotationDirection::CounterClockwise )
+  if ( mRotationDirection == Qgis::AngularDirection::CounterClockwise )
     degrees = -degrees;
   return QgsGeometryUtilsBase::normalizedAngleDegrees( degrees + rotationStartDegrees( mRotationStart ) );
 }
@@ -770,7 +770,7 @@ double QgsPalLayerSettings::rotationToDegrees( double rotation ) const
 double QgsPalLayerSettings::rotationFromDegrees( double degrees ) const
 {
   double rotation = degrees - rotationStartDegrees( mRotationStart );
-  if ( mRotationDirection == Qgis::RotationDirection::CounterClockwise )
+  if ( mRotationDirection == Qgis::AngularDirection::CounterClockwise )
     rotation = -rotation;
   return QgsGeometryUtilsBase::normalizedAngleDegrees( rotation ) * QgsUnitTypes::fromUnitToUnitFactor( Qgis::AngleUnit::Degrees, mRotationUnit );
 }
@@ -1248,7 +1248,7 @@ void QgsPalLayerSettings::readXml( const QDomElement &elem, const QgsReadWriteCo
     mRotationUnit = qgsEnumKeyToValue( rotationUnitString, Qgis::AngleUnit::Degrees );
   }
   mRotationStart = qgsEnumKeyToValue( placementElem.attribute( u"rotationStart"_s ), Qgis::CardinalDirection::East );
-  mRotationDirection = qgsEnumKeyToValue( placementElem.attribute( u"rotationDirection"_s ), Qgis::RotationDirection::Clockwise );
+  mRotationDirection = qgsEnumKeyToValue( placementElem.attribute( u"rotationDirection"_s ), Qgis::AngularDirection::Clockwise );
   maxCurvedCharAngleIn = placementElem.attribute( u"maxCurvedCharAngleIn"_s, u"25"_s ).toDouble();
   maxCurvedCharAngleOut = placementElem.attribute( u"maxCurvedCharAngleOut"_s, u"-25"_s ).toDouble();
   priority = placementElem.attribute( u"priority"_s ).toInt();
