@@ -713,9 +713,10 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
 
       executed.insert( childId );
 
-      std::function< void( const QString &, const QString & )> pruneAlgorithmBranchRecursive;
-      pruneAlgorithmBranchRecursive = [&]( const QString &id, const QString &branch = QString() ) {
-        const QSet<QString> toPrune = dependentChildAlgorithms( id, branch );
+      std::function< void( const QString & )> pruneAlgorithmBranchRecursive;
+      pruneAlgorithmBranchRecursive = [&]( const QString &id ) {
+        dagToExecute.remove( id );
+        const QSet<QString> toPrune = dependentChildAlgorithms( id );
         for ( const QString &targetId : toPrune )
         {
           if ( executed.contains( targetId ) )
@@ -726,18 +727,41 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
           {
             modelFeedback->reportChildPruned( targetId );
           }
-          dagToExecute.remove( targetId );
-          pruneAlgorithmBranchRecursive( targetId, branch );
+          pruneAlgorithmBranchRecursive( targetId );
         }
       };
 
-      // prune remaining algorithms if they are dependent on a branch from this child which didn't eventuate
+
       const QgsProcessingOutputDefinitions outputDefs = childAlg->outputDefinitions();
       for ( const QgsProcessingOutputDefinition *outputDef : outputDefs )
       {
         if ( outputDef->type() == QgsProcessingOutputConditionalBranch::typeName() && !results.value( outputDef->name() ).toBool() )
         {
-          pruneAlgorithmBranchRecursive( childId, outputDef->name() );
+          QSet< QString > candidatesId = dagToExecute.value( childId );
+          for ( const QString &candidateId : candidatesId )
+          {
+            if ( executed.contains( candidateId ) )
+              continue;
+
+            const QgsProcessingModelChildAlgorithm &candidate = mChildAlgorithms[candidateId];
+            const QList< QgsProcessingModelChildDependency > constDependencies = candidate.dependencies();
+
+            bool toPrune = false;
+            for ( const QgsProcessingModelChildDependency &dep : constDependencies )
+            {
+              if ( dep.fromChildId == childId && dep.conditionalBranch == outputDef->name() )
+              {
+                toPrune = true;
+                break;
+              }
+            }
+
+            if ( toPrune )
+            {
+              dagToExecute[childId].remove( candidateId );
+              pruneAlgorithmBranchRecursive( candidateId );
+            }
+          }
         }
       }
 
@@ -745,7 +769,7 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
       {
         // check if any dependent algorithms should be canceled based on the outputs of this algorithm run
         // first find all direct dependencies of this algorithm by looking through all remaining child algorithms
-        for ( const QString &candidateId : dagToExecute.keys() )
+        for ( const QString &candidateId : dagToExecute.value( childId ) )
         {
           if ( executed.contains( candidateId ) )
             continue;
@@ -769,8 +793,9 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
                   pruned = true;
                   // skip the dependent alg..
                   executed.insert( candidateId );
+                  dagToExecute[childId].remove( candidateId );
                   //... and everything which depends on it
-                  pruneAlgorithmBranchRecursive( candidateId, QString() );
+                  pruneAlgorithmBranchRecursive( candidateId );
                   break;
                 }
               }
@@ -2272,7 +2297,7 @@ QMap<QString, QgsProcessingModelParameter> QgsProcessingModelAlgorithm::paramete
   return mParameterComponents;
 }
 
-void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends, const QString &branch, const bool directlyDependentOnly ) const
+void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends, const bool directlyDependentOnly ) const
 {
   QMap< QString, QgsProcessingModelChildAlgorithm >::const_iterator childIt = mChildAlgorithms.constBegin();
   for ( ; childIt != mChildAlgorithms.constEnd(); ++childIt )
@@ -2285,7 +2310,7 @@ void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QStri
     bool hasDependency = false;
     for ( const QgsProcessingModelChildDependency &dep : constDependencies )
     {
-      if ( dep.fromChildId == childId && ( branch.isEmpty() || dep.conditionalBranch == branch ) )
+      if ( dep.fromChildId == childId )
       {
         hasDependency = true;
         break;
@@ -2296,7 +2321,7 @@ void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QStri
     {
       depends.insert( childIt->childId() );
       if ( !directlyDependentOnly )
-        dependentChildAlgorithmsRecursive( childIt->childId(), depends, branch );
+        dependentChildAlgorithmsRecursive( childIt->childId(), depends );
       continue;
     }
 
@@ -2312,7 +2337,7 @@ void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QStri
         {
           depends.insert( childIt->childId() );
           if ( !directlyDependentOnly )
-            dependentChildAlgorithmsRecursive( childIt->childId(), depends, branch );
+            dependentChildAlgorithmsRecursive( childIt->childId(), depends );
           break;
         }
       }
@@ -2322,13 +2347,14 @@ void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QStri
 
 QSet<QString> QgsProcessingModelAlgorithm::dependentChildAlgorithms( const QString &childId, const QString &conditionalBranch ) const
 {
+  Q_UNUSED( conditionalBranch );
   QSet< QString > algs;
 
   // temporarily insert the target child algorithm to avoid
   // unnecessarily recursion though it
   algs.insert( childId );
 
-  dependentChildAlgorithmsRecursive( childId, algs, conditionalBranch );
+  dependentChildAlgorithmsRecursive( childId, algs );
 
   // remove temporary target alg
   algs.remove( childId );
@@ -2336,7 +2362,7 @@ QSet<QString> QgsProcessingModelAlgorithm::dependentChildAlgorithms( const QStri
   return algs;
 }
 
-QSet< QString > QgsProcessingModelAlgorithm::directlyDependentChildAlgorithms( const QString &childId, const QString &conditionalBranch ) const
+QSet< QString > QgsProcessingModelAlgorithm::directlyDependentChildAlgorithms( const QString &childId ) const
 {
   QSet< QString > algs;
 
@@ -2344,7 +2370,7 @@ QSet< QString > QgsProcessingModelAlgorithm::directlyDependentChildAlgorithms( c
   // unnecessarily recursion though it
   algs.insert( childId );
 
-  dependentChildAlgorithmsRecursive( childId, algs, conditionalBranch, true );
+  dependentChildAlgorithmsRecursive( childId, algs, true );
 
   // remove temporary target alg
   algs.remove( childId );
