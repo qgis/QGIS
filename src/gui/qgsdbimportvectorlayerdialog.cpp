@@ -153,9 +153,13 @@ QgsDbImportVectorLayerDialog::QgsDbImportVectorLayerDialog( QgsAbstractDatabaseP
   mFilterExpressionWidget->registerExpressionContextGenerator( this );
 
   connect( mEditTable, &QLineEdit::textChanged, this, &QgsDbImportVectorLayerDialog::validate );
+  connect( mSchemaCombo, &QgsDatabaseSchemaComboBox::schemaChanged, this, &QgsDbImportVectorLayerDialog::validate );
+  connect( mChkDropTable, &QCheckBox::toggled, this, &QgsDbImportVectorLayerDialog::validate );
 
   // populate initial layer
   sourceLayerComboChanged();
+
+  validate();
 }
 
 QgsDbImportVectorLayerDialog::~QgsDbImportVectorLayerDialog()
@@ -308,6 +312,19 @@ bool QgsDbImportVectorLayerDialog::validate()
   {
     mMessageBar->pushMessage( QString(), tr( "A destination table name must be entered" ), Qgis::MessageLevel::Warning );
     return false;
+  }
+
+  try
+  {
+    if ( mConnection->tableExists( schema(), tableName() ) && !mChkDropTable->isChecked() )
+    {
+      mMessageBar->pushMessage( QString(), tr( "A table with the same name already exists. The import will fail unless \"Replace destination table\" is checked." ), Qgis::MessageLevel::Warning );
+      return false;
+    }
+  }
+  catch ( QgsProviderConnectionException &e )
+  {
+    QgsDebugError( u"Could not check if table exists: %1"_s.arg( e.what() ) );
   }
 
   return true;
