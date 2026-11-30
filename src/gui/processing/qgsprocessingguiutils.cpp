@@ -37,7 +37,7 @@ QMap<int, QStringList> QgsProcessingGuiUtils::defaultProcessingMenuEntries()
         "native:randomselection",
         "native:randomselectionwithinsubsets",
         "native:randompointsinextent",
-        "qgis:randompointsinlayerbounds",
+        "native:randompointsinlayerbounds",
         "native:randompointsinpolygons",
         "qgis:randompointsinsidepolygons",
         "native:randompointsonlines",
