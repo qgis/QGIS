@@ -60,6 +60,7 @@ QgsDbImportVectorLayerDialog::QgsDbImportVectorLayerDialog( QgsAbstractDatabaseP
   {
     QgsDebugError( u"Could not retrieve connection native types: %1"_s.arg( e.what() ) );
   }
+
   connect( mResetButton, &QPushButton::clicked, this, &QgsDbImportVectorLayerDialog::loadFieldsFromLayer );
   connect( mAddButton, &QPushButton::clicked, this, &QgsDbImportVectorLayerDialog::addField );
   connect( mDeleteButton, &QPushButton::clicked, mFieldsView, &QgsFieldMappingWidget::removeSelectedFields );
@@ -150,6 +151,8 @@ QgsDbImportVectorLayerDialog::QgsDbImportVectorLayerDialog( QgsAbstractDatabaseP
   mExtentGroupBox->setCollapsed( true );
 
   mFilterExpressionWidget->registerExpressionContextGenerator( this );
+
+  connect( mEditTable, &QLineEdit::textChanged, this, &QgsDbImportVectorLayerDialog::validate );
 
   // populate initial layer
   sourceLayerComboChanged();
@@ -296,6 +299,18 @@ void QgsDbImportVectorLayerDialog::addField()
   const QModelIndex index = mFieldsView->model()->index( rowCount, 0 );
   mFieldsView->selectionModel()->select( index, QItemSelectionModel::SelectionFlags( QItemSelectionModel::Clear | QItemSelectionModel::Select | QItemSelectionModel::Current | QItemSelectionModel::Rows ) );
   mFieldsView->scrollTo( index );
+}
+
+bool QgsDbImportVectorLayerDialog::validate()
+{
+  mMessageBar->clearWidgets();
+  if ( tableName().isEmpty() )
+  {
+    mMessageBar->pushMessage( QString(), tr( "A destination table name must be entered" ), Qgis::MessageLevel::Warning );
+    return false;
+  }
+
+  return true;
 }
 
 QString QgsDbImportVectorLayerDialog::schema() const
