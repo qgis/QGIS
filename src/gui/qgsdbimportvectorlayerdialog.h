@@ -94,7 +94,16 @@ class GUI_EXPORT QgsDbImportVectorLayerPanelWidget : public QgsPanelWidget, priv
     QString schema() const;
 
     /**
+     * Sets the destination table \a name.
+     *
+     * \see tableName()
+     */
+    void setTableName( const QString &name );
+
+    /**
    * Returns the destination table name.
+   *
+   * \see setTableName()
    */
     QString tableName() const;
 
@@ -122,6 +131,15 @@ class GUI_EXPORT QgsDbImportVectorLayerPanelWidget : public QgsPanelWidget, priv
    * Sets a map \a canvas to associate with the widget.
    */
     void setMapCanvas( QgsMapCanvas *canvas );
+
+    /**
+     * Returns the encoded URI represented by the widget.
+     *
+     * \param providerOptions will be set to a map of options to pass to QgsAbstractDatabaseProviderConnection::createVectorTable() or the provider's createEmptyTable method.
+     *
+     * \returns destination URI for use with QgsVectorLayerExporter
+     */
+    QString uri( QVariantMap &providerOptions SIP_OUT ) const;
 
     /**
    * Creates a new exporter task to match the settings defined in the widget.

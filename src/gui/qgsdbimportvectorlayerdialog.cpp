@@ -356,6 +356,11 @@ QString QgsDbImportVectorLayerPanelWidget::schema() const
   return mSchemaCombo ? mSchemaCombo->currentSchema() : QString();
 }
 
+void QgsDbImportVectorLayerPanelWidget::setTableName( const QString &name )
+{
+  mEditTable->setText( name );
+}
+
 QString QgsDbImportVectorLayerPanelWidget::tableName() const
 {
   return mEditTable->text();
@@ -390,13 +395,9 @@ void QgsDbImportVectorLayerPanelWidget::setMapCanvas( QgsMapCanvas *canvas )
   }
 }
 
-std::unique_ptr<QgsVectorLayerExporterTask> QgsDbImportVectorLayerPanelWidget::createExporterTask( const QVariantMap &extraProviderOptions )
+QString QgsDbImportVectorLayerPanelWidget::uri( QVariantMap &providerOptions ) const
 {
-  if ( !mSourceLayer || !mSourceLayer->dataProvider() )
-    return nullptr;
-
   QString destinationUri;
-  QVariantMap providerOptions;
 
   QgsAbstractDatabaseProviderConnection::VectorLayerExporterOptions exporterOptions;
   exporterOptions.layerName = mEditTable->text();
@@ -414,8 +415,18 @@ std::unique_ptr<QgsVectorLayerExporterTask> QgsDbImportVectorLayerPanelWidget::c
   }
   catch ( QgsProviderConnectionException &e )
   {
-    return nullptr;
+    return QString();
   }
+  return destinationUri;
+}
+
+std::unique_ptr<QgsVectorLayerExporterTask> QgsDbImportVectorLayerPanelWidget::createExporterTask( const QVariantMap &extraProviderOptions )
+{
+  if ( !mSourceLayer || !mSourceLayer->dataProvider() )
+    return nullptr;
+
+  QVariantMap providerOptions;
+  const QString destinationUri = uri( providerOptions );
 
   // options given to us by createVectorLayerExporterDestinationUri above should overwrite generic ones passed to this method
   QVariantMap allProviderOptions = extraProviderOptions;
