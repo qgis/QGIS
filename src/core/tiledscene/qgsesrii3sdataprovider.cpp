@@ -692,14 +692,27 @@ QgsEsriI3SDataProvider::QgsEsriI3SDataProvider( const QString &uri, const QgsDat
   json layerJson;
   if ( sourcePath.startsWith( "http"_L1 ) )
   {
-    if ( !loadFromRestService( rootUrl.toString(), layerJson, i3sVersion ) )
+    if ( !loadFromRestService( rootUrl.toString(), layerJson ) )
       return;
   }
   else
   {
-    if ( !loadFromSlpk( rootUrl.toLocalFile(), layerJson, i3sVersion ) )
+    if ( !loadFromSlpk( rootUrl.toLocalFile(), layerJson ) )
       return;
   }
+
+  // The versions mentioned in metadata.json and serviceVersion are optional and some writers don't write them, so we completely skip reading them.
+  // The definitive source of truth is the one in store.version
+  if ( !layerJson.contains( "store" ) || !layerJson["store"].contains( "version" ) )
+  {
+    appendError( QgsErrorMessage( tr( "Invalid I3S source: missing store.version." ), u"I3S"_s ) );
+    return;
+  }
+
+  i3sVersion = QString::fromStdString( layerJson["store"]["version"].get<std::string>() );
+
+  if ( !checkI3SVersion( i3sVersion ) )
+    return;
 
   if ( !layerJson.contains( "layerType" ) )
   {
@@ -732,7 +745,7 @@ QgsEsriI3SDataProvider::QgsEsriI3SDataProvider( const QString &uri, const QgsDat
 }
 
 
-bool QgsEsriI3SDataProvider::loadFromRestService( const QString &uri, json &layerJson, QString &i3sVersion )
+bool QgsEsriI3SDataProvider::loadFromRestService( const QString &uri, json &layerJson )
 {
   QUrl queryUrl( uri );
   QUrlQuery query( queryUrl );
@@ -763,15 +776,6 @@ bool QgsEsriI3SDataProvider::loadFromRestService( const QString &uri, json &laye
     return false;
   }
 
-  if ( !serviceJson.contains( "serviceVersion" ) )
-  {
-    appendError( QgsErrorMessage( tr( "Missing I3S version: " ) + uri, u"I3S"_s ) );
-    return false;
-  }
-  i3sVersion = QString::fromStdString( serviceJson["serviceVersion"].get<std::string>() );
-  if ( !checkI3SVersion( i3sVersion ) )
-    return false;
-
   if ( !serviceJson.contains( "layers" ) || !serviceJson["layers"].is_array() || serviceJson["layers"].size() < 1 )
   {
     appendError( QgsErrorMessage( tr( "Unable to get layer info: " ) + uri, u"I3S"_s ) );
@@ -782,7 +786,7 @@ bool QgsEsriI3SDataProvider::loadFromRestService( const QString &uri, json &laye
   return true;
 }
 
-bool QgsEsriI3SDataProvider::loadFromSlpk( const QString &uri, json &layerJson, QString &i3sVersion )
+bool QgsEsriI3SDataProvider::loadFromSlpk( const QString &uri, json &layerJson )
 {
   bool isExtracted;
   if ( QFileInfo( uri ).suffix().compare( "slpk"_L1, Qt::CaseInsensitive ) == 0 )
@@ -832,19 +836,6 @@ bool QgsEsriI3SDataProvider::loadFromSlpk( const QString &uri, json &layerJson, 
     appendError( QgsErrorMessage( tr( "Unable to parse %1 in: %2" ).arg( sceneLayerContentFileName ).arg( uri ), u"I3S"_s ) );
     return false;
   }
-
-  // The version mentioned in metadata.json is optional and some writers don't write it, so we completely skip reading it.
-  // The definitive source of truth is the one in store.version
-  if ( !layerJson.contains( "store" ) || !layerJson["store"].contains( "version" ) )
-  {
-    appendError( QgsErrorMessage( tr( "Missing store.version in 3dSceneLayer.json.gz: %1" ).arg( uri ), u"I3S"_s ) );
-    return false;
-  }
-
-  i3sVersion = QString::fromStdString( layerJson["store"]["version"].get<std::string>() );
-
-  if ( !checkI3SVersion( i3sVersion ) )
-    return false;
 
   return true;
 }
