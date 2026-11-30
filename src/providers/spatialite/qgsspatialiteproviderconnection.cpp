@@ -336,7 +336,7 @@ QList<QgsSpatiaLiteProviderConnection::TableProperty> QgsSpatiaLiteProviderConne
       {
         msg = u"%1 (%2)"_s.arg( msg, msgDetails );
       }
-      throw QgsProviderConnectionException( QObject::tr( "Error fetching table information for connection: %1" ).arg( pathFromUri() ) );
+      throw QgsProviderConnectionException( QObject::tr( "Error fetching table information for connection %1: %2" ).arg( pathFromUri(), msg ) );
     }
     else
     {
