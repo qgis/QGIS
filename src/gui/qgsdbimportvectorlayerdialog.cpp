@@ -476,6 +476,11 @@ QgsExpressionContext QgsDbImportVectorLayerPanelWidget::createExpressionContext(
   return expContext;
 }
 
+void QgsDbImportVectorLayerPanelWidget::setOutputGroupTitle( const QString &title )
+{
+  mGroupBoxOutput->setTitle( title );
+}
+
 void QgsDbImportVectorLayerPanelWidget::sourceLayerComboChanged()
 {
   if ( mBlockSourceLayerChanges )

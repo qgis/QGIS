@@ -130,6 +130,13 @@ class GUI_EXPORT QgsDbImportVectorLayerPanelWidget : public QgsPanelWidget, priv
 
     QgsExpressionContext createExpressionContext() const override;
 
+    /**
+     * Sets the \a title for the output group box.
+     *
+     * \since QGIS 4.6
+     */
+    void setOutputGroupTitle( const QString &title );
+
   private slots:
     void sourceLayerComboChanged();
     void setSourceLayer( QgsVectorLayer *layer );
