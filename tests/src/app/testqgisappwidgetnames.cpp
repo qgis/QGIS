@@ -190,7 +190,7 @@ void TestQgisAppWidgetNames::checkWidgetNames( QList<QPair<QString, const QWidge
         }
         QVERIFY2(
           action->isSeparator() || !action->objectName().isEmpty(),
-          qPrintable( u"'%1' %2 has a %3 with no objectName"_s.arg( path ).arg( action->parent()->metaObject()->className() ).arg( action->metaObject()->className() ) )
+          qPrintable( u"'%1' %2 has a %3 with no objectName"_s.arg( path ).arg( action->parent() ? action->parent()->metaObject()->className() : "" ).arg( action->metaObject()->className() ) )
         );
       }
     }
