@@ -649,6 +649,12 @@ class CORE_EXPORT QgsProcessingModelAlgorithm : public QgsProcessingAlgorithm
 
     QMap< QString, QgsProcessingModelChildAlgorithm > mChildAlgorithms;
 
+    /**
+     * Directed acyclic graph (DAG) representing the dependencies between child algorithms
+     * rebuilds before use see rebuildDAG() method.
+     */
+    QMap< QString, QSet< QString > > mDag;
+
     //! Map of parameter name to model parameter component
     QMap< QString, QgsProcessingModelParameter > mParameterComponents;
 
@@ -670,7 +676,10 @@ class CORE_EXPORT QgsProcessingModelAlgorithm : public QgsProcessingAlgorithm
     QString mOutputGroup;
 
     void dependsOnChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends ) const;
-    void dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends, const bool directlyDependentOnly = false ) const;
+    void dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends, const bool directlyDependentOnly ) const;
+
+    //! Builds the directed acyclic graph (DAG) representing the dependencies between child algs.
+    QMap< QString, QSet< QString > > buildDag() const;
 
     QVariantMap parametersForChildAlgorithm(
       const QgsProcessingModelChildAlgorithm &child,
