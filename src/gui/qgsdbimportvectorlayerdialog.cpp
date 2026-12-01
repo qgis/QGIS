@@ -436,7 +436,10 @@ QString QgsDbImportVectorLayerPanelWidget::uri( QVariantMap &providerOptions ) c
   exporterOptions.layerName = mEditTable->text();
   if ( mSchemaCombo )
     exporterOptions.schema = mSchemaCombo->currentSchema();
-  exporterOptions.wkbType = mSourceLayer->wkbType();
+  if ( mSourceLayer )
+  {
+    exporterOptions.wkbType = mSourceLayer->wkbType();
+  }
   if ( mEditPrimaryKey && !mEditPrimaryKey->text().trimmed().isEmpty() )
     exporterOptions.primaryKeyColumns << mEditPrimaryKey->text();
   if ( mEditGeometryColumnName )
