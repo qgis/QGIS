@@ -868,6 +868,10 @@ bool QgsMapBoxGlStyleConverter::parseLineLayer( const QVariantMap &jsonLayer, Qg
     if ( lineWidth != -1 )
     {
       lineSymbol->setWidth( lineWidth );
+      if ( lineWidth == 0 && lineWidthProperty.asExpression().isEmpty() )
+      {
+        lineSymbol->setPenStyle( Qt::PenStyle::NoPen );
+      }
     }
     if ( !dashVector.empty() )
     {
@@ -1012,6 +1016,7 @@ bool QgsMapBoxGlStyleConverter::parseCircleLayer( const QVariantMap &jsonLayer, 
 
   // circle stroke width
   double circleStrokeWidth = -1.0;
+  QgsProperty circleStrokeWidthProperty;
   if ( jsonPaint.contains( u"circle-stroke-width"_s ) )
   {
     const QVariant circleStrokeWidthJson = jsonPaint.value( u"circle-stroke-width"_s );
@@ -1026,7 +1031,7 @@ bool QgsMapBoxGlStyleConverter::parseCircleLayer( const QVariantMap &jsonLayer, 
       case QMetaType::Type::QVariantMap:
       {
         circleStrokeWidth = -1.0;
-        QgsProperty circleStrokeWidthProperty = parseInterpolateByZoom( circleStrokeWidthJson.toMap(), context, context.pixelSizeConversionFactor(), &circleStrokeWidth );
+        circleStrokeWidthProperty = parseInterpolateByZoom( circleStrokeWidthJson.toMap(), context, context.pixelSizeConversionFactor(), &circleStrokeWidth );
         ddProperties.setProperty( QgsSymbolLayer::Property::StrokeWidth, circleStrokeWidthProperty );
         QgsProperty layerEnabledProperty = QgsProperty( circleStrokeWidthProperty );
         layerEnabledProperty.setExpressionString( u"COALESCE((%1) > 0, false)"_s.arg( circleStrokeWidthProperty.expressionString() ) );
@@ -1037,7 +1042,7 @@ bool QgsMapBoxGlStyleConverter::parseCircleLayer( const QVariantMap &jsonLayer, 
       case QMetaType::Type::QVariantList:
       case QMetaType::Type::QStringList:
       {
-        QgsProperty circleStrokeWidthProperty = parseValueList( circleStrokeWidthJson.toList(), PropertyType::Numeric, context, context.pixelSizeConversionFactor(), 255, nullptr, &circleStrokeWidth );
+        circleStrokeWidthProperty = parseValueList( circleStrokeWidthJson.toList(), PropertyType::Numeric, context, context.pixelSizeConversionFactor(), 255, nullptr, &circleStrokeWidth );
         ddProperties.setProperty( QgsSymbolLayer::Property::StrokeWidth, circleStrokeWidthProperty );
         QgsProperty layerEnabledProperty = QgsProperty( circleStrokeWidthProperty );
         layerEnabledProperty.setExpressionString( u"COALESCE((%1) > 0, false)"_s.arg( circleStrokeWidthProperty.expressionString() ) );
@@ -1137,6 +1142,10 @@ bool QgsMapBoxGlStyleConverter::parseCircleLayer( const QVariantMap &jsonLayer, 
   {
     markerSymbolLayer->setStrokeWidth( circleStrokeWidth );
     markerSymbolLayer->setStrokeWidthUnit( context.targetUnit() );
+    if ( circleStrokeWidth == 0 && circleStrokeWidthProperty.asExpression().isEmpty() )
+    {
+      markerSymbolLayer->setStrokeStyle( Qt::PenStyle::NoPen );
+    }
   }
 
   style.setGeometryType( Qgis::GeometryType::Point );
