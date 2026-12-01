@@ -109,6 +109,7 @@
 #include "qgsalgorithmexportgeometryattributes.h"
 #include "qgsalgorithmexportlayersinformation.h"
 #include "qgsalgorithmexportmesh.h"
+#include "qgsalgorithmexporttodatabase.h"
 #include "qgsalgorithmexporttopostgresql.h"
 #include "qgsalgorithmexporttospatialite.h"
 #include "qgsalgorithmexporttospatialiteregistered.h"
@@ -488,6 +489,7 @@ void QgsNativeAlgorithms::loadAlgorithms()
   addAlgorithm( new QgsExportMeshFacesAlgorithm() );
   addAlgorithm( new QgsExportMeshEdgesAlgorithm() );
   addAlgorithm( new QgsExportMeshOnGridAlgorithm() );
+  addAlgorithm( new QgsExportToDatabaseAlgorithm() );
   addAlgorithm( new QgsExportToPostgresqlAlgorithm() );
   addAlgorithm( new QgsExportToRegisteredSpatialiteAlgorithm() );
   addAlgorithm( new QgsExportToSpatialiteAlgorithm() );
