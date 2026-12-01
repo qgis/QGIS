@@ -595,7 +595,7 @@ bool QgsMapBoxGlStyleConverter::parseLineLayer( const QVariantMap &jsonLayer, Qg
         ddProperties.setProperty( QgsSymbolLayer::Property::StrokeWidth, lineWidthProperty );
         // set symbol layer visibility depending on line width since QGIS displays line with 0 width as hairlines
         QgsProperty layerEnabledProperty = QgsProperty( lineWidthProperty );
-        layerEnabledProperty.setExpressionString( u"(%1) > 0"_s.arg( lineWidthProperty.expressionString() ) );
+        layerEnabledProperty.setExpressionString( u"COALESCE((%1) > 0, false)"_s.arg( lineWidthProperty.expressionString() ) );
         ddProperties.setProperty( QgsSymbolLayer::Property::LayerEnabled, layerEnabledProperty );
         break;
       }
@@ -607,7 +607,7 @@ bool QgsMapBoxGlStyleConverter::parseLineLayer( const QVariantMap &jsonLayer, Qg
         ddProperties.setProperty( QgsSymbolLayer::Property::StrokeWidth, lineWidthProperty );
         // set symbol layer visibility depending on line width since QGIS displays line with 0 width as hairlines
         QgsProperty layerEnabledProperty = QgsProperty( lineWidthProperty );
-        layerEnabledProperty.setExpressionString( u"(%1) > 0"_s.arg( lineWidthProperty.expressionString() ) );
+        layerEnabledProperty.setExpressionString( u"COALESCE((%1) > 0, false)"_s.arg( lineWidthProperty.expressionString() ) );
         ddProperties.setProperty( QgsSymbolLayer::Property::LayerEnabled, layerEnabledProperty );
         break;
       }
@@ -1024,14 +1024,26 @@ bool QgsMapBoxGlStyleConverter::parseCircleLayer( const QVariantMap &jsonLayer, 
         break;
 
       case QMetaType::Type::QVariantMap:
+      {
         circleStrokeWidth = -1.0;
-        ddProperties.setProperty( QgsSymbolLayer::Property::StrokeWidth, parseInterpolateByZoom( circleStrokeWidthJson.toMap(), context, context.pixelSizeConversionFactor(), &circleStrokeWidth ) );
+        QgsProperty circleStrokeWidthProperty = parseInterpolateByZoom( circleStrokeWidthJson.toMap(), context, context.pixelSizeConversionFactor(), &circleStrokeWidth );
+        ddProperties.setProperty( QgsSymbolLayer::Property::StrokeWidth, circleStrokeWidthProperty );
+        QgsProperty layerEnabledProperty = QgsProperty( circleStrokeWidthProperty );
+        layerEnabledProperty.setExpressionString( u"COALESCE((%1) > 0, false)"_s.arg( circleStrokeWidthProperty.expressionString() ) );
+        ddProperties.setProperty( QgsSymbolLayer::Property::LayerEnabled, layerEnabledProperty );
         break;
+      }
 
       case QMetaType::Type::QVariantList:
       case QMetaType::Type::QStringList:
-        ddProperties.setProperty( QgsSymbolLayer::Property::StrokeWidth, parseValueList( circleStrokeWidthJson.toList(), PropertyType::Numeric, context, context.pixelSizeConversionFactor(), 255, nullptr, &circleStrokeWidth ) );
+      {
+        QgsProperty circleStrokeWidthProperty = parseValueList( circleStrokeWidthJson.toList(), PropertyType::Numeric, context, context.pixelSizeConversionFactor(), 255, nullptr, &circleStrokeWidth );
+        ddProperties.setProperty( QgsSymbolLayer::Property::StrokeWidth, circleStrokeWidthProperty );
+        QgsProperty layerEnabledProperty = QgsProperty( circleStrokeWidthProperty );
+        layerEnabledProperty.setExpressionString( u"COALESCE((%1) > 0, false)"_s.arg( circleStrokeWidthProperty.expressionString() ) );
+        ddProperties.setProperty( QgsSymbolLayer::Property::LayerEnabled, layerEnabledProperty );
         break;
+      }
 
       default:
         context.pushWarning( QObject::tr( "%1: Skipping unsupported circle-stroke-width type (%2)" ).arg( context.layerId(), circleStrokeWidthJson.metaType().name() ) );
