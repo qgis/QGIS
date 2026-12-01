@@ -852,7 +852,7 @@ class GUI_EXPORT QgsAttributesFormLayoutModel : public QgsAttributesFormModel
      *
      * \since QGIS 4.4.1
      */
-    void updateLayerActions( const QList<QgsAction> actions );
+    void updateLayerActions( const QList<QgsAction> &actions );
 
     /**
      * Updates the field config of all matching fields in the model.
