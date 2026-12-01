@@ -140,6 +140,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmexportgeometryattributes.cpp
   processing/qgsalgorithmexportlayersinformation.cpp
   processing/qgsalgorithmexportmesh.cpp
+  processing/qgsalgorithmexporttodatabase.cpp
   processing/qgsalgorithmexporttopostgresql.cpp
   processing/qgsalgorithmexporttospatialiteregistered.cpp
   processing/qgsalgorithmexporttospatialite.cpp
