@@ -522,6 +522,8 @@ class CORE_EXPORT QgsProcessingParameterDefinition
       sipType = sipType_QgsProcessingParameterMapTheme;
     else if ( sipCpp->type() == QgsProcessingParameterDateTime::typeName() )
       sipType = sipType_QgsProcessingParameterDateTime;
+    else if ( sipCpp->type() == QgsProcessingParameterProviderConnectionType::typeName() )
+      sipType = sipType_QgsProcessingParameterProviderConnectionType;
     else if ( sipCpp->type() == QgsProcessingParameterProviderConnection::typeName() )
       sipType = sipType_QgsProcessingParameterProviderConnection;
     else if ( sipCpp->type() == QgsProcessingParameterDatabaseSchema::typeName() )
@@ -4487,6 +4489,39 @@ class CORE_EXPORT QgsProcessingParameterDateTime : public QgsProcessingParameter
     QDateTime mMin;
     QDateTime mMax;
     Qgis::ProcessingDateTimeParameterDataType mDataType = Qgis::ProcessingDateTimeParameterDataType::DateTime;
+};
+
+
+/**
+ * \class QgsProcessingParameterProviderConnectionType
+ * \ingroup core
+ * \brief A data provider connection type parameter for processing algorithms, allowing users to select from available registered
+ * connection types (database providers).
+ *
+ * QgsProcessingParameterProviderConnectionType should be evaluated by calling QgsProcessingAlgorithm::parameterAsString().
+ *
+ * \since QGIS 4.6
+ */
+class CORE_EXPORT QgsProcessingParameterProviderConnectionType : public QgsProcessingParameterDefinition
+{
+  public:
+    /**
+     * Constructor for QgsProcessingParameterProviderConnectionType.
+     */
+    QgsProcessingParameterProviderConnectionType( const QString &name, const QString &description, const QVariant &defaultValue = QVariant(), bool optional = false );
+
+    /**
+     * Returns the type name for the parameter class.
+     */
+    static QString typeName() { return u"providerconnectiontype"_s; }
+    QgsProcessingParameterDefinition *clone() const override SIP_FACTORY;
+    QString type() const override { return typeName(); }
+    QString valueAsPythonString( const QVariant &value, QgsProcessingContext &context ) const override;
+
+    /**
+     * Creates a new parameter using the definition from a script code.
+     */
+    static std::unique_ptr<QgsProcessingParameterProviderConnectionType> fromScriptCode( const QString &name, const QString &description, bool isOptional, const QString &definition );
 };
 
 
