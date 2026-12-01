@@ -26,12 +26,13 @@ QgsProviderConnectionModel::QgsProviderConnectionModel( const QString &provider,
   , mProvider( provider )
   , mMetadata( QgsProviderRegistry::instance()->providerMetadata( provider ) )
 {
-  Q_ASSERT( mMetadata );
+  if ( mMetadata )
+  {
+    connect( mMetadata, &QgsProviderMetadata::connectionCreated, this, &QgsProviderConnectionModel::addConnection );
+    connect( mMetadata, &QgsProviderMetadata::connectionDeleted, this, &QgsProviderConnectionModel::removeConnection );
 
-  connect( mMetadata, &QgsProviderMetadata::connectionCreated, this, &QgsProviderConnectionModel::addConnection );
-  connect( mMetadata, &QgsProviderMetadata::connectionDeleted, this, &QgsProviderConnectionModel::removeConnection );
-
-  mConnections = mMetadata->connections().keys();
+    mConnections = mMetadata->connections().keys();
+  }
 }
 
 void QgsProviderConnectionModel::setAllowEmptyConnection( bool allowEmpty )
@@ -120,38 +121,38 @@ QVariant QgsProviderConnectionModel::data( const QModelIndex &index, int role ) 
     }
 
     case Qt::DecorationRole:
-      if ( const QgsAbstractProviderConnection *connection = mMetadata->findConnection( connectionName ) )
+      if ( mMetadata )
       {
-        return connection->icon();
+        if ( const QgsAbstractProviderConnection *connection = mMetadata->findConnection( connectionName ) )
+        {
+          return connection->icon();
+        }
       }
-      else
-      {
-        return QIcon();
-      }
+      return QIcon();
 
     case Qt::ToolTipRole:
     case static_cast< int >( CustomRole::Uri ):
     {
-      if ( const QgsAbstractProviderConnection *connection = mMetadata->findConnection( connectionName ) )
+      if ( mMetadata )
       {
-        return connection->uri();
+        if ( const QgsAbstractProviderConnection *connection = mMetadata->findConnection( connectionName ) )
+        {
+          return connection->uri();
+        }
       }
-      else
-      {
-        return QString();
-      }
+      return QString();
     }
 
     case static_cast< int >( CustomRole::Configuration ):
     {
-      if ( const QgsAbstractProviderConnection *connection = mMetadata->findConnection( connectionName ) )
+      if ( mMetadata )
       {
-        return connection->configuration();
+        if ( const QgsAbstractProviderConnection *connection = mMetadata->findConnection( connectionName ) )
+        {
+          return connection->configuration();
+        }
       }
-      else
-      {
-        return QVariant();
-      }
+      return QVariant();
     }
 
     default:
