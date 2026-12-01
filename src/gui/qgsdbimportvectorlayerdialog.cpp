@@ -212,7 +212,7 @@ QgsDbImportVectorLayerPanelWidget::QgsDbImportVectorLayerPanelWidget( std::uniqu
 
   connect( mFilterExpressionWidget, &QgsExpressionLineEdit::expressionChanged, this, &QgsDbImportVectorLayerPanelWidget::changed );
 
-  connect( this, &QgsPanelWidget::changed, this, &QgsDbImportVectorLayerDialog::validate );
+  connect( this, &QgsPanelWidget::changed, this, &QgsDbImportVectorLayerPanelWidget::validate );
 }
 
 QgsDbImportVectorLayerPanelWidget::~QgsDbImportVectorLayerPanelWidget()
