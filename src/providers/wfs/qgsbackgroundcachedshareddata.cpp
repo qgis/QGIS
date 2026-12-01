@@ -206,7 +206,7 @@ bool QgsBackgroundCachedSharedData::createCache()
     setSQLiteColumnNameUpperCase.insert( sqliteFieldName.toUpper() );
     mMapUserVisibleFieldNameToSpatialiteColumnName[field.name()] = sqliteFieldName;
 
-    cacheFields.append( QgsField( sqliteFieldName, type, field.typeName() ) );
+    cacheFields.append( QgsField( sqliteFieldName, type, field.typeName(), 0, 0, QString(), field.subType() ) );
   }
   // Add some field for our internal use
   cacheFields.append( QgsField( QgsBackgroundCachedFeatureIterator::Constants::FIELD_GEN_COUNTER, QMetaType::Type::Int, u"int"_s ) );
@@ -290,6 +290,24 @@ bool QgsBackgroundCachedSharedData::createCache()
         type = u"REAL"_s;
       else if ( field.type() == QMetaType::Type::QStringList )
         type = u"JSONSTRINGLIST"_s;
+      else if ( field.type() == QMetaType::Type::QVariantList )
+      {
+        switch ( field.subType() )
+        {
+          case QMetaType::Type::Int:
+            type = u"JSONINTEGERLIST"_s;
+            break;
+          case QMetaType::Type::LongLong:
+            type = u"JSONINTEGER64LIST"_s;
+            break;
+          case QMetaType::Type::Double:
+            type = u"JSONREALLIST"_s;
+            break;
+          default:
+            type = u"JSONARRAY"_s;
+            break;
+        }
+      }
 
       sql += u", %1 %2"_s.arg( quotedIdentifier( field.name() ), type );
     }
