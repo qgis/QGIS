@@ -158,6 +158,11 @@ class GUI_EXPORT QgsDbImportVectorLayerPanelWidget : public QgsPanelWidget, priv
      */
     QVBoxLayout *verticalLayout();
 
+    /**
+     * Sets whether table overwriting is always enabled.
+     */
+    void setForceOverwrite( bool force );
+
   private slots:
     void sourceLayerComboChanged();
     void setSourceLayer( QgsVectorLayer *layer );
