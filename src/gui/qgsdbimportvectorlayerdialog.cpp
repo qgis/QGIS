@@ -525,6 +525,11 @@ void QgsDbImportVectorLayerPanelWidget::setOutputGroupTitle( const QString &titl
   mGroupBoxOutput->setTitle( title );
 }
 
+QVBoxLayout *QgsDbImportVectorLayerPanelWidget::verticalLayout()
+{
+  return mVerticalLayout;
+}
+
 void QgsDbImportVectorLayerPanelWidget::sourceLayerComboChanged()
 {
   if ( mBlockSourceLayerChanges )
