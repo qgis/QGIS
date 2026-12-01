@@ -150,10 +150,13 @@ class GUI_EXPORT QgsDbImportVectorLayerPanelWidget : public QgsPanelWidget, priv
 
     /**
      * Sets the \a title for the output group box.
-     *
-     * \since QGIS 4.6
      */
     void setOutputGroupTitle( const QString &title );
+
+    /**
+     * Returns the widget's vertical layout, allowing additional controls to be added to the widget.
+     */
+    QVBoxLayout *verticalLayout();
 
   private slots:
     void sourceLayerComboChanged();
