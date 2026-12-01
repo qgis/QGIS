@@ -196,7 +196,7 @@ namespace
       case QgsManageConnectionsDialog::HANA:
         return u"qgsHanaConnections"_s;
       case QgsManageConnectionsDialog::XyzTiles:
-        return u"qgsXyzTilesConnections"_s;
+        return u"qgsXYZTilesConnections"_s;
       case QgsManageConnectionsDialog::ArcgisFeatureServer:
       case QgsManageConnectionsDialog::ArcgisMapServer:
         return u"qgsArcgisConnections"_s;
