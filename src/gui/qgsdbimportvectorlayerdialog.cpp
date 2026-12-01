@@ -172,14 +172,47 @@ QgsDbImportVectorLayerPanelWidget::QgsDbImportVectorLayerPanelWidget( std::uniqu
 
   mFilterExpressionWidget->registerExpressionContextGenerator( this );
 
-  connect( mEditTable, &QLineEdit::textChanged, this, &QgsDbImportVectorLayerDialog::validate );
-  connect( mSchemaCombo, &QgsDatabaseSchemaComboBox::schemaChanged, this, &QgsDbImportVectorLayerDialog::validate );
-  connect( mChkDropTable, &QCheckBox::toggled, this, &QgsDbImportVectorLayerDialog::validate );
-
   // populate initial layer
   sourceLayerComboChanged();
 
-  validate();
+  connect( mSourceLayerOnlySelected, &QCheckBox::toggled, this, &QgsDbImportVectorLayerPanelWidget::changed );
+  if ( mSchemaCombo )
+  {
+    connect( mSchemaCombo, &QgsDatabaseSchemaComboBox::schemaChanged, this, &QgsDbImportVectorLayerPanelWidget::changed );
+  }
+  connect( mEditTable, &QLineEdit::textChanged, this, &QgsDbImportVectorLayerPanelWidget::changed );
+  connect( mChkDropTable, &QCheckBox::toggled, this, &QgsDbImportVectorLayerPanelWidget::changed );
+  connect( mChkDropTable, &QCheckBox::toggled, this, &QgsDbImportVectorLayerPanelWidget::changed );
+  if ( mChkSaveStyleToDatabase )
+  {
+    connect( mChkSaveStyleToDatabase, &QCheckBox::toggled, this, &QgsDbImportVectorLayerPanelWidget::changed );
+  }
+  if ( mEditPrimaryKey )
+  {
+    connect( mEditPrimaryKey, &QLineEdit::textChanged, this, &QgsDbImportVectorLayerPanelWidget::changed );
+  }
+  if ( mEditGeometryColumnName )
+  {
+    connect( mEditGeometryColumnName, &QLineEdit::textChanged, this, &QgsDbImportVectorLayerPanelWidget::changed );
+  }
+  if ( mCrsSelector )
+  {
+    connect( mCrsSelector, &QgsProjectionSelectionWidget::crsChanged, this, &QgsDbImportVectorLayerPanelWidget::changed );
+  }
+  if ( mEditComment )
+  {
+    connect( mEditComment, &QPlainTextEdit::textChanged, this, &QgsDbImportVectorLayerPanelWidget::changed );
+  }
+  if ( mFieldsView )
+  {
+    connect( mFieldsView, &QgsFieldMappingWidget::changed, this, &QgsDbImportVectorLayerPanelWidget::changed );
+  }
+  connect( mExtentGroupBox, &QGroupBox::toggled, this, &QgsDbImportVectorLayerPanelWidget::changed );
+  connect( mExtentGroupBox, &QgsExtentGroupBox::extentChanged, this, &QgsDbImportVectorLayerPanelWidget::changed );
+
+  connect( mFilterExpressionWidget, &QgsExpressionLineEdit::expressionChanged, this, &QgsDbImportVectorLayerPanelWidget::changed );
+
+  connect( this, &QgsPanelWidget::changed, this, &QgsDbImportVectorLayerDialog::validate );
 }
 
 QgsDbImportVectorLayerPanelWidget::~QgsDbImportVectorLayerPanelWidget()
@@ -501,6 +534,7 @@ void QgsDbImportVectorLayerPanelWidget::sourceLayerComboChanged()
     return;
 
   setSourceLayer( qobject_cast< QgsVectorLayer * >( mSourceLayerComboBox->currentLayer() ) );
+  emit changed();
 }
 
 //
