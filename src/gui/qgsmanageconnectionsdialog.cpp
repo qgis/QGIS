@@ -1442,7 +1442,6 @@ void QgsManageConnectionsDialog::loadVectorTileConnections( const QDomDocument &
 {
   if ( !isValidDocumentType( this, doc, QgsManageConnectionsDialog::VectorTile ) )
   {
-    QMessageBox::information( this, tr( "Loading Connections" ), tr( "The file is not a Vector Tile connections exchange file." ) );
     return;
   }
 
@@ -1560,7 +1559,6 @@ void QgsManageConnectionsDialog::loadSensorThingsConnections( const QDomDocument
 {
   if ( !isValidDocumentType( this, doc, QgsManageConnectionsDialog::SensorThings ) )
   {
-    QMessageBox::information( this, tr( "Loading Connections" ), tr( "The file is not a SensorThings connections exchange file." ) );
     return;
   }
 
@@ -1616,10 +1614,8 @@ void QgsManageConnectionsDialog::loadSensorThingsConnections( const QDomDocument
 
 void QgsManageConnectionsDialog::loadCloudStorageConnections( const QDomDocument &doc, const QStringList &items )
 {
-  const QDomElement root = doc.documentElement();
-  if ( root.tagName() != "qgsCloudStorageConnections"_L1 )
+  if ( !isValidDocumentType( this, doc, QgsManageConnectionsDialog::CloudStorage ) )
   {
-    QMessageBox::information( this, tr( "Loading Connections" ), tr( "The file is not a cloud storage connections exchange file." ) );
     return;
   }
 
@@ -1628,6 +1624,7 @@ void QgsManageConnectionsDialog::loadCloudStorageConnections( const QDomDocument
   settings.beginGroup( u"/connections/cloud/items"_s );
   QStringList keys = settings.childGroups();
   settings.endGroup();
+  const QDomElement root = doc.documentElement();
   QDomElement child = root.firstChildElement();
   bool prompt = true;
   bool overwrite = true;
@@ -1695,10 +1692,8 @@ void QgsManageConnectionsDialog::loadCloudStorageConnections( const QDomDocument
 
 void QgsManageConnectionsDialog::loadStacConnections( const QDomDocument &doc, const QStringList &items )
 {
-  const QDomElement root = doc.documentElement();
-  if ( root.tagName() != "qgsStacConnections"_L1 )
+  if ( !isValidDocumentType( this, doc, QgsManageConnectionsDialog::STAC ) )
   {
-    QMessageBox::information( this, tr( "Loading Connections" ), tr( "The file is not a STAC connections exchange file." ) );
     return;
   }
 
@@ -1707,6 +1702,7 @@ void QgsManageConnectionsDialog::loadStacConnections( const QDomDocument &doc, c
   settings.beginGroup( u"/qgis/connections-stac"_s );
   QStringList keys = settings.childGroups();
   settings.endGroup();
+  const QDomElement root = doc.documentElement();
   QDomElement child = root.firstChildElement();
   bool prompt = true;
   bool overwrite = true;
