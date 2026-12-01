@@ -221,7 +221,7 @@ void QgsAttributesFormProperties::initSuppressCombo()
   mFormSuppressCmbBx->setCurrentIndex( mFormSuppressCmbBx->findData( QVariant::fromValue( mLayer->editFormConfig().suppress() ) ) );
 }
 
-void QgsAttributesFormProperties::refreshAvailableWidgetsActions( const QList< QgsAction > actions )
+void QgsAttributesFormProperties::refreshAvailableWidgetsActions( const QList<QgsAction> &actions )
 {
   mLayerActions = actions;
   mAvailableWidgetsModel->populateLayerActions( actions );

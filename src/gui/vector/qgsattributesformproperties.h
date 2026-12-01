@@ -114,7 +114,7 @@ class GUI_EXPORT QgsAttributesFormProperties : public QWidget, public QgsExpress
      *
      * \param actions Up-to-date list of actions
      */
-    void refreshAvailableWidgetsActions( const QList< QgsAction > actions );
+    void refreshAvailableWidgetsActions( const QList<QgsAction> &actions );
 
     QgsExpressionContext createExpressionContext() const override;
 
