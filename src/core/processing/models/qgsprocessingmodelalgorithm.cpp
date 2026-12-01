@@ -330,24 +330,36 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
 
   // Generate the DAG of child algorithms to execute
   // TODO replace with the dag from the model as is instead of regenerating it here
-  QMap< QString, QSet< QString > > dagToExecute;
+  QMap< QString, QSet< QString > > dagToExecute = mDag;
 
   QMap< QString, QgsProcessingModelChildAlgorithm >::const_iterator childIt = mChildAlgorithms.constBegin();
   QSet< QString > broken;
   const QSet<QString> childSubset = context.modelInitialRunConfig() ? context.modelInitialRunConfig()->childAlgorithmSubset() : QSet<QString>();
   const bool useSubsetOfChildren = !childSubset.empty();
+
+  if ( useSubsetOfChildren )
+  {
+    for ( const QString &childId : dagToExecute.keys() )
+    {
+      if ( !childSubset.contains( childId ) )
+      {
+        dagToExecute.remove( childId );
+      }
+    }
+  }
+
   for ( ; childIt != mChildAlgorithms.constEnd(); ++childIt )
   {
-    if ( childIt->isActive() && ( !useSubsetOfChildren || childSubset.contains( childIt->childId() ) ) )
+    if ( !childIt->isActive() )
     {
-      if ( childIt->algorithm() )
-      {
-        dagToExecute.insert( childIt->childId(), directlyDependentChildAlgorithms( childIt->childId() ) );
-      }
-      else
-      {
-        broken.insert( childIt->childId() );
-      }
+      dagToExecute.remove( childIt->childId() );
+      continue;
+    }
+
+    if ( !childIt->algorithm() )
+    {
+      dagToExecute.remove( childIt->childId() );
+      broken.insert( childIt->childId() );
     }
   }
 
@@ -727,7 +739,7 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
           {
             modelFeedback->reportChildPruned( targetId );
           }
-          pruneAlgorithmBranchRecursive( targetId );
+          dagToExecute.remove( targetId );
         }
       };
 
@@ -913,14 +925,16 @@ QStringList QgsProcessingModelAlgorithm::asPythonCode( const QgsProcessing::Pyth
 
   const QString algorithmClassName = safeName( name(), true );
 
-  QMap< QString, QSet< QString > > dagToExecute;
+  QMap< QString, QSet< QString > > dagToExecute = mDag;
   for ( auto childIt = mChildAlgorithms.constBegin(); childIt != mChildAlgorithms.constEnd(); ++childIt )
   {
     if ( childIt->isActive() && childIt->algorithm() )
     {
-      dagToExecute.insert( childIt->childId(), directlyDependentChildAlgorithms( childIt->childId() ) );
-
       friendlyChildNames.insert( childIt->childId(), uniqueSafeName( childIt->description().isEmpty() ? childIt->childId() : childIt->description(), !childIt->description().isEmpty(), friendlyChildNames ) );
+    }
+    else
+    {
+      dagToExecute.remove( childIt->childId() );
     }
   }
   const int totalSteps = dagToExecute.count();
@@ -1932,6 +1946,7 @@ bool QgsProcessingModelAlgorithm::loadVariant( const QVariant &model )
 
     mChildAlgorithms.insert( child.childId(), child );
   }
+  mDag = buildDag();
 
   mParameterComponents.clear();
   QVariantMap paramMap = map.value( u"parameters"_s ).toMap();
@@ -2092,12 +2107,14 @@ std::unique_ptr< QgsProcessingModelAlgorithm > QgsProcessingModelAlgorithm::load
 void QgsProcessingModelAlgorithm::setChildAlgorithms( const QMap<QString, QgsProcessingModelChildAlgorithm> &childAlgorithms )
 {
   mChildAlgorithms = childAlgorithms;
+  mDag = buildDag();
   updateDestinationParameters();
 }
 
 void QgsProcessingModelAlgorithm::setChildAlgorithm( const QgsProcessingModelChildAlgorithm &algorithm )
 {
   mChildAlgorithms.insert( algorithm.childId(), algorithm );
+  mDag = buildDag();
   updateDestinationParameters();
 }
 
@@ -2107,6 +2124,7 @@ QString QgsProcessingModelAlgorithm::addChildAlgorithm( QgsProcessingModelChildA
     algorithm.generateChildId( *this );
 
   mChildAlgorithms.insert( algorithm.childId(), algorithm );
+  mDag = buildDag();
   updateDestinationParameters();
   return algorithm.childId();
 }
@@ -2122,6 +2140,7 @@ bool QgsProcessingModelAlgorithm::removeChildAlgorithm( const QString &id )
     return false;
 
   mChildAlgorithms.remove( id );
+  mDag = buildDag();
   updateDestinationParameters();
   return true;
 }
@@ -2297,32 +2316,18 @@ QMap<QString, QgsProcessingModelParameter> QgsProcessingModelAlgorithm::paramete
   return mParameterComponents;
 }
 
-void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends, const bool directlyDependentOnly ) const
+QMap< QString, QSet< QString > > QgsProcessingModelAlgorithm::buildDag() const
 {
+  QMap< QString, QSet< QString > > newDag;
+
   QMap< QString, QgsProcessingModelChildAlgorithm >::const_iterator childIt = mChildAlgorithms.constBegin();
   for ( ; childIt != mChildAlgorithms.constEnd(); ++childIt )
   {
-    if ( depends.contains( childIt->childId() ) )
-      continue;
-
     // does alg have a direct dependency on this child?
     const QList< QgsProcessingModelChildDependency > constDependencies = childIt->dependencies();
-    bool hasDependency = false;
     for ( const QgsProcessingModelChildDependency &dep : constDependencies )
     {
-      if ( dep.fromChildId == childId )
-      {
-        hasDependency = true;
-        break;
-      }
-    }
-
-    if ( hasDependency )
-    {
-      depends.insert( childIt->childId() );
-      if ( !directlyDependentOnly )
-        dependentChildAlgorithmsRecursive( childIt->childId(), depends );
-      continue;
+      newDag[dep.fromChildId].insert( childIt->childId() );
     }
 
     // check whether child requires any outputs from the target alg
@@ -2333,15 +2338,29 @@ void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QStri
       const auto constValue = paramIt.value();
       for ( const QgsProcessingModelChildParameterSource &source : constValue )
       {
-        if ( source.source() == Qgis::ProcessingModelChildParameterSource::ChildOutput && source.outputChildId() == childId )
+        if ( source.source() == Qgis::ProcessingModelChildParameterSource::ChildOutput )
         {
-          depends.insert( childIt->childId() );
-          if ( !directlyDependentOnly )
-            dependentChildAlgorithmsRecursive( childIt->childId(), depends );
-          break;
+          newDag[source.outputChildId()].insert( childIt->childId() );
         }
       }
     }
+
+    if ( !newDag.contains( childIt->childId() ) )
+    {
+      newDag[childIt->childId()] = QSet<QString>();
+    }
+  }
+
+  return newDag;
+}
+
+void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends, const bool directlyDependentOnly ) const
+{
+  for ( const QString &successorsChildId : mDag.value( childId ) )
+  {
+    depends.insert( successorsChildId );
+    if ( !directlyDependentOnly )
+      dependentChildAlgorithmsRecursive( successorsChildId, depends, directlyDependentOnly );
   }
 }
 
@@ -2354,7 +2373,7 @@ QSet<QString> QgsProcessingModelAlgorithm::dependentChildAlgorithms( const QStri
   // unnecessarily recursion though it
   algs.insert( childId );
 
-  dependentChildAlgorithmsRecursive( childId, algs );
+  dependentChildAlgorithmsRecursive( childId, algs, false );
 
   // remove temporary target alg
   algs.remove( childId );
