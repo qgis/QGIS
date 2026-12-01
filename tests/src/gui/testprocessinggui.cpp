@@ -8541,9 +8541,11 @@ void TestProcessingGui::testProviderConnectionWrapper()
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) ); // should default to mandatory
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
   QVERIFY( !static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->defaultValue().isValid() );
+  QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->parentConnectionTypeParameterName(), QString() );
 
   // using a parameter definition as initial values
   QgsProcessingParameterProviderConnection connParam( u"n"_s, u"test desc"_s, u"spatialite"_s, u"aaa"_s, false );
+  connParam.setParentConnectionTypeParameterName( u"parent"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnection"_s, context, widgetContext, &connParam );
   def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
@@ -8552,6 +8554,7 @@ void TestProcessingGui::testProviderConnectionWrapper()
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
   QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->defaultValue().toString(), u"aaa"_s );
   QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->providerId(), u"spatialite"_s );
+  QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->parentConnectionTypeParameterName(), u"parent"_s );
   connParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   connParam.setDefaultValue( u"xxx"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnection"_s, context, widgetContext, &connParam );

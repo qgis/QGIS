@@ -5844,6 +5844,40 @@ QgsProcessingProviderConnectionParameterDefinitionWidget::QgsProcessingProviderC
   QVBoxLayout *vlayout = new QVBoxLayout();
   vlayout->setContentsMargins( 0, 0, 0, 0 );
 
+  vlayout->addWidget( new QLabel( tr( "Linked provider type" ) ) );
+  mParentConnectionTypeComboBox = new QComboBox();
+
+  QString initialParent;
+  if ( connectionParam )
+    initialParent = connectionParam->parentConnectionTypeParameterName();
+
+  if ( auto *lModel = widgetContext.model() )
+  {
+    // populate combo box with other model input choices
+    const QMap<QString, QgsProcessingModelParameter> components = lModel->parameterComponents();
+    for ( auto it = components.constBegin(); it != components.constEnd(); ++it )
+    {
+      if ( const QgsProcessingParameterProviderConnectionType *definition = dynamic_cast<const QgsProcessingParameterProviderConnectionType *>( lModel->parameterDefinition( it.value().parameterName() ) ) )
+      {
+        mParentConnectionTypeComboBox->addItem( definition->description(), definition->name() );
+        if ( !initialParent.isEmpty() && initialParent == definition->name() )
+        {
+          mParentConnectionTypeComboBox->setCurrentIndex( mParentConnectionTypeComboBox->count() - 1 );
+        }
+      }
+    }
+  }
+
+  if ( mParentConnectionTypeComboBox->count() == 0 && !initialParent.isEmpty() )
+  {
+    // if no parent candidates found, we just add the existing one as a placeholder
+    mParentConnectionTypeComboBox->addItem( initialParent, initialParent );
+    mParentConnectionTypeComboBox->setCurrentIndex( mParentConnectionTypeComboBox->count() - 1 );
+  }
+
+  vlayout->addWidget( mParentConnectionTypeComboBox );
+  connect( mParentConnectionTypeComboBox, qOverload<int>( &QComboBox::currentIndexChanged ), this, &QgsProcessingAbstractParameterDefinitionWidget::changed );
+
   vlayout->addWidget( new QLabel( tr( "Provider" ) ) );
   mProviderComboBox = new QComboBox();
   mProviderComboBox->addItem( QObject::tr( "Postgres" ), u"postgres"_s );
@@ -5875,7 +5909,8 @@ QgsProcessingParameterDefinition *QgsProcessingProviderConnectionParameterDefini
     defaultVal = QVariant();
   else
     defaultVal = mDefaultEdit->text();
-  auto param = std::make_unique<QgsProcessingParameterProviderConnection>( name, description, mProviderComboBox->currentData().toString(), defaultVal );
+  auto param = std::make_unique<
+    QgsProcessingParameterProviderConnection>( name, description, mProviderComboBox->currentData().toString(), defaultVal, false, mParentConnectionTypeComboBox->currentData().toString() );
   param->setFlags( flags );
   return param.release();
 }
@@ -5921,6 +5956,51 @@ QgsProcessingAbstractParameterDefinitionWidget *QgsProcessingProviderConnectionW
 )
 {
   return new QgsProcessingProviderConnectionParameterDefinitionWidget( context, widgetContext, definition, algorithm );
+}
+
+void QgsProcessingProviderConnectionWidgetWrapper::postInitialize( const QList<QgsAbstractProcessingParameterWidgetWrapper *> &wrappers )
+{
+  QgsAbstractProcessingParameterWidgetWrapper::postInitialize( wrappers );
+  switch ( type() )
+  {
+    case Qgis::ProcessingMode::Standard:
+    {
+      for ( const QgsAbstractProcessingParameterWidgetWrapper *wrapper : wrappers )
+      {
+        if ( wrapper->parameterDefinition()->name() == static_cast<const QgsProcessingParameterProviderConnection *>( parameterDefinition() )->parentConnectionTypeParameterName() )
+        {
+          setProviderType( wrapper->parameterValue(), wrapper );
+          connect( wrapper, &QgsAbstractProcessingParameterWidgetWrapper::widgetValueHasChanged, this, [this, wrapper] { setProviderType( wrapper->parameterValue(), wrapper ); } );
+          break;
+        }
+      }
+      break;
+    }
+
+    case Qgis::ProcessingMode::Batch:
+    case Qgis::ProcessingMode::Modeler:
+      break;
+  }
+}
+
+void QgsProcessingProviderConnectionWidgetWrapper::setProviderType( const QVariant &value, const QgsAbstractProcessingParameterWidgetWrapper *wrapper )
+{
+  if ( !mProviderComboBox )
+    return;
+
+  QgsProcessingContext *context = nullptr;
+  std::unique_ptr<QgsProcessingContext> tmpContext;
+  if ( mProcessingContextGenerator )
+    context = mProcessingContextGenerator->processingContext();
+
+  if ( !context )
+  {
+    tmpContext = std::make_unique<QgsProcessingContext>();
+    context = tmpContext.get();
+  }
+
+  const QString typeValue = wrapper ? QgsProcessingParameters::parameterAsString( wrapper->parameterDefinition(), wrapper->parameterValue(), *context ) : value.toString();
+  mProviderComboBox->setProvider( typeValue );
 }
 
 void QgsProcessingProviderConnectionWidgetWrapper::setWidgetValue( const QVariant &value, QgsProcessingContext &context )

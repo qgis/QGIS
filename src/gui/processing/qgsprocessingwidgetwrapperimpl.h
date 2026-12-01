@@ -1557,6 +1557,7 @@ class GUI_EXPORT QgsProcessingProviderConnectionParameterDefinitionWidget : publ
 
   private:
     QComboBox *mProviderComboBox = nullptr;
+    QComboBox *mParentConnectionTypeComboBox = nullptr;
     QLineEdit *mDefaultEdit = nullptr;
 };
 
@@ -1577,6 +1578,10 @@ class GUI_EXPORT QgsProcessingProviderConnectionWidgetWrapper : public QgsAbstra
     QgsProcessingAbstractParameterDefinitionWidget *createParameterDefinitionWidget(
       QgsProcessingContext &context, const QgsProcessingParameterWidgetContext &widgetContext, const QgsProcessingParameterDefinition *definition = nullptr, const QgsProcessingAlgorithm *algorithm = nullptr
     ) override;
+    void postInitialize( const QList<QgsAbstractProcessingParameterWidgetWrapper *> &wrappers ) override;
+
+  public slots:
+    void setProviderType( const QVariant &value, const QgsAbstractProcessingParameterWidgetWrapper *wrapper = nullptr );
 
   protected:
     void setWidgetValue( const QVariant &value, QgsProcessingContext &context ) override;

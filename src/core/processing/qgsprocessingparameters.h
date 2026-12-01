@@ -4543,8 +4543,12 @@ class CORE_EXPORT QgsProcessingParameterProviderConnection : public QgsProcessin
      *
      * \warning The provider must support the connection API methods in its QgsProviderMetadata implementation
      * in order for the model to work correctly. This is only implemented for a subset of current data providers.
+     *
+     * The \a parentConnectionTypeParameterName argument was introduced in QGIS 4.6.
      */
-    QgsProcessingParameterProviderConnection( const QString &name, const QString &description, const QString &provider, const QVariant &defaultValue = QVariant(), bool optional = false );
+    QgsProcessingParameterProviderConnection(
+      const QString &name, const QString &description, const QString &provider, const QVariant &defaultValue = QVariant(), bool optional = false, const QString &parentConnectionTypeParameterName = QString()
+    );
 
     /**
      * Returns the type name for the parameter class.
@@ -4558,6 +4562,7 @@ class CORE_EXPORT QgsProcessingParameterProviderConnection : public QgsProcessin
     QString asPythonString( QgsProcessing::PythonOutputType outputType = QgsProcessing::PythonOutputType::PythonQgsProcessingAlgorithmSubclass ) const override;
     QVariantMap toVariantMap() const override;
     bool fromVariantMap( const QVariantMap &map ) override;
+    QStringList dependsOnOtherParameters() const override;
 
     /**
      * Returns the ID of the provider associated with the connections.
@@ -4572,12 +4577,31 @@ class CORE_EXPORT QgsProcessingParameterProviderConnection : public QgsProcessin
     void setProviderId( const QString &provider ) { mProviderId = provider; }
 
     /**
+     * Returns the name of the parent connection type parameter, or an empty string if this is not set.
+     *
+     * \see setParentConnectionTypeParameterName()
+     *
+     * \since QGIS 4.6
+     */
+    QString parentConnectionTypeParameterName() const;
+
+    /**
+     * Sets the \a name of the parent connection parameter. Use an empty string if this is not required.
+     *
+     * \see parentConnectionTypeParameterName()
+     *
+     * \since QGIS 4.6
+     */
+    void setParentConnectionTypeParameterName( const QString &name );
+
+    /**
      * Creates a new parameter using the definition from a script code.
      */
     static std::unique_ptr<QgsProcessingParameterProviderConnection> fromScriptCode( const QString &name, const QString &description, bool isOptional, const QString &definition );
 
   private:
     QString mProviderId;
+    QString mParentConnectionTypeParameterName;
 };
 
 

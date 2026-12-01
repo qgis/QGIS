@@ -5107,7 +5107,9 @@ by calling
 #include "qgsprocessingparameters.h"
 %End
   public:
-    QgsProcessingParameterProviderConnection( const QString &name, const QString &description, const QString &provider, const QVariant &defaultValue = QVariant(), bool optional = false );
+    QgsProcessingParameterProviderConnection(
+      const QString &name, const QString &description, const QString &provider, const QVariant &defaultValue = QVariant(), bool optional = false, const QString &parentConnectionTypeParameterName = QString()
+    );
 %Docstring
 Constructor for QgsProcessingParameterProviderConnection, for the
 specified ``provider`` type.
@@ -5116,6 +5118,9 @@ specified ``provider`` type.
 
    The provider must support the connection API methods in its :py:class:`QgsProviderMetadata` implementation
    in order for the model to work correctly. This is only implemented for a subset of current data providers.
+
+The ``parentConnectionTypeParameterName`` argument was introduced in
+QGIS 4.6.
 %End
 
     static QString typeName();
@@ -5137,6 +5142,8 @@ Returns the type name for the parameter class.
 
     virtual bool fromVariantMap( const QVariantMap &map );
 
+    virtual QStringList dependsOnOtherParameters() const;
+
 
     QString providerId() const;
 %Docstring
@@ -5150,6 +5157,26 @@ Returns the ID of the provider associated with the connections.
 Sets the ID of the ``provider`` associated with the connections.
 
 .. seealso:: :py:func:`providerId`
+%End
+
+    QString parentConnectionTypeParameterName() const;
+%Docstring
+Returns the name of the parent connection type parameter, or an empty
+string if this is not set.
+
+.. seealso:: :py:func:`setParentConnectionTypeParameterName`
+
+.. versionadded:: 4.6
+%End
+
+    void setParentConnectionTypeParameterName( const QString &name );
+%Docstring
+Sets the ``name`` of the parent connection parameter. Use an empty
+string if this is not required.
+
+.. seealso:: :py:func:`parentConnectionTypeParameterName`
+
+.. versionadded:: 4.6
 %End
 
     static std::unique_ptr<QgsProcessingParameterProviderConnection> fromScriptCode( const QString &name, const QString &description, bool isOptional, const QString &definition );
