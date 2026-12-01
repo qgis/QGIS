@@ -1658,7 +1658,7 @@ void QgsAttributesFormLayoutModel::updateFieldConfigForFieldItemsRecursive( QgsA
   }
 }
 
-void QgsAttributesFormLayoutModel::updateLayerActions( const QList<QgsAction> actions )
+void QgsAttributesFormLayoutModel::updateLayerActions( const QList<QgsAction> &actions )
 {
   updateLayerActionsRecursive( mRootItem.get(), actions );
 }
@@ -1668,20 +1668,35 @@ void QgsAttributesFormLayoutModel::updateLayerActionsRecursive( QgsAttributesFor
   for ( int i = 0; i < parent->childCount(); i++ )
   {
     QgsAttributesFormItem *child = parent->child( i );
-    if ( child->type() == QgsAttributesFormData::Action )
+    switch ( child->type() )
     {
-      for ( const QgsAction &action : actions )
+      case QgsAttributesFormData::Action:
       {
-        if ( action.id().toString() == child->id() )
+        for ( const QgsAction &action : actions )
         {
-          child->setData( ItemNameRole, action.name() );
-          const QModelIndex index = createIndex( child->row(), 0, child );
-          emit dataChanged( index, index );
-          break;
+          if ( action.id().toString() == child->id() )
+          {
+            child->setData( ItemNameRole, action.name() );
+            const QModelIndex index = createIndex( child->row(), 0, child );
+            emit dataChanged( index, index );
+            break;
+          }
         }
+        continue;
       }
+
+      case QgsAttributesFormData::Field:
+      case QgsAttributesFormData::Relation:
+      case QgsAttributesFormData::Container:
+      case QgsAttributesFormData::QmlWidget:
+      case QgsAttributesFormData::HtmlWidget:
+      case QgsAttributesFormData::WidgetType:
+      case QgsAttributesFormData::TextWidget:
+      case QgsAttributesFormData::SpacerWidget:
+        break;
     }
-    else if ( child->childCount() > 0 )
+
+    if ( child->childCount() > 0 )
     {
       updateLayerActionsRecursive( child, actions );
     }
