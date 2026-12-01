@@ -533,6 +533,19 @@ QVBoxLayout *QgsDbImportVectorLayerPanelWidget::verticalLayout()
   return mVerticalLayout;
 }
 
+void QgsDbImportVectorLayerPanelWidget::setForceOverwrite( bool force )
+{
+  if ( force )
+  {
+    mChkDropTable->setChecked( true );
+    mChkDropTable->setEnabled( false );
+  }
+  else
+  {
+    mChkDropTable->setEnabled( true );
+  }
+}
+
 void QgsDbImportVectorLayerPanelWidget::sourceLayerComboChanged()
 {
   if ( mBlockSourceLayerChanges )

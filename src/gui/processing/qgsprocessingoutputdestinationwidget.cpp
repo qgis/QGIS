@@ -583,6 +583,7 @@ void QgsProcessingLayerOutputDestinationWidget::saveToDatabase()
     auto widget = new QgsNewDatabaseTableNameWidget( mBrowserModel, QStringList() << u"postgres"_s << u"mssql"_s << u"ogr"_s << u"hana"_s << u"spatialite"_s << u"oracle"_s, this );
     widget->setPanelTitle( tr( "Save “%1” to Database Table" ).arg( mParameter->description() ) );
     widget->setAcceptButtonVisible( true );
+    widget->setAllowExistingNames( true );
 
     panel->openPanel( widget );
 
@@ -649,6 +650,9 @@ void QgsProcessingLayerOutputDestinationWidget::saveToDatabase()
 
           newDbTablePropertiesWidget->setDestinationSchema( schema );
           newDbTablePropertiesWidget->setTableName( table );
+
+          // processing database outputs will always overwrite existing tables
+          newDbTablePropertiesWidget->setForceOverwrite( true );
 
           QHBoxLayout *hLayout = new QHBoxLayout();
           QPushButton *okButton = new QPushButton( QObject::tr( "Ok" ) );
