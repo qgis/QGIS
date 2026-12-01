@@ -21,6 +21,7 @@ __copyright__ = "(C) 2012, Victor Olaya"
 
 from qgis.core import (
     QgsApplication,
+    QgsCurvePolygon,
     QgsGeometry,
     QgsGeometryCollection,
     QgsMultiPolygon,
@@ -135,7 +136,11 @@ class LinesToPolygons(QgisFeatureBasedAlgorithm):
         else:
             # not collection
             if geometry.vertexCount() > 2:
-                surface = QgsPolygon()
+                if geometry.hasCurvedSegments():
+                    surface = QgsCurvePolygon()
+                else:
+                    surface = QgsPolygon()
+
                 surface.setExteriorRing(geometry.clone())
                 surfaces.append(surface)
 
