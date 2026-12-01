@@ -15,9 +15,11 @@
 
 #include "qgsprocessingoutputdestinationwidget.h"
 
+#include "qgsabstractdatabaseproviderconnection.h"
 #include "qgsapplication.h"
 #include "qgsdatasourceselectdialog.h"
 #include "qgsdatasourceuri.h"
+#include "qgsdbimportvectorlayerdialog.h"
 #include "qgsencodingfiledialog.h"
 #include "qgsfieldmappingwidget.h"
 #include "qgsfileutils.h"
@@ -25,6 +27,8 @@
 #include "qgsprocessingalgorithm.h"
 #include "qgsprocessingcontext.h"
 #include "qgsprocessingparameters.h"
+#include "qgsprovidermetadata.h"
+#include "qgsproviderregistry.h"
 #include "qgssettings.h"
 
 #include <QCheckBox>
@@ -576,7 +580,7 @@ void QgsProcessingLayerOutputDestinationWidget::saveToDatabase()
 {
   if ( QgsPanelWidget *panel = QgsPanelWidget::findParentPanel( this ) )
   {
-    QgsNewDatabaseTableNameWidget *widget = new QgsNewDatabaseTableNameWidget( mBrowserModel, QStringList() << u"postgres"_s << u"mssql"_s << u"ogr"_s << u"hana"_s << u"spatialite"_s << u"oracle"_s, this );
+    auto widget = new QgsNewDatabaseTableNameWidget( mBrowserModel, QStringList() << u"postgres"_s << u"mssql"_s << u"ogr"_s << u"hana"_s << u"spatialite"_s << u"oracle"_s, this );
     widget->setPanelTitle( tr( "Save “%1” to Database Table" ).arg( mParameter->description() ) );
     widget->setAcceptButtonVisible( true );
 
@@ -615,9 +619,58 @@ void QgsProcessingLayerOutputDestinationWidget::saveToDatabase()
     connect( widget, &QgsNewDatabaseTableNameWidget::schemaNameChanged, this, [changed] { changed(); } );
     connect( widget, &QgsNewDatabaseTableNameWidget::validationChanged, this, [changed] { changed(); } );
     connect( widget, &QgsNewDatabaseTableNameWidget::providerKeyChanged, this, [changed] { changed(); } );
-    connect( widget, &QgsNewDatabaseTableNameWidget::accepted, this, [changed, widget] {
+    connect( widget, &QgsNewDatabaseTableNameWidget::accepted, this, [this, changed, panel, widget] {
       changed();
+      const QString uri = widget->uri();
+      const QString provider = widget->dataProviderKey();
+      const QString table = widget->table();
+      const QString schema = widget->schema();
+
       widget->acceptPanel();
+
+      if ( QgsProviderMetadata * metadata { QgsProviderRegistry::instance()->providerMetadata( provider ) } )
+      {
+        std::unique_ptr< QgsAbstractProviderConnection > conn { metadata->createConnection( uri, {} ) };
+        std::unique_ptr< QgsAbstractDatabaseProviderConnection > connDb = qgis::unique_ptr_dynamic_cast< QgsAbstractDatabaseProviderConnection >( std::move( conn ) );
+        if ( connDb )
+        {
+          auto newDbTablePropertiesWidget = new QgsDbImportVectorLayerPanelWidget(
+            std::move( connDb ),
+            QgsDbImportVectorLayerPanelWidget::Flag::HideInputLayerWidget
+              | QgsDbImportVectorLayerPanelWidget::Flag::HideAttributesWidget
+              | QgsDbImportVectorLayerPanelWidget::Flag::HideFeatureFilters
+              | QgsDbImportVectorLayerPanelWidget::Flag::HideOutputCrs
+              | QgsDbImportVectorLayerPanelWidget::Flag::HideSaveSourceStyle
+              | QgsDbImportVectorLayerPanelWidget::Flag::HideComment
+          );
+
+          newDbTablePropertiesWidget->setPanelTitle( tr( "Save “%1” to Database Table" ).arg( mParameter->description() ) );
+          newDbTablePropertiesWidget->setOutputGroupTitle( tr( "Output Table" ) );
+
+          newDbTablePropertiesWidget->setDestinationSchema( schema );
+          newDbTablePropertiesWidget->setTableName( table );
+
+          QHBoxLayout *hLayout = new QHBoxLayout();
+          QPushButton *okButton = new QPushButton( QObject::tr( "Ok" ) );
+          hLayout->addStretch();
+          hLayout->setContentsMargins( 9, 9, 9, 9 );
+          hLayout->addWidget( okButton );
+          newDbTablePropertiesWidget->verticalLayout()->addLayout( hLayout );
+
+          panel->openPanel( newDbTablePropertiesWidget );
+
+          connect( newDbTablePropertiesWidget, &QgsDbImportVectorLayerPanelWidget::changed, this, [newDbTablePropertiesWidget, provider, this] {
+            // TODO (maybe) - technically, we should handle providerOptions here... but all the code paths in QgsProcessingUtils do nothing with this,
+            // and have their own internal handling of the providerOptions for the OGR provider (which is the ONLY provider that requires this)
+            QVariantMap providerOptions;
+            const QString uri = newDbTablePropertiesWidget->uri( providerOptions );
+            ( void ) providerOptions;
+
+            leText->setText( QgsProcessingUtils::encodeProviderKeyAndUri( provider, uri ) );
+          } );
+          connect( okButton, &QPushButton::clicked, newDbTablePropertiesWidget, &QgsPanelWidget::acceptPanel );
+        }
+      }
     } );
   }
 }
