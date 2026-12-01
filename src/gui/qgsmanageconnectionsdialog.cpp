@@ -581,7 +581,7 @@ QDomDocument QgsManageConnectionsDialog::saveOWSConnections( const QStringList &
 QDomDocument QgsManageConnectionsDialog::saveWfsConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsWFSConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::WFS ) );
   root.setAttribute( u"version"_s, u"1.1"_s );
   doc.appendChild( root );
 
@@ -611,7 +611,7 @@ QDomDocument QgsManageConnectionsDialog::saveWfsConnections( const QStringList &
 QDomDocument QgsManageConnectionsDialog::savePgConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsPgConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::PostGIS ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -657,7 +657,7 @@ QDomDocument QgsManageConnectionsDialog::savePgConnections( const QStringList &c
 QDomDocument QgsManageConnectionsDialog::saveMssqlConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsMssqlConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::MSSQL ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -677,7 +677,7 @@ QDomDocument QgsManageConnectionsDialog::saveMssqlConnections( const QStringList
 QDomDocument QgsManageConnectionsDialog::saveOracleConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsOracleConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::Oracle ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -704,7 +704,7 @@ QDomDocument QgsManageConnectionsDialog::saveOracleConnections( const QStringLis
 QDomDocument QgsManageConnectionsDialog::saveHanaConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsHanaConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::HANA ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -745,7 +745,7 @@ QDomDocument QgsManageConnectionsDialog::saveHanaConnections( const QStringList 
 QDomDocument QgsManageConnectionsDialog::saveXyzTilesConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsXYZTilesConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::XyzTiles ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -777,7 +777,7 @@ QDomDocument QgsManageConnectionsDialog::saveXyzTilesConnections( const QStringL
 QDomDocument QgsManageConnectionsDialog::saveArcgisConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( "qgsARCGISFEATURESERVERConnections" );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::ArcgisFeatureServer ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -806,7 +806,7 @@ QDomDocument QgsManageConnectionsDialog::saveArcgisConnections( const QStringLis
 QDomDocument QgsManageConnectionsDialog::saveVectorTileConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsVectorTileConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::VectorTile ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -839,7 +839,7 @@ QDomDocument QgsManageConnectionsDialog::saveVectorTileConnections( const QStrin
 QDomDocument QgsManageConnectionsDialog::saveTiledSceneConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsTiledSceneConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::TiledScene ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -869,7 +869,7 @@ QDomDocument QgsManageConnectionsDialog::saveTiledSceneConnections( const QStrin
 QDomDocument QgsManageConnectionsDialog::saveSensorThingsConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsSensorThingsConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::SensorThings ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -898,7 +898,7 @@ QDomDocument QgsManageConnectionsDialog::saveSensorThingsConnections( const QStr
 QDomDocument QgsManageConnectionsDialog::saveCloudStorageConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsCloudStorageConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::CloudStorage ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -931,7 +931,7 @@ QDomDocument QgsManageConnectionsDialog::saveCloudStorageConnections( const QStr
 QDomDocument QgsManageConnectionsDialog::saveStacConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsStacConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::STAC ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
