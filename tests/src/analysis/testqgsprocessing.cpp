@@ -10990,6 +10990,20 @@ void TestQgsProcessing::parameterProviderConnection()
   QVERIFY( def->checkValueIsAcceptable( "test" ) );
   QVERIFY( !def->checkValueIsAcceptable( "" ) );
   QVERIFY( def->checkValueIsAcceptable( QVariant() ) ); // should be valid, falls back to valid default
+
+  // with parent connection type parameter
+  def = std::make_unique<QgsProcessingParameterProviderConnection>( "non_optional", QString(), u"ogr"_s );
+  def->setParentConnectionTypeParameterName( u"parent"_s );
+  QCOMPARE( def->parentConnectionTypeParameterName(), u"parent"_s );
+  QCOMPARE( def->asPythonString(), u"QgsProcessingParameterProviderConnection('non_optional', '', 'ogr', defaultValue=None, parentConnectionTypeParameterName='parent')"_s );
+
+  std::unique_ptr< QgsProcessingParameterProviderConnection > clone( static_cast< QgsProcessingParameterProviderConnection * >( def->clone() ) );
+  QCOMPARE( clone->parentConnectionTypeParameterName(), u"parent"_s );
+
+  const QVariantMap map2 = def->toVariantMap();
+  QgsProcessingParameterProviderConnection fromMap2( "x", QString(), QString() );
+  QVERIFY( fromMap2.fromVariantMap( map2 ) );
+  QCOMPARE( fromMap2.parentConnectionTypeParameterName(), u"parent"_s );
 }
 
 void TestQgsProcessing::parameterDatabaseSchema()

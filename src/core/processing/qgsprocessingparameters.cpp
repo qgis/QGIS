@@ -9269,9 +9269,12 @@ std::unique_ptr<QgsProcessingParameterProviderConnectionType> QgsProcessingParam
 // QgsProcessingParameterProviderConnection
 //
 
-QgsProcessingParameterProviderConnection::QgsProcessingParameterProviderConnection( const QString &name, const QString &description, const QString &provider, const QVariant &defaultValue, bool optional )
+QgsProcessingParameterProviderConnection::QgsProcessingParameterProviderConnection(
+  const QString &name, const QString &description, const QString &provider, const QVariant &defaultValue, bool optional, const QString &parentConnectionTypeParameterName
+)
   : QgsProcessingParameterDefinition( name, description, defaultValue, optional )
   , mProviderId( provider )
+  , mParentConnectionTypeParameterName( parentConnectionTypeParameterName )
 {}
 
 
@@ -9325,8 +9328,13 @@ QString QgsProcessingParameterProviderConnection::asPythonString( const QgsProce
         code += ", optional=True"_L1;
 
       QgsProcessingContext c;
-      code += u", defaultValue=%1)"_s.arg( valueAsPythonString( mDefault, c ) );
+      code += u", defaultValue=%1"_s.arg( valueAsPythonString( mDefault, c ) );
 
+      if ( !mParentConnectionTypeParameterName.isEmpty() )
+      {
+        code += u", parentConnectionTypeParameterName=%1"_s.arg( QgsProcessingUtils::stringToPythonLiteral( mParentConnectionTypeParameterName ) );
+      }
+      code += ')';
       return code;
     }
   }
@@ -9337,6 +9345,10 @@ QVariantMap QgsProcessingParameterProviderConnection::toVariantMap() const
 {
   QVariantMap map = QgsProcessingParameterDefinition::toVariantMap();
   map.insert( u"provider"_s, mProviderId );
+  if ( !mParentConnectionTypeParameterName.isEmpty() )
+  {
+    map.insert( u"parentConnectionTypeParameterName"_s, mParentConnectionTypeParameterName );
+  }
   return map;
 }
 
@@ -9344,7 +9356,26 @@ bool QgsProcessingParameterProviderConnection::fromVariantMap( const QVariantMap
 {
   QgsProcessingParameterDefinition::fromVariantMap( map );
   mProviderId = map.value( u"provider"_s ).toString();
+  mParentConnectionTypeParameterName = map.value( u"parentConnectionTypeParameterName"_s ).toString();
   return true;
+}
+
+QStringList QgsProcessingParameterProviderConnection::dependsOnOtherParameters() const
+{
+  QStringList depends;
+  if ( !mParentConnectionTypeParameterName.isEmpty() )
+    depends << mParentConnectionTypeParameterName;
+  return depends;
+}
+
+QString QgsProcessingParameterProviderConnection::parentConnectionTypeParameterName() const
+{
+  return mParentConnectionTypeParameterName;
+}
+
+void QgsProcessingParameterProviderConnection::setParentConnectionTypeParameterName( const QString &name )
+{
+  mParentConnectionTypeParameterName = name;
 }
 
 std::unique_ptr<QgsProcessingParameterProviderConnection> QgsProcessingParameterProviderConnection::fromScriptCode( const QString &name, const QString &description, bool isOptional, const QString &definition )
