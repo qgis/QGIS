@@ -224,6 +224,18 @@ namespace
     return true;
   }
 
+  static bool checkRootTags( QWidget *parent, const QDomDocument &document, const QStringList &expectedTags )
+  {
+    const QDomElement root = document.documentElement();
+    const QString tagName = root.tagName();
+    if ( tagName.isEmpty() || !expectedTags.contains( tagName ) )
+    {
+      QMessageBox::information( parent, QCoreApplication::translate( "QgsManageConnectionsDialog", "Loading Connections" ), QCoreApplication::translate( "QgsManageConnectionsDialog", "The file is not a valid connections exchange file for the selected service." ) );
+      return false;
+    }
+    return true;
+  }
+
   static bool isValidDocumentType( QWidget *parent, const QDomDocument &document, QgsManageConnectionsDialog::Type type )
   {
     return checkRootTag( parent, document, rootTagForConnectionType( type ) );
@@ -522,7 +534,17 @@ bool QgsManageConnectionsDialog::populateConnections()
       return false;
     }
 
-    if ( !isValidDocumentType( this, doc, mConnectionType ) )
+    bool isValidDocument = false;
+    if ( mConnectionType == QgsManageConnectionsDialog::ArcgisMapServer || mConnectionType == QgsManageConnectionsDialog::ArcgisFeatureServer )
+    {
+      isValidDocument = checkRootTags( this, doc, QStringList() << rootTagForConnectionType( mConnectionType ) << u"qgsARCGISMAPSERVERConnections"_s << u"qgsARCGISFEATURESERVERConnections"_s );
+    }
+    else
+    {
+      isValidDocument = isValidDocumentType( this, doc, mConnectionType );
+    }
+
+    if ( !isValidDocument )
     {
       return false;
     }
@@ -1389,7 +1411,7 @@ void QgsManageConnectionsDialog::loadXyzTilesConnections( const QDomDocument &do
 
 void QgsManageConnectionsDialog::loadArcgisConnections( const QDomDocument &doc, const QStringList &items, const QString &service )
 {
-  if ( !isValidDocumentType( this, doc, service ) )
+  if ( !checkRootTags( this, doc, QStringList() << rootTagForConnectionType( QgsManageConnectionsDialog::ArcgisFeatureServer ) << "qgs" + service.toUpper() + "Connections" ) )
   {
     return;
   }
