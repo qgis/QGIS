@@ -332,6 +332,13 @@ try:
 except (NameError, AttributeError):
     pass
 try:
+    QgsProcessingParameterProviderConnectionType.typeName = staticmethod(QgsProcessingParameterProviderConnectionType.typeName)
+    QgsProcessingParameterProviderConnectionType.fromScriptCode = staticmethod(QgsProcessingParameterProviderConnectionType.fromScriptCode)
+    QgsProcessingParameterProviderConnectionType.__overridden_methods__ = ['clone', 'type', 'valueAsPythonString']
+    QgsProcessingParameterProviderConnectionType.__group__ = ['processing']
+except (NameError, AttributeError):
+    pass
+try:
     QgsProcessingParameterProviderConnection.typeName = staticmethod(QgsProcessingParameterProviderConnection.typeName)
     QgsProcessingParameterProviderConnection.fromScriptCode = staticmethod(QgsProcessingParameterProviderConnection.fromScriptCode)
     QgsProcessingParameterProviderConnection.__overridden_methods__ = ['clone', 'type', 'checkValueIsAcceptable', 'valueAsPythonString', 'asScriptCode', 'asPythonString', 'toVariantMap', 'fromVariantMap']
