@@ -5470,6 +5470,7 @@ void QgisApp::updateProjectFromTemplates()
 {
   // Remove existing entries
   mProjectFromTemplateMenu->clear();
+
   if ( !mProjectTemplateWatcher.directories().isEmpty() )
   {
     mProjectTemplateWatcher.removePaths( mProjectTemplateWatcher.directories() );
@@ -5506,20 +5507,23 @@ void QgisApp::updateProjectFromTemplates()
     }
   }
 
+  if ( !mProjectFromTemplateMenu->isEmpty() )
+  {
+    mProjectFromTemplateMenu->addSeparator();
+  }
+
+  mProjectFromTemplateMenu->addAction( tr( "OpenStreetMap Basemap" ), this, [this]() { fileNewWithBasemap(); } );
+
   // add <blank> entry, which loads a blank template (regardless of "default template")
   if ( settingsNewProjectDefault->value() )
-    mProjectFromTemplateMenu->addAction( tr( "< Blank >" ), this, [this]() { fileNewBlank(); } );
-
-  if ( mProjectFromTemplateMenu->isEmpty() )
   {
-    if ( mProjectTemplateToolbarAction )
-    {
-      mProjectTemplateToolbarAction->deleteLater();
-    }
+    mProjectFromTemplateMenu->addAction( tr( "Blank Project" ), this, [this]() { fileNewBlank(); } );
   }
-  else if ( !mProjectTemplateToolbarAction )
+
+  if ( !mProjectTemplateToolbarAction )
   {
     mProjectTemplateToolbarAction = new QgsToolButtonAction();
+    mProjectTemplateToolbarAction->setObjectName( u"projectTemplateToolbarAction"_s );
     mProjectTemplateToolbarAction->setAutoRaise( true );
     mProjectTemplateToolbarAction->setText( tr( "New from Template" ) );
     mProjectTemplateToolbarAction->setToolTip( tr( "New from Template" ) );
@@ -5531,7 +5535,9 @@ void QgisApp::updateProjectFromTemplates()
 
   // Reload welcome screen
   if ( mWelcomeScreen )
+  {
     mWelcomeScreen->templateProjectsModel()->reload();
+  }
 }
 
 QgsAppDbUtils *QgisApp::dbUtils()
