@@ -151,9 +151,9 @@ QgsGeometry QgsLinesToPolygonsAlgorithm::convertToPolygons( const QgsGeometry &g
   return QgsGeometry( polygonGeom.release() );
 }
 
-QList<QgsPolygon *> QgsLinesToPolygonsAlgorithm::getSurfaces( const QgsAbstractGeometry *geom ) const
+QList<QgsCurvePolygon *> QgsLinesToPolygonsAlgorithm::getSurfaces( const QgsAbstractGeometry *geom ) const
 {
-  QList<QgsPolygon *> surfaces;
+  QList<QgsCurvePolygon *> surfaces;
 
   if ( const auto *collection = qgsgeometry_cast<const QgsGeometryCollection *>( geom ) )
   {
@@ -165,7 +165,15 @@ QList<QgsPolygon *> QgsLinesToPolygonsAlgorithm::getSurfaces( const QgsAbstractG
   {
     if ( const auto *curve = qgsgeometry_cast<const QgsCurve *>( geom ) )
     {
-      auto polygon = std::make_unique<QgsPolygon>();
+      std::unique_ptr<QgsCurvePolygon> polygon;
+      if ( curve->hasCurvedSegments() )
+      {
+        polygon = std::make_unique<QgsCurvePolygon>();
+      }
+      else
+      {
+        polygon = std::make_unique<QgsPolygon>();
+      }
       polygon->setExteriorRing( curve->clone() );
       surfaces.append( polygon.release() );
     }
