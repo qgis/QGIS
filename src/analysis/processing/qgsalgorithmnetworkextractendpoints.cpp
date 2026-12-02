@@ -100,6 +100,7 @@ void QgsExtractNetworkEndpointsAlgorithm::initAlgorithm( const QVariantMap & )
   definitions << QObject::tr( "Extract Nodes with only All Incoming or All Outgoing Edges" ) << QObject::tr( "Extract Nodes Connected to a Single Edge" );
 
   auto strategyParam = std::make_unique<QgsProcessingParameterEnum>( u"ENDPOINT_DEFINITION"_s, QObject::tr( "End point definition" ), definitions, false, 1 );
+  strategyParam->setHelp( QObject::tr( "The definition used to identify end points." ) );
   addParameter( strategyParam.release() );
 
   auto outputPoints = std::make_unique<QgsProcessingParameterFeatureSink>( u"OUTPUT"_s, QObject::tr( "Network endpoints" ), Qgis::ProcessingSourceType::VectorPoint );

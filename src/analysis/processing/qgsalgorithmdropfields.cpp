@@ -85,7 +85,9 @@ QgsDropTableFieldsAlgorithm *QgsDropTableFieldsAlgorithm::createInstance() const
 
 void QgsDropTableFieldsAlgorithm::initParameters( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterField( u"COLUMN"_s, QObject::tr( "Fields to drop" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, true ) );
+  auto columnParam = std::make_unique<QgsProcessingParameterField>( u"COLUMN"_s, QObject::tr( "Fields to drop" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, true );
+  columnParam->setHelp( QObject::tr( "The field(s) to drop" ) );
+  addParameter( columnParam.release() );
 }
 
 QgsFields QgsDropTableFieldsAlgorithm::outputFields( const QgsFields &inputFields ) const
@@ -220,7 +222,9 @@ QgsRetainTableFieldsAlgorithm *QgsRetainTableFieldsAlgorithm::createInstance() c
 
 void QgsRetainTableFieldsAlgorithm::initParameters( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterField( u"FIELDS"_s, QObject::tr( "Fields to retain" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, true ) );
+  auto fieldsParam = std::make_unique<QgsProcessingParameterField>( u"FIELDS"_s, QObject::tr( "Fields to retain" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, true );
+  fieldsParam->setHelp( QObject::tr( "List of fields to keep in the layer" ) );
+  addParameter( fieldsParam.release() );
 }
 
 QgsFields QgsRetainTableFieldsAlgorithm::outputFields( const QgsFields &inputFields ) const

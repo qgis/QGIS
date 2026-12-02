@@ -73,8 +73,15 @@ QgsProcessingAlgorithm *QgsExplodeHstoreAlgorithm::createInstance() const
 void QgsExplodeHstoreAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterField( u"FIELD"_s, QObject::tr( "HStore field" ), QVariant(), u"INPUT"_s ) );
-  addParameter( new QgsProcessingParameterString( u"EXPECTED_FIELDS"_s, QObject::tr( "Expected list of fields separated by a comma" ), QVariant(), false, true ) );
+
+  auto fieldParam = std::make_unique<QgsProcessingParameterField>( u"FIELD"_s, QObject::tr( "HStore field" ), QVariant(), u"INPUT"_s );
+  fieldParam->setHelp( QObject::tr( "The field containing the HStore" ) );
+  addParameter( fieldParam.release() );
+
+  auto expectedFieldsParam = std::make_unique<QgsProcessingParameterString>( u"EXPECTED_FIELDS"_s, QObject::tr( "Expected list of fields separated by a comma" ), QVariant(), false, true );
+  expectedFieldsParam->setHelp( QObject::tr( "Comma-separated list of fields to extract. The HStore field will be updated by removing these keys." ) );
+  addParameter( expectedFieldsParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Exploded" ) ) );
 }
 

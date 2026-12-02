@@ -87,14 +87,26 @@ void QgsAddXYFieldsAlgorithm::initParameters( const QVariantMap &configuration )
 {
   mIsInPlace = configuration.value( u"IN_PLACE"_s ).toBool();
 
-  addParameter( new QgsProcessingParameterCrs( u"CRS"_s, QObject::tr( "Coordinate system" ), u"EPSG:4326"_s ) );
+
+  auto crsParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS"_s, QObject::tr( "Coordinate system" ), u"EPSG:4326"_s );
+  crsParam->setHelp( QObject::tr( "Coordinate reference system to use for the generated x and y fields." ) );
+  addParameter( crsParam.release() );
 
   if ( !mIsInPlace )
-    addParameter( new QgsProcessingParameterString( u"PREFIX"_s, QObject::tr( "Field prefix" ), QVariant(), false, true ) );
+  {
+    auto prefixParam = std::make_unique<QgsProcessingParameterString>( u"PREFIX"_s, QObject::tr( "Field prefix" ), QVariant(), false, true );
+    prefixParam->setHelp( QObject::tr( "Prefix to add to the new field names to avoid name collisions with fields in the input layer." ) );
+    addParameter( prefixParam.release() );
+  }
   else
   {
-    addParameter( new QgsProcessingParameterField( u"FIELD_X"_s, QObject::tr( "X field" ), QVariant(), u"INPUT"_s ) );
-    addParameter( new QgsProcessingParameterField( u"FIELD_Y"_s, QObject::tr( "Y field" ), QVariant(), u"INPUT"_s ) );
+    auto fieldXParam = std::make_unique<QgsProcessingParameterField>( u"FIELD_X"_s, QObject::tr( "X field" ), QVariant(), u"INPUT"_s );
+    fieldXParam->setHelp( QObject::tr( "The field that will be updated with the calculated X values." ) );
+    addParameter( fieldXParam.release() );
+
+    auto fieldYParam = std::make_unique<QgsProcessingParameterField>( u"FIELD_Y"_s, QObject::tr( "Y field" ), QVariant(), u"INPUT"_s );
+    fieldYParam->setHelp( QObject::tr( "The field that will be updated with the calculated Y values." ) );
+    addParameter( fieldYParam.release() );
   }
 }
 

@@ -58,8 +58,14 @@ QgsShortestPathPointToPointAlgorithm *QgsShortestPathPointToPointAlgorithm::crea
 void QgsShortestPathPointToPointAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addCommonParams();
-  addParameter( new QgsProcessingParameterPoint( u"START_POINT"_s, QObject::tr( "Start point" ) ) );
-  addParameter( new QgsProcessingParameterPoint( u"END_POINT"_s, QObject::tr( "End point" ) ) );
+
+  auto startPointParam = std::make_unique<QgsProcessingParameterPoint>( u"START_POINT"_s, QObject::tr( "Start point" ) );
+  startPointParam->setHelp( QObject::tr( "Point feature representing the start point of the routes." ) );
+  addParameter( startPointParam.release() );
+
+  auto endPointParam = std::make_unique<QgsProcessingParameterPoint>( u"END_POINT"_s, QObject::tr( "End point" ) );
+  endPointParam->setHelp( QObject::tr( "Point feature representing the end point of the routes." ) );
+  addParameter( endPointParam.release() );
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Shortest path" ), Qgis::ProcessingSourceType::VectorLine ) );
 

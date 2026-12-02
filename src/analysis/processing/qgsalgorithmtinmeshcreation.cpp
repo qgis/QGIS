@@ -74,7 +74,10 @@ QgsProcessingAlgorithm *QgsTinMeshCreationAlgorithm::createInstance() const
 void QgsTinMeshCreationAlgorithm::initAlgorithm( const QVariantMap &configuration )
 {
   Q_UNUSED( configuration );
-  addParameter( new QgsProcessingParameterTinInputLayers( u"SOURCE_DATA"_s, QObject::tr( "Input layers" ) ) );
+
+  auto sourceDataParam = std::make_unique<QgsProcessingParameterTinInputLayers>( u"SOURCE_DATA"_s, QObject::tr( "Input layers" ) );
+  sourceDataParam->setHelp( QObject::tr( "Vector layers to combine to generate the mesh layer" ) );
+  addParameter( sourceDataParam.release() );
 
   QgsProviderMetadata *meta = QgsProviderRegistry::instance()->providerMetadata( u"mdal"_s );
 
@@ -90,8 +93,15 @@ void QgsTinMeshCreationAlgorithm::initAlgorithm( const QVariantMap &configuratio
       mAvailableFormat.append( name );
     }
 
-  addParameter( new QgsProcessingParameterEnum( u"MESH_FORMAT"_s, QObject::tr( "Output format" ), mAvailableFormat, false, 0 ) );
-  addParameter( new QgsProcessingParameterCrs( u"CRS_OUTPUT"_s, QObject::tr( "Output coordinate system" ), QVariant(), true ) );
+
+  auto meshFormatParam = std::make_unique<QgsProcessingParameterEnum>( u"MESH_FORMAT"_s, QObject::tr( "Output format" ), mAvailableFormat, false, 0 );
+  meshFormatParam->setHelp( QObject::tr( "Output format of the generated layer" ) );
+  addParameter( meshFormatParam.release() );
+
+  auto crsOutputParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS_OUTPUT"_s, QObject::tr( "Output coordinate system" ), QVariant(), true );
+  crsOutputParam->setHelp( QObject::tr( "Coordinate Reference System to assign to the output" ) );
+  addParameter( crsOutputParam.release() );
+
   addParameter( new QgsProcessingParameterFileDestination( u"OUTPUT_MESH"_s, QObject::tr( "Output file" ) ) );
 }
 

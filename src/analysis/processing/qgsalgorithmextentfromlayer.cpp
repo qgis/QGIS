@@ -86,6 +86,8 @@ void QgsExtentFromLayerAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter( new QgsProcessingParameterMapLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
 
   auto roundParam = std::make_unique<QgsProcessingParameterDistance>( u"ROUND_TO"_s, QObject::tr( "Round values to" ), 0, u"INPUT"_s, 0 );
+  roundParam->setHelp( QObject::tr( "Grows the extent so that its coordinates are multiples of the specified value." ) );
+  roundParam->setMinimum( 0 );
   roundParam->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( roundParam.release() );
 

@@ -44,9 +44,17 @@ QString QgsRandomRasterAlgorithmBase::groupId() const
 
 void QgsRandomRasterAlgorithmBase::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterExtent( u"EXTENT"_s, QObject::tr( "Desired extent" ) ) );
-  addParameter( new QgsProcessingParameterCrs( u"TARGET_CRS"_s, QObject::tr( "Target CRS" ), u"ProjectCrs"_s ) );
-  addParameter( new QgsProcessingParameterNumber( u"PIXEL_SIZE"_s, QObject::tr( "Pixel size" ), Qgis::ProcessingNumberParameterType::Double, 1, false, 0 ) );
+  auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Desired extent" ) );
+  extentParam->setHelp( QObject::tr( "Specify the spatial extent of the output raster layer. It will internally be extended to a multiple of the tile size." ) );
+  addParameter( extentParam.release() );
+
+  auto targetCrsParam = std::make_unique<QgsProcessingParameterCrs>( u"TARGET_CRS"_s, QObject::tr( "Target CRS" ), u"ProjectCrs"_s );
+  targetCrsParam->setHelp( QObject::tr( "CRS for the output raster layer" ) );
+  addParameter( targetCrsParam.release() );
+
+  auto pixelSizeParam = std::make_unique<QgsProcessingParameterNumber>( u"PIXEL_SIZE"_s, QObject::tr( "Pixel size" ), Qgis::ProcessingNumberParameterType::Double, 1, false, 0 );
+  pixelSizeParam->setHelp( QObject::tr( "Pixel size (X=Y) in map units." ) );
+  addParameter( pixelSizeParam.release() );
 
   //add specific parameters
   addAlgorithmParams();
@@ -59,6 +67,13 @@ void QgsRandomRasterAlgorithmBase::initAlgorithm( const QVariantMap & )
   addParameter( createOptsParam.release() );
 
   auto creationOptsParam = std::make_unique<QgsProcessingParameterString>( u"CREATION_OPTIONS"_s, QObject::tr( "Creation options" ), QVariant(), false, true );
+  creationOptsParam->setHelp(
+    QObject::tr(
+      "For adding one or more creation options that control the raster to be created (colors, block size, file compression…).<br>"
+      "The options are GDAL driver specific and should be compatible with the output raster format.<br><br>"
+      "In Batch Process and Model Designer multiple options should be separated with a pipe character (|)."
+    )
+  );
   creationOptsParam->setMetadata( QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"widget_type"_s, u"rasteroptions"_s } } ) } } ) );
   creationOptsParam->setFlags( creationOptsParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( creationOptsParam.release() );
@@ -302,10 +317,12 @@ void QgsRandomUniformRasterAlgorithm::addAlgorithmParams()
   addParameter( rasterTypeParameter.release() );
 
   auto lowerBoundParameter = std::make_unique<QgsProcessingParameterNumber>( u"LOWER_BOUND"_s, u"Lower bound for random number range"_s, Qgis::ProcessingNumberParameterType::Double, QVariant(), true );
+  lowerBoundParameter->setHelp( QObject::tr( "The minimum potentially generated pixel value. If set to be equal to Upper Bound then both values are ignored." ) );
   lowerBoundParameter->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( lowerBoundParameter.release() );
 
   auto upperBoundParameter = std::make_unique<QgsProcessingParameterNumber>( u"UPPER_BOUND"_s, u"Upper bound for random number range"_s, Qgis::ProcessingNumberParameterType::Double, QVariant(), true );
+  upperBoundParameter->setHelp( QObject::tr( "The maximum potentially generated pixel value. If set to be equal to Lower Bound then both values are ignored." ) );
   upperBoundParameter->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( upperBoundParameter.release() );
 }
@@ -531,10 +548,12 @@ void QgsRandomBinomialRasterAlgorithm::addAlgorithmParams()
   addParameter( rasterTypeParameter.release() );
 
   auto nParameter = std::make_unique<QgsProcessingParameterNumber>( u"N"_s, u"N"_s, Qgis::ProcessingNumberParameterType::Integer, 10, true, 0 );
+  nParameter->setHelp( QObject::tr( "Number of trials for the binomial distribution." ) );
   nParameter->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( nParameter.release() );
 
   auto probabilityParameter = std::make_unique<QgsProcessingParameterNumber>( u"PROBABILITY"_s, u"Probability"_s, Qgis::ProcessingNumberParameterType::Double, 0.5, true, 0 );
+  probabilityParameter->setHelp( QObject::tr( "Success probability for each trial for the binomial distribution." ) );
   probabilityParameter->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( probabilityParameter.release() );
 }
@@ -635,6 +654,7 @@ void QgsRandomExponentialRasterAlgorithm::addAlgorithmParams()
   addParameter( rasterTypeParameter.release() );
 
   auto lambdaParameter = std::make_unique<QgsProcessingParameterNumber>( u"LAMBDA"_s, u"Lambda"_s, Qgis::ProcessingNumberParameterType::Double, 1.0, true, 0.000001 );
+  lambdaParameter->setHelp( QObject::tr( "The rate parameter for the exponential distribution." ) );
   lambdaParameter->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( lambdaParameter.release() );
 }
@@ -726,10 +746,12 @@ void QgsRandomGammaRasterAlgorithm::addAlgorithmParams()
   addParameter( rasterTypeParameter.release() );
 
   auto alphaParameter = std::make_unique<QgsProcessingParameterNumber>( u"ALPHA"_s, u"Alpha"_s, Qgis::ProcessingNumberParameterType::Double, 1.0, true, 0.000001 );
+  alphaParameter->setHelp( QObject::tr( "Shape parameter for the gamma distribution." ) );
   alphaParameter->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( alphaParameter.release() );
 
   auto betaParameter = std::make_unique<QgsProcessingParameterNumber>( u"BETA"_s, u"Beta"_s, Qgis::ProcessingNumberParameterType::Double, 1.0, true, 0.000001 );
+  betaParameter->setHelp( QObject::tr( "Rate parameter for the gamma distribution." ) );
   betaParameter->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( betaParameter.release() );
 }
@@ -824,6 +846,7 @@ void QgsRandomGeometricRasterAlgorithm::addAlgorithmParams()
   addParameter( rasterTypeParameter.release() );
 
   auto probabilityParameter = std::make_unique<QgsProcessingParameterNumber>( u"PROBABILITY"_s, u"Probability"_s, Qgis::ProcessingNumberParameterType::Double, 0.5, true, 0.00001 );
+  probabilityParameter->setHelp( QObject::tr( "Success probability parameter for the geometric distribution." ) );
   probabilityParameter->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( probabilityParameter.release() );
 }
@@ -926,10 +949,12 @@ void QgsRandomNegativeBinomialRasterAlgorithm::addAlgorithmParams()
   addParameter( rasterTypeParameter.release() );
 
   auto kParameter = std::make_unique<QgsProcessingParameterNumber>( u"K_PARAMETER"_s, u"Distribution parameter k"_s, Qgis::ProcessingNumberParameterType::Integer, 10, true, 0.00001 );
+  kParameter->setHelp( QObject::tr( "The k parameter for the negative binomial distribution. It defines the number of desired outcomes." ) );
   kParameter->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( kParameter.release() );
 
   auto probabilityParameter = std::make_unique<QgsProcessingParameterNumber>( u"PROBABILITY"_s, u"Probability"_s, Qgis::ProcessingNumberParameterType::Double, 0.5, true, 0.00001 );
+  probabilityParameter->setHelp( QObject::tr( "The p parameter for the negative binomial distribution. It defines the probability of a trial generating true." ) );
   probabilityParameter->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( probabilityParameter.release() );
 }
@@ -1030,10 +1055,12 @@ void QgsRandomNormalRasterAlgorithm::addAlgorithmParams()
   addParameter( rasterTypeParameter.release() );
 
   auto meanParameter = std::make_unique<QgsProcessingParameterNumber>( u"MEAN"_s, u"Mean of normal distribution"_s, Qgis::ProcessingNumberParameterType::Double, 0, true );
+  meanParameter->setHelp( QObject::tr( "The mean parameter for the normal distribution. The mean specifies the location of the peak." ) );
   meanParameter->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( meanParameter.release() );
 
   auto stdevParameter = std::make_unique<QgsProcessingParameterNumber>( u"STDDEV"_s, u"Standard deviation of normal distribution"_s, Qgis::ProcessingNumberParameterType::Double, 1, true, 0 );
+  stdevParameter->setHelp( QObject::tr( "The deviation parameter for the normal distribution." ) );
   stdevParameter->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( stdevParameter.release() );
 }
@@ -1081,7 +1108,7 @@ QString QgsRandomPoissonRasterAlgorithm::name() const
 
 QString QgsRandomPoissonRasterAlgorithm::displayName() const
 {
-  return QObject::tr( "Create random raster layer (poisson distribution)" );
+  return QObject::tr( "Create random raster layer (Poisson distribution)" );
 }
 
 QStringList QgsRandomPoissonRasterAlgorithm::tags() const
@@ -1093,11 +1120,11 @@ QString QgsRandomPoissonRasterAlgorithm::shortHelpString() const
 {
   return QObject::tr(
     "This algorithm generates a raster layer for a given extent and cell size "
-    "filled with poisson distributed random values.\n"
+    "filled with Poisson distributed random values.\n"
     "By default, the values will be chosen given a mean of 1.0. "
     "This can be overridden by using the advanced parameter for mean "
     "value. The raster data type is set to Integer types (Integer16 by default). "
-    "The poisson distribution random values are positive integer numbers. "
+    "The Poisson distribution random values are positive integer numbers. "
     "A floating point raster will represent a cast of integer values to floating point."
   );
 }
@@ -1106,7 +1133,7 @@ QString QgsRandomPoissonRasterAlgorithm::shortDescription() const
 {
   return QObject::tr(
     "Generates a raster layer for a given extent and cell size "
-    "filled with poisson distributed random values."
+    "filled with Poisson distributed random values."
   );
 }
 
@@ -1127,6 +1154,7 @@ void QgsRandomPoissonRasterAlgorithm::addAlgorithmParams()
   addParameter( rasterTypeParameter.release() );
 
   auto upperBoundParameter = std::make_unique<QgsProcessingParameterNumber>( u"MEAN"_s, u"Mean"_s, Qgis::ProcessingNumberParameterType::Double, 1.0, true, 0 );
+  upperBoundParameter->setHelp( QObject::tr( "The mean parameter for the Poisson distribution. The parameter defines mean number of occurrences of the event." ) );
   upperBoundParameter->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( upperBoundParameter.release() );
 }

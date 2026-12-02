@@ -51,14 +51,21 @@ QString QgsAddUniqueValueIndexAlgorithm::groupId() const
 void QgsAddUniqueValueIndexAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Vector ) ) );
-  addParameter( new QgsProcessingParameterField( u"FIELD"_s, QObject::tr( "Class field" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any ) );
-  addParameter( new QgsProcessingParameterString( u"FIELD_NAME"_s, QObject::tr( "Output field name" ), u"NUM_FIELD"_s ) );
+
+  auto fieldParam = std::make_unique<QgsProcessingParameterField>( u"FIELD"_s, QObject::tr( "Class field" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any );
+  fieldParam->setHelp( QObject::tr( "Features that have the same value for this field will get the same index." ) );
+  addParameter( fieldParam.release() );
+
+  auto fieldNameParam = std::make_unique<QgsProcessingParameterString>( u"FIELD_NAME"_s, QObject::tr( "Output field name" ), u"NUM_FIELD"_s );
+  fieldNameParam->setHelp( QObject::tr( "Name of the new field containing the indexes." ) );
+  addParameter( fieldNameParam.release() );
 
   auto classedOutput = std::make_unique<QgsProcessingParameterFeatureSink>( u"OUTPUT"_s, QObject::tr( "Layer with index field" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true );
   classedOutput->setCreateByDefault( true );
   addParameter( classedOutput.release() );
 
   auto summaryOutput = std::make_unique<QgsProcessingParameterFeatureSink>( u"SUMMARY_OUTPUT"_s, QObject::tr( "Class summary" ), Qgis::ProcessingSourceType::Vector, QVariant(), true );
+  summaryOutput->setHelp( QObject::tr( "Specify the table to contain the summary of the class field mapped to the corresponding unique value." ) );
   summaryOutput->setCreateByDefault( false );
   addParameter( summaryOutput.release() );
 }

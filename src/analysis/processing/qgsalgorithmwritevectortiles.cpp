@@ -49,13 +49,22 @@ QString QgsWriteVectorTilesBaseAlgorithm::shortDescription() const
 
 void QgsWriteVectorTilesBaseAlgorithm::addBaseParameters()
 {
-  addParameter( new QgsProcessingParameterVectorTileWriterLayers( u"LAYERS"_s, QObject::tr( "Input layers" ) ) );
+  auto layersParam = std::make_unique<QgsProcessingParameterVectorTileWriterLayers>( u"LAYERS"_s, QObject::tr( "Input layers" ) );
+  layersParam->setHelp( QObject::tr( "A list of layers to combine to generate the vector tiles" ) );
+  addParameter( layersParam.release() );
 
-  addParameter( new QgsProcessingParameterNumber( u"MIN_ZOOM"_s, QObject::tr( "Minimum zoom level" ), Qgis::ProcessingNumberParameterType::Integer, 0, false, 0, 24 ) );
-  addParameter( new QgsProcessingParameterNumber( u"MAX_ZOOM"_s, QObject::tr( "Maximum zoom level" ), Qgis::ProcessingNumberParameterType::Integer, 3, false, 0, 24 ) );
+  auto minZoomParam = std::make_unique<QgsProcessingParameterNumber>( u"MIN_ZOOM"_s, QObject::tr( "Minimum zoom level" ), Qgis::ProcessingNumberParameterType::Integer, 0, false, 0, 24 );
+  minZoomParam->setHelp( QObject::tr( "The lowest zoom level for which the tileset provides data." ) );
+  addParameter( minZoomParam.release() );
+
+  auto maxZoomParam = std::make_unique<QgsProcessingParameterNumber>( u"MAX_ZOOM"_s, QObject::tr( "Maximum zoom level" ), Qgis::ProcessingNumberParameterType::Integer, 3, false, 0, 24 );
+  maxZoomParam->setHelp( QObject::tr( "The highest zoom level for which the tileset provides data." ) );
+  addParameter( maxZoomParam.release() );
 
   // optional extent
-  addParameter( new QgsProcessingParameterExtent( u"EXTENT"_s, QObject::tr( "Extent" ), QVariant(), true ) );
+  auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Extent" ), QVariant(), true );
+  extentParam->setHelp( QObject::tr( "The maximum extent of the rendered map area. Bounds must define an area covered by all zoom levels." ) );
+  addParameter( extentParam.release() );
 }
 
 QVariantMap QgsWriteVectorTilesBaseAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
@@ -122,7 +131,10 @@ QgsProcessingAlgorithm *QgsWriteVectorTilesXyzAlgorithm::createInstance() const
 void QgsWriteVectorTilesXyzAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFolderDestination( u"OUTPUT_DIRECTORY"_s, QObject::tr( "Output directory" ) ) );
-  addParameter( new QgsProcessingParameterString( u"XYZ_TEMPLATE"_s, QObject::tr( "File template" ), u"{z}/{x}/{y}.pbf"_s ) );
+
+  auto xyzTemplateParam = std::make_unique<QgsProcessingParameterString>( u"XYZ_TEMPLATE"_s, QObject::tr( "File template" ), u"{z}/{x}/{y}.pbf"_s );
+  xyzTemplateParam->setHelp( QObject::tr( "Template to generate the vector tiles url" ) );
+  addParameter( xyzTemplateParam.release() );
 
   addBaseParameters();
 }
@@ -174,14 +186,30 @@ void QgsWriteVectorTilesMbtilesAlgorithm::initAlgorithm( const QVariantMap & )
   addBaseParameters();
 
   // optional metadata for MBTiles
-  addParameter( new QgsProcessingParameterString( u"META_NAME"_s, QObject::tr( "Metadata: Name" ), QVariant(), false, true ) );
-  addParameter( new QgsProcessingParameterString( u"META_DESCRIPTION"_s, QObject::tr( "Metadata: Description" ), QVariant(), false, true ) );
-  addParameter( new QgsProcessingParameterString( u"META_ATTRIBUTION"_s, QObject::tr( "Metadata: Attribution" ), QVariant(), false, true ) );
-  addParameter( new QgsProcessingParameterString( u"META_VERSION"_s, QObject::tr( "Metadata: Version" ), QVariant(), false, true ) );
+  auto metaNameParam = std::make_unique<QgsProcessingParameterString>( u"META_NAME"_s, QObject::tr( "Metadata: Name" ), QVariant(), false, true );
+  metaNameParam->setHelp( QObject::tr( "Name of the tileset" ) );
+  addParameter( metaNameParam.release() );
+
+  auto metaDescriptionParam = std::make_unique<QgsProcessingParameterString>( u"META_DESCRIPTION"_s, QObject::tr( "Metadata: Description" ), QVariant(), false, true );
+  metaDescriptionParam->setHelp( QObject::tr( "A description of the tileset’s contents" ) );
+  addParameter( metaDescriptionParam.release() );
+
+  auto metaAttributionParam = std::make_unique<QgsProcessingParameterString>( u"META_ATTRIBUTION"_s, QObject::tr( "Metadata: Attribution" ), QVariant(), false, true );
+  metaAttributionParam->setHelp( QObject::tr( "An attribution string, which explains the sources of data and/or style for the map." ) );
+  addParameter( metaAttributionParam.release() );
+
+  auto metaVersionParam = std::make_unique<QgsProcessingParameterString>( u"META_VERSION"_s, QObject::tr( "Metadata: Version" ), QVariant(), false, true );
+  metaVersionParam->setHelp( QObject::tr( "The version of the tileset. This refers to a revision of the tileset itself, not of the MBTiles specification." ) );
+  addParameter( metaVersionParam.release() );
+
   auto metaTypeParam = std::make_unique<QgsProcessingParameterString>( u"META_TYPE"_s, QObject::tr( "Metadata: Type" ), QVariant(), false, true );
+  metaTypeParam->setHelp( QObject::tr( "Type of tileset. Possible values are overlay or baselayer." ) );
   metaTypeParam->setMetadata( { { u"widget_wrapper"_s, QVariantMap( { { u"value_hints"_s, QStringList() << u"overlay"_s << u"baselayer"_s } } ) } } );
   addParameter( metaTypeParam.release() );
-  addParameter( new QgsProcessingParameterString( u"META_CENTER"_s, QObject::tr( "Metadata: Center" ), QVariant(), false, true ) );
+
+  auto metaCenterParam = std::make_unique<QgsProcessingParameterString>( u"META_CENTER"_s, QObject::tr( "Metadata: Center" ), QVariant(), false, true );
+  metaCenterParam->setHelp( QObject::tr( "The center (string of comma-separated numbers: the longitude, latitude, and zoom level) of the default view of the map. Example: -122.1906,37.7599,11" ) );
+  addParameter( metaCenterParam.release() );
 }
 
 void QgsWriteVectorTilesMbtilesAlgorithm::prepareWriter( QgsVectorTileWriter &writer, const QVariantMap &parameters, QgsProcessingContext &context, QVariantMap &outputs )

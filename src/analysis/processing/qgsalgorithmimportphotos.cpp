@@ -69,6 +69,7 @@ void QgsImportPhotosAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter( output.release() );
 
   auto invalid = std::make_unique<QgsProcessingParameterFeatureSink>( u"INVALID"_s, QObject::tr( "Invalid photos table" ), Qgis::ProcessingSourceType::Vector, QVariant(), true );
+  invalid->setHelp( QObject::tr( "Specify the table of unreadable or non-geotagged photos." ) );
   invalid->setCreateByDefault( false );
   addParameter( invalid.release() );
 }

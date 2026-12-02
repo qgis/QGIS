@@ -93,7 +93,13 @@ void QgsFlowDirectionD8Algorithm::initAlgorithm( const QVariantMap & )
   addParameter( outputNodataParam.release() );
 
   auto creationOptsParam = std::make_unique<QgsProcessingParameterString>( u"CREATION_OPTIONS"_s, QObject::tr( "Creation options" ), QVariant(), false, true );
-  creationOptsParam->setHelp( QObject::tr( "The raster creation options for the output raster. These options control things like colorimetry, compression, etc." ) );
+  creationOptsParam->setHelp(
+    QObject::tr(
+      "For adding one or more creation options that control the raster to be created (colors, block size, file compression…).<br>"
+      "The options are GDAL driver specific and should be compatible with the output raster format.<br><br>"
+      "In Batch Process and Model Designer multiple options should be separated with a pipe character (|)."
+    )
+  );
   creationOptsParam->setMetadata( QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"widget_type"_s, u"rasteroptions"_s } } ) } } ) );
   creationOptsParam->setFlags( creationOptsParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( creationOptsParam.release() );

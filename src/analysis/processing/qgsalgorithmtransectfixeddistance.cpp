@@ -71,7 +71,9 @@ void QgsTransectFixedDistanceAlgorithm::addAlgorithmParams()
   intervalParam->setHelp( QObject::tr( "Distance between transects along the line." ) );
   addParameter( intervalParam.release() );
 
-  addParameter( new QgsProcessingParameterBoolean( u"INCLUDE_START"_s, QObject::tr( "Include transect at start of line" ), true ) );
+  auto includeStartParam = std::make_unique<QgsProcessingParameterBoolean>( u"INCLUDE_START"_s, QObject::tr( "Include transect at start of line" ), true );
+  includeStartParam->setHelp( QObject::tr( "PLACEHOLDER" ) );
+  addParameter( includeStartParam.release() );
 }
 
 bool QgsTransectFixedDistanceAlgorithm::prepareAlgorithmTransectParameters( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback * )

@@ -26,7 +26,9 @@ using namespace Qt::StringLiterals;
 
 void QgsTransformAlgorithm::initParameters( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterCrs( u"TARGET_CRS"_s, QObject::tr( "Target CRS" ), u"EPSG:4326"_s ) );
+  auto targetCrsParam = std::make_unique<QgsProcessingParameterCrs>( u"TARGET_CRS"_s, QObject::tr( "Target CRS" ), u"EPSG:4326"_s );
+  targetCrsParam->setHelp( QObject::tr( "Destination coordinate reference system" ) );
+  addParameter( targetCrsParam.release() );
 
   // Convert curves to straight segments
   auto convertCurvesParam = std::make_unique<QgsProcessingParameterBoolean>( u"CONVERT_CURVED_GEOMETRIES"_s, QObject::tr( "Convert curved geometries to straight segments" ), false );

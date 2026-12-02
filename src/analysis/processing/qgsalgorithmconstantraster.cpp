@@ -76,10 +76,21 @@ QgsConstantRasterAlgorithm *QgsConstantRasterAlgorithm::createInstance() const
 
 void QgsConstantRasterAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterExtent( u"EXTENT"_s, QObject::tr( "Desired extent" ) ) );
-  addParameter( new QgsProcessingParameterCrs( u"TARGET_CRS"_s, QObject::tr( "Target CRS" ), u"ProjectCrs"_s ) );
-  addParameter( new QgsProcessingParameterNumber( u"PIXEL_SIZE"_s, QObject::tr( "Pixel size" ), Qgis::ProcessingNumberParameterType::Double, 1, false, 0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"NUMBER"_s, QObject::tr( "Constant value" ), Qgis::ProcessingNumberParameterType::Double, 1, false ) );
+  auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Desired extent" ) );
+  extentParam->setHelp( QObject::tr( "Specify the spatial extent of the output raster layer. It will internally be extended to a multiple of the tile size." ) );
+  addParameter( extentParam.release() );
+
+  auto targetCrsParam = std::make_unique<QgsProcessingParameterCrs>( u"TARGET_CRS"_s, QObject::tr( "Target CRS" ), u"ProjectCrs"_s );
+  targetCrsParam->setHelp( QObject::tr( "CRS for the output raster layer" ) );
+  addParameter( targetCrsParam.release() );
+
+  auto pixelSizeParam = std::make_unique<QgsProcessingParameterNumber>( u"PIXEL_SIZE"_s, QObject::tr( "Pixel size" ), Qgis::ProcessingNumberParameterType::Double, 1, false, 0 );
+  pixelSizeParam->setHelp( QObject::tr( "Pixel size (X=Y) in map units." ) );
+  addParameter( pixelSizeParam.release() );
+
+  auto numberParam = std::make_unique<QgsProcessingParameterNumber>( u"NUMBER"_s, QObject::tr( "Constant value" ), Qgis::ProcessingNumberParameterType::Double, 1, false );
+  numberParam->setHelp( QObject::tr( "Constant pixel value for the output raster layer." ) );
+  addParameter( numberParam.release() );
 
   QStringList rasterDataTypes; //currently supported raster data types that can be handled QgsRasterBlock::writeValue()
   rasterDataTypes << u"Byte"_s << u"Integer16"_s << u"Unsigned Integer16"_s << u"Integer32"_s << u"Unsigned Integer32"_s << u"Float32"_s << u"Float64"_s;
@@ -98,6 +109,13 @@ void QgsConstantRasterAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter( createOptsParam.release() );
 
   auto creationOptsParam = std::make_unique<QgsProcessingParameterString>( u"CREATION_OPTIONS"_s, QObject::tr( "Creation options" ), QVariant(), false, true );
+  creationOptsParam->setHelp(
+    QObject::tr(
+      "For adding one or more creation options that control the raster to be created (colors, block size, file compression…).<br>"
+      "The options are GDAL driver specific and should be compatible with the output raster format.<br><br>"
+      "In Batch Process and Model Designer multiple options should be separated with a pipe character (|)."
+    )
+  );
   creationOptsParam->setMetadata( QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"widget_type"_s, u"rasteroptions"_s } } ) } } ) );
   creationOptsParam->setFlags( creationOptsParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( creationOptsParam.release() );

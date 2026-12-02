@@ -69,16 +69,20 @@ QgsServiceAreaFromPointAlgorithm *QgsServiceAreaFromPointAlgorithm::createInstan
 void QgsServiceAreaFromPointAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addCommonParams();
-  addParameter( new QgsProcessingParameterPoint( u"START_POINT"_s, QObject::tr( "Start point" ) ) );
+
+  auto startPointParam = std::make_unique<QgsProcessingParameterPoint>( u"START_POINT"_s, QObject::tr( "Start point" ) );
+  startPointParam->setHelp( QObject::tr( "Coordinate of the point to calculate the service area around." ) );
+  addParameter( startPointParam.release() );
 
   auto travelCost
     = std::make_unique<QgsProcessingParameterNumber>( u"TRAVEL_COST"_s, QObject::tr( "Travel cost (distance for 'Shortest', time for 'Fastest')" ), Qgis::ProcessingNumberParameterType::Double, 0, true, 0 );
   travelCost->setFlags( travelCost->flags() | Qgis::ProcessingParameterFlag::Hidden );
   addParameter( travelCost.release() );
 
-  addParameter(
-    new QgsProcessingParameterNumber( u"TRAVEL_COST2"_s, QObject::tr( "Travel cost (distance for 'Shortest', time for 'Fastest')" ), Qgis::ProcessingNumberParameterType::Double, 0, false, 0 )
-  );
+  auto travelCost2Param = std::make_unique<
+    QgsProcessingParameterNumber>( u"TRAVEL_COST2"_s, QObject::tr( "Travel cost (distance for 'Shortest', time for 'Fastest')" ), Qgis::ProcessingNumberParameterType::Double, 0, false, 0 );
+  travelCost2Param->setHelp( QObject::tr( "The value is estimated as a distance (in the network layer units) when looking for the Shortest path and as time (in hours) for the Fastest path." ) );
+  addParameter( travelCost2Param.release() );
 
   std::unique_ptr<QgsProcessingParameterNumber> maxPointDistanceFromNetwork
     = std::make_unique<QgsProcessingParameterDistance>( u"POINT_TOLERANCE"_s, QObject::tr( "Maximum point distance from network" ), QVariant(), u"INPUT"_s, true, 0 );
@@ -89,6 +93,7 @@ void QgsServiceAreaFromPointAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter( maxPointDistanceFromNetwork.release() );
 
   auto includeBounds = std::make_unique<QgsProcessingParameterBoolean>( u"INCLUDE_BOUNDS"_s, QObject::tr( "Include upper/lower bound points" ), false, true );
+  includeBounds->setHelp( QObject::tr( "Creates a point layer output with two points for each edge at the boundaries of the service area. One point is the start of that edge, the other is the end." ) );
   includeBounds->setFlags( includeBounds->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( includeBounds.release() );
 

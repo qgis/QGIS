@@ -54,16 +54,25 @@ QString QgsLineIntersectionAlgorithm::groupId() const
 void QgsLineIntersectionAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) ) );
-  addParameter( new QgsProcessingParameterFeatureSource( u"INTERSECT"_s, QObject::tr( "Intersect layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) ) );
 
-  addParameter(
-    new QgsProcessingParameterField( u"INPUT_FIELDS"_s, QObject::tr( "Input fields to keep (leave empty to keep all fields)" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true )
+  auto intersectParam = std::make_unique<QgsProcessingParameterFeatureSource>( u"INTERSECT"_s, QObject::tr( "Intersect layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) );
+  intersectParam->setHelp( QObject::tr( "Layer to use to find line intersections." ) );
+  addParameter( intersectParam.release() );
+
+  auto inputFieldsParam = std::make_unique<
+    QgsProcessingParameterField>( u"INPUT_FIELDS"_s, QObject::tr( "Input fields to keep (leave empty to keep all fields)" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true );
+  inputFieldsParam->setHelp( QObject::tr( "Field(s) of the input layer to keep in the output. If no fields are chosen all fields are taken." ) );
+  addParameter( inputFieldsParam.release() );
+
+  auto intersectFieldsParam = std::make_unique<
+    QgsProcessingParameterField>( u"INTERSECT_FIELDS"_s, QObject::tr( "Intersect fields to keep (leave empty to keep all fields)" ), QVariant(), u"INTERSECT"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true );
+  intersectFieldsParam->setHelp(
+    QObject::tr( "Field(s) of the intersect layer to keep in the output. If no fields are chosen all fields are taken. Duplicate field names will be appended a count suffix to avoid collision." )
   );
-  addParameter(
-    new QgsProcessingParameterField( u"INTERSECT_FIELDS"_s, QObject::tr( "Intersect fields to keep (leave empty to keep all fields)" ), QVariant(), u"INTERSECT"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true )
-  );
+  addParameter( intersectFieldsParam.release() );
 
   auto prefix = std::make_unique<QgsProcessingParameterString>( u"INTERSECT_FIELDS_PREFIX"_s, QObject::tr( "Intersect fields prefix" ), QString(), false, true );
+  prefix->setHelp( QObject::tr( "Add a prefix to identify fields of the intersect layer." ) );
   prefix->setFlags( prefix->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( prefix.release() );
 

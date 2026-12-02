@@ -54,7 +54,9 @@ QString QgsDetectVectorChangesAlgorithm::groupId() const
 
 void QgsDetectVectorChangesAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterFeatureSource( u"ORIGINAL"_s, QObject::tr( "Original layer" ) ) );
+  auto originalParam = std::make_unique<QgsProcessingParameterFeatureSource>( u"ORIGINAL"_s, QObject::tr( "Original layer" ) );
+  originalParam->setHelp( QObject::tr( "The vector layer considered as the original version" ) );
+  addParameter( originalParam.release() );
 
   auto revisedParam = std::make_unique<QgsProcessingParameterFeatureSource>( u"REVISED"_s, QObject::tr( "Revised layer" ) );
   revisedParam->setHelp( QObject::tr( "The revised or modified vector layer." ) );
@@ -74,9 +76,17 @@ void QgsDetectVectorChangesAlgorithm::initAlgorithm( const QVariantMap & )
   );
   addParameter( matchTypeParam.release() );
 
-  addParameter( new QgsProcessingParameterFeatureSink( u"UNCHANGED"_s, QObject::tr( "Unchanged features" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true, true ) );
-  addParameter( new QgsProcessingParameterFeatureSink( u"ADDED"_s, QObject::tr( "Added features" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true, true ) );
-  addParameter( new QgsProcessingParameterFeatureSink( u"DELETED"_s, QObject::tr( "Deleted features" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true, true ) );
+  auto unchangedParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"UNCHANGED"_s, QObject::tr( "Unchanged features" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true, true );
+  unchangedParam->setHelp( QObject::tr( "Specify the output vector layer containing the unchanged features." ) );
+  addParameter( unchangedParam.release() );
+
+  auto addedParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"ADDED"_s, QObject::tr( "Added features" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true, true );
+  addedParam->setHelp( QObject::tr( "Specify the output vector layer containing the added features." ) );
+  addParameter( addedParam.release() );
+
+  auto deletedParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"DELETED"_s, QObject::tr( "Deleted features" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true, true );
+  deletedParam->setHelp( QObject::tr( "Specify the output vector layer containing the deleted features." ) );
+  addParameter( deletedParam.release() );
 
   addOutput( new QgsProcessingOutputNumber( u"UNCHANGED_COUNT"_s, QObject::tr( "Count of unchanged features" ) ) );
   addOutput( new QgsProcessingOutputNumber( u"ADDED_COUNT"_s, QObject::tr( "Count of features added in revised layer" ) ) );

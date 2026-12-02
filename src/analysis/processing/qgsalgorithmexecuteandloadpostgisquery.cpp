@@ -75,10 +75,22 @@ QgsExecuteAndLoadPostgisQueryAlgorithm *QgsExecuteAndLoadPostgisQueryAlgorithm::
 
 void QgsExecuteAndLoadPostgisQueryAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterProviderConnection( u"DATABASE"_s, QObject::tr( "Database (connection name)" ), u"postgres"_s ) );
-  addParameter( new QgsProcessingParameterString( u"SQL"_s, QObject::tr( "SQL query" ), QVariant(), true ) );
-  addParameter( new QgsProcessingParameterString( u"ID_FIELD"_s, QObject::tr( "Unique ID field name" ), u"id"_s ) );
-  addParameter( new QgsProcessingParameterString( u"GEOMETRY_FIELD"_s, QObject::tr( "Geometry field name" ), u"geom"_s, false, true ) );
+  auto databaseParam = std::make_unique<QgsProcessingParameterProviderConnection>( u"DATABASE"_s, QObject::tr( "Database (connection name)" ), u"postgres"_s );
+  databaseParam->setHelp( QObject::tr( "The database connection (not the database name)." ) );
+  addParameter( databaseParam.release() );
+
+  auto sqlParam = std::make_unique<QgsProcessingParameterString>( u"SQL"_s, QObject::tr( "SQL query" ), QVariant(), true );
+  sqlParam->setHelp( QObject::tr( "Defines the SQL query, for example 'UPDATE my_table SET field=10'." ) );
+  addParameter( sqlParam.release() );
+
+  auto idFieldParam = std::make_unique<QgsProcessingParameterString>( u"ID_FIELD"_s, QObject::tr( "Unique ID field name" ), u"id"_s );
+  idFieldParam->setHelp( QObject::tr( "Sets the primary key field (a column in the result table)" ) );
+  addParameter( idFieldParam.release() );
+
+  auto geometryFieldParam = std::make_unique<QgsProcessingParameterString>( u"GEOMETRY_FIELD"_s, QObject::tr( "Geometry field name" ), u"geom"_s, false, true );
+  geometryFieldParam->setHelp( QObject::tr( "Name of the geometry column (a column in the result table)" ) );
+  addParameter( geometryFieldParam.release() );
+
   addOutput( new QgsProcessingOutputVectorLayer( u"OUTPUT"_s, QObject::tr( "Output layer" ) ) );
 }
 

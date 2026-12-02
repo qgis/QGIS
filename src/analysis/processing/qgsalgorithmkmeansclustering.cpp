@@ -58,16 +58,31 @@ QString QgsKMeansClusteringAlgorithm::groupId() const
 void QgsKMeansClusteringAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) ) );
-  addParameter( new QgsProcessingParameterNumber( u"CLUSTERS"_s, QObject::tr( "Number of clusters" ), Qgis::ProcessingNumberParameterType::Integer, 5, false, 1 ) );
+
+  auto clustersParam = std::make_unique<QgsProcessingParameterNumber>( u"CLUSTERS"_s, QObject::tr( "Number of clusters" ), Qgis::ProcessingNumberParameterType::Integer, 5, false, 1 );
+  clustersParam->setHelp( QObject::tr( "Number of clusters to create with the features" ) );
+  addParameter( clustersParam.release() );
 
   QStringList initializationMethods;
   initializationMethods << QObject::tr( "Farthest points" ) << QObject::tr( "K-means++" );
-  addParameter( new QgsProcessingParameterEnum( u"METHOD"_s, QObject::tr( "Method" ), initializationMethods, false, 0, false ) );
+
+  auto methodParam = std::make_unique<QgsProcessingParameterEnum>( u"METHOD"_s, QObject::tr( "Method" ), initializationMethods, false, 0, false );
+  methodParam->setHelp(
+    QObject::tr(
+      "Initial centers selection method.<br><br>"
+      "Farthest points: the initial centers are selected as the farthest points from each other.<br>"
+      "K-means++: The first center is selected uniformly at random from the set of input features. Subsequent centers are chosen based on a weighted probability distribution that favors features "
+      "farther from existing centers. This ensures that the initial centers are well-dispersed, reducing the likelihood of poor clustering and improving the algorithm’s performance."
+    )
+  );
+  addParameter( methodParam.release() );
 
   auto fieldNameParam = std::make_unique<QgsProcessingParameterString>( u"FIELD_NAME"_s, QObject::tr( "Cluster field name" ), u"CLUSTER_ID"_s );
+  fieldNameParam->setHelp( QObject::tr( "Name of the field where the associated cluster number shall be stored" ) );
   fieldNameParam->setFlags( fieldNameParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( fieldNameParam.release() );
   auto sizeFieldNameParam = std::make_unique<QgsProcessingParameterString>( u"SIZE_FIELD_NAME"_s, QObject::tr( "Cluster size field name" ), u"CLUSTER_SIZE"_s );
+  sizeFieldNameParam->setHelp( QObject::tr( "Name of the field with the count of features in the same cluster" ) );
   sizeFieldNameParam->setFlags( sizeFieldNameParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( sizeFieldNameParam.release() );
 

@@ -98,7 +98,9 @@ void QgsPointsLayerFromTableAlgorithm::initAlgorithm( const QVariantMap & )
   mFieldParam->setHelp( QObject::tr( "Field containing the M value." ) );
   addParameter( mFieldParam.release() );
 
-  addParameter( new QgsProcessingParameterCrs( u"TARGET_CRS"_s, QObject::tr( "Target CRS" ), u"EPSG:4326"_s ) );
+  auto targetCrsParam = std::make_unique<QgsProcessingParameterCrs>( u"TARGET_CRS"_s, QObject::tr( "Target CRS" ), u"EPSG:4326"_s );
+  targetCrsParam->setHelp( QObject::tr( "Coordinate reference system to use for layer. The provided coordinates are assumed to be compliant." ) );
+  addParameter( targetCrsParam.release() );
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Points from table" ), Qgis::ProcessingSourceType::VectorPoint ) );
 }

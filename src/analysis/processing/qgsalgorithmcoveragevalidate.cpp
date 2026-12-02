@@ -60,7 +60,10 @@ void QgsCoverageValidateAlgorithm::initAlgorithm( const QVariantMap & )
   gapWidthParam->setHelp( QObject::tr( "The maximum width of gaps to detect" ) );
   addParameter( gapWidthParam.release() );
 
-  addParameter( new QgsProcessingParameterFeatureSink( u"INVALID_EDGES"_s, QObject::tr( "Invalid edges" ), Qgis::ProcessingSourceType::VectorLine, QVariant(), true, true ) );
+  auto invalidEdgesParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"INVALID_EDGES"_s, QObject::tr( "Invalid edges" ), Qgis::ProcessingSourceType::VectorLine, QVariant(), true, true );
+  invalidEdgesParam->setHelp( QObject::tr( "Specify the output vector layer." ) );
+  addParameter( invalidEdgesParam.release() );
+
   addOutput( new QgsProcessingOutputBoolean( u"IS_VALID"_s, QObject::tr( "Coverage is valid" ) ) );
 }
 

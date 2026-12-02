@@ -48,11 +48,16 @@ void QgsCellStatisticsAlgorithmBase::initAlgorithm( const QVariantMap & )
 
   addSpecificAlgorithmParams();
 
-  addParameter( new QgsProcessingParameterBoolean( u"IGNORE_NODATA"_s, QObject::tr( "Ignore NoData values" ), true ) );
+  auto ignoreNodataParam = std::make_unique<QgsProcessingParameterBoolean>( u"IGNORE_NODATA"_s, QObject::tr( "Ignore NoData values" ), true );
+  ignoreNodataParam->setHelp( QObject::tr( "Calculate statistics also for all cells stacks, ignoring NoData occurrence." ) );
+  addParameter( ignoreNodataParam.release() );
 
-  addParameter( new QgsProcessingParameterRasterLayer( u"REFERENCE_LAYER"_s, QObject::tr( "Reference layer" ) ) );
+  auto referenceLayerParam = std::make_unique<QgsProcessingParameterRasterLayer>( u"REFERENCE_LAYER"_s, QObject::tr( "Reference layer" ) );
+  referenceLayerParam->setHelp( QObject::tr( "The reference layer for the output layer creation (extent, CRS, pixel dimensions)" ) );
+  addParameter( referenceLayerParam.release() );
 
   auto output_nodata_parameter = std::make_unique<QgsProcessingParameterNumber>( u"OUTPUT_NODATA_VALUE"_s, QObject::tr( "Output NoData value" ), Qgis::ProcessingNumberParameterType::Double, -9999, false );
+  output_nodata_parameter->setHelp( QObject::tr( "Value to use for NoData in the output layer" ) );
   output_nodata_parameter->setFlags( output_nodata_parameter->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( output_nodata_parameter.release() );
 
@@ -64,6 +69,13 @@ void QgsCellStatisticsAlgorithmBase::initAlgorithm( const QVariantMap & )
   addParameter( createOptsParam.release() );
 
   auto creationOptsParam = std::make_unique<QgsProcessingParameterString>( u"CREATION_OPTIONS"_s, QObject::tr( "Creation options" ), QVariant(), false, true );
+  creationOptsParam->setHelp(
+    QObject::tr(
+      "For adding one or more creation options that control the raster to be created (colors, block size, file compression…).<br>"
+      "The options are GDAL driver specific and should be compatible with the output raster format.<br><br>"
+      "In Batch Process and Model Designer multiple options should be separated with a pipe character (|)."
+    )
+  );
   creationOptsParam->setMetadata( QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"widget_type"_s, u"rasteroptions"_s } } ) } } ) );
   creationOptsParam->setFlags( creationOptsParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( creationOptsParam.release() );
@@ -281,7 +293,9 @@ void QgsCellStatisticsAlgorithm::addSpecificAlgorithmParams()
     << QObject::tr( "Range" )
     << QObject::tr( "Variety" );
 
-  addParameter( new QgsProcessingParameterEnum( u"STATISTIC"_s, QObject::tr( "Statistic" ), statistics, false, 0, false ) );
+  auto statisticParam = std::make_unique<QgsProcessingParameterEnum>( u"STATISTIC"_s, QObject::tr( "Statistic" ), statistics, false, 0, false );
+  statisticParam->setHelp( QObject::tr( "Available statistics." ) );
+  addParameter( statisticParam.release() );
 }
 
 bool QgsCellStatisticsAlgorithm::prepareSpecificAlgorithmParameters( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
@@ -472,15 +486,20 @@ QgsCellStatisticsPercentileAlgorithm *QgsCellStatisticsPercentileAlgorithm::crea
 
 void QgsCellStatisticsPercentileAlgorithm::addSpecificAlgorithmParams()
 {
-  addParameter( new QgsProcessingParameterEnum(
+  auto methodParam = std::make_unique<QgsProcessingParameterEnum>(
     u"METHOD"_s,
     QObject::tr( "Method" ),
     QStringList() << QObject::tr( "Nearest rank" ) << QObject::tr( "Inclusive linear interpolation (PERCENTILE.INC)" ) << QObject::tr( "Exclusive linear interpolation (PERCENTILE.EXC)" ),
     false,
     0,
     false
-  ) );
-  addParameter( new QgsProcessingParameterNumber( u"PERCENTILE"_s, QObject::tr( "Percentile" ), Qgis::ProcessingNumberParameterType::Double, 0.25, false, 0.0, 1.0 ) );
+  );
+  methodParam->setHelp( QObject::tr( "Method for percentile calculation" ) );
+  addParameter( methodParam.release() );
+
+  auto percentileParam = std::make_unique<QgsProcessingParameterNumber>( u"PERCENTILE"_s, QObject::tr( "Percentile" ), Qgis::ProcessingNumberParameterType::Double, 0.25, false, 0.0, 1.0 );
+  percentileParam->setHelp( QObject::tr( "Value to rank among the respective values in the stack of all overlaid and sorted cell values from the input rasters. Between 0 and 1." ) );
+  addParameter( percentileParam.release() );
 }
 
 bool QgsCellStatisticsPercentileAlgorithm::prepareSpecificAlgorithmParameters( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
@@ -625,10 +644,14 @@ QgsCellStatisticsPercentRankFromValueAlgorithm *QgsCellStatisticsPercentRankFrom
 
 void QgsCellStatisticsPercentRankFromValueAlgorithm::addSpecificAlgorithmParams()
 {
-  addParameter(
-    new QgsProcessingParameterEnum( u"METHOD"_s, QObject::tr( "Method" ), QStringList() << QObject::tr( "Inclusive linear interpolation (PERCENTRANK.INC)" ) << QObject::tr( "Exclusive linear interpolation (PERCENTRANK.EXC)" ), false, 0, false )
-  );
-  addParameter( new QgsProcessingParameterNumber( u"VALUE"_s, QObject::tr( "Value" ), Qgis::ProcessingNumberParameterType::Double, 10, false ) );
+  auto methodParam = std::make_unique<
+    QgsProcessingParameterEnum>( u"METHOD"_s, QObject::tr( "Method" ), QStringList() << QObject::tr( "Inclusive linear interpolation (PERCENTRANK.INC)" ) << QObject::tr( "Exclusive linear interpolation (PERCENTRANK.EXC)" ), false, 0, false );
+  methodParam->setHelp( QObject::tr( "Method for percentile calculation" ) );
+  addParameter( methodParam.release() );
+
+  auto valueParam = std::make_unique<QgsProcessingParameterNumber>( u"VALUE"_s, QObject::tr( "Value" ), Qgis::ProcessingNumberParameterType::Double, 10, false );
+  valueParam->setHelp( QObject::tr( "Value to rank among the respective values in the stack of all overlaid and sorted cell values from the input rasters." ) );
+  addParameter( valueParam.release() );
 }
 
 bool QgsCellStatisticsPercentRankFromValueAlgorithm::prepareSpecificAlgorithmParameters( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
@@ -769,11 +792,18 @@ QgsCellStatisticsPercentRankFromRasterAlgorithm *QgsCellStatisticsPercentRankFro
 
 void QgsCellStatisticsPercentRankFromRasterAlgorithm::addSpecificAlgorithmParams()
 {
-  addParameter( new QgsProcessingParameterRasterLayer( u"INPUT_VALUE_RASTER"_s, QObject::tr( "Value raster layer" ) ) );
-  addParameter( new QgsProcessingParameterBand( u"VALUE_RASTER_BAND"_s, QObject::tr( "Value raster band" ), 1, u"VALUE_LAYER"_s ) );
-  addParameter(
-    new QgsProcessingParameterEnum( u"METHOD"_s, QObject::tr( "Method" ), QStringList() << QObject::tr( "Inclusive linear interpolation (PERCENTRANK.INC)" ) << QObject::tr( "Exclusive linear interpolation (PERCENTRANK.EXC)" ), false, 0, false )
-  );
+  auto inputValueRasterParam = std::make_unique<QgsProcessingParameterRasterLayer>( u"INPUT_VALUE_RASTER"_s, QObject::tr( "Value raster layer" ) );
+  inputValueRasterParam->setHelp( QObject::tr( "The layer to rank the values among the stack of all overlaid layers" ) );
+  addParameter( inputValueRasterParam.release() );
+
+  auto valueRasterBandParam = std::make_unique<QgsProcessingParameterBand>( u"VALUE_RASTER_BAND"_s, QObject::tr( "Value raster band" ), 1, u"VALUE_LAYER"_s );
+  valueRasterBandParam->setHelp( QObject::tr( "Band of the “value raster layer” to compare to" ) );
+  addParameter( valueRasterBandParam.release() );
+
+  auto methodParam = std::make_unique<
+    QgsProcessingParameterEnum>( u"METHOD"_s, QObject::tr( "Method" ), QStringList() << QObject::tr( "Inclusive linear interpolation (PERCENTRANK.INC)" ) << QObject::tr( "Exclusive linear interpolation (PERCENTRANK.EXC)" ), false, 0, false );
+  methodParam->setHelp( QObject::tr( "Method for percentile calculation" ) );
+  addParameter( methodParam.release() );
 }
 
 bool QgsCellStatisticsPercentRankFromRasterAlgorithm::prepareSpecificAlgorithmParameters( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )

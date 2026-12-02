@@ -71,18 +71,25 @@ QString QgsExtractLabelsAlgorithm::groupId() const
 
 void QgsExtractLabelsAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterExtent( u"EXTENT"_s, QObject::tr( "Map extent" ) ) );
+  auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Map extent" ) );
+  extentParam->setHelp( QObject::tr( "Extent of the map to extract the labels from" ) );
+  addParameter( extentParam.release() );
 
-  addParameter( new QgsProcessingParameterScale( u"SCALE"_s, QObject::tr( "Map scale" ) ) );
+  auto scaleParam = std::make_unique<QgsProcessingParameterScale>( u"SCALE"_s, QObject::tr( "Map scale" ) );
+  scaleParam->setHelp( QObject::tr( "Extracted labels will be rendered using their properties set at this scale." ) );
+  addParameter( scaleParam.release() );
 
   auto mapThemeParameter = std::make_unique<QgsProcessingParameterMapTheme>( u"MAP_THEME"_s, QObject::tr( "Map theme" ), QVariant(), true );
   mapThemeParameter->setHelp( QObject::tr( "This parameter is optional. When left unset, the algorithm will fallback to extracting labels from all currently visible layers in the project." ) );
   addParameter( mapThemeParameter.release() );
 
-  addParameter( new QgsProcessingParameterBoolean( u"INCLUDE_UNPLACED"_s, QObject::tr( "Include unplaced labels" ), QVariant( true ) ) );
+  auto includeUnplacedParam = std::make_unique<QgsProcessingParameterBoolean>( u"INCLUDE_UNPLACED"_s, QObject::tr( "Include unplaced labels" ), QVariant( true ) );
+  includeUnplacedParam->setHelp( QObject::tr( "Specify whether all overlapping labels should be extracted, including the conflicting (thus unplaced) ones." ) );
+  addParameter( includeUnplacedParam.release() );
 
   auto dpiParameter = std::make_unique<QgsProcessingParameterNumber>( u"DPI"_s, QObject::tr( "Map resolution (in DPI)" ), Qgis::ProcessingNumberParameterType::Double, QVariant( 96.0 ), true );
   dpiParameter->setFlags( dpiParameter->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  dpiParameter->setHelp( QObject::tr( "Defines the DPI resolution used to calculate the labels' positions. Lower values may produce more conflicting (thus unplaced) labels." ) );
   addParameter( dpiParameter.release() );
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Extracted labels" ), Qgis::ProcessingSourceType::VectorPoint ) );

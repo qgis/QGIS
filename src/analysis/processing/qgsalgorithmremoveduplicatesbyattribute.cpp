@@ -57,10 +57,11 @@ void QgsRemoveDuplicatesByAttributeAlgorithm::initAlgorithm( const QVariantMap &
   addParameter( fieldsParam.release() );
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Filtered (no duplicates)" ) ) );
-  QgsProcessingParameterFeatureSink *failOutput
-    = new QgsProcessingParameterFeatureSink( u"DUPLICATES"_s, QObject::tr( "Filtered (duplicates)" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true );
+
+  auto failOutput = std::make_unique<QgsProcessingParameterFeatureSink>( u"DUPLICATES"_s, QObject::tr( "Filtered (duplicates)" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true );
+  failOutput->setHelp( QObject::tr( "Specify the output layer containing only the duplicates." ) );
   failOutput->setCreateByDefault( false );
-  addParameter( failOutput );
+  addParameter( failOutput.release() );
 
   addOutput( new QgsProcessingOutputNumber( u"RETAINED_COUNT"_s, QObject::tr( "Count of retained records" ) ) );
   addOutput( new QgsProcessingOutputNumber( u"DUPLICATE_COUNT"_s, QObject::tr( "Count of discarded duplicate records" ) ) );

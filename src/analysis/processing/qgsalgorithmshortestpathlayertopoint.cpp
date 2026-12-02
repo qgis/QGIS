@@ -65,8 +65,15 @@ QgsShortestPathLayerToPointAlgorithm *QgsShortestPathLayerToPointAlgorithm::crea
 void QgsShortestPathLayerToPointAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addCommonParams();
-  addParameter( new QgsProcessingParameterFeatureSource( u"START_POINTS"_s, QObject::tr( "Vector layer with start points" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPoint ) ) );
-  addParameter( new QgsProcessingParameterPoint( u"END_POINT"_s, QObject::tr( "End point" ) ) );
+
+  auto startPointsParam
+    = std::make_unique<QgsProcessingParameterFeatureSource>( u"START_POINTS"_s, QObject::tr( "Vector layer with start points" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPoint ) );
+  startPointsParam->setHelp( QObject::tr( "Point vector layer whose features are used as start points of the routes" ) );
+  addParameter( startPointsParam.release() );
+
+  auto endPointParam = std::make_unique<QgsProcessingParameterPoint>( u"END_POINT"_s, QObject::tr( "End point" ) );
+  endPointParam->setHelp( QObject::tr( "Point feature representing the end point of the routes" ) );
+  addParameter( endPointParam.release() );
 
   std::unique_ptr<QgsProcessingParameterNumber> maxEndPointDistanceFromNetwork
     = std::make_unique<QgsProcessingParameterDistance>( u"POINT_TOLERANCE"_s, QObject::tr( "Maximum point distance from network" ), QVariant(), u"INPUT"_s, true, 0 );

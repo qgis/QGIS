@@ -91,32 +91,50 @@ class QgsAlgorithmElevationProfilePlotItem : public Qgs2DXyPlot
 
 void QgsGenerateElevationProfileAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterGeometry( u"CURVE"_s, QObject::tr( "Profile curve" ), QVariant(), false, QList<int>() << static_cast<int>( Qgis::GeometryType::Line ) ) );
-  addParameter( new QgsProcessingParameterMultipleLayers( u"MAP_LAYERS"_s, QObject::tr( "Map layers" ), Qgis::ProcessingSourceType::MapLayer, QVariant(), false ) );
-  addParameter( new QgsProcessingParameterNumber( u"WIDTH"_s, QObject::tr( "Chart width (in pixels)" ), Qgis::ProcessingNumberParameterType::Integer, 400, false, 0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"HEIGHT"_s, QObject::tr( "Chart height (in pixels)" ), Qgis::ProcessingNumberParameterType::Integer, 300, false, 0 ) );
-  addParameter(
-    new QgsProcessingParameterMapLayer( u"TERRAIN_LAYER"_s, QObject::tr( "Terrain layer" ), QVariant(), true, QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Raster ) << static_cast<int>( Qgis::ProcessingSourceType::Mesh ) )
-  );
+  auto curveParam = std::make_unique<QgsProcessingParameterGeometry>( u"CURVE"_s, QObject::tr( "Profile curve" ), QVariant(), false, QList<int>() << static_cast<int>( Qgis::GeometryType::Line ) );
+  curveParam->setHelp( QObject::tr( "The LineString geometry (WKT or GeoJSON) representing the profile curve along which the elevation profile will be generated" ) );
+  addParameter( curveParam.release() );
+
+  auto mapLayersParam = std::make_unique<QgsProcessingParameterMultipleLayers>( u"MAP_LAYERS"_s, QObject::tr( "Map layers" ), Qgis::ProcessingSourceType::MapLayer, QVariant(), false );
+  mapLayersParam->setHelp( QObject::tr( "The list of map layers to include in the elevation profile" ) );
+  addParameter( mapLayersParam.release() );
+
+  auto widthParam = std::make_unique<QgsProcessingParameterNumber>( u"WIDTH"_s, QObject::tr( "Chart width (in pixels)" ), Qgis::ProcessingNumberParameterType::Integer, 400, false, 0 );
+  widthParam->setHelp( QObject::tr( "The width of the output chart in pixels." ) );
+  addParameter( widthParam.release() );
+
+  auto heightParam = std::make_unique<QgsProcessingParameterNumber>( u"HEIGHT"_s, QObject::tr( "Chart height (in pixels)" ), Qgis::ProcessingNumberParameterType::Integer, 300, false, 0 );
+  heightParam->setHelp( QObject::tr( "The height of the output chart in pixels." ) );
+  addParameter( heightParam.release() );
+
+  auto terrainLayerParam = std::make_unique<
+    QgsProcessingParameterMapLayer>( u"TERRAIN_LAYER"_s, QObject::tr( "Terrain layer" ), QVariant(), true, QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Raster ) << static_cast<int>( Qgis::ProcessingSourceType::Mesh ) );
+  terrainLayerParam->setHelp( QObject::tr( "A terrain layer (e.g., DEM) to use for elevation data. If not provided, elevation data will be derived from the map layers." ) );
+  addParameter( terrainLayerParam.release() );
 
   auto minimumDistanceParam
     = std::make_unique<QgsProcessingParameterNumber>( u"MINIMUM_DISTANCE"_s, QObject::tr( "Chart minimum distance (X axis)" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true );
+  minimumDistanceParam->setHelp( QObject::tr( "The minimum distance (X axis) to display on the chart. If not specified, the chart will auto-scale." ) );
   minimumDistanceParam->setFlags( minimumDistanceParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( minimumDistanceParam.release() );
   auto maximumDistanceParam
     = std::make_unique<QgsProcessingParameterNumber>( u"MAXIMUM_DISTANCE"_s, QObject::tr( "Chart maximum distance (X axis)" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true );
+  maximumDistanceParam->setHelp( QObject::tr( "The maximum distance (X axis) to display on the chart. If not specified, the chart will auto-scale." ) );
   maximumDistanceParam->setFlags( maximumDistanceParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( maximumDistanceParam.release() );
   auto minimumElevationParam
     = std::make_unique<QgsProcessingParameterNumber>( u"MINIMUM_ELEVATION"_s, QObject::tr( "Chart minimum elevation (Y axis)" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true );
+  minimumElevationParam->setHelp( QObject::tr( "The minimum elevation (Y axis) to display on the chart. If not specified, the chart will auto-scale." ) );
   minimumElevationParam->setFlags( minimumElevationParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( minimumElevationParam.release() );
   auto maximumElevationParam
     = std::make_unique<QgsProcessingParameterNumber>( u"MAXIMUM_ELEVATION"_s, QObject::tr( "Chart maximum elevation (Y axis)" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true );
+  maximumElevationParam->setHelp( QObject::tr( "The maximum elevation (Y axis) to display on the chart. If not specified, the chart will auto-scale." ) );
   maximumElevationParam->setFlags( maximumElevationParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( maximumElevationParam.release() );
 
   auto textColorParam = std::make_unique<QgsProcessingParameterColor>( u"TEXT_COLOR"_s, QObject::tr( "Chart text color" ), QColor( 0, 0, 0 ), true, true );
+  textColorParam->setHelp( QObject::tr( "The color of the text in the chart (e.g., axis labels, titles)." ) );
   textColorParam->setFlags( textColorParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( textColorParam.release() );
 
@@ -133,17 +151,25 @@ void QgsGenerateElevationProfileAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter( textFontSizeParam.release() );
 
   auto backgroundColorParam = std::make_unique<QgsProcessingParameterColor>( u"BACKGROUND_COLOR"_s, QObject::tr( "Chart background color" ), QColor( 255, 255, 255 ), true, true );
+  backgroundColorParam->setHelp( QObject::tr( "The background color of the chart." ) );
   backgroundColorParam->setFlags( backgroundColorParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( backgroundColorParam.release() );
   auto borderColorParam = std::make_unique<QgsProcessingParameterColor>( u"BORDER_COLOR"_s, QObject::tr( "Chart border color" ), QColor( 99, 99, 99 ), true, true );
+  borderColorParam->setHelp( QObject::tr( "The color of the chart border." ) );
   borderColorParam->setFlags( borderColorParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( borderColorParam.release() );
 
   auto toleranceParam = std::make_unique<QgsProcessingParameterNumber>( u"TOLERANCE"_s, QObject::tr( "Profile tolerance" ), Qgis::ProcessingNumberParameterType::Double, 5.0, false, 0 );
+  toleranceParam->setHelp(
+    QObject::tr(
+      "Defines how far a feature (vector point, line, polygon, or point cloud) can be from the profile line to be included in the results. It uses map units and does not affect other layer types."
+    )
+  );
   toleranceParam->setFlags( toleranceParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( toleranceParam.release() );
 
   auto dpiParam = std::make_unique<QgsProcessingParameterNumber>( u"DPI"_s, QObject::tr( "Chart DPI" ), Qgis::ProcessingNumberParameterType::Integer, 96, false, 0 );
+  dpiParam->setHelp( QObject::tr( "The resolution of the output image in dots per inch (DPI)." ) );
   dpiParam->setFlags( dpiParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( dpiParam.release() );
 

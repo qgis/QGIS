@@ -92,9 +92,11 @@ void QgsRasterRankAlgorithm::initAlgorithm( const QVariantMap & )
     )
   );
   addParameter( ranksParameter.release() );
-  addParameter(
-    new QgsProcessingParameterEnum( u"NODATA_HANDLING"_s, QObject::tr( "NoData value handling" ), QStringList() << QObject::tr( "Exclude NoData from values lists" ) << QObject::tr( "Presence of NoData in a values list results in NoData output cell" ), false, 0 )
-  );
+
+  auto nodataHandlingParam = std::make_unique<
+    QgsProcessingParameterEnum>( u"NODATA_HANDLING"_s, QObject::tr( "NoData value handling" ), QStringList() << QObject::tr( "Exclude NoData from values lists" ) << QObject::tr( "Presence of NoData in a values list results in NoData output cell" ), false, 0 );
+  nodataHandlingParam->setHelp( QObject::tr( "Choose how to handle NoData values in the input raster" ) );
+  addParameter( nodataHandlingParam.release() );
 
   auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Output extent" ), QVariant(), true );
   extentParam->setHelp( QObject::tr( "Extent of the output layer. If not specified, the extent will be the overall extent of all input layers" ) );

@@ -55,13 +55,22 @@ QString QgsRasterSurfaceVolumeAlgorithm::groupId() const
 void QgsRasterSurfaceVolumeAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterRasterLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterBand( u"BAND"_s, QObject::tr( "Band number" ), 1, u"INPUT"_s ) );
-  addParameter( new QgsProcessingParameterNumber( u"LEVEL"_s, QObject::tr( "Base level" ), Qgis::ProcessingNumberParameterType::Double, 0 ) );
-  addParameter( new QgsProcessingParameterEnum(
+
+  auto bandParam = std::make_unique<QgsProcessingParameterBand>( u"BAND"_s, QObject::tr( "Band number" ), 1, u"INPUT"_s );
+  bandParam->setHelp( QObject::tr( "If the raster is multiband, choose the band that shall define the surface." ) );
+  addParameter( bandParam.release() );
+
+  auto levelParam = std::make_unique<QgsProcessingParameterNumber>( u"LEVEL"_s, QObject::tr( "Base level" ), Qgis::ProcessingNumberParameterType::Double, 0 );
+  levelParam->setHelp( QObject::tr( "Define a base or reference value. This base is used in the volume calculation according to the Method parameter (see below)." ) );
+  addParameter( levelParam.release() );
+
+  auto methodParam = std::make_unique<QgsProcessingParameterEnum>(
     u"METHOD"_s,
     QObject::tr( "Method" ),
     QStringList() << QObject::tr( "Count Only Above Base Level" ) << QObject::tr( "Count Only Below Base Level" ) << QObject::tr( "Subtract Volumes Below Base Level" ) << QObject::tr( "Add Volumes Below Base Level" )
-  ) );
+  );
+  methodParam->setHelp( QObject::tr( "Define the method for the volume calculation given by the difference between the raster pixel value and the Base level." ) );
+  addParameter( methodParam.release() );
 
   addParameter(
     new QgsProcessingParameterFileDestination( u"OUTPUT_HTML_FILE"_s, QObject::tr( "Surface volume report" ), QgsFileFilterGenerator::fileFilter( QgsFileFilterGenerator::StandardFileFormat::HTML ), QVariant(), true )

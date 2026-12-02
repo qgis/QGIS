@@ -70,7 +70,9 @@ QgsDxfExportAlgorithm *QgsDxfExportAlgorithm::createInstance() const
 
 void QgsDxfExportAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterDxfLayers( u"LAYERS"_s, QObject::tr( "Input layers" ) ) );
+  auto layersParam = std::make_unique<QgsProcessingParameterDxfLayers>( u"LAYERS"_s, QObject::tr( "Input layers" ) );
+  layersParam->setHelp( QObject::tr( "List of input vector layers. The associated options for each layer can be set using the Configure Layer… button." ) );
+  addParameter( layersParam.release() );
 
   auto symbologyModeParam = std::make_unique<
     QgsProcessingParameterEnum>( u"SYMBOLOGY_MODE"_s, QObject::tr( "Symbology mode" ), QStringList() << QObject::tr( "No Symbology" ) << QObject::tr( "Feature Symbology" ) << QObject::tr( "Symbol Layer Symbology" ), false, 0 );
@@ -90,7 +92,9 @@ void QgsDxfExportAlgorithm::initAlgorithm( const QVariantMap & )
   encodingParam->setHelp( QObject::tr( "Encoding to apply to layers." ) );
   addParameter( encodingParam.release() );
 
-  addParameter( new QgsProcessingParameterCrs( u"CRS"_s, QObject::tr( "CRS" ), u"EPSG:4326"_s ) );
+  auto crsParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS"_s, QObject::tr( "CRS" ), u"EPSG:4326"_s );
+  crsParam->setHelp( QObject::tr( "Choose the coordinate reference system for the output layer." ) );
+  addParameter( crsParam.release() );
 
   auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Extent" ), QVariant(), true );
   extentParam->setHelp( QObject::tr( "Limit exported features to those with geometries intersecting the provided extent" ) );

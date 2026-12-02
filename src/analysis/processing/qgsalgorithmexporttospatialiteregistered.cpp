@@ -82,16 +82,53 @@ QgsExportToRegisteredSpatialiteAlgorithm *QgsExportToRegisteredSpatialiteAlgorit
 void QgsExportToRegisteredSpatialiteAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Layer to export" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Vector ) ) );
-  addParameter( new QgsProcessingParameterProviderConnection( u"DATABASE"_s, QObject::tr( "Database (connection name)" ), u"spatialite"_s ) );
-  addParameter( new QgsProcessingParameterDatabaseTable( u"TABLENAME"_s, QObject::tr( "Table to export to (leave blank to use layer name)" ), u"DATABASE"_s, QString(), QVariant(), true, true ) );
-  addParameter( new QgsProcessingParameterField( u"PRIMARY_KEY"_s, QObject::tr( "Primary key field" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, false, true ) );
-  addParameter( new QgsProcessingParameterString( u"GEOMETRY_COLUMN"_s, QObject::tr( "Geometry column" ), u"geom"_s ) );
-  addParameter( new QgsProcessingParameterString( u"ENCODING"_s, QObject::tr( "Encoding" ), u"UTF-8"_s, false, true ) );
-  addParameter( new QgsProcessingParameterBoolean( u"OVERWRITE"_s, QObject::tr( "Overwrite" ), true ) );
-  addParameter( new QgsProcessingParameterBoolean( u"CREATEINDEX"_s, QObject::tr( "Create spatial index" ), true ) );
-  addParameter( new QgsProcessingParameterBoolean( u"LOWERCASE_NAMES"_s, QObject::tr( "Convert field names to lowercase" ), true ) );
-  addParameter( new QgsProcessingParameterBoolean( u"DROP_STRING_LENGTH"_s, QObject::tr( "Drop length constraints on character fields" ), false ) );
-  addParameter( new QgsProcessingParameterBoolean( u"FORCE_SINGLEPART"_s, QObject::tr( "Create single-part geometries instead of multipart" ), false ) );
+
+  auto databaseParam = std::make_unique<QgsProcessingParameterProviderConnection>( u"DATABASE"_s, QObject::tr( "Database (connection name)" ), u"spatialite"_s );
+  databaseParam->setHelp( QObject::tr( "The SQLite/SpatiaLite database file to connect to" ) );
+  addParameter( databaseParam.release() );
+
+  auto tablenameParam
+    = std::make_unique<QgsProcessingParameterDatabaseTable>( u"TABLENAME"_s, QObject::tr( "Table to export to (leave blank to use layer name)" ), u"DATABASE"_s, QString(), QVariant(), true, true );
+  tablenameParam->setHelp( QObject::tr( "Defines the table name for the imported vector file. If nothing is specified, the layer name will be used." ) );
+  addParameter( tablenameParam.release() );
+
+  auto primaryKeyParam
+    = std::make_unique<QgsProcessingParameterField>( u"PRIMARY_KEY"_s, QObject::tr( "Primary key field" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, false, true );
+  primaryKeyParam->setHelp( QObject::tr( "Use a field in the input vector layer as the primary key" ) );
+  addParameter( primaryKeyParam.release() );
+
+  auto geometryColumnParam = std::make_unique<QgsProcessingParameterString>( u"GEOMETRY_COLUMN"_s, QObject::tr( "Geometry column" ), u"geom"_s );
+  geometryColumnParam->setHelp( QObject::tr( "Defines the name of the geometry column in the new SpatiaLite table. Geometry information for the features is stored in this column." ) );
+  addParameter( geometryColumnParam.release() );
+
+  auto encodingParam = std::make_unique<QgsProcessingParameterString>( u"ENCODING"_s, QObject::tr( "Encoding" ), u"UTF-8"_s, false, true );
+  encodingParam->setHelp( QObject::tr( "Defines the encoding of the output layer" ) );
+  addParameter( encodingParam.release() );
+
+  auto overwriteParam = std::make_unique<QgsProcessingParameterBoolean>( u"OVERWRITE"_s, QObject::tr( "Overwrite" ), true );
+  overwriteParam->setHelp(
+    QObject::tr(
+      "If the specified table exists, setting this option to True will make sure that it is deleted and a new table will be created before the features of the layer is added. If this option is False "
+      "and the table exists, the algorithm will throw an exception (“table already exists”)."
+    )
+  );
+  addParameter( overwriteParam.release() );
+
+  auto createindexParam = std::make_unique<QgsProcessingParameterBoolean>( u"CREATEINDEX"_s, QObject::tr( "Create spatial index" ), true );
+  createindexParam->setHelp( QObject::tr( "Specifies whether to create a spatial index or not" ) );
+  addParameter( createindexParam.release() );
+
+  auto lowercaseNamesParam = std::make_unique<QgsProcessingParameterBoolean>( u"LOWERCASE_NAMES"_s, QObject::tr( "Convert field names to lowercase" ), true );
+  lowercaseNamesParam->setHelp( QObject::tr( "Convert the field names of the input vector layer to lowercase" ) );
+  addParameter( lowercaseNamesParam.release() );
+
+  auto dropStringLengthParam = std::make_unique<QgsProcessingParameterBoolean>( u"DROP_STRING_LENGTH"_s, QObject::tr( "Drop length constraints on character fields" ), false );
+  dropStringLengthParam->setHelp( QObject::tr( "Should length constraints on character fields be dropped or not" ) );
+  addParameter( dropStringLengthParam.release() );
+
+  auto forceSinglepartParam = std::make_unique<QgsProcessingParameterBoolean>( u"FORCE_SINGLEPART"_s, QObject::tr( "Create single-part geometries instead of multipart" ), false );
+  forceSinglepartParam->setHelp( QObject::tr( "Should the features of the output layer be single-part instead of multi-part. By default the existing geometries information are preserved." ) );
+  addParameter( forceSinglepartParam.release() );
 }
 
 QVariantMap QgsExportToRegisteredSpatialiteAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )

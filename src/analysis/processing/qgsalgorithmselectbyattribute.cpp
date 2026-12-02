@@ -71,8 +71,12 @@ QgsSelectByAttributeAlgorithm *QgsSelectByAttributeAlgorithm::createInstance() c
 void QgsSelectByAttributeAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterVectorLayer( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Vector ) ) );
-  addParameter( new QgsProcessingParameterField( u"FIELD"_s, QObject::tr( "Selection attribute" ), QVariant(), u"INPUT"_s ) );
-  addParameter( new QgsProcessingParameterEnum(
+
+  auto fieldParam = std::make_unique<QgsProcessingParameterField>( u"FIELD"_s, QObject::tr( "Selection attribute" ), QVariant(), u"INPUT"_s );
+  fieldParam->setHelp( QObject::tr( "Filtering field of the layer" ) );
+  addParameter( fieldParam.release() );
+
+  auto operatorParam = std::make_unique<QgsProcessingParameterEnum>(
     u"OPERATOR"_s,
     QObject::tr( "Operator" ),
     QStringList()
@@ -89,15 +93,23 @@ void QgsSelectByAttributeAlgorithm::initAlgorithm( const QVariantMap & )
       << QObject::tr( "does not contain" ),
     false,
     0
-  ) );
-  addParameter( new QgsProcessingParameterString( u"VALUE"_s, QObject::tr( "Value" ), QVariant(), false, true ) );
-  addParameter( new QgsProcessingParameterEnum(
+  );
+  operatorParam->setHelp( QObject::tr( "Operator used to compare FIELD against VALUE." ) );
+  addParameter( operatorParam.release() );
+
+  auto valueParam = std::make_unique<QgsProcessingParameterString>( u"VALUE"_s, QObject::tr( "Value" ), QVariant(), false, true );
+  valueParam->setHelp( QObject::tr( "Value to be evaluated" ) );
+  addParameter( valueParam.release() );
+
+  auto selectionMethodParam = std::make_unique<QgsProcessingParameterEnum>(
     u"SELECTION_METHOD"_s,
     QObject::tr( "Modify current selection by" ),
     QStringList() << QObject::tr( "creating new selection" ) << QObject::tr( "adding to current selection" ) << QObject::tr( "selecting within current selection" ) << QObject::tr( "removing from current selection" ),
     false,
     0
-  ) );
+  );
+  selectionMethodParam->setHelp( QObject::tr( "How the selection of the algorithm should be managed." ) );
+  addParameter( selectionMethodParam.release() );
 
   // backwards compatibility parameters
   // TODO QGIS 5: remove compatibility parameters and their logic
