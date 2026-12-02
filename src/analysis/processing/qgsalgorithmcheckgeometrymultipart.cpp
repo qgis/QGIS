@@ -87,8 +87,15 @@ void QgsGeometryCheckMultipartAlgorithm::initAlgorithm( const QVariantMap &confi
     QObject::tr( "Input layer" ),
     QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPoint ) << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon )
   ) );
-  addParameter( new QgsProcessingParameterField( u"UNIQUE_ID"_s, QObject::tr( "Unique feature identifier" ), QString(), u"INPUT"_s ) );
-  addParameter( new QgsProcessingParameterFeatureSink( u"ERRORS"_s, QObject::tr( "One-part geometry errors" ), Qgis::ProcessingSourceType::VectorPoint ) );
+
+  auto uniqueIdParam = std::make_unique<QgsProcessingParameterField>( u"UNIQUE_ID"_s, QObject::tr( "Unique feature identifier" ), QString(), u"INPUT"_s );
+  uniqueIdParam->setHelp( QObject::tr( "Field storing unique values for feature identification." ) );
+  addParameter( uniqueIdParam.release() );
+
+  auto errorsParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"ERRORS"_s, QObject::tr( "One-part geometry errors" ), Qgis::ProcessingSourceType::VectorPoint );
+  errorsParam->setHelp( QObject::tr( "Specification of the output layer containing centroid of the multipart geometries that have only one part." ) );
+  addParameter( errorsParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "One-part geometry features" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true, false ) );
 
   auto tolerance = std::make_unique<QgsProcessingParameterNumber>( u"TOLERANCE"_s, QObject::tr( "Tolerance" ), Qgis::ProcessingNumberParameterType::Integer, 8, false, 1, 13 );
