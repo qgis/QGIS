@@ -1034,6 +1034,8 @@ QgsFeatureIds QgsBackgroundCachedSharedData::dbIdsFromQgisIds( const QgsFeatureI
 // Used by WFS-T
 bool QgsBackgroundCachedSharedData::deleteFeatures( const QgsFeatureIds &fidlist )
 {
+  QMutexLocker lockerWrite( &mCacheWriteMutex );
+
   if ( !mCacheIdDb || !mCacheDataProvider )
     return false;
 
@@ -1048,6 +1050,8 @@ bool QgsBackgroundCachedSharedData::deleteFeatures( const QgsFeatureIds &fidlist
 // Used by WFS-T
 bool QgsBackgroundCachedSharedData::changeGeometryValues( const QgsGeometryMap &geometry_map )
 {
+  QMutexLocker lockerWrite( &mCacheWriteMutex );
+
   if ( !mCacheIdDb || !mCacheDataProvider )
     return false;
 
@@ -1098,6 +1102,8 @@ bool QgsBackgroundCachedSharedData::changeGeometryValues( const QgsGeometryMap &
 // Used by WFS-T
 bool QgsBackgroundCachedSharedData::changeAttributeValues( const QgsChangedAttributesMap &attr_map )
 {
+  QMutexLocker lockerWrite( &mCacheWriteMutex );
+
   if ( !mCacheIdDb || !mCacheDataProvider )
     return false;
 
