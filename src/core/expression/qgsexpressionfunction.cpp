@@ -3015,6 +3015,8 @@ static QVariant fcnFormatString( const QVariantList &values, const QgsExpression
   for ( int n = 1; n < values.length(); n++ )
   {
     string = string.arg( QgsExpressionUtils::getStringValue( values.at( n ), parent ) );
+    if ( string.size() > MAXIMUM_STRING_LENGTH_RESULTING_FROM_EXPRESSION_FUNCTION )
+      break;
   }
   string.truncate( MAXIMUM_STRING_LENGTH_RESULTING_FROM_EXPRESSION_FUNCTION );
   return string;
