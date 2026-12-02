@@ -74,7 +74,7 @@ class CORE_EXPORT QgsHtmlAnnotation : public QgsAnnotation
     /**
      * Returns a new QgsHtmlAnnotation object.
      */
-    static QgsHtmlAnnotation *create() SIP_FACTORY { return new QgsHtmlAnnotation(); }
+    static std::unique_ptr<QgsHtmlAnnotation> create() { return std::make_unique<QgsHtmlAnnotation>(); }
 
   protected:
     void renderAnnotation( QgsRenderContext &context, QSizeF size ) const override;
