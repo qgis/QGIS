@@ -2,8 +2,8 @@
 ***************************************************************************
     test_qgspainting.py
     ---------------------
-    Date                 : August 2023
-    Copyright            : (C) 2023 by Nyall Dawson
+    Date                 : November 2026
+    Copyright            : (C) 2026 by Nyall Dawson
     Email                : nyall dot dawson at gmail.com
 ***************************************************************************
 *                                                                         *
@@ -14,10 +14,6 @@
 *                                                                         *
 ***************************************************************************
 """
-
-__author__ = "Nyall Dawson"
-__date__ = "August 2023"
-__copyright__ = "(C) 2023, Nyall Dawson"
 
 import math
 import unittest
