@@ -49,7 +49,7 @@ Ownership is not transferred.
     virtual void readXml( const QDomElement &itemElem, const QgsReadWriteContext &context );
 
 
-    static QgsTextAnnotation *create() /Factory/;
+    static std::unique_ptr<QgsTextAnnotation> create();
 %Docstring
 Returns a new QgsTextAnnotation object.
 %End
