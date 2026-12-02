@@ -2940,6 +2940,7 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
 {
   GEOSContextHandle_t context = QgsGeosContext::get();
   const QgsSimpleCurve *simpleCurve;
+  std::unique_ptr< QgsLineString > segmentized;
 
 #if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
   if ( QgsWkbTypes::flatType( curve->wkbType() ) == Qgis::WkbType::CircularString )
@@ -2951,7 +2952,6 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
 #endif
     simpleCurve = qgsgeometry_cast< const QgsLineString *>( curve );
 
-    std::unique_ptr< QgsLineString > segmentized;
     if ( !simpleCurve )
     {
       segmentized.reset( curve->curveToLine() );
