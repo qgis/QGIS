@@ -82,7 +82,7 @@ QgsHttpRequestAlgorithm *QgsHttpRequestAlgorithm::createInstance() const
 void QgsHttpRequestAlgorithm::initAlgorithm( const QVariantMap & )
 {
   auto urlParam = std::make_unique<QgsProcessingParameterString>( u"URL"_s, tr( "URL" ), QVariant(), false, false );
-  urlParam->setHelp( QObject::tr( "PLACEHOLDER" ) );
+  urlParam->setHelp( QObject::tr( "The URL to send the request to." ) );
   addParameter( urlParam.release() );
 
   auto methodParam

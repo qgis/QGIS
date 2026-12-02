@@ -26,6 +26,7 @@ import nose2
 import processing
 from osgeo import gdal
 from qgis.core import (
+    Qgis,
     QgsApplication,
 )
 from qgis.testing import QgisTestCase, start_app
@@ -162,6 +163,29 @@ class GenericAlgorithmsTest(QgisTestCase):
                 self.assertFalse(
                     "</" in alg.shortDescription(),
                     f'Algorithm {alg.id()} shortDescription should not contain any HTML formatting "{alg.shortDescription()}"',
+                )
+
+            # Check for parameters' help strings
+            for param in alg.parameterDefinitions():
+                if alg.flags() & (
+                    Qgis.ProcessingAlgorithmFlag.Deprecated
+                    | Qgis.ProcessingAlgorithmFlag.HideFromToolbox
+                ):
+                    continue
+                if param.flags() & Qgis.ProcessingParameterFlag.Hidden:
+                    continue
+                if (
+                    hasattr(alg, "inputParameterName")
+                    and param.name() == alg.inputParameterName()
+                ):
+                    continue
+                if param.name().startswith("INPUT") or param.name().startswith(
+                    "OUTPUT"
+                ):
+                    continue
+                self.assertTrue(
+                    param.help(),
+                    f"Algorithm {alg.id()} has parameter {param.name()} with no help string!",
                 )
 
         if alg.provider().id() in ("pdal", "native", "qgis", "gdal"):

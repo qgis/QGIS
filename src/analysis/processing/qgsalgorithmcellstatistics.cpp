@@ -796,7 +796,7 @@ void QgsCellStatisticsPercentRankFromRasterAlgorithm::addSpecificAlgorithmParams
   inputValueRasterParam->setHelp( QObject::tr( "The layer to rank the values among the stack of all overlaid layers" ) );
   addParameter( inputValueRasterParam.release() );
 
-  auto valueRasterBandParam = std::make_unique<QgsProcessingParameterBand>( u"VALUE_RASTER_BAND"_s, QObject::tr( "Value raster band" ), 1, u"VALUE_LAYER"_s );
+  auto valueRasterBandParam = std::make_unique<QgsProcessingParameterBand>( u"VALUE_RASTER_BAND"_s, QObject::tr( "Value raster band" ), 1, u"INPUT_VALUE_RASTER"_s );
   valueRasterBandParam->setHelp( QObject::tr( "Band of the “value raster layer” to compare to" ) );
   addParameter( valueRasterBandParam.release() );
 

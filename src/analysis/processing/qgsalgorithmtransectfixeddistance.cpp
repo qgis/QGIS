@@ -72,7 +72,7 @@ void QgsTransectFixedDistanceAlgorithm::addAlgorithmParams()
   addParameter( intervalParam.release() );
 
   auto includeStartParam = std::make_unique<QgsProcessingParameterBoolean>( u"INCLUDE_START"_s, QObject::tr( "Include transect at start of line" ), true );
-  includeStartParam->setHelp( QObject::tr( "PLACEHOLDER" ) );
+  includeStartParam->setHelp( QObject::tr( "If checked, a transect will also be created at the first vertex of each line." ) );
   addParameter( includeStartParam.release() );
 }
 
