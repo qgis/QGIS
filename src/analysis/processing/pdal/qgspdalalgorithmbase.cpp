@@ -66,10 +66,12 @@ QString QgsPdalAlgorithmBase::wrenchExecutableBinary() const
 void QgsPdalAlgorithmBase::createCommonParameters()
 {
   auto filterParam = std::make_unique<QgsProcessingParameterExpression>( u"FILTER_EXPRESSION"_s, QObject::tr( "Filter expression" ), QVariant(), u"INPUT"_s, true, Qgis::ExpressionType::PointCloud );
+  filterParam->setHelp( QObject::tr( "A PDAL expression for selecting a subset of features in the point cloud data" ) );
   filterParam->setFlags( filterParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( filterParam.release() );
 
   auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"FILTER_EXTENT"_s, QObject::tr( "Cropping extent" ), QVariant(), true );
+  extentParam->setHelp( QObject::tr( "A map extent for selecting a subset of features in the point cloud data" ) );
   extentParam->setFlags( extentParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( extentParam.release() );
 }

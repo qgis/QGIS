@@ -69,7 +69,10 @@ QgsPdalAssignProjectionAlgorithm *QgsPdalAssignProjectionAlgorithm::createInstan
 void QgsPdalAssignProjectionAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterPointCloudLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterCrs( u"CRS"_s, QObject::tr( "Desired CRS" ), u"EPSG:4326"_s ) );
+
+  auto crsParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS"_s, QObject::tr( "Desired CRS" ), u"EPSG:4326"_s );
+  crsParam->setHelp( QObject::tr( "The Coordinate Reference System to apply to the layer" ) );
+  addParameter( crsParam.release() );
 
   createVpcOutputFormatParameter();
 

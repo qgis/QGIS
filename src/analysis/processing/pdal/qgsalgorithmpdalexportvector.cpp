@@ -69,7 +69,11 @@ QgsPdalExportVectorAlgorithm *QgsPdalExportVectorAlgorithm::createInstance() con
 void QgsPdalExportVectorAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterPointCloudLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterPointCloudAttribute( u"ATTRIBUTE"_s, QObject::tr( "Attribute" ), QVariant(), u"INPUT"_s, true, true ) );
+
+  auto attributeParam = std::make_unique<QgsProcessingParameterPointCloudAttribute>( u"ATTRIBUTE"_s, QObject::tr( "Attribute" ), QVariant(), u"INPUT"_s, true, true );
+  attributeParam->setHelp( QObject::tr( "One or more fields of the point cloud layer to export with the points." ) );
+  addParameter( attributeParam.release() );
+
   createCommonParameters();
   addParameter( new QgsProcessingParameterVectorDestination( u"OUTPUT"_s, QObject::tr( "Exported" ), Qgis::ProcessingSourceType::VectorPoint ) );
 }
