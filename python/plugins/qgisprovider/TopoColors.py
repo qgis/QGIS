@@ -72,37 +72,52 @@ class TopoColor(QgisAlgorithm):
                 [QgsProcessing.SourceType.TypeVectorPolygon],
             )
         )
-        self.addParameter(
-            QgsProcessingParameterNumber(
-                self.MIN_COLORS,
-                self.tr("Minimum number of colors"),
-                minValue=1,
-                maxValue=1000,
-                defaultValue=4,
+
+        minColorsParam = QgsProcessingParameterNumber(
+            self.MIN_COLORS,
+            self.tr("Minimum number of colors"),
+            minValue=1,
+            maxValue=1000,
+            defaultValue=4,
+        )
+        minColorsParam.setHelp(self.tr("The minimum number of colors to assign."))
+        self.addParameter(minColorsParam)
+
+        minDistanceParam = QgsProcessingParameterDistance(
+            self.MIN_DISTANCE,
+            self.tr("Minimum distance between features"),
+            parentParameterName=self.INPUT,
+            minValue=0.0,
+            defaultValue=0.0,
+        )
+        minDistanceParam.setHelp(
+            self.tr(
+                "Prevent nearby (but non-touching) features from being assigned equal colors."
             )
         )
-        self.addParameter(
-            QgsProcessingParameterDistance(
-                self.MIN_DISTANCE,
-                self.tr("Minimum distance between features"),
-                parentParameterName=self.INPUT,
-                minValue=0.0,
-                defaultValue=0.0,
-            )
-        )
+        self.addParameter(minDistanceParam)
+
         balance_by = [
             self.tr("By feature count"),
             self.tr("By assigned area"),
             self.tr("By distance between colors"),
         ]
-        self.addParameter(
-            QgsProcessingParameterEnum(
-                self.BALANCE,
-                self.tr("Balance color assignment"),
-                options=balance_by,
-                defaultValue=0,
-            )
+        balanceParam = QgsProcessingParameterEnum(
+            self.BALANCE,
+            self.tr("Balance color assignment"),
+            options=balance_by,
+            defaultValue=0,
         )
+        balanceParamHelpString = self.tr("""By feature count:<br>
+Attempts to assign colors so that the count of features assigned to each individual color index is balanced.<br>
+<br>
+By assigned area:<br>
+Assigns colors so that the total area of features assigned to each color is balanced. This mode can be useful to help avoid large features resulting in one of the colors appearing more dominant on a colored map.<br>
+<br>
+By distance between colors:<br>
+Assigns colors in order to maximize the distance between features of the same color. This mode helps to create a more uniform distribution of colors across a map.""")
+        balanceParam.setHelp(balanceParamHelpString)
+        self.addParameter(balanceParam)
 
         self.addParameter(
             QgsProcessingParameterFeatureSink(

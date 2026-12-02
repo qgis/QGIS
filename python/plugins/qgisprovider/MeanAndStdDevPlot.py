@@ -52,22 +52,26 @@ class MeanAndStdDevPlot(QgisAlgorithm):
         self.addParameter(
             QgsProcessingParameterFeatureSource(self.INPUT, self.tr("Input table"))
         )
-        self.addParameter(
-            QgsProcessingParameterField(
-                self.NAME_FIELD,
-                self.tr("Category name field"),
-                parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.DataType.Any,
-            )
+
+        name_param = QgsProcessingParameterField(
+            self.NAME_FIELD,
+            self.tr("Category name field"),
+            parentLayerParameterName=self.INPUT,
+            type=QgsProcessingParameterField.DataType.Any,
         )
-        self.addParameter(
-            QgsProcessingParameterField(
-                self.VALUE_FIELD,
-                self.tr("Value field"),
-                parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.DataType.Numeric,
-            )
+        name_param.setHelp(
+            self.tr("Categorical field to use for grouping the boxes (X axis)")
         )
+        self.addParameter(name_param)
+
+        value_param = QgsProcessingParameterField(
+            self.VALUE_FIELD,
+            self.tr("Value field"),
+            parentLayerParameterName=self.INPUT,
+            type=QgsProcessingParameterField.DataType.Numeric,
+        )
+        value_param.setHelp(self.tr("Value to use for the plot (Y axis)."))
+        self.addParameter(value_param)
 
         self.addParameter(
             QgsProcessingParameterFileDestination(
