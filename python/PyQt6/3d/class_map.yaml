@@ -764,8 +764,6 @@ QgsRgbPointCloud3DSymbol.writeXml: src/3d/symbols/qgspointcloud3dsymbol.h#L337
 QgsRgbPointCloud3DSymbol: src/3d/symbols/qgspointcloud3dsymbol.h#L323
 QgsRuleBased3DRenderer.Rule.active: src/3d/qgsrulebased3drenderer.h#L113
 QgsRuleBased3DRenderer.Rule.appendChild: src/3d/qgsrulebased3drenderer.h#L201
-QgsRuleBased3DRenderer.Rule.clone: src/3d/qgsrulebased3drenderer.h#L220
-QgsRuleBased3DRenderer.Rule.create: src/3d/qgsrulebased3drenderer.h#L230
 QgsRuleBased3DRenderer.Rule.descendants: src/3d/qgsrulebased3drenderer.h#L184
 QgsRuleBased3DRenderer.Rule.description: src/3d/qgsrulebased3drenderer.h#L106
 QgsRuleBased3DRenderer.Rule.filterExpression: src/3d/qgsrulebased3drenderer.h#L99
