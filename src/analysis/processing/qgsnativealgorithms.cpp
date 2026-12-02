@@ -100,6 +100,7 @@
 #include "qgsalgorithmdropmzvalues.h"
 #include "qgsalgorithmdxfexport.h"
 #include "qgsalgorithmexecuteandloadpostgisquery.h"
+#include "qgsalgorithmexecutedatabasequery.h"
 #include "qgsalgorithmexecutepostgisquery.h"
 #include "qgsalgorithmexecutespatialitequery.h"
 #include "qgsalgorithmexecutespatialitequeryregistered.h"
@@ -420,6 +421,7 @@ void QgsNativeAlgorithms::loadAlgorithms()
   addAlgorithm( new QgsChannelNetworkFromDemAlgorithm() );
   addAlgorithm( new QgsChannelNetworkFromFlowDirAndOrderAlgorithm() );
   addAlgorithm( new QgsCheckValidityAlgorithm() );
+  addAlgorithm( new QgsExecuteDatabaseQueryAlgorithm() );
   addAlgorithm( new QgsGeometryCheckSegmentLengthAlgorithm() );
   addAlgorithm( new QgsGeometryCheckAngleAlgorithm() );
   addAlgorithm( new QgsGeometryCheckAreaAlgorithm() );
