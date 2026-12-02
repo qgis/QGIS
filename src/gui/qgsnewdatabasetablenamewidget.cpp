@@ -278,14 +278,12 @@ void QgsNewDatabaseTableNameWidget::validate()
   else if ( mSchemaName.isEmpty() )
   {
     mValidationError = tr( "Select a database schema" );
+    mIsValid = false;
   }
   else if ( mTableName.isEmpty() )
   {
     mValidationError = tr( "Enter a unique name for the new table" );
-  }
-  else if ( tableNames().contains( mTableName ) )
-  {
-    mValidationError = tr( "A table named '%1' already exists" ).arg( mTableName );
+    mIsValid = false;
   }
   else
   {
