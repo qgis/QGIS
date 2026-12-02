@@ -20,6 +20,7 @@
 
 #include "qgis_sip.h"
 #include "qgsapplication.h"
+#include "qgscurvepolygon.h"
 #include "qgsprocessingalgorithm.h"
 
 #include <QString>
@@ -58,7 +59,7 @@ class QgsLinesToPolygonsAlgorithm : public QgsProcessingFeatureBasedAlgorithm
 
   private:
     QgsGeometry convertToPolygons( const QgsGeometry &geometry ) const;
-    QList<QgsPolygon *> getSurfaces( const QgsAbstractGeometry *geom ) const;
+    QList<QgsCurvePolygon *> getSurfaces( const QgsAbstractGeometry *geom ) const;
 };
 
 ///@endcond PRIVATE
