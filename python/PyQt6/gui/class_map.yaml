@@ -3147,7 +3147,6 @@ QgsFontMarkerSymbolLayerWidget.setSymbolLayer: src/gui/symbology/qgssymbollayerw
 QgsFontMarkerSymbolLayerWidget.symbolLayer: src/gui/symbology/qgssymbollayerwidget.h#L1183
 QgsFontMarkerSymbolLayerWidget: src/gui/symbology/qgssymbollayerwidget.h#L1162
 QgsFormAnnotation.clone: src/gui/qgsformannotation.h#L42
-QgsFormAnnotation.create: src/gui/qgsformannotation.h#L68
 QgsFormAnnotation.designerForm: src/gui/qgsformannotation.h#L58
 QgsFormAnnotation.minimumFrameSize: src/gui/qgsformannotation.h#L44
 QgsFormAnnotation.preferredFrameSize: src/gui/qgsformannotation.h#L46

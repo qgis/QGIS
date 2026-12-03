@@ -6419,7 +6419,6 @@ QgsHstoreUtils.build: src/core/qgshstoreutils.h#L42
 QgsHstoreUtils.parse: src/core/qgshstoreutils.h#L35
 QgsHstoreUtils: src/core/qgshstoreutils.h#L27
 QgsHtmlAnnotation.clone: src/core/annotations/qgshtmlannotation.h#L42
-QgsHtmlAnnotation.create: src/core/annotations/qgshtmlannotation.h#L77
 QgsHtmlAnnotation.htmlSource: src/core/annotations/qgshtmlannotation.h#L67
 QgsHtmlAnnotation.minimumFrameSize: src/core/annotations/qgshtmlannotation.h#L44
 QgsHtmlAnnotation.readXml: src/core/annotations/qgshtmlannotation.h#L70
@@ -18566,7 +18565,6 @@ QgsSurface.clearCache: src/core/geometry/qgssurface.h#L97
 QgsSurface.isValid: src/core/geometry/qgssurface.h#L45
 QgsSurface: src/core/geometry/qgssurface.h#L33
 QgsSvgAnnotation.clone: src/core/annotations/qgssvgannotation.h#L41
-QgsSvgAnnotation.create: src/core/annotations/qgssvgannotation.h#L61
 QgsSvgAnnotation.filePath: src/core/annotations/qgssvgannotation.h#L56
 QgsSvgAnnotation.readXml: src/core/annotations/qgssvgannotation.h#L44
 QgsSvgAnnotation.renderAnnotation: src/core/annotations/qgssvgannotation.h#L64
@@ -19286,7 +19284,6 @@ QgsTestUtils.testConcurrentLayerAccess: src/core/qgstestutils.h#L48
 QgsTestUtils.testProviderIteratorThreadSafety: src/core/qgstestutils.h#L37
 QgsTestUtils: src/core/qgstestutils.h#L28
 QgsTextAnnotation.clone: src/core/annotations/qgstextannotation.h#L41
-QgsTextAnnotation.create: src/core/annotations/qgstextannotation.h#L63
 QgsTextAnnotation.document: src/core/annotations/qgstextannotation.h#L48
 QgsTextAnnotation.readXml: src/core/annotations/qgstextannotation.h#L58
 QgsTextAnnotation.renderAnnotation: src/core/annotations/qgstextannotation.h#L66
