@@ -21,6 +21,7 @@
 #include "qgs3dcameracontrolswidget.h"
 #include "qgs3ddebugwidget.h"
 #include "qgs3dmapcanvas.h"
+#include "qgs3dmapcanvastoolbarfactory.h"
 #include "qgs3dmapconfigwidget.h"
 #include "qgs3dmapexportsettings.h"
 #include "qgs3dmapexportwidget.h"
@@ -67,15 +68,30 @@
 
 #include <QAction>
 #include <QActionGroup>
+#include <QLabel>
+#include <QOpenGLContext>
 #include <QProgressBar>
 #include <QShortcut>
 #include <QString>
+#include <QSurfaceFormat>
 #include <QToolBar>
 #include <QWidget>
 
 #include "moc_qgs3dmapcanvaswidget.cpp"
 
 using namespace Qt::StringLiterals;
+
+//! Returns TRUE if an OpenGL context can be created for the 3D map view
+static bool isOpenGLSupported()
+{
+#if defined( QT_NO_OPENGL )
+  return false;
+#else
+  QOpenGLContext context;
+  context.setFormat( QSurfaceFormat::defaultFormat() );
+  return context.create();
+#endif
+}
 
 const QgsSettingsEntryDouble *Qgs3DMapCanvasWidget::settingClippingTolerance
   = new QgsSettingsEntryDouble( u"tolerance"_s, QgsSettingsTree::sTree3DMap, 100, u"Tolerance distance for 3D Map cross section"_s, Qgis::SettingsOptions(), 0 );
@@ -99,6 +115,7 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
   QAction *actionCameraControl = toolBar->addAction( QIcon( QgsApplication::iconPath( "mActionPan.svg" ) ), tr( "Camera Control" ), this, &Qgs3DMapCanvasWidget::cameraControl );
   actionCameraControl->setObjectName( u"m3DActionCameraControl"_s );
   actionCameraControl->setCheckable( true );
+  actionCameraControl->setChecked( true );
 
   QAction *zoomFullAction = toolBar->addAction( QgsApplication::getThemeIcon( u"mActionZoomFullExtent.svg"_s ), tr( "Zoom Full" ), this, &Qgs3DMapCanvasWidget::resetView );
   zoomFullAction->setObjectName( u"m3DActionZoomFull"_s );
@@ -184,6 +201,7 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
   mPointCloudEditingToolbar->addWidget( new QLabel( tr( "Attribute" ) ) )->setObjectName( u"m3DActionAttributeLabel"_s );
   mCboChangeAttribute = new QComboBox();
   mCboChangeAttribute->setObjectName( u"m3DCboChangeAttribute"_s );
+  mCboChangeAttribute->setSizeAdjustPolicy( QComboBox::AdjustToContents );
   mPointCloudEditingToolbar->addWidget( mCboChangeAttribute )->setObjectName( u"m3DActionChangeAttribute"_s );
   mSpinChangeAttributeValue = new QgsDoubleSpinBox();
   mSpinChangeAttributeValue->setObjectName( u"m3DSpinChangeAttributeValue"_s );
@@ -195,6 +213,7 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
   mCboChangeAttributeValue = new QComboBox();
   mCboChangeAttributeValue->setObjectName( u"m3DCboChangeAttributeValue"_s );
   mCboChangeAttributeValue->setEditable( true );
+  mCboChangeAttributeValue->setSizeAdjustPolicy( QComboBox::AdjustToContents );
   mClassValidator = new ClassValidator( this );
   mCboChangeAttributeValueAction = mPointCloudEditingToolbar->addWidget( mCboChangeAttributeValue );
   mCboChangeAttributeValueAction->setObjectName( u"m3DActionChangeAttributeValueCombo"_s );
@@ -465,14 +484,19 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
   connect( mCanvas, &Qgs3DMapCanvas::viewed2DExtentFrom3DChanged, this, &Qgs3DMapCanvasWidget::onViewed2DExtentFrom3DChanged );
   connect( mCanvas, &Qgs3DMapCanvas::crossSectionEnabledChanged, mActionDisableClippingPlanes, &QAction::setEnabled );
 
+  // The camera control is active when no map tool is set
+  connect( mCanvas, &Qgs3DMapCanvas::mapToolSet, actionCameraControl, [actionCameraControl]( Qgs3DMapTool *newTool ) { actionCameraControl->setChecked( !newTool ); } );
+
   QgsMapToolIdentifyAction *identifyTool2D = QgisApp::instance()->identifyMapTool();
   QgsIdentifyResultsDialog *resultDialog = identifyTool2D->resultsDialog();
   connect( resultDialog, &QgsIdentifyResultsDialog::featureHighlighted, mCanvas, &Qgs3DMapCanvas::highlightFeature );
   connect( resultDialog, &QgsIdentifyResultsDialog::highlightsCleared, mCanvas, &Qgs3DMapCanvas::clearHighlights );
 
   mMapToolIdentify = new Qgs3DMapToolIdentify( mCanvas );
+  mMapToolIdentify->setAction( actionIdentify );
 
   mMapToolMeasureLine = new Qgs3DMapToolMeasureLine( this );
+  mMapToolMeasureLine->setAction( actionMeasurementTool );
 
   mMapToolChangeAttribute = new Qgs3DMapToolPointCloudChangeAttribute( mCanvas );
 
@@ -511,12 +535,36 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
   layout->setSpacing( 0 );
   layout->addLayout( topLayout );
   layout->addWidget( mEditingToolBar );
+
+  // Add a layout for toolbars created by Qgs3DMapCanvasToolBarFactory (a plugin)
+  mFactoryToolBarsLayout = new QVBoxLayout;
+  mFactoryToolBarsLayout->setContentsMargins( 0, 0, 0, 0 );
+  mFactoryToolBarsLayout->setSpacing( 0 );
+  layout->addLayout( mFactoryToolBarsLayout );
+
   layout->addWidget( mMessageBar );
 
-  // mContainer takes ownership of Qgs3DMapCanvas
-  mContainer = QWidget::createWindowContainer( mCanvas );
+  mOpenGLSupported = isOpenGLSupported();
+  if ( mOpenGLSupported )
+  {
+    // mContainer takes ownership of Qgs3DMapCanvas
+    mContainer = QWidget::createWindowContainer( mCanvas );
+    mContainer->setFocusPolicy( Qt::FocusPolicy::StrongFocus );
+    mContainer->installEventFilter( mCanvas );
+    mCanvas->installEventFilter( this );
+  }
+  else
+  {
+    mMessageBar->pushMessage( tr( "OpenGL not supported" ), tr( "No OpenGL context could be created. Graphics driver does not support OpenGL." ), Qgis::MessageLevel::Critical, 0 );
+
+    QLabel *label = new QLabel( tr( "3D view is not available." ), this );
+    label->setAlignment( Qt::AlignCenter );
+    label->setWordWrap( true );
+    mContainer = label;
+  }
   mContainer->setMinimumSize( QSize( 200, 200 ) );
   mContainer->setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Expanding );
+
   mNavigationWidget = new Qgs3DNavigationWidget( mCanvas );
   mNavigationWidget->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Expanding );
   mDebugWidget = new Qgs3DDebugWidget( mCanvas );
@@ -585,12 +633,43 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
   mEditingToolBar->installEventFilter( this );
 }
 
+void Qgs3DMapCanvasWidget::addToolBarFromFactory( Qgs3DMapCanvasToolBarFactory *factory )
+{
+  if ( !factory || mFactoryToolBars.contains( factory ) )
+  {
+    return;
+  }
+
+  QToolBar *toolBar = factory->createToolBar( mCanvas, this );
+  if ( !toolBar )
+  {
+    return;
+  }
+
+  toolBar->setIconSize( QgsGui::iconSize( mDockableWidgetHelper->isDocked() ? Qgis::UserInterfaceIconType::DockedToolbar : Qgis::UserInterfaceIconType::MainWindowToolbar ) );
+
+  mFactoryToolBarsLayout->addWidget( toolBar );
+  mToolbarMenu->addAction( toolBar->toggleViewAction() );
+  toolBar->installEventFilter( this );
+
+  mFactoryToolBars.insert( factory, toolBar );
+}
+
+void Qgs3DMapCanvasWidget::removeToolBarFromFactory( Qgs3DMapCanvasToolBarFactory *factory )
+{
+  QToolBar *toolbar = mFactoryToolBars.take( factory );
+  delete toolbar;
+}
+
 Qgs3DMapCanvasWidget::~Qgs3DMapCanvasWidget()
 {
   if ( mCrossSectionRubberBand )
     mCrossSectionRubberBand.reset();
 
   delete mDockableWidgetHelper;
+
+  if ( !mOpenGLSupported )
+    delete mCanvas;
 }
 
 void Qgs3DMapCanvasWidget::saveAsImage()
@@ -648,13 +727,14 @@ void Qgs3DMapCanvasWidget::measureLine()
 
 void Qgs3DMapCanvasWidget::changePointCloudAttributeByPaintbrush()
 {
-  const QAction *action = qobject_cast<QAction *>( sender() );
+  QAction *action = qobject_cast<QAction *>( sender() );
   if ( !action )
     return;
 
   mCanvas->requestActivate();
   mMapToolChangeAttribute->deleteLater();
   mMapToolChangeAttribute = new Qgs3DMapToolPointCloudChangeAttributePaintbrush( mCanvas );
+  mMapToolChangeAttribute->setAction( action );
   onPointCloudChangeAttributeSettingsChanged();
   mCanvas->setMapTool( mMapToolChangeAttribute );
   mEditingToolsAction->setIcon( action->icon() );
@@ -662,12 +742,13 @@ void Qgs3DMapCanvasWidget::changePointCloudAttributeByPaintbrush()
 
 void Qgs3DMapCanvasWidget::changePointCloudAttributeByPolygon()
 {
-  const QAction *action = qobject_cast<QAction *>( sender() );
+  QAction *action = qobject_cast<QAction *>( sender() );
   if ( !action )
     return;
 
   mMapToolChangeAttribute->deleteLater();
   mMapToolChangeAttribute = new Qgs3DMapToolPointCloudChangeAttributePolygon( mCanvas, Qgs3DMapToolPointCloudChangeAttributePolygon::Polygon );
+  mMapToolChangeAttribute->setAction( action );
   onPointCloudChangeAttributeSettingsChanged();
   mCanvas->setMapTool( mMapToolChangeAttribute );
   mEditingToolsAction->setIcon( action->icon() );
@@ -675,12 +756,13 @@ void Qgs3DMapCanvasWidget::changePointCloudAttributeByPolygon()
 
 void Qgs3DMapCanvasWidget::changePointCloudAttributeByAboveLine()
 {
-  const QAction *action = qobject_cast<QAction *>( sender() );
+  QAction *action = qobject_cast<QAction *>( sender() );
   if ( !action )
     return;
 
   mMapToolChangeAttribute->deleteLater();
   mMapToolChangeAttribute = new Qgs3DMapToolPointCloudChangeAttributePolygon( mCanvas, Qgs3DMapToolPointCloudChangeAttributePolygon::AboveLine );
+  mMapToolChangeAttribute->setAction( action );
   onPointCloudChangeAttributeSettingsChanged();
   mCanvas->setMapTool( mMapToolChangeAttribute );
   mEditingToolsAction->setIcon( action->icon() );
@@ -688,12 +770,13 @@ void Qgs3DMapCanvasWidget::changePointCloudAttributeByAboveLine()
 
 void Qgs3DMapCanvasWidget::changePointCloudAttributeByBelowLine()
 {
-  const QAction *action = qobject_cast<QAction *>( sender() );
+  QAction *action = qobject_cast<QAction *>( sender() );
   if ( !action )
     return;
 
   mMapToolChangeAttribute->deleteLater();
   mMapToolChangeAttribute = new Qgs3DMapToolPointCloudChangeAttributePolygon( mCanvas, Qgs3DMapToolPointCloudChangeAttributePolygon::BelowLine );
+  mMapToolChangeAttribute->setAction( action );
   onPointCloudChangeAttributeSettingsChanged();
   mCanvas->setMapTool( mMapToolChangeAttribute );
   mEditingToolsAction->setIcon( action->icon() );
@@ -741,9 +824,7 @@ void Qgs3DMapCanvasWidget::updateLayerRelatedActions( QgsMapLayer *layer )
     mActionUndo->setEnabled( false );
     mActionRedo->setEnabled( false );
 
-    if ( mCanvas->mapTool() && mCanvas->mapTool() == mMapToolChangeAttribute )
-      mCanvas->setMapTool( nullptr );
-
+    mCanvas->unsetMapTool( mMapToolChangeAttribute );
     return;
   }
 
@@ -797,7 +878,23 @@ bool Qgs3DMapCanvasWidget::eventFilter( QObject *watched, QEvent *event )
     mToolbarMenu->exec( mouseEvent->globalPos() );
     return false;
   }
+  else if ( watched == mCanvas && event->type() == QEvent::MouseButtonPress )
+  {
+    // window container must be focused in order for keyboard events to be passed to it
+    // so we treat a click on the canvas as focusing the container (Qt doesn't do this automatically)
+    mContainer->setFocus( Qt::MouseFocusReason );
+  }
   return QObject::eventFilter( watched, event );
+}
+
+void Qgs3DMapCanvasWidget::showEvent( QShowEvent *event )
+{
+  QWidget::showEvent( event );
+  if ( !mOpenGLSupported )
+    return;
+
+  mContainer->setFocus( Qt::OtherFocusReason );
+  mCanvas->requestActivate();
 }
 
 void Qgs3DMapCanvasWidget::toggleNavigationWidget( const bool visibility )
@@ -1264,7 +1361,7 @@ void Qgs3DMapCanvasWidget::onPointCloudChangeAttributeSettingsChanged()
       }
 
       // then add missing classes from the layer stats too
-      const QMap<int, int> statisticsClasses = layer->statistics().availableClasses( u"Classification"_s );
+      const QMap<int, qint64> statisticsClasses = layer->statistics().availableClasses( u"Classification"_s );
       for ( auto it = statisticsClasses.constBegin(); it != statisticsClasses.constEnd(); ++it )
       {
         if ( !classes.contains( it.key() ) )
@@ -1299,7 +1396,7 @@ void Qgs3DMapCanvasWidget::onPointCloudChangeAttributeSettingsChanged()
     }
     else
     {
-      whileBlocking( mCboChangeAttributeValue )->addItem( u"%1 ()"_s.arg( oldValue ), oldValue );
+      whileBlocking( mCboChangeAttributeValue )->addItem( u"%1 (%2)"_s.arg( oldValue ).arg( lasCodes.value( oldValue ) ), oldValue );
       mCboChangeAttributeValue->setCurrentIndex( mCboChangeAttributeValue->count() - 1 );
     }
   }

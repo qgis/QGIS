@@ -18,6 +18,7 @@
 #include <memory>
 
 #include "qgis.h"
+#include "qgisapp.h"
 #include "qgsapplication.h"
 #include "qgsproject.h"
 #include "qgssettingsregistrycore.h"
@@ -41,11 +42,22 @@ QgsTemplateProjectsModel::QgsTemplateProjectsModel( QObject *parent )
 
   const QColor canvasColor = QgsSettingsRegistryCore::settingsDefaultCanvasColor->value();
 
+  QString defaultProjectfileName = QgsApplication::qgisSettingsDirPath() + u"project_default.qgs"_s;
+  const bool hasDefaultProject = QgisApp::settingsNewProjectDefault->value() && QFileInfo::exists( defaultProjectfileName );
+
   QStandardItem *emptyProjectItem = new QStandardItem();
   emptyProjectItem->setData( false, static_cast<int>( CustomRole::WritableRole ) );
   emptyProjectItem->setData( canvasColor, static_cast<int>( CustomRole::CanvasColorRole ) );
-  emptyProjectItem->setData( static_cast<int>( TemplateType::Blank ), static_cast<int>( CustomRole::TypeRole ) );
-  emptyProjectItem->setData( tr( "Blank" ), static_cast<int>( CustomRole::TitleRole ) );
+  if ( hasDefaultProject )
+  {
+    emptyProjectItem->setData( static_cast<int>( TemplateType::Default ), static_cast<int>( CustomRole::TypeRole ) );
+    emptyProjectItem->setData( tr( "Default Project" ), static_cast<int>( CustomRole::TitleRole ) );
+  }
+  else
+  {
+    emptyProjectItem->setData( static_cast<int>( TemplateType::Blank ), static_cast<int>( CustomRole::TypeRole ) );
+    emptyProjectItem->setData( tr( "Blank Project" ), static_cast<int>( CustomRole::TitleRole ) );
+  }
   connect( QgsProject::instance(), &QgsProject::crsChanged, this, [emptyProjectItem]() {
     emptyProjectItem->setData( QgsProject::instance()->crs().userFriendlyIdentifier(), static_cast<int>( CustomRole::CrsRole ) );
   } );
@@ -108,8 +120,8 @@ QList<std::pair<QString, QString>> QgsTemplateProjectsModel::labelledTemplatePat
 
 void QgsTemplateProjectsModel::reload()
 {
-  // Remove file templates only
-  for ( int i = rowCount() - 1; i >= 0; --i )
+  // Skip the first two rows (blank/default and OSM basemap new project) and remove file templates only
+  for ( int i = rowCount() - 2; i >= 0; --i )
   {
     if ( index( i, 0 ).data( static_cast<int>( CustomRole::TypeRole ) ).toInt() == static_cast<int>( TemplateType::File ) )
     {
@@ -119,6 +131,21 @@ void QgsTemplateProjectsModel::reload()
 
   // Use default canvas color when preview image is missing
   const QColor canvasColor = QgsSettingsRegistryCore::settingsDefaultCanvasColor->value();
+  QString defaultProjectfileName = QgsApplication::qgisSettingsDirPath() + u"project_default.qgs"_s;
+  const bool hasDefaultProject = QgisApp::settingsNewProjectDefault->value() && QFileInfo::exists( defaultProjectfileName );
+
+  QModelIndex newProjectIndex = index( 0, 0 );
+  setData( newProjectIndex, canvasColor, static_cast<int>( CustomRole::CanvasColorRole ) );
+  if ( hasDefaultProject )
+  {
+    setData( newProjectIndex, static_cast<int>( TemplateType::Default ), static_cast<int>( CustomRole::TypeRole ) );
+    setData( newProjectIndex, tr( "Default Project" ), static_cast<int>( CustomRole::TitleRole ) );
+  }
+  else
+  {
+    setData( newProjectIndex, static_cast<int>( TemplateType::Blank ), static_cast<int>( CustomRole::TypeRole ) );
+    setData( newProjectIndex, tr( "Blank Project" ), static_cast<int>( CustomRole::TitleRole ) );
+  }
 
   int row = 0;
   for ( const std::pair<QString, QString> &labelsPaths : QgsTemplateProjectsModel::labelledTemplatePaths() )

@@ -43,6 +43,7 @@ using namespace Qt::StringLiterals;
 #include "qgsexpressioncontextutils.h"
 #include "qgsexpressionutils.h"
 #include "qgsmeshlayer.h"
+#include <geos_c.h>
 
 static void _parseAndEvalExpr( int arg )
 {
@@ -687,7 +688,7 @@ class TestQgsExpression : public QObject
       config.insert( u"map"_s, map );
       layer.setEditorWidgetSetup( 0, QgsEditorWidgetSetup( u"ValueMap"_s, config ) );
 
-      QgsExpressionContext context( { QgsExpressionContextUtils::layerScope( &layer ) } );
+      QgsExpressionContext context( QgsExpressionContextUtils::layerScope( &layer ) );
       context.setFeature( f2 );
       QgsExpression expression( "represent_attributes()" );
 
@@ -702,7 +703,7 @@ class TestQgsExpression : public QObject
       QCOMPARE( result.value( u"col1"_s ).toString(), u"two"_s );
       QCOMPARE( result.value( u"col2"_s ).toString(), u"test2"_s );
 
-      QgsExpressionContext context2( { QgsExpressionContextUtils::layerScope( &layer ) } );
+      QgsExpressionContext context2( QgsExpressionContextUtils::layerScope( &layer ) );
       context2.setFeature( f2 );
       expression = QgsExpression( "represent_attributes($currentfeature)" );
 
@@ -2371,6 +2372,10 @@ class TestQgsExpression : public QObject
       QTest::newRow( "format_number trim trailing zeros many" ) << "format_number(123.45600,10,trim_trailing_zeroes:=true)" << false << QVariant( "123.456" );
       QTest::newRow( "format_number trim trailing zeros no decimal" ) << "format_number(123,0,trim_trailing_zeroes:=true)" << false << QVariant( "123" );
       QTest::newRow( "format_number language parameter" ) << "format_number(123457.00,2,'fr')" << false << QVariant( "123\u202F457,00" );
+      QTest::newRow( "format_number 10" ) << "format_number(123457.00,10,omit_group_separators:=true)" << false << QVariant( "123457.0000000000" );
+      QTest::newRow( "format_number 17" ) << "format_number(123457.00,17,omit_group_separators:=true)" << false << QVariant( "123457.00000000000000000" );
+      QTest::newRow( "format_number 18" ) << "format_number(123457.00,18,omit_group_separators:=true)" << false << QVariant( "123457.00000000000000000" );
+      QTest::newRow( "format_number -1" ) << "format_number(123457.00,-1)" << true << QVariant();
       QTest::newRow( "lower" ) << "lower('HeLLo')" << false << QVariant( "hello" );
       QTest::newRow( "upper" ) << "upper('HeLLo')" << false << QVariant( "HELLO" );
       QTest::newRow( "length" ) << "length('HeLLo')" << false << QVariant( 5 );
@@ -5411,14 +5416,23 @@ class TestQgsExpression : public QObject
       QStringList appendExpected = array;
       appendExpected << u"three"_s;
       QCOMPARE( QgsExpression( "array_append(\"strings\", 'three')" ).evaluate( &context ), QVariant( appendExpected ) );
+      QCOMPARE( QgsExpression( "array_insert(\"strings\", 2, 'three')" ).evaluate( &context ), QVariant( appendExpected ) );
+      QCOMPARE( QgsExpression( "array_insert(\"strings\", 42, 'three')" ).evaluate( &context ), QVariant( appendExpected ) );
 
       QStringList prependExpected = array;
       prependExpected.prepend( u"zero"_s );
       QCOMPARE( QgsExpression( "array_prepend(\"strings\", 'zero')" ).evaluate( &context ), QVariant( prependExpected ) );
+      QCOMPARE( QgsExpression( "array_insert(\"strings\", 0, 'zero')" ).evaluate( &context ), QVariant( prependExpected ) );
+      QCOMPARE( QgsExpression( "array_insert(\"strings\", -2, 'zero')" ).evaluate( &context ), QVariant( prependExpected ) );
+      QCOMPARE( QgsExpression( "array_insert(\"strings\", -42, 'zero')" ).evaluate( &context ), QVariant( prependExpected ) );
 
       QStringList insertExpected = array;
       insertExpected.insert( 1, u"one and a half"_s );
       QCOMPARE( QgsExpression( "array_insert(\"strings\", 1, 'one and a half')" ).evaluate( &context ), QVariant( insertExpected ) );
+
+      QCOMPARE( QgsExpression( "array_insert( array(), 0, 'one')" ).evaluate( &context ), QVariant( QVariantList() << u"one"_s ) );
+      QCOMPARE( QgsExpression( "array_insert( array(), -1, 'one')" ).evaluate( &context ), QVariant( QVariantList() << u"one"_s ) );
+      QCOMPARE( QgsExpression( "array_insert( array(), 1, 'one')" ).evaluate( &context ), QVariant( QVariantList() << u"one"_s ) );
 
       QStringList removeAtExpected = array;
       removeAtExpected.removeAt( 0 );
@@ -5503,14 +5517,23 @@ class TestQgsExpression : public QObject
       QVariantList appendExpected = array;
       appendExpected << 3;
       QCOMPARE( QgsExpression( "array_append(\"ints\", 3)" ).evaluate( &context ), QVariant( appendExpected ) );
+      QCOMPARE( QgsExpression( "array_insert(\"ints\", 2, 3)" ).evaluate( &context ), QVariant( appendExpected ) );
+      QCOMPARE( QgsExpression( "array_insert(\"ints\", 42, 3)" ).evaluate( &context ), QVariant( appendExpected ) );
 
       QVariantList prependExpected = array;
       prependExpected.prepend( 0 );
       QCOMPARE( QgsExpression( "array_prepend(\"ints\", 0)" ).evaluate( &context ), QVariant( prependExpected ) );
+      QCOMPARE( QgsExpression( "array_insert(\"ints\", 0, 0)" ).evaluate( &context ), QVariant( prependExpected ) );
+      QCOMPARE( QgsExpression( "array_insert(\"ints\", -2, 0)" ).evaluate( &context ), QVariant( prependExpected ) );
+      QCOMPARE( QgsExpression( "array_insert(\"ints\", -42, 0)" ).evaluate( &context ), QVariant( prependExpected ) );
 
       QVariantList insertExpected = array;
       insertExpected.insert( 1, 2 );
       QCOMPARE( QgsExpression( "array_insert(\"ints\", 1, 2)" ).evaluate( &context ), QVariant( insertExpected ) );
+
+      QCOMPARE( QgsExpression( "array_insert( array(), 0, 1)" ).evaluate( &context ), QVariant( QVariantList() << 1 ) );
+      QCOMPARE( QgsExpression( "array_insert( array(), -1, 1)" ).evaluate( &context ), QVariant( QVariantList() << 1 ) );
+      QCOMPARE( QgsExpression( "array_insert( array(), 1, 1)" ).evaluate( &context ), QVariant( QVariantList() << 1 ) );
 
       QVariantList removeAtExpected = array;
       removeAtExpected.removeAt( 0 );
@@ -5807,11 +5830,14 @@ class TestQgsExpression : public QObject
 
     void evaluateToDouble()
     {
-      QCOMPARE( QgsExpression::evaluateToDouble( QString( "5" ), 0.0 ), 5.0 );
-      QCOMPARE( QgsExpression::evaluateToDouble( QString( "5+6" ), 0.0 ), 11.0 );
-      QCOMPARE( QgsExpression::evaluateToDouble( QString( "5*" ), 7.0 ), 7.0 );
-      QCOMPARE( QgsExpression::evaluateToDouble( QString( "a" ), 9.0 ), 9.0 );
-      QCOMPARE( QgsExpression::evaluateToDouble( QString(), 9.0 ), 9.0 );
+      QgsExpressionContext context;
+      context << QgsExpressionContextUtils::globalScope() << QgsExpressionContextUtils::projectScope( QgsProject::instance() );
+
+      QCOMPARE( QgsExpression::evaluateToDouble( QString( "5" ), 0.0, &context ), 5.0 );
+      QCOMPARE( QgsExpression::evaluateToDouble( QString( "5+6" ), 0.0, &context ), 11.0 );
+      QCOMPARE( QgsExpression::evaluateToDouble( QString( "5*" ), 7.0, &context ), 7.0 );
+      QCOMPARE( QgsExpression::evaluateToDouble( QString( "a" ), 9.0, &context ), 9.0 );
+      QCOMPARE( QgsExpression::evaluateToDouble( QString(), 9.0, &context ), 9.0 );
     }
 
     void eval_isField()
@@ -6027,10 +6053,10 @@ class TestQgsExpression : public QObject
       const QString pointsLayerId = mPointsLayer->id();
       const QString pointsLayerName = mPointsLayer->name();
 
-      const QgsExpressionContextScope *projectScopeTemplate = QgsExpressionContextUtils::projectScope( QgsProject::instance() );
+      const std::unique_ptr<QgsExpressionContextScope> projectScopeTemplate = QgsExpressionContextUtils::projectScope( QgsProject::instance() );
 
       bool testOk = false;
-      auto runTest = [weakPointer, rawPointer, pointsLayerId, pointsLayerName, projectScopeTemplate, this, &testOk] {
+      auto runTest = [weakPointer, rawPointer, pointsLayerId, pointsLayerName, &projectScopeTemplate, this, &testOk] {
         testOk = false;
         QgsExpression exp;
         // NULL value
@@ -6799,6 +6825,7 @@ class TestQgsExpression : public QObject
       QTest::newRow( "OR conditions mixed IN reverse" ) << ( QStringList() << u"field IN ('value','value2') OR field = 'value3'"_s ) << true << "\"field\" IN ('value','value2','value3')";
       QTest::newRow( "OR conditions mixed IN different fields" ) << ( QStringList() << u"field2 IN ('value','value2') OR field = 'value3'"_s ) << false << QString();
       QTest::newRow( "OR conditions" ) << ( QStringList() << u"field = 'value' OR field = 'value2'"_s ) << true << "\"field\" IN ('value','value2')";
+      QTest::newRow( "OR conditions with quoted field" ) << ( QStringList() << u"\"field name\" = 'value' OR \"field name\" = 'value2'"_s ) << true << "\"field name\" IN ('value','value2')";
       QTest::newRow( "OR conditions different fields" ) << ( QStringList() << u"field = 'value' OR field2 = 'value2'"_s ) << false << QString();
       QTest::newRow( "OR conditions three" ) << ( QStringList() << u"field = 'value' OR field = 'value2' OR field = 'value3'"_s ) << true << "\"field\" IN ('value','value2','value3')";
       QTest::newRow( "empty" ) << QStringList() << false << QString();
@@ -6809,7 +6836,12 @@ class TestQgsExpression : public QObject
       QTest::newRow( "one NOT IN expression" ) << ( QStringList() << u"field NOT IN ('value', 'value2')"_s ) << false << "\"field\" NOT IN ('value','value2')";
       QTest::newRow( "one IN expression non-literal" ) << ( QStringList() << u"field IN ('value', 'value2', \"a field\")"_s ) << false << QString();
       QTest::newRow( "two expressions" ) << ( QStringList() << u"field = 'value'"_s << u"field = 'value2'"_s ) << true << "\"field\" IN ('value','value2')";
+      QTest::newRow( "two expressions with quoted field" ) << ( QStringList() << u"\"field name\" = 'value'"_s << u"\"field name\" = 'value2'"_s ) << true << "\"field name\" IN ('value','value2')";
       QTest::newRow( "two expressions with IN" ) << ( QStringList() << u"field = 'value'"_s << u"field IN ('value2', 'value3')"_s ) << true << "\"field\" IN ('value','value2','value3')";
+      QTest::newRow( "two expressions with IN and quoted field" )
+        << ( QStringList() << u"\"field name\" = 'value'"_s << u"\"field name\" IN ('value2', 'value3')"_s )
+        << true
+        << "\"field name\" IN ('value','value2','value3')";
       QTest::newRow( "two expressions with a not IN" ) << ( QStringList() << u"field = 'value'"_s << u"field NOT IN ('value2', 'value3')"_s ) << false << QString();
       QTest::newRow( "two expressions with IN not literal" ) << ( QStringList() << u"field = 'value'"_s << u"field IN ('value2', 'value3', \"a field\")"_s ) << false << QString();
       QTest::newRow( "two expressions with IN different field" ) << ( QStringList() << u"field = 'value'"_s << u"field2 IN ('value2', 'value3')"_s ) << false << QString();
@@ -6843,22 +6875,23 @@ class TestQgsExpression : public QObject
       QTest::addColumn<QString>( "expected" );
 
 
-      QTest::newRow( "simple" ) << u"field = 'value' OR field = 'value2'"_s << u"field  IN ('value', 'value2')"_s;
-      QTest::newRow( "simple 2" ) << u"\"field\" = 'value' OR field = 'value2' OR field = 'value3'"_s << u"field  IN ('value', 'value2', 'value3')"_s;
-      QTest::newRow( "simple3 mixed" ) << u"field = 'value' OR field = 'value2' OR field2 = 'value3'"_s << u"field  IN ('value', 'value2') OR field2 = 'value3'"_s;
-      QTest::newRow( "simple3 mixed 2" ) << u"field2 = 'value3' OR field = 'value1' OR field = 'value2'"_s << u"field2 = 'value3' OR field  IN ('value1', 'value2')"_s;
-      QTest::newRow( "simple3 mixed 3" ) << u"field = 'value1' OR field2 = 'value3' OR field = 'value2'"_s << u"field  IN ('value1', 'value2') OR field2 = 'value3'"_s;
-      QTest::newRow( "simple mixed order" ) << u"field = 'value' OR 'value2' = field OR field = 'value3'"_s << u"field  IN ('value', 'value2', 'value3')"_s;
+      QTest::newRow( "simple" ) << u"field = 'value' OR field = 'value2'"_s << u"field IN ('value', 'value2')"_s;
+      QTest::newRow( "simple 2" ) << u"\"field\" = 'value' OR field = 'value2' OR field = 'value3'"_s << u"field IN ('value', 'value2', 'value3')"_s;
+      QTest::newRow( "simple3 mixed" ) << u"field = 'value' OR field = 'value2' OR field2 = 'value3'"_s << u"field IN ('value', 'value2') OR field2 = 'value3'"_s;
+      QTest::newRow( "simple3 mixed 2" ) << u"field2 = 'value3' OR field = 'value1' OR field = 'value2'"_s << u"field2 = 'value3' OR field IN ('value1', 'value2')"_s;
+      QTest::newRow( "simple3 mixed 3" ) << u"field = 'value1' OR field2 = 'value3' OR field = 'value2'"_s << u"field IN ('value1', 'value2') OR field2 = 'value3'"_s;
+      QTest::newRow( "simple mixed order" ) << u"field = 'value' OR 'value2' = field OR field = 'value3'"_s << u"field IN ('value', 'value2', 'value3')"_s;
 
       // test with IN
-      QTest::newRow( "simple IN" ) << u"field IN ('value', 'value2') OR field = 'value3'"_s << u"field  IN ('value', 'value2', 'value3')"_s;
-      QTest::newRow( "simple IN 2" ) << u"field = 'value' OR field IN ('value2', 'value3')"_s << u"field  IN ('value', 'value2', 'value3')"_s;
+      QTest::newRow( "simple IN" ) << u"field IN ('value', 'value2') OR field = 'value3'"_s << u"field IN ('value', 'value2', 'value3')"_s;
+      QTest::newRow( "simple IN 2" ) << u"field = 'value' OR field IN ('value2', 'value3')"_s << u"field IN ('value', 'value2', 'value3')"_s;
+      QTest::newRow( "IN with spaces" ) << u"\"field name\" = 'value' OR \"field name\" IN ('value2', 'value3')"_s << u"\"field name\" IN ('value', 'value2', 'value3')"_s;
       // not in, should fail
       QTest::newRow( "not IN left" ) << u"field NOT IN ('value', 'value2') OR field = 'value3'"_s << u"field NOT IN ('value', 'value2') OR field = 'value3'"_s;
-      QTest::newRow( "not IN right" ) << u"field IN ('value', 'value2') OR field NOT IN ('value3')"_s << u"field  IN ('value', 'value2') OR field NOT IN ('value3')"_s;
-      QTest::newRow( "not IN left same" ) << u"field NOT IN ('value') OR field IN ('value')"_s << u"field NOT IN ('value') OR field  IN ('value')"_s;
-      QTest::newRow( "not IN right same" ) << u"field IN ('value') OR field NOT IN ('value')"_s << u"field  IN ('value') OR field NOT IN ('value')"_s;
-      QTest::newRow( "not IN three" ) << u"\"TYPE\" in ('a') OR \"TYPE\" not in ('b') OR \"TYPE\" in ('c')"_s << u"TYPE  IN ('a') OR TYPE NOT IN ('b') OR TYPE  IN ('c')"_s;
+      QTest::newRow( "not IN right" ) << u"field IN ('value', 'value2') OR field NOT IN ('value3')"_s << u"field IN ('value', 'value2') OR field NOT IN ('value3')"_s;
+      QTest::newRow( "not IN left same" ) << u"field NOT IN ('value') OR field IN ('value')"_s << u"field NOT IN ('value') OR field IN ('value')"_s;
+      QTest::newRow( "not IN right same" ) << u"field IN ('value') OR field NOT IN ('value')"_s << u"field IN ('value') OR field NOT IN ('value')"_s;
+      QTest::newRow( "not IN three" ) << u"\"TYPE\" in ('a') OR \"TYPE\" not in ('b') OR \"TYPE\" in ('c')"_s << u"TYPE IN ('a') OR TYPE NOT IN ('b') OR TYPE IN ('c')"_s;
 
       // could be handled, but isn't right now
       QTest::newRow( "not IN both" ) << u"field NOT IN ('value', 'value2') OR field NOT IN ('value3')"_s << u"field NOT IN ('value', 'value2') OR field NOT IN ('value3')"_s;
@@ -6867,6 +6900,10 @@ class TestQgsExpression : public QObject
       QTest::newRow( "no reduction 1" ) << u"field = 'value' OR field2 = 'value2'"_s << u"field = 'value' OR field2 = 'value2'"_s;
       // this could theoretically be reduced, but we don't currently support this
       QTest::newRow( "no reduction 2" ) << u"field = 'value' OR field != 'value2' OR field = 'value3'"_s << u"field = 'value' OR field <> 'value2' OR field = 'value3'"_s;
+
+      // test with quoted field names
+      QTest::newRow( "OR with spaces" ) << u"\"field name\" = 'value' OR \"field name\" = 'value2'"_s << u"\"field name\" IN ('value', 'value2')"_s;
+      QTest::newRow( "OR with ugly name" ) << u"\"field \"\" name\" = 'value' OR \"field \"\" name\" = 'value2'"_s << u"\"field \"\" name\" IN ('value', 'value2')"_s;
     }
 
     void testCollapseOrValues()

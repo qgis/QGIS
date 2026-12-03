@@ -18,6 +18,7 @@
 
 #include "qgisappinterface.h"
 
+#include "processing/qgsappprocessingutils.h"
 #include "qgisapp.h"
 #include "qgisappstylesheet.h"
 #include "qgsappgpsdigitizing.h"
@@ -494,6 +495,11 @@ QgsLayoutDesignerInterface *QgisAppInterface::openLayoutDesigner( QgsMasterLayou
   return nullptr;
 }
 
+QgsModelDesignerDialog *QgisAppInterface::openModelDesigner( QgsProcessingModelAlgorithm *model )
+{
+  return qgis->appProcessingUtils()->openModelDesignerDialog( model );
+}
+
 void QgisAppInterface::showOptionsDialog( QWidget *parent, const QString &currentPage )
 {
   return qgis->showOptionsDialog( parent, currentPage );
@@ -668,6 +674,16 @@ void QgisAppInterface::registerApplicationExitBlocker( QgsApplicationExitBlocker
 void QgisAppInterface::unregisterApplicationExitBlocker( QgsApplicationExitBlockerInterface *blocker )
 {
   qgis->unregisterApplicationExitBlocker( blocker );
+}
+
+void QgisAppInterface::register3DMapCanvasToolBarFactory( Qgs3DMapCanvasToolBarFactory *factory )
+{
+  qgis->register3DMapCanvasToolBarFactory( factory );
+}
+
+void QgisAppInterface::unregister3DMapCanvasToolBarFactory( Qgs3DMapCanvasToolBarFactory *factory )
+{
+  qgis->unregister3DMapCanvasToolBarFactory( factory );
 }
 
 void QgisAppInterface::registerMapToolHandler( QgsAbstractMapToolHandler *handler )

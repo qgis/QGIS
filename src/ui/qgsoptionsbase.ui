@@ -582,21 +582,6 @@
                         <verstretch>0</verstretch>
                        </sizepolicy>
                       </property>
-                      <item>
-                       <property name="text">
-                        <string>New</string>
-                       </property>
-                      </item>
-                      <item>
-                       <property name="text">
-                        <string>Most recent</string>
-                       </property>
-                      </item>
-                      <item>
-                       <property name="text">
-                        <string>Specific</string>
-                       </property>
-                      </item>
                      </widget>
                     </item>
                     <item row="1" column="5">

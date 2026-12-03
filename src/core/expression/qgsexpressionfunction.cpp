@@ -16,6 +16,7 @@
 
 #include "qgsexpressionfunction.h"
 
+#include <algorithm>
 #include <random>
 #include <sqlite3.h>
 
@@ -75,6 +76,13 @@
 #include <QUrlQuery>
 #include <QUuid>
 
+// Maximum string length resulting from expression function evaluation. This is a safeguard against
+// functions that can return very large strings, which can cause memory issues especially in a server context.
+// The value is set to 42 million characters, which should be sufficient for most use cases while preventing
+// excessive memory usage.
+// The number 42 is a reference to "The Hitchhiker's Guide to the Galaxy" by Douglas Adams, where 42 is humorously
+// described as the "Answer to the Ultimate Question of Life, the Universe, and Everything."
+static constexpr int MAXIMUM_STRING_LENGTH_RESULTING_FROM_EXPRESSION_FUNCTION = 42E+6;
 using namespace Qt::StringLiterals;
 
 Q_DECLARE_METATYPE( QgsSpatialIndex )
@@ -845,7 +853,7 @@ static QVariant fcnAggregate( const QVariantList &values, const QgsExpressionCon
     }
     else
     {
-      for ( const QString &varName : allVars )
+      for ( const QString &varName : std::as_const( allVars ) )
       {
         const QgsExpressionContextScope *scope = context->activeScopeForVariable( varName );
         if ( scope && !scope->isStatic( varName ) )
@@ -875,12 +883,12 @@ static QVariant fcnAggregate( const QVariantList &values, const QgsExpressionCon
       const QString contextHash = context->uniqueHash( ok, allVars );
       if ( ok )
       {
-        cacheKey = u"aggfcn:%1:%2:%3:%4:%5:%6"_s.arg( vl->id(), QString::number( static_cast< int >( aggregate ) ), subExpression, parameters.filter, orderBy, contextHash );
+        cacheKey = u"aggfcn:%1:%2:%3:%4:%5:%6:%7"_s.arg( vl->id(), QString::number( static_cast< int >( aggregate ) ), subExpression, parameters.filter, parameters.delimiter, orderBy, contextHash );
       }
     }
     else
     {
-      cacheKey = u"aggfcn:%1:%2:%3:%4:%5"_s.arg( vl->id(), QString::number( static_cast< int >( aggregate ) ), subExpression, parameters.filter, orderBy );
+      cacheKey = u"aggfcn:%1:%2:%3:%4:%5:%6"_s.arg( vl->id(), QString::number( static_cast< int >( aggregate ) ), subExpression, parameters.filter, parameters.delimiter, orderBy );
     }
 
     if ( !cacheKey.isEmpty() && context->hasCachedValue( cacheKey ) )
@@ -1024,7 +1032,7 @@ static QVariant fcnAggregateRelation( const QVariantList &values, const QgsExpre
 
   parameters.filter = relation.getRelatedFeaturesFilter( f );
 
-  const QString cacheKey = u"relagg:%1%:%2:%3:%4:%5:%6"_s.arg( relationId, vl->id(), QString::number( static_cast< int >( aggregate ) ), subExpression, parameters.filter, orderBy );
+  const QString cacheKey = u"relagg:%1%:%2:%3:%4:%5:%6:%7"_s.arg( relationId, vl->id(), QString::number( static_cast< int >( aggregate ) ), subExpression, parameters.filter, parameters.delimiter, orderBy );
   if ( context->hasCachedValue( cacheKey ) )
     return context->cachedValue( cacheKey );
 
@@ -1151,12 +1159,12 @@ static QVariant fcnAggregateGeneric(
     const QString contextHash = context->uniqueHash( ok, refVars );
     if ( ok )
     {
-      cacheKey = u"agg:%1:%2:%3:%4:%5:%6"_s.arg( vl->id(), QString::number( static_cast< int >( aggregate ) ), subExpression, parameters.filter, orderBy, contextHash );
+      cacheKey = u"agg:%1:%2:%3:%4:%5:%6:%7"_s.arg( vl->id(), QString::number( static_cast< int >( aggregate ) ), subExpression, parameters.filter, orderBy, parameters.delimiter, contextHash );
     }
   }
   else
   {
-    cacheKey = u"agg:%1:%2:%3:%4:%5"_s.arg( vl->id(), QString::number( static_cast< int >( aggregate ) ), subExpression, parameters.filter, orderBy );
+    cacheKey = u"agg:%1:%2:%3:%4:%5:%6"_s.arg( vl->id(), QString::number( static_cast< int >( aggregate ) ), subExpression, parameters.filter, parameters.delimiter, orderBy );
   }
 
   if ( context->hasCachedValue( cacheKey ) )
@@ -1766,8 +1774,12 @@ static QVariant fcnLength3D( const QVariantList &values, const QgsExpressionCont
 static QVariant fcnRepeat( const QVariantList &values, const QgsExpressionContext *, QgsExpression *parent, const QgsExpressionNodeFunction * )
 {
   const QString string = QgsExpressionUtils::getStringValue( values.at( 0 ), parent );
-  const qlonglong number = QgsExpressionUtils::getIntValue( values.at( 1 ), parent );
-  return string.repeated( std::max( static_cast< int >( number ), 0 ) );
+  qlonglong number = QgsExpressionUtils::getIntValue( values.at( 1 ), parent );
+  if ( number * static_cast< qlonglong >( string.length() ) > MAXIMUM_STRING_LENGTH_RESULTING_FROM_EXPRESSION_FUNCTION )
+  {
+    number = static_cast<qlonglong>( MAXIMUM_STRING_LENGTH_RESULTING_FROM_EXPRESSION_FUNCTION / static_cast< qlonglong >( string.length() ) );
+  }
+  return string.repeated( std::max( number, static_cast<qlonglong>( 0 ) ) );
 }
 
 static QVariant fcnReplace( const QVariantList &values, const QgsExpressionContext *, QgsExpression *parent, const QgsExpressionNodeFunction * )
@@ -2962,11 +2974,15 @@ static QVariant fcnLeft( const QVariantList &values, const QgsExpressionContext 
 static QVariant fcnRPad( const QVariantList &values, const QgsExpressionContext *, QgsExpression *parent, const QgsExpressionNodeFunction * )
 {
   const QString string = QgsExpressionUtils::getStringValue( values.at( 0 ), parent );
-  const int length = QgsExpressionUtils::getNativeIntValue( values.at( 1 ), parent );
   QString fill = QgsExpressionUtils::getStringValue( values.at( 2 ), parent );
+  int length = QgsExpressionUtils::getNativeIntValue( values.at( 1 ), parent );
   if ( fill.isEmpty() )
   {
     fill = u" "_s;
+  }
+  if ( string.length() + fill.length() * length > MAXIMUM_STRING_LENGTH_RESULTING_FROM_EXPRESSION_FUNCTION )
+  {
+    length = ( MAXIMUM_STRING_LENGTH_RESULTING_FROM_EXPRESSION_FUNCTION - string.length() ) / fill.length();
   }
   return string.leftJustified( length, fill.at( 0 ), true );
 }
@@ -2974,11 +2990,15 @@ static QVariant fcnRPad( const QVariantList &values, const QgsExpressionContext 
 static QVariant fcnLPad( const QVariantList &values, const QgsExpressionContext *, QgsExpression *parent, const QgsExpressionNodeFunction * )
 {
   const QString string = QgsExpressionUtils::getStringValue( values.at( 0 ), parent );
-  const int length = QgsExpressionUtils::getNativeIntValue( values.at( 1 ), parent );
   QString fill = QgsExpressionUtils::getStringValue( values.at( 2 ), parent );
+  int length = QgsExpressionUtils::getNativeIntValue( values.at( 1 ), parent );
   if ( fill.isEmpty() )
   {
     fill = u" "_s;
+  }
+  if ( string.length() + fill.length() * length > MAXIMUM_STRING_LENGTH_RESULTING_FROM_EXPRESSION_FUNCTION )
+  {
+    length = ( MAXIMUM_STRING_LENGTH_RESULTING_FROM_EXPRESSION_FUNCTION - string.length() ) / fill.length();
   }
   return string.rightJustified( length, fill.at( 0 ), true );
 }
@@ -2995,7 +3015,10 @@ static QVariant fcnFormatString( const QVariantList &values, const QgsExpression
   for ( int n = 1; n < values.length(); n++ )
   {
     string = string.arg( QgsExpressionUtils::getStringValue( values.at( n ), parent ) );
+    if ( string.size() > MAXIMUM_STRING_LENGTH_RESULTING_FROM_EXPRESSION_FUNCTION )
+      break;
   }
+  string.truncate( MAXIMUM_STRING_LENGTH_RESULTING_FROM_EXPRESSION_FUNCTION );
   return string;
 }
 
@@ -6531,7 +6554,7 @@ static QVariant fcnPi( const QVariantList &values, const QgsExpressionContext *,
 static QVariant fcnFormatNumber( const QVariantList &values, const QgsExpressionContext *, QgsExpression *parent, const QgsExpressionNodeFunction * )
 {
   const double value = QgsExpressionUtils::getDoubleValue( values.at( 0 ), parent );
-  const int places = QgsExpressionUtils::getNativeIntValue( values.at( 1 ), parent );
+  const int places = std::min( 17, QgsExpressionUtils::getNativeIntValue( values.at( 1 ), parent ) );
   const QString language = QgsExpressionUtils::getStringValue( values.at( 2 ), parent );
   if ( places < 0 )
   {
@@ -6568,7 +6591,6 @@ static QVariant fcnFormatNumber( const QVariantList &values, const QgsExpression
       res.truncate( trimPoint + 1 );
     }
   }
-
   return res;
 }
 
@@ -7644,7 +7666,7 @@ static QVariant fcnArrayAll( const QVariantList &values, const QgsExpressionCont
   QVariantList listA = QgsExpressionUtils::getListValue( values.at( 0 ), parent );
   QVariantList listB = QgsExpressionUtils::getListValue( values.at( 1 ), parent );
   int match = 0;
-  for ( const auto &item : listB )
+  for ( const auto &item : std::as_const( listB ) )
   {
     if ( listA.contains( item ) )
       match++;
@@ -7776,7 +7798,7 @@ static QVariant fcnArraySum( const QVariantList &values, const QgsExpressionCont
 static QVariant convertToSameType( const QVariant &value, QMetaType::Type type )
 {
   QVariant result = value;
-  ( void ) result.convert( static_cast<int>( type ) );
+  ( void ) result.convert( QMetaType( type ) );
   return result;
 }
 
@@ -7890,7 +7912,9 @@ static QVariant fcnArrayPrepend( const QVariantList &values, const QgsExpression
 static QVariant fcnArrayInsert( const QVariantList &values, const QgsExpressionContext *, QgsExpression *parent, const QgsExpressionNodeFunction * )
 {
   QVariantList list = QgsExpressionUtils::getListValue( values.at( 0 ), parent );
-  list.insert( QgsExpressionUtils::getNativeIntValue( values.at( 1 ), parent ), values.at( 2 ) );
+  int position = QgsExpressionUtils::getNativeIntValue( values.at( 1 ), parent );
+  // TODO QGIS 5: allow negative positions like fcnArrayRemoveAt
+  list.insert( std::clamp( position, 0, static_cast<int>( list.size() ) ), values.at( 2 ) );
   return convertToSameType( list, static_cast<QMetaType::Type>( values.at( 0 ).userType() ) );
 }
 
@@ -8607,10 +8631,11 @@ static QVariant executeGeomOverlay(
   // Cache (a local spatial index) is always enabled for nearest function (as we need QgsSpatialIndex::nearestNeighbor)
   // Otherwise, it can be toggled by the user
   QgsSpatialIndex spatialIndex;
-  QgsVectorLayer *cachedTarget;
   QList<QgsFeature> features;
   if ( isNearestFunc || ( layerCanBeCached && cacheEnabled ) )
   {
+    std::shared_ptr<QgsVectorLayer> cachedTarget;
+
     // If the cache (local spatial index) is enabled, we materialize the whole
     // layer, then do the request on that layer instead.
     const QString cacheLayer { u"ovrlaylyr:%1"_s.arg( cacheBase ) };
@@ -8618,13 +8643,15 @@ static QVariant executeGeomOverlay(
 
     if ( !context->hasCachedValue( cacheLayer ) ) // should check for same crs. if not the same we could think to reproject target layer before charging cache
     {
-      cachedTarget = targetLayer->materialize( request );
+      cachedTarget.reset( targetLayer->materialize( request ) );
       if ( layerCanBeCached )
+      {
         context->setCachedValue( cacheLayer, QVariant::fromValue( cachedTarget ) );
+      }
     }
     else
     {
-      cachedTarget = context->cachedValue( cacheLayer ).value<QgsVectorLayer *>();
+      cachedTarget = context->cachedValue( cacheLayer ).value<std::shared_ptr<QgsVectorLayer>>();
     }
 
     if ( !context->hasCachedValue( cacheIndex ) )

@@ -47,6 +47,7 @@
 #include "qgsmaptip.h"
 #include "qgsmaskingwidget.h"
 #include "qgsmessagebar.h"
+#include "qgsmessagebaritem.h"
 #include "qgsmetadatawidget.h"
 #include "qgsnative.h"
 #include "qgsnewauxiliaryfielddialog.h"
@@ -1603,7 +1604,7 @@ void QgsVectorLayerProperties::optionsStackedWidget_CurrentChanged( int index )
     // Refresh actions in Available Widgets panel
     if ( mActionDialog )
     {
-      mAttributesFormPropertiesDialog->initAvailableWidgetsActions( mActionDialog->actions() );
+      mAttributesFormPropertiesDialog->refreshAvailableWidgetsActions( mActionDialog->actions() );
     }
   }
 

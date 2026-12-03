@@ -27,7 +27,7 @@
 
 #ifndef SIP_RUN
 ///@cond PRIVATE
-class QgsMaskPaintEngine : public QPaintEngine
+class CORE_EXPORT QgsMaskPaintEngine : public QPaintEngine
 {
   public:
     QgsMaskPaintEngine( bool usePathStroker = false );

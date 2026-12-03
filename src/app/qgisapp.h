@@ -63,8 +63,10 @@ class QgsLayerTreeMapCanvasBridge;
 class QgsLayerTreeView;
 class QgsLayout;
 class QgsMasterLayoutInterface;
+class QgsProcessingModelAlgorithm;
 class QgsLayoutCustomDropHandler;
 class QgsLayoutDesignerDialog;
+class QgsModelDesignerDialog;
 class QgsLayoutDesignerInterface;
 class QgsMapCanvas;
 class QgsMapCanvasDockWidget;
@@ -113,6 +115,7 @@ class QgsAbstractMapToolHandler;
 class QgsAppMapTools;
 class QgsMapToolIdentifyAction;
 class Qgs3DMapCanvasWidget;
+class Qgs3DMapCanvasToolBarFactory;
 class QgsVertexEditor;
 class QgsMapLayerActionContext;
 class QgsSettingsEntryBool;
@@ -268,7 +271,6 @@ class APP_EXPORT QgisApp : public QMainWindow, private Ui::MainWindow
     static const QgsSettingsEntryString *settingsProjOpenAtLaunchPath SIP_SKIP;
     static const QgsSettingsEntryBool *settingsProjOpenedOKAtLaunch SIP_SKIP;
     static const QgsSettingsEntryBool *settingsShowScriptWarning SIP_SKIP;
-    static const QgsSettingsEntryBool *settingsDisplayWaylandWarning SIP_SKIP;
     static const QgsSettingsEntryBool *settingsRestoreDefaultWindowState SIP_SKIP;
 
     //! Constructor
@@ -809,6 +811,12 @@ class APP_EXPORT QgisApp : public QMainWindow, private Ui::MainWindow
     //! Returns the CAD dock widget
     QgsAdvancedDigitizingDockWidget *cadDockWidget() { return mAdvancedDigitizingDockWidget; }
 
+    /**
+     * Returns pointer to the app processing utils
+     * \since QGIS 4.4
+     */
+    QgsAppProcessingUtils *appProcessingUtils() { return mAppProcessingUtils.get(); }
+
     //! Returns map overview canvas
     QgsMapOverviewCanvas *mapOverviewCanvas() { return mOverviewCanvas; }
 
@@ -899,6 +907,28 @@ class APP_EXPORT QgisApp : public QMainWindow, private Ui::MainWindow
      * \see registerApplicationExitBlocker()
     */
     void unregisterApplicationExitBlocker( QgsApplicationExitBlockerInterface *blocker );
+
+    /**
+     * Registers a \a factory creating a custom toolbar in every 3D map view.
+     * \note Ownership of the factory is not transferred, and the factory must
+     *       be unregistered when plugin is unloaded.
+     *
+     * \see unregister3DMapCanvasToolBarFactory()
+     *
+     * \since QGIS 4.4.1
+     */
+    void register3DMapCanvasToolBarFactory( Qgs3DMapCanvasToolBarFactory *factory );
+
+    /**
+     * Unregisters a previously registered 3D map view toolbar \a factory.
+     * \note The factory is not deleted. It is the caller's responsibility to
+     *       delete it once it has been unregistered.
+     *
+     * \see register3DMapCanvasToolBarFactory()
+     *
+     * \since QGIS 4.4.1
+     */
+    void unregister3DMapCanvasToolBarFactory( Qgs3DMapCanvasToolBarFactory *factory );
 
     /**
      * Register a new application map tool \a handler, which can be used to automatically setup all connections
@@ -2854,6 +2884,7 @@ class APP_EXPORT QgisApp : public QMainWindow, private Ui::MainWindow
     QList<QgsDevToolWidgetFactory *> mDevToolFactories;
 
     QList<QgsApplicationExitBlockerInterface *> mApplicationExitBlockers;
+    QList<Qgs3DMapCanvasToolBarFactory *> m3DMapCanvasToolBarFactories;
     QList<QgsAbstractMapToolHandler *> mMapToolHandlers;
 
     QVector<QPointer<QgsCustomDropHandler>> mCustomDropHandlers;
@@ -2949,6 +2980,8 @@ class APP_EXPORT QgisApp : public QMainWindow, private Ui::MainWindow
     //! Project template directories to watch
     QFileSystemWatcher mProjectTemplateWatcher;
 
+    QPointer< QgsToolButtonAction > mProjectTemplateToolbarAction;
+
     friend class QgsCanvasRefreshBlocker;
     friend class QgsMapToolsDigitizingTechniqueManager;
     friend class QgsWelcomeScreenController;
@@ -2957,6 +2990,7 @@ class APP_EXPORT QgisApp : public QMainWindow, private Ui::MainWindow
     friend class TestQgisApp;
     friend class TestQgsProjectExpressions;
     friend class TestQgsCustomization;
+    friend class TestQgisAppWidgetNames;
     friend class QgisAppInterface;
     friend class QgsAppScreenShots;
 };

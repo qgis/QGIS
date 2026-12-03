@@ -24,7 +24,7 @@
 
 ///@cond PRIVATE
 
-class QgsGeoPackageProviderConnection : public QgsOgrProviderConnection
+class CORE_EXPORT QgsGeoPackageProviderConnection : public QgsOgrProviderConnection
 {
   public:
     QgsGeoPackageProviderConnection( const QString &name );

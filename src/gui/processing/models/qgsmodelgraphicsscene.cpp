@@ -153,7 +153,24 @@ void QgsModelGraphicsScene::registerWidgetContextGenerator( QgsProcessingWidgetC
   mWidgetContextGenerator = generator;
 }
 
-QgsModelComponentGraphicItem *QgsModelGraphicsScene::createParameterGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelParameter *param ) const
+void QgsModelGraphicsScene::highlightInputParameter( const QString &parameterName )
+{
+  for ( auto it = mParameterItems.constBegin(); it != mParameterItems.constEnd(); ++it )
+  {
+    it.value()->setHighlighted( it.key() == parameterName && !parameterName.isEmpty() );
+  }
+}
+
+void QgsModelGraphicsScene::highlightChildAlgorithmOutput( const QString &childId, const QString &outputName )
+{
+  for ( auto it = mChildAlgorithmItems.constBegin(); it != mChildAlgorithmItems.constEnd(); ++it )
+  {
+    it.value()->setHighlighted( it.key() == childId && !childId.isEmpty() );
+    it.value()->setHighlightedOutput( outputName );
+  }
+}
+
+QgsModelParameterGraphicItem *QgsModelGraphicsScene::createParameterGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelParameter *param ) const
 {
   return new QgsModelParameterGraphicItem( param, model, nullptr );
 }
@@ -163,17 +180,17 @@ QgsModelChildAlgorithmGraphicItem *QgsModelGraphicsScene::createChildAlgGraphicI
   return new QgsModelChildAlgorithmGraphicItem( child, model, nullptr );
 }
 
-QgsModelComponentGraphicItem *QgsModelGraphicsScene::createOutputGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelOutput *output ) const
+QgsModelOutputGraphicItem *QgsModelGraphicsScene::createOutputGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelOutput *output ) const
 {
   return new QgsModelOutputGraphicItem( output, model, nullptr );
 }
 
-QgsModelComponentGraphicItem *QgsModelGraphicsScene::createCommentGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelComment *comment, QgsModelComponentGraphicItem *parentItem ) const
+QgsModelCommentGraphicItem *QgsModelGraphicsScene::createCommentGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelComment *comment, QgsModelComponentGraphicItem *parentItem ) const
 {
   return new QgsModelCommentGraphicItem( comment, parentItem, model, nullptr );
 }
 
-QgsModelComponentGraphicItem *QgsModelGraphicsScene::createGroupBoxGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelGroupBox *box ) const
+QgsModelGroupBoxGraphicItem *QgsModelGraphicsScene::createGroupBoxGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelGroupBox *box ) const
 {
   return new QgsModelGroupBoxGraphicItem( box, model, nullptr );
 }
@@ -185,7 +202,7 @@ void QgsModelGraphicsScene::createItems( QgsProcessingModelAlgorithm *model, Qgs
   mGroupBoxItems.clear();
   for ( const QgsProcessingModelGroupBox &box : boxes )
   {
-    QgsModelComponentGraphicItem *item = createGroupBoxGraphicItem( model, box.clone() );
+    QgsModelGroupBoxGraphicItem *item = createGroupBoxGraphicItem( model, box.clone() );
     item->registerWidgetContextGenerator( mWidgetContextGenerator );
     addItem( item );
     item->setPos( box.position().x(), box.position().y() );
@@ -199,7 +216,7 @@ void QgsModelGraphicsScene::createItems( QgsProcessingModelAlgorithm *model, Qgs
   const QMap<QString, QgsProcessingModelParameter> params = model->parameterComponents();
   for ( auto it = params.constBegin(); it != params.constEnd(); ++it )
   {
-    QgsModelComponentGraphicItem *item = createParameterGraphicItem( model, it.value().clone() );
+    QgsModelParameterGraphicItem *item = createParameterGraphicItem( model, it.value().clone() );
     item->registerWidgetContextGenerator( mWidgetContextGenerator );
     addItem( item );
     item->setPos( it.value().position().x(), it.value().position().y() );
@@ -347,7 +364,7 @@ void QgsModelGraphicsScene::createItems( QgsProcessingModelAlgorithm *model, Qgs
   for ( auto it = childAlgs.constBegin(); it != childAlgs.constEnd(); ++it )
   {
     const QMap<QString, QgsProcessingModelOutput> outputs = it.value().modelOutputs();
-    QMap<QString, QgsModelComponentGraphicItem *> outputItems;
+    QMap<QString, QgsModelOutputGraphicItem *> outputItems;
 
     // offsets from algorithm item needed to correctly place output items
     // which does not have valid position assigned (https://github.com/qgis/QGIS/issues/48132)
@@ -357,7 +374,7 @@ void QgsModelGraphicsScene::createItems( QgsProcessingModelAlgorithm *model, Qgs
 
     for ( auto outputIt = outputs.constBegin(); outputIt != outputs.constEnd(); ++outputIt )
     {
-      QgsModelComponentGraphicItem *item = createOutputGraphicItem( model, outputIt.value().clone() );
+      QgsModelOutputGraphicItem *item = createOutputGraphicItem( model, outputIt.value().clone() );
       item->registerWidgetContextGenerator( mWidgetContextGenerator );
       addItem( item );
       connect( item, &QgsModelComponentGraphicItem::requestModelRepaint, this, &QgsModelGraphicsScene::rebuildRequired );
@@ -446,7 +463,7 @@ QgsModelComponentGraphicItem *QgsModelGraphicsScene::componentItemAt( QPointF po
   return nullptr;
 }
 
-QgsModelComponentGraphicItem *QgsModelGraphicsScene::groupBoxItem( const QString &uuid )
+QgsModelGroupBoxGraphicItem *QgsModelGraphicsScene::groupBoxItem( const QString &uuid )
 {
   return mGroupBoxItems.value( uuid );
 }
@@ -477,12 +494,12 @@ void QgsModelGraphicsScene::resetChildAlgorithmItems( const QSet<QString> &child
   }
 }
 
-QgsModelComponentGraphicItem *QgsModelGraphicsScene::parameterItem( const QString &name )
+QgsModelParameterGraphicItem *QgsModelGraphicsScene::parameterItem( const QString &name )
 {
   return mParameterItems.value( name );
 }
 
-QgsModelComponentGraphicItem *QgsModelGraphicsScene::outputItem( const QString &childId, const QString &childOutputName )
+QgsModelOutputGraphicItem *QgsModelGraphicsScene::outputItem( const QString &childId, const QString &childOutputName )
 {
   auto it = mOutputItems.constFind( childId );
   if ( it == mOutputItems.constEnd() )
