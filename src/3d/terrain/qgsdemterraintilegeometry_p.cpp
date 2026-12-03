@@ -309,9 +309,9 @@ static bool intersectionDemTriangles( const QByteArray &vertexBuf, const QByteAr
     QVector3D b( vertices[v1 * 8], vertices[v1 * 8 + 1], vertices[v1 * 8 + 2] );
     QVector3D c( vertices[v2 * 8], vertices[v2 * 8 + 1], vertices[v2 * 8 + 2] );
 
-    const QVector3D tA = worldTransform * a;
-    const QVector3D tB = worldTransform * b;
-    const QVector3D tC = worldTransform * c;
+    const QVector3D tA = worldTransform.map( a );
+    const QVector3D tB = worldTransform.map( b );
+    const QVector3D tC = worldTransform.map( c );
 
     QVector3D uvw;
     float t = 0;

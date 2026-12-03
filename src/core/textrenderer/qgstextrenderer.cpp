@@ -226,7 +226,7 @@ void QgsTextRenderer::drawDocumentOnLine(
     if ( !offsetCurve )
       return;
 
-#if GEOS_VERSION_MAJOR == 3 && GEOS_VERSION_MINOR < 11
+#if GEOS_VERSION_NUM < GEOS_COMPUTE_VERSION( 3, 11, 0 )
     if ( offsetFromLine < 0 )
     {
       // geos < 3.11 reverses the direction of offset curves with negative distances -- we don't want that!
@@ -356,7 +356,7 @@ void QgsTextRenderer::drawDocumentOnLine(
   std::unique_ptr< QgsTextRendererUtils::CurvePlacementProperties > placement
     = QgsTextRendererUtils::generateCurvedTextPlacement( metrics, labelBaselineCurve, offsetAlongLine, QgsTextRendererUtils::RespectPainterOrientation, -1, -1, flags, textAnchor );
 
-  if ( placement->graphemePlacement.empty() )
+  if ( !placement || placement->graphemePlacement.empty() )
     return;
 
   // We may have deliberately skipped over some graphemes during curved text placement (such as zero-width graphemes).

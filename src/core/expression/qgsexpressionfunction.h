@@ -24,6 +24,7 @@
 
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMutex>
 #include <QSet>
 #include <QString>
 #include <QVariant>
@@ -314,7 +315,7 @@ class CORE_EXPORT QgsExpressionFunction
   * \note not available in Python bindings
   */
 #ifndef SIP_RUN
-class QgsStaticExpressionFunction : public QgsExpressionFunction
+class CORE_EXPORT QgsStaticExpressionFunction : public QgsExpressionFunction
 {
   public:
     /**
