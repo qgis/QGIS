@@ -454,9 +454,9 @@ QString QgsWMSItemBase::createUri( bool withStyle )
   for ( const QgsWmsDimensionProperty &dimension : std::as_const( mLayerProperty.dimensions ) )
   {
     // add temporal dimensions only
-    if ( dimension.name.compare( "time"_L1, Qt::CaseInsensitive ) || dimension.name.compare( "reference_time"_L1, Qt::CaseInsensitive ) )
+    if ( dimension.name.compare( "time"_L1, Qt::CaseInsensitive ) == 0 || dimension.name.compare( "reference_time"_L1, Qt::CaseInsensitive ) == 0 )
     {
-      QString name = dimension.name.compare( "time"_L1, Qt::CaseInsensitive ) ? QString( "timeDimensionExtent" ) : QString( "referenceTimeDimensionExtent" );
+      QString name = dimension.name.compare( "time"_L1, Qt::CaseInsensitive ) == 0 ? QString( "timeDimensionExtent" ) : QString( "referenceTimeDimensionExtent" );
 
       if ( !( mDataSourceUri.param( "type"_L1 ) == "wmst"_L1 ) )
         mDataSourceUri.setParam( "type"_L1, "wmst"_L1 );
