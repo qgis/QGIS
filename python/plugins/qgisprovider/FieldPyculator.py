@@ -141,12 +141,14 @@ class FieldsPyculator(QgisAlgorithm):
             multiLine=True,
         )
         formula_param.setHelp(
-            self.tr(
-                "The Python formula to evaluate.<br>"
-                "To access an existing field use its name enclosed in the angle brackets.<br>"
-                "For example, to uppercase values of the “address” field:"
+            self.tr("The Python formula to evaluate.")
+            + "\n"
+            + self.tr(
+                "To access an existing field use its name enclosed in the angle brackets."
             )
-            + "<br>value = &lt;address&gt;.upper()"
+            + "\n"
+            + self.tr("For example, to uppercase values of the “address” field:")
+            + "\nvalue = <address>.upper()"
         )
         self.addParameter(formula_param)
 

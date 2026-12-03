@@ -68,9 +68,11 @@ void QgsKMeansClusteringAlgorithm::initAlgorithm( const QVariantMap & )
 
   auto methodParam = std::make_unique<QgsProcessingParameterEnum>( u"METHOD"_s, QObject::tr( "Method" ), initializationMethods, false, 0, false );
   methodParam->setHelp(
-    QObject::tr(
-      "Initial centers selection method.<br><br>"
-      "Farthest points: the initial centers are selected as the farthest points from each other.<br>"
+    QObject::tr( "Initial centers selection method." )
+    + "\n\n"
+    + QObject::tr( "Farthest points: The initial centers are selected as the farthest points from each other." )
+    + "\n"
+    + QObject::tr(
       "K-means++: The first center is selected uniformly at random from the set of input features. Subsequent centers are chosen based on a weighted probability distribution that favors features "
       "farther from existing centers. This ensures that the initial centers are well-dispersed, reducing the likelihood of poor clustering and improving the algorithm’s performance."
     )

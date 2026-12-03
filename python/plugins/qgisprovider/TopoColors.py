@@ -108,15 +108,25 @@ class TopoColor(QgisAlgorithm):
             options=balance_by,
             defaultValue=0,
         )
-        balanceParamHelpString = self.tr("""By feature count:<br>
-Attempts to assign colors so that the count of features assigned to each individual color index is balanced.<br>
-<br>
-By assigned area:<br>
-Assigns colors so that the total area of features assigned to each color is balanced. This mode can be useful to help avoid large features resulting in one of the colors appearing more dominant on a colored map.<br>
-<br>
-By distance between colors:<br>
-Assigns colors in order to maximize the distance between features of the same color. This mode helps to create a more uniform distribution of colors across a map.""")
-        balanceParam.setHelp(balanceParamHelpString)
+        balanceParam.setHelp(
+            self.tr("By feature count:")
+            + "\n"
+            + self.tr(
+                "Attempts to assign colors so that the count of features assigned to each individual color index is balanced."
+            )
+            + "\n\n"
+            + self.tr("By assigned area:")
+            + "\n"
+            + self.tr(
+                "Assigns colors so that the total area of features assigned to each color is balanced. This mode can be useful to help avoid large features resulting in one of the colors appearing more dominant on a colored map."
+            )
+            + "\n\n"
+            + self.tr("By distance between colors:")
+            + "\n"
+            + self.tr(
+                "Assigns colors in order to maximize the distance between features of the same color. This mode helps to create a more uniform distribution of colors across a map."
+            )
+        )
         self.addParameter(balanceParam)
 
         self.addParameter(
