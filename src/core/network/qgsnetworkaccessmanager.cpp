@@ -25,6 +25,7 @@
 #include "qgsapplication.h"
 #include "qgsauthmanager.h"
 #include "qgsblockingnetworkrequest.h"
+#include "qgsgdalutils.h"
 #include "qgslogger.h"
 #include "qgsmessagelog.h"
 #include "qgsnetworkdiskcache.h"
@@ -875,6 +876,11 @@ void QgsNetworkAccessManager::setupDefaultProxyAndCache( Qt::ConnectionType conn
   {
     static_cast<QgsNetworkCookieJar *>( cookieJar() )->setAllCookies( static_cast<QgsNetworkCookieJar *>( sMainNAM->cookieJar() )->allCookies() );
   }
+
+#ifndef QT_NO_NETWORKPROXY
+  // set up the gdal proxy environment variables
+  QgsGdalUtils::setupProxy();
+#endif
 }
 
 void QgsNetworkAccessManager::syncCookies( const QList<QNetworkCookie> &cookies )
