@@ -117,8 +117,8 @@ void TestQgsNewDatabaseTableNameWidget::testWidgetSignalsPostgres()
 
   QSignalSpy validationSpy( w.get(), &QgsNewDatabaseTableNameWidget::validationChanged );
   QSignalSpy schemaSpy( w.get(), &QgsNewDatabaseTableNameWidget::schemaNameChanged );
-  const QSignalSpy tableSpy( w.get(), &QgsNewDatabaseTableNameWidget::tableNameChanged );
-  const QSignalSpy providerSpy( w.get(), &QgsNewDatabaseTableNameWidget::providerKeyChanged );
+  QSignalSpy tableSpy( w.get(), &QgsNewDatabaseTableNameWidget::tableNameChanged );
+  QSignalSpy providerSpy( w.get(), &QgsNewDatabaseTableNameWidget::providerKeyChanged );
   QSignalSpy uriSpy( w.get(), &QgsNewDatabaseTableNameWidget::uriChanged );
 
   index = w->mBrowserProxyModel.mapToSource( w->mBrowserProxyModel.index( 0, 0 ) );
@@ -222,8 +222,6 @@ void TestQgsNewDatabaseTableNameWidget::testWidgetSignalsGeopackage()
 
   QSignalSpy validationSpy( w.get(), &QgsNewDatabaseTableNameWidget::validationChanged );
   QSignalSpy schemaSpy( w.get(), &QgsNewDatabaseTableNameWidget::schemaNameChanged );
-  const QSignalSpy tableSpy( w.get(), &QgsNewDatabaseTableNameWidget::tableNameChanged );
-  const QSignalSpy providerSpy( w.get(), &QgsNewDatabaseTableNameWidget::providerKeyChanged );
   QSignalSpy uriSpy( w.get(), &QgsNewDatabaseTableNameWidget::uriChanged );
 
 #if 0
