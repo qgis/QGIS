@@ -29,6 +29,7 @@
 #include "qgslayoutmanager.h"
 #include "qgslinesymbol.h"
 #include "qgsmaplayerstylemanager.h"
+#include "qgsmaplayerutils.h"
 #include "qgsmeshlayer.h"
 #include "qgsnativealgorithms.h"
 #include "qgspallabeling.h"
@@ -41,6 +42,7 @@
 #include "qgssinglesymbolrenderer.h"
 #include "qgstest.h"
 #include "qgstextformat.h"
+#include "qgsvectorfilewriter.h"
 #include "qgsvectorlayer.h"
 #include "qgsvectorlayerlabeling.h"
 
@@ -142,6 +144,9 @@ class TestQgsProcessingAlgsPt2 : public QgsTest
     void xyzTilesGpkgWebMercator();
     void xyzTilesGpkgCustomCrs();
 
+    void setLayerStyleSave();
+    void setLayerStyleSaveAsDefault();
+    void setLayerStyleSaveToDatabaseNotDefault();
     void setLayerStyles();
 
   private:
@@ -2719,6 +2724,177 @@ void TestQgsProcessingAlgsPt2::xyzTilesGpkgCustomCrs()
   QGSCOMPARENEAR( layer->extent().yMinimum(), 24.577735, 2 );
   QGSCOMPARENEAR( layer->extent().xMaximum(), -83.766612, 2 );
   QGSCOMPARENEAR( layer->extent().yMaximum(), 46.7261726, 2 );
+}
+
+void TestQgsProcessingAlgsPt2::setLayerStyleSave()
+{
+  std::unique_ptr<QgsProcessingAlgorithm> alg( QgsApplication::processingRegistry()->createAlgorithmById( u"native:setlayerstyle"_s ) );
+  QVERIFY( alg );
+
+  QTemporaryDir tempDir;
+  const QString gpkgPath = tempDir.filePath( u"temp_points.gpkg"_s );
+  QgsVectorFileWriter::SaveVectorOptions options;
+  options.driverName = u"GPKG"_s;
+  options.layerName = u"test_layer"_s;
+
+  QgsCoordinateTransformContext transformContext;
+  std::unique_ptr<QgsVectorFileWriter> writer( QgsVectorFileWriter::create( gpkgPath, QgsFields(), Qgis::WkbType::Point, QgsCoordinateReferenceSystem( u"EPSG:4326"_s ), transformContext, options ) );
+  QVERIFY( !writer->hasError() );
+  QgsFeature feature;
+  feature.setGeometry( QgsGeometry::fromPointXY( QgsPointXY( 1, 2 ) ) );
+  QVERIFY( writer->addFeature( feature ) );
+  writer.reset();
+
+  auto layer = new QgsVectorLayer( u"%1|layername=test_layer"_s.arg( gpkgPath ) );
+  QVERIFY( layer->isValid() );
+  QgsProject p;
+  p.addMapLayer( layer );
+
+  // not saving as default or saving to db
+  QVariantMap parameters;
+  parameters.insert( u"INPUT"_s, layer->id() );
+  parameters.insert( u"STYLE"_s, testDataPath( u"/points_graduated_symbol.qml"_s ) );
+  QVariantMap results;
+  bool ok = false;
+  auto context = std::make_unique<QgsProcessingContext>();
+  context->setProject( &p );
+  QgsProcessingFeedback feedback;
+  results = alg->run( parameters, *context, &feedback, &ok );
+  QVERIFY( ok );
+
+  QCOMPARE( layer->renderer()->type(), u"graduatedSymbol"_s );
+
+  // should be no saved styles in the database
+  QStringList styleIds;
+  QStringList styleNames;
+  QStringList styleDescriptions;
+  QString errorMsg;
+  const int styleCount = layer->listStylesInDatabase( styleIds, styleNames, styleDescriptions, errorMsg );
+  QCOMPARE( styleCount, 0 );
+  QCOMPARE( styleNames.size(), 0 );
+
+  p.removeMapLayer( layer );
+  // style should NOT have been saved as default for the layer
+  layer = new QgsVectorLayer( u"%1|layername=test_layer"_s.arg( gpkgPath ) );
+  QCOMPARE( layer->renderer()->type(), u"singleSymbol"_s );
+  delete layer;
+}
+
+void TestQgsProcessingAlgsPt2::setLayerStyleSaveAsDefault()
+{
+  std::unique_ptr<QgsProcessingAlgorithm> alg( QgsApplication::processingRegistry()->createAlgorithmById( u"native:setlayerstyle"_s ) );
+  QVERIFY( alg );
+
+  QTemporaryDir tempDir;
+  const QString gpkgPath = tempDir.filePath( u"temp_points.gpkg"_s );
+  QgsVectorFileWriter::SaveVectorOptions options;
+  options.driverName = u"GPKG"_s;
+  options.layerName = u"test_layer"_s;
+
+  QgsCoordinateTransformContext transformContext;
+  std::unique_ptr<QgsVectorFileWriter> writer( QgsVectorFileWriter::create( gpkgPath, QgsFields(), Qgis::WkbType::Point, QgsCoordinateReferenceSystem( u"EPSG:4326"_s ), transformContext, options ) );
+  QVERIFY( !writer->hasError() );
+  QgsFeature feature;
+  feature.setGeometry( QgsGeometry::fromPointXY( QgsPointXY( 1, 2 ) ) );
+  QVERIFY( writer->addFeature( feature ) );
+  writer.reset();
+
+  auto layer = new QgsVectorLayer( u"%1|layername=test_layer"_s.arg( gpkgPath ) );
+  QVERIFY( layer->isValid() );
+  QgsProject p;
+  p.addMapLayer( layer );
+  // we have to save a default style first, in order to check that this doesn't get overwritten
+  layer->saveStyleToDatabaseV3( QString(), QString(), true, QString(), Qgis::SaveStyleFormat::QML );
+
+  // saving as default:
+  QVariantMap parameters;
+  parameters.insert( u"INPUT"_s, layer->id() );
+  parameters.insert( u"STYLE"_s, testDataPath( u"/points_graduated_symbol.qml"_s ) );
+  parameters.insert( u"SAVE_AS_DEFAULT"_s, true );
+  QVariantMap results;
+  bool ok = false;
+  auto context = std::make_unique<QgsProcessingContext>();
+  context->setProject( &p );
+  QgsProcessingFeedback feedback;
+  results = alg->run( parameters, *context, &feedback, &ok );
+  QVERIFY( ok );
+
+  QCOMPARE( layer->renderer()->type(), u"graduatedSymbol"_s );
+
+  // should be no saved styles in the database
+  QStringList styleIds;
+  QStringList styleNames;
+  QStringList styleDescriptions;
+  QString errorMsg;
+  const int styleCount = layer->listStylesInDatabase( styleIds, styleNames, styleDescriptions, errorMsg );
+  QCOMPARE( styleCount, 1 );
+  QCOMPARE( styleNames.at( 0 ), u"test_layer"_s );
+
+  p.removeMapLayer( layer );
+  // style should have been saved as default for the layer
+  layer = new QgsVectorLayer( u"%1|layername=test_layer"_s.arg( gpkgPath ) );
+  QCOMPARE( layer->renderer()->type(), u"graduatedSymbol"_s );
+  delete layer;
+}
+
+void TestQgsProcessingAlgsPt2::setLayerStyleSaveToDatabaseNotDefault()
+{
+  std::unique_ptr<QgsProcessingAlgorithm> alg( QgsApplication::processingRegistry()->createAlgorithmById( u"native:setlayerstyle"_s ) );
+  QVERIFY( alg );
+
+  QTemporaryDir tempDir;
+  const QString gpkgPath = tempDir.filePath( u"temp_points.gpkg"_s );
+  QgsVectorFileWriter::SaveVectorOptions options;
+  options.driverName = u"GPKG"_s;
+  options.layerName = u"test_layer"_s;
+
+  QgsCoordinateTransformContext transformContext;
+  std::unique_ptr<QgsVectorFileWriter> writer( QgsVectorFileWriter::create( gpkgPath, QgsFields(), Qgis::WkbType::Point, QgsCoordinateReferenceSystem( u"EPSG:4326"_s ), transformContext, options ) );
+  QVERIFY( !writer->hasError() );
+  QgsFeature feature;
+  feature.setGeometry( QgsGeometry::fromPointXY( QgsPointXY( 1, 2 ) ) );
+  QVERIFY( writer->addFeature( feature ) );
+  writer.reset();
+
+  auto layer = new QgsVectorLayer( u"%1|layername=test_layer"_s.arg( gpkgPath ) );
+  QVERIFY( layer->isValid() );
+  QgsProject p;
+  p.addMapLayer( layer );
+  // we have to save a default style first, in order to check that this doesn't get overwritten
+  layer->saveStyleToDatabaseV3( QString(), QString(), true, QString(), Qgis::SaveStyleFormat::QML );
+  QStringList styleIds;
+  QStringList styleNames;
+  QStringList styleDescriptions;
+  QString errorMsg;
+  int styleCount = layer->listStylesInDatabase( styleIds, styleNames, styleDescriptions, errorMsg );
+  QCOMPARE( styleCount, 1 );
+  QCOMPARE( styleNames.at( 0 ), u"test_layer"_s );
+
+  // not saving as default, but saving to db
+  QVariantMap parameters;
+  parameters.insert( u"INPUT"_s, layer->id() );
+  parameters.insert( u"STYLE"_s, testDataPath( u"/points_graduated_symbol.qml"_s ) );
+  parameters.insert( u"SAVE_AS_DEFAULT"_s, false );
+  parameters.insert( u"DB_STYLE_NAME"_s, u"my style"_s );
+  QVariantMap results;
+  bool ok = false;
+  auto context = std::make_unique<QgsProcessingContext>();
+  context->setProject( &p );
+  QgsProcessingFeedback feedback;
+  results = alg->run( parameters, *context, &feedback, &ok );
+  QVERIFY( ok );
+
+  QCOMPARE( layer->renderer()->type(), u"graduatedSymbol"_s );
+
+  // should be 2 saved styles in the database now
+  styleCount = layer->listStylesInDatabase( styleIds, styleNames, styleDescriptions, errorMsg );
+  QCOMPARE( styleCount, 2 );
+
+  p.removeMapLayer( layer );
+  // style should NOT have been saved as default for the layer
+  layer = new QgsVectorLayer( u"%1|layername=test_layer"_s.arg( gpkgPath ) );
+  QCOMPARE( layer->renderer()->type(), u"singleSymbol"_s );
+  delete layer;
 }
 
 void TestQgsProcessingAlgsPt2::setLayerStyles()
