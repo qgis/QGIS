@@ -62,7 +62,7 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject, public Q
       Normal,      //!< Normal state
       Selected,    //!< Item is selected
       Hover,       //!< Cursor is hovering over an deselected item
-      Highlighted, //!< Component is being highlighted, eg to draw attention to it
+      Highlighted, //!< Component is being highlighted, eg to draw attention to it. \since QGIS 4.6
     };
 
     //! Available flags
