@@ -117,7 +117,7 @@ Sets the ellipsoid of the globe that polygons are being tessellated
 onto, switching the tessellator into globe (geocentric) mode where
 triangles spanning larger areas are subdivided.
 
-.. versionadded:: 4.4
+.. versionadded:: 4.6
 %End
 
  void setTextureRotation( float rotation ) /Deprecated="Since 4.2. Handled in shaders now. No longer has any effect on the texture coordinates."/;

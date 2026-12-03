@@ -111,7 +111,7 @@ class CORE_EXPORT QgsTessellator
      * Sets the ellipsoid of the globe that polygons are being tessellated onto, switching the
      * tessellator into globe (geocentric) mode where triangles spanning larger areas are subdivided.
      *
-     * \since QGIS 4.4
+     * \since QGIS 4.6
      */
     void setGlobeEllipsoid( double semiMajorAxis, double semiMinorAxis );
 

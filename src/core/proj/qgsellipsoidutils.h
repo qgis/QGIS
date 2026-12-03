@@ -125,7 +125,7 @@ class CORE_EXPORT QgsEllipsoidUtils
      * Returns the unit surface normal (geodetic "up" direction) of the ellipsoid with the given
      * \a semiMajorAxis and \a semiMinorAxis at the ECEF \a position.
      *
-     * \since QGIS 4.4
+     * \since QGIS 4.6
      */
     static QgsVector3D ellipsoidNormal( const QgsVector3D &position, double semiMajorAxis, double semiMinorAxis );
 

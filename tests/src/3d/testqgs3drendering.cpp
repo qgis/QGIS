@@ -2217,7 +2217,7 @@ void TestQgs3DRendering::testGlobePolygons()
   materialSettings.setAmbient( QColor( 34, 139, 34 ) );
   QgsPolygon3DSymbol *symbol3d = new QgsPolygon3DSymbol;
   symbol3d->setMaterialSettings( materialSettings.clone() );
-  symbol3d->setExtrusionHeight( 100000 );
+  symbol3d->setExtrusionHeight( 300000 );
   layerCountries->setRenderer3D( new QgsVectorLayer3DRenderer( symbol3d ) );
 
   Qgs3DMapSettings *map = new Qgs3DMapSettings;

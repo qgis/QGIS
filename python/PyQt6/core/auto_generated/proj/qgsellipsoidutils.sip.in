@@ -98,7 +98,7 @@ Returns the unit surface normal (geodetic "up" direction) of the
 ellipsoid with the given ``semiMajorAxis`` and ``semiMinorAxis`` at the
 ECEF ``position``.
 
-.. versionadded:: 4.4
+.. versionadded:: 4.6
 %End
 
     static QQuaternion ellipsoidEastNorthUpRotation( const QgsVector3D &position, double semiMajorAxis, double semiMinorAxis );
