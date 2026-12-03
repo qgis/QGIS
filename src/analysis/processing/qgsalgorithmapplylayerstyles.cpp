@@ -183,7 +183,7 @@ bool QgsApplyLayerStylesAlgorithm::prepareAlgorithm( const QVariantMap &paramete
 
     styleManager->setCurrentStyle( styleName );
     bool ok = false;
-    const QString msg = layer->loadNamedStyle( qmlPath, ok );
+    const QString msg = layer->loadNamedStyle( qmlPath, ok, true );
     if ( !ok )
     {
       if ( removeExisting )
