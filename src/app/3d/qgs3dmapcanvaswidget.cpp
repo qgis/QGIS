@@ -92,6 +92,39 @@ static bool isOpenGLSupported()
 #endif
 }
 
+//! Returns the classes of the point cloud
+static QMap<int, QString> pointCloudLayerClasses( QgsPointCloudLayer *layer )
+{
+  QMap<int, QString> classes;
+  if ( !layer )
+    return classes;
+
+  // if there's a classification renderer, let's use the classes labels
+  if ( QgsPointCloudLayer3DRenderer *cr = dynamic_cast<QgsPointCloudLayer3DRenderer *>( layer->renderer3D() ) )
+  {
+    if ( const QgsClassificationPointCloud3DSymbol *cs = dynamic_cast<const QgsClassificationPointCloud3DSymbol *>( cr->symbol() ) )
+    {
+      if ( cs->attribute() == "Classification"_L1 )
+      {
+        for ( const QgsPointCloudCategory &c : cs->categoriesList() )
+        {
+          classes[c.value()] = c.label();
+        }
+      }
+    }
+  }
+
+  // then add missing classes from the layer stats too
+  const QMap<int, QString> lasCodes = QgsPointCloudDataProvider::translatedLasClassificationCodes();
+  const QMap<int, qint64> statisticsClasses = layer->statistics().availableClasses( u"Classification"_s );
+  for ( auto it = statisticsClasses.constBegin(); it != statisticsClasses.constEnd(); ++it )
+  {
+    if ( !classes.contains( it.key() ) )
+      classes[it.key()] = lasCodes.value( it.key() );
+  }
+  return classes;
+}
+
 const QgsSettingsEntryDouble *Qgs3DMapCanvasWidget::settingClippingTolerance
   = new QgsSettingsEntryDouble( u"tolerance"_s, QgsSettingsTree::sTree3DMap, 100, u"Tolerance distance for 3D Map cross section"_s, Qgis::SettingsOptions(), 0 );
 const QgsSettingsEntryBool *Qgs3DMapCanvasWidget::settingCrossSectionToleranceLocked
@@ -189,23 +222,35 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
   actionBelowLineTool->setObjectName( u"m3DActionSelectBelowLine"_s );
 
   mEditingToolBar->addWidget( mPointCloudEditingToolbar )->setObjectName( u"m3DActionPointCloudEditingToolBar"_s );
-  QAction *actionPointFilter
-    = mPointCloudEditingToolbar->addAction( QIcon( QgsApplication::iconPath( "mIconExpressionFilter.svg" ) ), tr( "Filter Points" ), this, &Qgs3DMapCanvasWidget::changePointCloudAttributePointFilter );
-  actionPointFilter->setObjectName( u"m3DActionFilterPoints"_s );
-  actionPointFilter->setCheckable( true );
-  const QString tooltip
-    = u"%1\n\n%2\n%3"_s.arg( tr( "Filter Points" ), tr( "Set an expression to filter points that should be edited." ), tr( "Points that do not satisfy the expression will not be modified." ) );
-  actionPointFilter->setToolTip( tooltip );
-
-  mPointCloudEditingToolbar->addWidget( new QLabel( tr( "Attribute" ) ) )->setObjectName( u"m3DActionAttributeLabel"_s );
   mCboChangeAttribute = new QComboBox();
   mCboChangeAttribute->setObjectName( u"m3DCboChangeAttribute"_s );
   mCboChangeAttribute->setSizeAdjustPolicy( QComboBox::AdjustToContents );
   mPointCloudEditingToolbar->addWidget( mCboChangeAttribute )->setObjectName( u"m3DActionChangeAttribute"_s );
+  mPointCloudEditingToolbar->addWidget( new QLabel( tr( "From" ) ) )->setObjectName( u"m3DActionPointFilterLabel"_s );
+  mPointFilterMenu = new QMenu( this );
+  mPointFilterMenu->setObjectName( u"m3DPointFilterMenu"_s );
+  mPointFilterAction = new Qgs3DMapPointCloudPointFilterWidgetSettingsAction( mPointFilterMenu );
+  mPointFilterAction->setObjectName( u"m3DActionPointFilterSettings"_s );
+  mPointFilterMenu->addAction( mPointFilterAction );
+  mPointFilterButton = new QToolButton( mPointCloudEditingToolbar );
+  mPointFilterButton->setObjectName( u"m3DPointFilterButton"_s );
+  mPointFilterButton->setMenu( mPointFilterMenu );
+  mPointFilterButton->setPopupMode( QToolButton::ToolButtonPopupMode::InstantPopup );
+  mPointFilterButton->setAutoRaise( true );
+  mPointFilterButton->setToolButtonStyle( Qt::ToolButtonTextOnly );
+  // fixed width, so it doesn't change size on different filters set
+  mPointFilterButton->setFixedWidth( mPointFilterButton->fontMetrics().horizontalAdvance( 'X' ) * 25 );
+  mPointCloudEditingToolbar->addWidget( mPointFilterButton )->setObjectName( u"m3DActionPointFilter"_s );
+  connect( mPointFilterAction, &Qgs3DMapPointCloudPointFilterWidgetSettingsAction::filterChanged, this, &Qgs3DMapCanvasWidget::updatePointCloudChangeAttributePointFilter );
+  connect( mPointFilterAction, &Qgs3DMapPointCloudPointFilterWidgetSettingsAction::customExpressionEditRequested, this, [this] {
+    mPointFilterMenu->hide();
+    changePointCloudAttributePointFilter();
+  } );
+  updatePointCloudChangeAttributePointFilter();
   mSpinChangeAttributeValue = new QgsDoubleSpinBox();
   mSpinChangeAttributeValue->setObjectName( u"m3DSpinChangeAttributeValue"_s );
   mSpinChangeAttributeValue->setShowClearButton( false );
-  mPointCloudEditingToolbar->addWidget( new QLabel( tr( "Value" ) ) )->setObjectName( u"m3DActionValueLabel"_s );
+  mPointCloudEditingToolbar->addWidget( new QLabel( tr( "To" ) ) )->setObjectName( u"m3DActionValueLabel"_s );
   mSpinChangeAttributeValueAction = mPointCloudEditingToolbar->addWidget( mSpinChangeAttributeValue );
   mSpinChangeAttributeValueAction->setObjectName( u"m3DActionChangeAttributeValueSpin"_s );
   mSpinChangeAttributeValueAction->setVisible( false );
@@ -741,27 +786,33 @@ void Qgs3DMapCanvasWidget::changePointCloudAttributeByBelowLine()
 
 void Qgs3DMapCanvasWidget::changePointCloudAttributePointFilter()
 {
-  QAction *action = qobject_cast<QAction *>( sender() );
-  if ( !action )
-    return;
-
   QgsPointCloudLayer *layer = qobject_cast<QgsPointCloudLayer *>( QgisApp::instance()->activeLayer() );
   if ( !layer )
     return;
 
   QgsPointCloudQueryBuilder qb( layer, this );
-  qb.setSubsetString( mChangeAttributePointFilter );
+  qb.setSubsetString( mPointFilterAction->customExpression() );
   if ( qb.exec() )
-  {
-    mChangeAttributePointFilter = qb.subsetString();
-    mMapToolChangeAttribute->setPointFilter( mChangeAttributePointFilter );
-  }
-  action->setChecked( !mChangeAttributePointFilter.isEmpty() );
-  QString tooltip
-    = u"%1\n\n%2\n%3"_s.arg( tr( "Filter Points" ), tr( "Set an expression to filter points that should be edited." ), tr( "Points that do not satisfy the expression will not be modified." ) );
-  if ( !mChangeAttributePointFilter.isEmpty() )
-    tooltip.append( u"\n%1\n%2"_s.arg( tr( "Current filter expression: " ), mChangeAttributePointFilter ) );
-  action->setToolTip( tooltip );
+    mPointFilterAction->setCustomExpression( qb.subsetString() );
+}
+
+void Qgs3DMapCanvasWidget::updatePointCloudChangeAttributePointFilter()
+{
+  const QString filter = mPointFilterAction->filterExpression();
+
+  mPointFilterButton->setEnabled( mPointFilterAction->isFilterAvailable() );
+  // elide the text to show "..." if text too long (if users sets a large number of classes)
+  QString summary = mPointFilterButton->fontMetrics().elidedText( mPointFilterAction->selectedItemsText(), Qt::ElideRight, mPointFilterButton->fontMetrics().horizontalAdvance( 'X' ) * 16 );
+  mPointFilterButton->setText( summary );
+  if ( !mPointFilterAction->isFilterAvailable() )
+    mPointFilterButton->setToolTip( tr( "Point filter is only available when editing the Classification attribute." ) );
+  else
+    mPointFilterButton->setToolTip(
+      u"%1\n%2"_s.arg( tr( "Only points matching the filter will be modified." ), filter.isEmpty() ? tr( "No filter set, all points may be modified." ) : tr( "Current filter: %1" ).arg( filter ) )
+    );
+
+  if ( mMapToolChangeAttribute )
+    mMapToolChangeAttribute->setPointFilter( filter );
 }
 
 void Qgs3DMapCanvasWidget::setCanvasName( const QString &name )
@@ -809,7 +860,7 @@ void Qgs3DMapCanvasWidget::updateLayerRelatedActions( QgsMapLayer *layer )
   mPointCloudEditingToolbar->setEnabled( pcLayer->isEditable() );
   mEditingToolsAction->setEnabled( pcLayer->isEditable() );
   // Reparse the class values when the renderer changes - renderer3DChanged() is not fired when only the renderer symbol is changed
-  connect( pcLayer, &QgsMapLayer::request3DUpdate, this, &Qgs3DMapCanvasWidget::onPointCloudChangeAttributeSettingsChanged );
+  connect( pcLayer, &QgsMapLayer::request3DUpdate, this, &Qgs3DMapCanvasWidget::onPointCloudChangeAttributeSettingsChanged, Qt::UniqueConnection );
 }
 
 void Qgs3DMapCanvasWidget::updateUndoRedoActions( bool canUndo, bool canRedo )
@@ -1247,6 +1298,7 @@ void Qgs3DMapCanvasWidget::onGpuMemoryLimitReached()
 void Qgs3DMapCanvasWidget::onPointCloudChangeAttributeSettingsChanged()
 {
   const QString attributeName = mCboChangeAttribute->currentText();
+  const QMap<int, QString> classes = pointCloudLayerClasses( qobject_cast<QgsPointCloudLayer *>( QgisApp::instance()->activeLayer() ) );
 
   mSpinChangeAttributeValue->setSuffix( QString() );
   bool useComboBox = false;
@@ -1295,42 +1347,12 @@ void Qgs3DMapCanvasWidget::onPointCloudChangeAttributeSettingsChanged()
     // We will fill the combobox with all available classes from the Classification renderer (may have changed names) and the layer statistics
     // Users will be able to manually type in any other class number too.
     QMap<int, QString> lasCodes = QgsPointCloudDataProvider::translatedLasClassificationCodes();
-    QMap<int, QString> classes;
-
-    QgsPointCloudLayer *layer = qobject_cast<QgsPointCloudLayer *>( QgisApp::instance()->activeLayer() );
-    if ( layer )
+    for ( auto it = classes.constBegin(); it != classes.constEnd(); ++it )
     {
-      QgsAbstract3DRenderer *r = layer->renderer3D();
-      // if there's a classification renderer, let's use the classes labels
-      if ( QgsPointCloudLayer3DRenderer *cr = dynamic_cast<QgsPointCloudLayer3DRenderer *>( r ) )
-      {
-        const QgsPointCloud3DSymbol *s = cr->symbol();
-        if ( const QgsClassificationPointCloud3DSymbol *cs = dynamic_cast<const QgsClassificationPointCloud3DSymbol *>( s ) )
-        {
-          if ( cs->attribute() == "Classification"_L1 )
-          {
-            for ( const QgsPointCloudCategory &c : cs->categoriesList() )
-            {
-              classes[c.value()] = c.label();
-            }
-          }
-        }
-      }
-
-      // then add missing classes from the layer stats too
-      const QMap<int, qint64> statisticsClasses = layer->statistics().availableClasses( u"Classification"_s );
-      for ( auto it = statisticsClasses.constBegin(); it != statisticsClasses.constEnd(); ++it )
-      {
-        if ( !classes.contains( it.key() ) )
-          classes[it.key()] = lasCodes[it.key()];
-      }
-      for ( auto it = classes.constBegin(); it != classes.constEnd(); ++it )
-      {
-        // populate the combobox
-        whileBlocking( mCboChangeAttributeValue )->addItem( u"%1 (%2)"_s.arg( it.key() ).arg( it.value() ), it.key() );
-        // and also update the labels in the full list of classes, which will be used in the editable combobox validator.
-        lasCodes[it.key()] = it.value();
-      }
+      // populate the combobox
+      whileBlocking( mCboChangeAttributeValue )->addItem( u"%1 (%2)"_s.arg( it.key() ).arg( it.value() ), it.key() );
+      // and also update the labels in the full list of classes, which will be used in the editable combobox validator.
+      lasCodes[it.key()] = it.value();
     }
     // new values (manually edited) will be added after a separator
     mCboChangeAttributeValue->insertSeparator( mCboChangeAttributeValue->count() );
@@ -1401,7 +1423,10 @@ void Qgs3DMapCanvasWidget::onPointCloudChangeAttributeSettingsChanged()
   mCboChangeAttributeValueAction->setVisible( useComboBox );
   mSpinChangeAttributeValueAction->setVisible( !useComboBox );
 
-  mMapToolChangeAttribute->setPointFilter( mChangeAttributePointFilter );
+  // the point filter is only available when editing the classification
+  mPointFilterAction->setFilterAvailable( attributeName == "Classification"_L1 );
+  mPointFilterAction->setClasses( classes );
+  updatePointCloudChangeAttributePointFilter();
 }
 
 void Qgs3DMapCanvasWidget::setSceneExtentOn2DCanvas()
@@ -1940,4 +1965,234 @@ void ClassValidator::fixup( QString &input ) const
   bool ok;
   const int n = number.toInt( &ok );
   input = u"%1 (%2)"_s.arg( n ).arg( mClasses[n] );
+}
+
+
+//
+// Qgs3DMapPointCloudPointFilterWidgetSettingsAction
+//
+
+Qgs3DMapPointCloudPointFilterWidgetSettingsAction::Qgs3DMapPointCloudPointFilterWidgetSettingsAction( QWidget *parent )
+  : QWidgetAction( parent )
+{
+  QVBoxLayout *layout = new QVBoxLayout();
+  layout->setContentsMargins( 3, 2, 3, 2 );
+  layout->setSpacing( 2 );
+
+  // classes section, disabled if custom query builder filter is set
+  mClassesSection = new QWidget();
+  QVBoxLayout *classesSectionLayout = new QVBoxLayout( mClassesSection );
+  classesSectionLayout->setContentsMargins( 0, 0, 0, 0 );
+  classesSectionLayout->setSpacing( 2 );
+
+  QHBoxLayout *buttonsLayout = new QHBoxLayout();
+  buttonsLayout->setContentsMargins( 0, 0, 0, 0 );
+  buttonsLayout->addStretch();
+  QToolButton *selectAllButton = new QToolButton();
+  selectAllButton->setIcon( QgsApplication::getThemeIcon( u"mActionSelectAll.svg"_s ) );
+  selectAllButton->setToolTip( tr( "Select All" ) );
+  selectAllButton->setObjectName( u"m3DPointFilterSelectAll"_s );
+  selectAllButton->setAutoRaise( true );
+  buttonsLayout->addWidget( selectAllButton );
+
+  QToolButton *selectNoneButton = new QToolButton();
+  selectNoneButton->setIcon( QgsApplication::getThemeIcon( u"mActionDeselectAll.svg"_s ) );
+  selectNoneButton->setToolTip( tr( "Deselect All" ) );
+  selectNoneButton->setObjectName( u"m3DPointFilterSelectNone"_s );
+  selectNoneButton->setAutoRaise( true );
+  buttonsLayout->addWidget( selectNoneButton );
+
+  QToolButton *invertButton = new QToolButton();
+  invertButton->setIcon( QgsApplication::getThemeIcon( u"mActionInvertSelection.svg"_s ) );
+  invertButton->setToolTip( tr( "Invert Selection" ) );
+  invertButton->setObjectName( u"m3DPointFilterInvert"_s );
+  invertButton->setAutoRaise( true );
+  buttonsLayout->addWidget( invertButton );
+  classesSectionLayout->addLayout( buttonsLayout );
+
+  mClassesModel = new QStandardItemModel( this );
+  mClassesListView = new QListView();
+  mClassesListView->setObjectName( u"m3DPointFilterClassesList"_s );
+  mClassesListView->setModel( mClassesModel );
+  // mClassesListView->setSelectionMode( QAbstractItemView::NoSelection );
+  mClassesListView->setEditTriggers( QAbstractItemView::NoEditTriggers );
+  mClassesListView->viewport()->installEventFilter( this );
+  // fixed size, so the menu stays the same size (liked much better during experimentation than adjustable)
+  mClassesListView->setFixedHeight( static_cast<int>( Qgis::UI_SCALE_FACTOR * mClassesListView->fontMetrics().height() * 10 ) );
+  classesSectionLayout->addWidget( mClassesListView );
+
+  QFrame *frame = new QFrame();
+  frame->setFrameShape( QFrame::HLine );
+  frame->setFrameShadow( QFrame::Sunken );
+  classesSectionLayout->addWidget( frame );
+
+  layout->addWidget( mClassesSection );
+
+  // custom filter section
+  mCustomCheckBox = new QCheckBox( tr( "Custom filter" ) );
+  mCustomCheckBox->setObjectName( u"m3DPointFilterCustomCheckBox"_s );
+  layout->addWidget( mCustomCheckBox );
+
+  QHBoxLayout *customLayout = new QHBoxLayout();
+  customLayout->setContentsMargins( 0, 0, 0, 0 );
+  mCustomLineEdit = new QLineEdit();
+  mCustomLineEdit->setObjectName( u"m3DPointFilterCustomLineEdit"_s );
+  mCustomLineEdit->setReadOnly( true ); // the expression is only edited with the query builder
+  mCustomLineEdit->setMinimumWidth( QFontMetrics( mCustomLineEdit->font() ).horizontalAdvance( 'X' ) * 25 );
+  customLayout->addWidget( mCustomLineEdit );
+  QToolButton *customFilterButton = new QToolButton();
+  customFilterButton->setObjectName( u"m3DPointFilterCustom"_s );
+  customFilterButton->setIcon( QgsApplication::getThemeIcon( u"mIconExpressionFilter.svg"_s ) );
+  customFilterButton->setToolTip( tr( "Edit Custom Filter…" ) );
+  customFilterButton->setAutoRaise( true );
+  customLayout->addWidget( customFilterButton );
+  layout->addLayout( customLayout );
+
+  connect( selectAllButton, &QToolButton::clicked, this, [this] { setAllChecked( true ); } );
+  connect( selectNoneButton, &QToolButton::clicked, this, [this] { setAllChecked( false ); } );
+  connect( invertButton, &QToolButton::clicked, this, &Qgs3DMapPointCloudPointFilterWidgetSettingsAction::invertSelection );
+  connect( customFilterButton, &QToolButton::clicked, this, &Qgs3DMapPointCloudPointFilterWidgetSettingsAction::customExpressionEditRequested );
+  connect( mCustomCheckBox, &QCheckBox::toggled, this, [this] {
+    updateEnabled();
+    emit filterChanged();
+  } );
+  connect( mClassesModel, &QStandardItemModel::itemChanged, this, &Qgs3DMapPointCloudPointFilterWidgetSettingsAction::filterChanged );
+
+  QWidget *w = new QWidget();
+  w->setLayout( layout );
+  w->setAttribute( Qt::WA_NoMousePropagation );
+  setDefaultWidget( w );
+}
+
+void Qgs3DMapPointCloudPointFilterWidgetSettingsAction::setClasses( const QMap<int, QString> &classes )
+{
+  // switching between layers, keep the selection of items, so users do not have to reselt all items again
+  const QSet<int> previouslyChecked = qgis::listToSet( checkedClasses() );
+
+  mClassesModel->clear();
+  for ( auto it = classes.constBegin(); it != classes.constEnd(); ++it )
+  {
+    auto item = std::make_unique<QStandardItem>( u"%1 (%2)"_s.arg( it.key() ).arg( it.value() ) );
+    item->setData( it.key(), Qt::UserRole );
+    item->setCheckState( previouslyChecked.contains( it.key() ) ? Qt::Checked : Qt::Unchecked );
+    item->setCheckable( true );
+    mClassesModel->appendRow( item.release() );
+  }
+}
+
+QList<int> Qgs3DMapPointCloudPointFilterWidgetSettingsAction::checkedClasses() const
+{
+  QList<int> classes;
+  const QModelIndexList indexes = mClassesModel->match( mClassesModel->index( 0, 0 ), Qt::CheckStateRole, Qt::Checked, -1, Qt::MatchExactly );
+  for ( const QModelIndex &index : indexes )
+    classes << index.data( Qt::UserRole ).toInt();
+  return classes;
+}
+
+void Qgs3DMapPointCloudPointFilterWidgetSettingsAction::setCustomExpression( const QString &expression )
+{
+  mCustomExpression = expression;
+  mCustomLineEdit->setText( expression );
+  whileBlocking( mCustomCheckBox )->setChecked( !expression.isEmpty() );
+  updateEnabled();
+  emit filterChanged();
+}
+
+void Qgs3DMapPointCloudPointFilterWidgetSettingsAction::setFilterAvailable( bool available )
+{
+  if ( mFilterAvailable == available )
+    return;
+
+  mFilterAvailable = available;
+  emit filterChanged();
+}
+
+QString Qgs3DMapPointCloudPointFilterWidgetSettingsAction::filterExpression() const
+{
+  if ( !mFilterAvailable )
+    return QString();
+
+  if ( mCustomCheckBox->isChecked() )
+    return mCustomExpression;
+
+  const QList<int> classes = checkedClasses();
+  if ( classes.isEmpty() )
+    return QString();
+
+  QStringList values;
+  values.reserve( classes.size() );
+  for ( const int c : classes )
+    values << QString::number( c );
+  return u"Classification IN (%1)"_s.arg( values.join( ", "_L1 ) );
+}
+
+QString Qgs3DMapPointCloudPointFilterWidgetSettingsAction::selectedItemsText() const
+{
+  if ( !mFilterAvailable )
+    return tr( "[Any]" );
+
+  QString text;
+  if ( mCustomCheckBox->isChecked() )
+  {
+    text = mCustomExpression;
+  }
+  else
+  {
+    // a single class is shown with its name, multiple classes only with their numbers
+    QStringList names;
+    QStringList numbers;
+    const QModelIndexList indexes = mClassesModel->match( mClassesModel->index( 0, 0 ), Qt::CheckStateRole, Qt::Checked, -1, Qt::MatchExactly );
+    for ( const QModelIndex &index : indexes )
+    {
+      names << index.data().toString();
+      numbers << index.data( Qt::UserRole ).toString();
+    }
+    if ( names.size() == 1 )
+      text = names.constFirst();
+    else if ( !numbers.isEmpty() )
+      text = numbers.join( ", "_L1 );
+  }
+
+  // none selected means all selected, so we report "any"
+  return text.isEmpty() ? tr( "[Any]" ) : text;
+}
+
+bool Qgs3DMapPointCloudPointFilterWidgetSettingsAction::eventFilter( QObject *watched, QEvent *event )
+{
+  // clicking anywhere on the class should (de)select it, not just the checkbox
+  if ( event->type() == QEvent::MouseButtonRelease && watched == mClassesListView->viewport() && mClassesListView->isEnabled() )
+  {
+    QMouseEvent *mouseEvent = static_cast<QMouseEvent *>( event );
+    if ( mouseEvent->button() == Qt::LeftButton )
+    {
+      const QModelIndex index = mClassesListView->indexAt( mouseEvent->pos() );
+      if ( index.isValid() )
+      {
+        QStandardItem *item = mClassesModel->itemFromIndex( index );
+        item->setCheckState( item->checkState() == Qt::Checked ? Qt::Unchecked : Qt::Checked );
+        return true;
+      }
+    }
+  }
+  return QWidgetAction::eventFilter( watched, event );
+}
+
+void Qgs3DMapPointCloudPointFilterWidgetSettingsAction::setAllChecked( bool checked )
+{
+  for ( int row = 0; row < mClassesModel->rowCount(); ++row )
+    mClassesModel->item( row )->setCheckState( checked ? Qt::Checked : Qt::Unchecked );
+}
+
+void Qgs3DMapPointCloudPointFilterWidgetSettingsAction::invertSelection()
+{
+  for ( int row = 0; row < mClassesModel->rowCount(); ++row )
+  {
+    QStandardItem *item = mClassesModel->item( row );
+    item->setCheckState( item->checkState() == Qt::Unchecked ? Qt::Checked : Qt::Unchecked );
+  }
+}
+
+void Qgs3DMapPointCloudPointFilterWidgetSettingsAction::updateEnabled()
+{
+  mClassesSection->setEnabled( !mCustomCheckBox->isChecked() );
 }
