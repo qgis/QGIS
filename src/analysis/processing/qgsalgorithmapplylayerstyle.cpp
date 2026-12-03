@@ -83,7 +83,7 @@ bool QgsApplyLayerStyleAlgorithm::prepareAlgorithm( const QVariantMap &parameter
   mLayerId = layer->id();
 
   bool ok = false;
-  const QString msg = layer->loadNamedStyle( style, ok );
+  const QString msg = layer->loadNamedStyle( style, ok, true );
   if ( !ok )
   {
     throw QgsProcessingException( QObject::tr( "Failed to apply style. Error: %1" ).arg( msg ) );
