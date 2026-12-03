@@ -212,9 +212,9 @@ QgsOptions::QgsOptions( QWidget *parent, Qt::WindowFlags fl, const QList<QgsOpti
   connect( lstVectorDrivers, &QTreeWidget::itemChanged, this, [this, syncItem]( QTreeWidgetItem *item, int ) { syncItem( item, lstRasterDrivers ); } );
 
   mProjectOnLaunchCmbBx->addItem( tr( "None" ) );
-  mProjectOnLaunchCmbBx->addItem( tr( "Most recent" ) );
-  mProjectOnLaunchCmbBx->addItem( tr( "Specific" ) );
-  mProjectOnLaunchCmbBx->addItem( tr( "New" ) );
+  mProjectOnLaunchCmbBx->addItem( tr( "Reopen Most Recent Project" ) );
+  mProjectOnLaunchCmbBx->addItem( tr( "Open a Specific Project" ) );
+  mProjectOnLaunchCmbBx->addItem( tr( "Create a New Project" ) );
 
   connect( mProjectOnLaunchCmbBx, static_cast<void ( QComboBox::* )( int )>( &QComboBox::currentIndexChanged ), this, &QgsOptions::mProjectOnLaunchCmbBx_currentIndexChanged );
   connect( mProxyTypeComboBox, static_cast<void ( QComboBox::* )( int )>( &QComboBox::currentIndexChanged ), this, &QgsOptions::mProxyTypeComboBox_currentIndexChanged );
