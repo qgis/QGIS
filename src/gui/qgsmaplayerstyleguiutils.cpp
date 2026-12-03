@@ -309,3 +309,28 @@ bool QgsMapLayerStyleGuiUtils::loadDefaultStyle( QgsMapLayer *layer )
   }
   return true;
 }
+
+bool QgsMapLayerStyleGuiUtils::supportsDefaultStyle( QgsMapLayer *layer )
+{
+  if ( !layer )
+    return false;
+
+  switch ( layer->type() )
+  {
+    case Qgis::LayerType::Vector:
+    case Qgis::LayerType::Raster:
+    case Qgis::LayerType::Mesh:
+    case Qgis::LayerType::VectorTile:
+    case Qgis::LayerType::PointCloud:
+    case Qgis::LayerType::TiledScene:
+      return true;
+
+    // Not available for these
+    case Qgis::LayerType::Annotation:
+    case Qgis::LayerType::Plugin:
+    case Qgis::LayerType::Group:
+      return false;
+  }
+
+  BUILTIN_UNREACHABLE
+}
