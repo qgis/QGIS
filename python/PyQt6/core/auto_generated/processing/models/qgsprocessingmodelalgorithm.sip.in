@@ -194,7 +194,6 @@ algorithms which depend on this specific branch.
 .. seealso:: :py:func:`dependsOnChildAlgorithms`
 %End
 
-
     QSet< QString > dependsOnChildAlgorithms( const QString &childId ) const;
 %Docstring
 Returns a list of the child algorithm IDs on which the child algorithm

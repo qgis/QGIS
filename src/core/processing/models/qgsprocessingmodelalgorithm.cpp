@@ -2375,13 +2375,12 @@ QMap< QString, QSet< QString > > QgsProcessingModelAlgorithm::buildDag() const
   return newDag;
 }
 
-void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends, const bool directlyDependentOnly ) const
+void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends ) const
 {
   for ( const QString &successorsChildId : mDag.value( childId ) )
   {
     depends.insert( successorsChildId );
-    if ( !directlyDependentOnly )
-      dependentChildAlgorithmsRecursive( successorsChildId, depends, directlyDependentOnly );
+    dependentChildAlgorithmsRecursive( successorsChildId, depends );
   }
 }
 
@@ -2394,30 +2393,13 @@ QSet<QString> QgsProcessingModelAlgorithm::dependentChildAlgorithms( const QStri
   // unnecessarily recursion though it
   algs.insert( childId );
 
-  dependentChildAlgorithmsRecursive( childId, algs, false );
+  dependentChildAlgorithmsRecursive( childId, algs );
 
   // remove temporary target alg
   algs.remove( childId );
 
   return algs;
 }
-
-QSet< QString > QgsProcessingModelAlgorithm::directlyDependentChildAlgorithms( const QString &childId ) const
-{
-  QSet< QString > algs;
-
-  // temporarily insert the target child algorithm to avoid
-  // unnecessarily recursion though it
-  algs.insert( childId );
-
-  dependentChildAlgorithmsRecursive( childId, algs, true );
-
-  // remove temporary target alg
-  algs.remove( childId );
-
-  return algs;
-}
-
 
 void QgsProcessingModelAlgorithm::dependsOnChildAlgorithmsRecursive( const QString &childId, QSet< QString > &depends ) const
 {
