@@ -594,8 +594,8 @@ void QgsFeaturePickerModelBase::setExtraIdentifierValueUnguarded( const QVariant
       {
         beginInsertRows( QModelIndex(), 0, 0 );
         mEntries.prepend( QgsFeatureExpressionValuesGatherer::nullEntry( mSourceLayer ) );
-        setExtraValueDoesNotExist( false );
         endInsertRows();
+        setExtraValueDoesNotExist( false );
       }
       setExtraIdentifierValueIndex( 0, true );
     }
