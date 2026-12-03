@@ -148,6 +148,7 @@ class TestQgsProcessingAlgsPt2 : public QgsTest
     void setLayerStyleSaveAsDefault();
     void setLayerStyleSaveToDatabaseNotDefault();
     void setLayerStyles();
+    void setLayerStylesSaveToDatabase();
 
   private:
     QString mPointLayerPath;
@@ -2957,6 +2958,62 @@ void TestQgsProcessingAlgsPt2::setLayerStyles()
   QCOMPARE( pointLayer->styleManager()->styles().size(), 2 );
   QVERIFY( pointLayer->styleManager()->styles().contains( u"points_single_symbol"_s ) );
   QVERIFY( pointLayer->styleManager()->styles().contains( u"points_single_symbol_datadefined_rotation"_s ) );
+}
+
+void TestQgsProcessingAlgsPt2::setLayerStylesSaveToDatabase()
+{
+  std::unique_ptr<QgsProcessingAlgorithm> alg( QgsApplication::processingRegistry()->createAlgorithmById( u"native:setlayerstyles"_s ) );
+  QVERIFY( alg );
+
+  QTemporaryDir tempDir;
+  const QString gpkgPath = tempDir.filePath( u"temp_points.gpkg"_s );
+  QgsVectorFileWriter::SaveVectorOptions options;
+  options.driverName = u"GPKG"_s;
+  options.layerName = u"test_layer"_s;
+
+  QgsCoordinateTransformContext transformContext;
+  std::unique_ptr<QgsVectorFileWriter> writer( QgsVectorFileWriter::create( gpkgPath, QgsFields(), Qgis::WkbType::Point, QgsCoordinateReferenceSystem( u"EPSG:4326"_s ), transformContext, options ) );
+  QVERIFY( !writer->hasError() );
+  QgsFeature feature;
+  feature.setGeometry( QgsGeometry::fromPointXY( QgsPointXY( 1, 2 ) ) );
+  QVERIFY( writer->addFeature( feature ) );
+  writer.reset();
+
+  auto layer = new QgsVectorLayer( u"%1|layername=test_layer"_s.arg( gpkgPath ) );
+  QVERIFY( layer->isValid() );
+  QgsProject p;
+  p.addMapLayer( layer );
+
+  QVariantMap parameters;
+  // not styles to load, remove existing
+  parameters.insert( u"INPUT"_s, layer->id() );
+  parameters.insert( u"STYLES"_s, QStringList() << testDataPath( u"/points_graduated_symbol.qml"_s ) << testDataPath( u"/points_single_symbol.qml"_s ) << testDataPath( u"/points_single_symbol_datadefined_rotation.qml"_s ) );
+  parameters.insert( u"REMOVE_EXISTING"_s, false );
+  parameters.insert( u"SAVE_TO_DATABASE"_s, true );
+
+  auto context = std::make_unique<QgsProcessingContext>();
+  context->setProject( &p );
+  QgsProcessingFeedback feedback;
+  QVariantMap results;
+  bool ok = false;
+  results = alg->run( parameters, *context, &feedback, &ok );
+  QVERIFY( ok );
+
+  QCOMPARE( layer->styleManager()->styles().size(), 4 );
+  QVERIFY( layer->styleManager()->styles().contains( u"default"_s ) );
+  QVERIFY( layer->styleManager()->styles().contains( u"points_graduated_symbol"_s ) );
+  QVERIFY( layer->styleManager()->styles().contains( u"points_single_symbol"_s ) );
+  QVERIFY( layer->styleManager()->styles().contains( u"points_single_symbol_datadefined_rotation"_s ) );
+
+  QStringList styleIds;
+  QStringList styleNames;
+  QStringList styleDescriptions;
+  QString errorMsg;
+  const int styleCount = layer->listStylesInDatabase( styleIds, styleNames, styleDescriptions, errorMsg );
+  QCOMPARE( styleCount, 3 );
+  QVERIFY( styleNames.contains( u"points_graduated_symbol"_s ) );
+  QVERIFY( styleNames.contains( u"points_single_symbol"_s ) );
+  QVERIFY( styleNames.contains( u"points_single_symbol_datadefined_rotation"_s ) );
 }
 
 QGSTEST_MAIN( TestQgsProcessingAlgsPt2 )
