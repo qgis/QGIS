@@ -332,22 +332,23 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
   // TODO replace with the dag from the model as is instead of regenerating it here
   QMap< QString, QSet< QString > > dagToExecute = mDag;
 
-  QMap< QString, QgsProcessingModelChildAlgorithm >::const_iterator childIt = mChildAlgorithms.constBegin();
   QSet< QString > broken;
   const QSet<QString> childSubset = context.modelInitialRunConfig() ? context.modelInitialRunConfig()->childAlgorithmSubset() : QSet<QString>();
   const bool useSubsetOfChildren = !childSubset.empty();
 
   if ( useSubsetOfChildren )
   {
-    for ( const QString &childId : dagToExecute.keys() )
+    for ( auto dagIt = dagToExecute.constBegin(); dagIt != dagToExecute.constEnd(); ++dagIt )
     {
+      const QString childId = dagIt.key();
       if ( !childSubset.contains( childId ) )
       {
-        dagToExecute.remove( childId );
+        dagToExecute.erase( dagIt );
       }
     }
   }
 
+  QMap< QString, QgsProcessingModelChildAlgorithm >::const_iterator childIt = mChildAlgorithms.constBegin();
   for ( ; childIt != mChildAlgorithms.constEnd(); ++childIt )
   {
     if ( !childIt->isActive() )
@@ -378,10 +379,12 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
   QMap<QString, int> inComingDegree;
   // Set of all nodes/child id with no incoming edge
   QStack<QString> noIncoming;
-  for ( const QString &childId : dagToExecute.keys() )
+  for ( auto dagIt = dagToExecute.constBegin(); dagIt != dagToExecute.constEnd(); ++dagIt )
   {
-    for ( const QSet< QString > &dependencies : dagToExecute.values() )
+    const QString childId = dagIt.key();
+    for ( auto depIt = dagToExecute.constBegin(); depIt != dagToExecute.constEnd(); ++depIt )
     {
+      const QSet< QString > &dependencies = depIt.value();
       if ( dependencies.contains( childId ) )
       {
         inComingDegree[childId]++;
@@ -1076,10 +1079,12 @@ QStringList QgsProcessingModelAlgorithm::asPythonCode( const QgsProcessing::Pyth
   QMap<QString, int> inComingDegree;
   // Set of all nodes/child id with no incoming edge
   QStack<QString> noIncoming;
-  for ( const QString &childId : dagToExecute.keys() )
+  for ( auto dagIt = dagToExecute.constBegin(); dagIt != dagToExecute.constEnd(); ++dagIt )
   {
-    for ( const QSet< QString > &dependencies : dagToExecute.values() )
+    const QString childId = dagIt.key();
+    for ( auto depIt = dagToExecute.constBegin(); depIt != dagToExecute.constEnd(); ++depIt )
     {
+      const QSet< QString > dependencies = depIt.value();
       if ( dependencies.contains( childId ) )
       {
         inComingDegree[childId]++;
