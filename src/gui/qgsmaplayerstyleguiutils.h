@@ -78,6 +78,15 @@ class GUI_EXPORT QgsMapLayerStyleGuiUtils : public QObject
      */
     static bool loadDefaultStyle( QgsMapLayer *layer );
 
+    /**
+     * Returns TRUE if the default style of the \a layer can be saved and restored.
+     *
+     * \see saveStyleAsDefault()
+     * \see loadDefaultStyle()
+     * \since QGIS 4.6
+     */
+    static bool supportsDefaultStyle( QgsMapLayer *layer );
+
   public slots:
 
   private:

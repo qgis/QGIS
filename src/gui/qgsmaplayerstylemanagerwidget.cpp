@@ -292,50 +292,18 @@ void QgsMapLayerStyleManagerWidget::removeStyle()
 
 void QgsMapLayerStyleManagerWidget::saveAsDefault()
 {
-  if ( !mLayer )
+  if ( !QgsMapLayerStyleGuiUtils::supportsDefaultStyle( mLayer ) )
     return;
 
-  switch ( mLayer->type() )
-  {
-    case Qgis::LayerType::Vector:
-    case Qgis::LayerType::Raster:
-    case Qgis::LayerType::Mesh:
-    case Qgis::LayerType::VectorTile:
-    case Qgis::LayerType::PointCloud:
-    case Qgis::LayerType::TiledScene:
-      QgsMapLayerStyleGuiUtils::saveStyleAsDefault( mLayer );
-      break;
-
-    // Not available for these
-    case Qgis::LayerType::Annotation:
-    case Qgis::LayerType::Plugin:
-    case Qgis::LayerType::Group:
-      break;
-  }
+  QgsMapLayerStyleGuiUtils::saveStyleAsDefault( mLayer );
 }
 
 void QgsMapLayerStyleManagerWidget::loadDefault()
 {
-  if ( !mLayer )
+  if ( !QgsMapLayerStyleGuiUtils::supportsDefaultStyle( mLayer ) )
     return;
 
-  switch ( mLayer->type() )
-  {
-    case Qgis::LayerType::Vector:
-    case Qgis::LayerType::Raster:
-    case Qgis::LayerType::Mesh:
-    case Qgis::LayerType::VectorTile:
-    case Qgis::LayerType::PointCloud:
-    case Qgis::LayerType::TiledScene:
-      QgsMapLayerStyleGuiUtils::loadDefaultStyle( mLayer );
-      break;
-
-    // Not available for these
-    case Qgis::LayerType::Annotation:
-    case Qgis::LayerType::Plugin:
-    case Qgis::LayerType::Group:
-      break;
-  }
+  QgsMapLayerStyleGuiUtils::loadDefaultStyle( mLayer );
 }
 
 void QgsMapLayerStyleManagerWidget::saveStyle()
