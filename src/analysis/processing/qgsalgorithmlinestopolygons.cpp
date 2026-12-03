@@ -17,8 +17,8 @@
 
 #include "qgsalgorithmlinestopolygons.h"
 
+#include "qgsgeometryfactory.h"
 #include "qgsmultipolygon.h"
-#include "qgsmultisurface.h"
 #include "qgspolygon.h"
 
 #include <QString>
@@ -69,7 +69,7 @@ Qgis::WkbType QgsLinesToPolygonsAlgorithm::outputWkbType( Qgis::WkbType inputWkb
 
   if ( QgsWkbTypes::singleType( QgsWkbTypes::flatType( inputWkbType ) ) == Qgis::WkbType::LineString )
     wkbType = Qgis::WkbType::MultiPolygon;
-  else if ( QgsWkbTypes::singleType( QgsWkbTypes::flatType( inputWkbType ) ) == Qgis::WkbType::CompoundCurve )
+  else if ( QgsWkbTypes::isCurvedType( QgsWkbTypes::singleType( inputWkbType ) ) )
     wkbType = Qgis::WkbType::MultiSurface;
 
   if ( QgsWkbTypes::hasM( inputWkbType ) )
@@ -126,26 +126,20 @@ QgsFeatureList QgsLinesToPolygonsAlgorithm::processFeature( const QgsFeature &fe
     }
   }
 
-  feedback->pushInfo( "Converted features" );
   result << feat;
   return result;
 }
 
 QgsGeometry QgsLinesToPolygonsAlgorithm::convertToPolygons( const QgsGeometry &geometry ) const
 {
-  auto surfaces = getSurfaces( geometry.constGet() );
+  const QList<QgsCurvePolygon *> surfaces = getSurfaces( geometry.constGet() );
 
   Qgis::WkbType resultType = outputWkbType( geometry.wkbType() );
 
-  std::unique_ptr<QgsMultiSurface> polygonGeom;
-
-  if ( QgsWkbTypes::flatType( resultType ) == Qgis::WkbType::MultiPolygon )
-    polygonGeom = std::make_unique<QgsMultiPolygon>();
-  else
-    polygonGeom = std::make_unique<QgsMultiSurface>();
+  std::unique_ptr<QgsGeometryCollection> polygonGeom = QgsGeometryFactory::createCollectionOfType( resultType );
 
   polygonGeom->reserve( static_cast<int>( surfaces.size() ) );
-  for ( auto surface : std::as_const( surfaces ) )
+  for ( QgsCurvePolygon *surface : std::as_const( surfaces ) )
     polygonGeom->addGeometry( surface );
 
   return QgsGeometry( polygonGeom.release() );
