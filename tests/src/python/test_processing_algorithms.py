@@ -166,26 +166,28 @@ class GenericAlgorithmsTest(QgisTestCase):
                 )
 
             # Check for parameters' help strings
-            for param in alg.parameterDefinitions():
-                if alg.flags() & (
-                    Qgis.ProcessingAlgorithmFlag.Deprecated
-                    | Qgis.ProcessingAlgorithmFlag.HideFromToolbox
-                ):
-                    continue
-                if param.flags() & Qgis.ProcessingParameterFlag.Hidden:
-                    continue
-                if (
-                    hasattr(alg, "inputParameterName")
-                    and param.name() == alg.inputParameterName()
-                ):
-                    continue
-                if param.name().startswith("INPUT") or param.name().startswith(
-                    "OUTPUT"
-                ):
-                    continue
-                self.assertTrue(
-                    param.help(),
-                    f"Algorithm {alg.id()} has parameter {param.name()} with no help string!",
+            if not alg.flags() & (
+                Qgis.ProcessingAlgorithmFlag.Deprecated
+                | Qgis.ProcessingAlgorithmFlag.HideFromToolbox
+            ):
+                missing_help = []
+                for param in alg.parameterDefinitions():
+                    if param.flags() & Qgis.ProcessingParameterFlag.Hidden:
+                        continue
+                    if (
+                        hasattr(alg, "inputParameterName")
+                        and param.name() == alg.inputParameterName()
+                    ):
+                        continue
+                    if param.name().startswith("INPUT") or param.name().startswith(
+                        "OUTPUT"
+                    ):
+                        continue
+                    if not param.help():
+                        missing_help.append(param.name())
+                self.assertFalse(
+                    missing_help,
+                    f"Algorithm {alg.id()} has missing help string for parameter(s): {', '.join(missing_help)}",
                 )
 
         if alg.provider().id() in ("pdal", "native", "qgis", "gdal"):
