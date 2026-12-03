@@ -50,8 +50,20 @@ QString QgsExtractByExtentAlgorithm::groupId() const
 void QgsExtractByExtentAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterExtent( u"EXTENT"_s, QObject::tr( "Extent" ) ) );
-  addParameter( new QgsProcessingParameterBoolean( u"CLIP"_s, QObject::tr( "Clip features to extent" ), false ) );
+
+  auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Extent" ) );
+  extentParam->setHelp( QObject::tr( "Extent for clipping." ) );
+  addParameter( extentParam.release() );
+
+  auto clipParam = std::make_unique<QgsProcessingParameterBoolean>( u"CLIP"_s, QObject::tr( "Clip features to extent" ), false );
+  clipParam->setHelp(
+    QObject::tr(
+      "If checked, the geometries will be clipped to the extent chosen instead of taking the whole geometry as output. Moreover, output geometries will be automatically converted to multi geometries "
+      "to ensure uniform output types."
+    )
+  );
+  addParameter( clipParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Extracted" ) ) );
 }
 

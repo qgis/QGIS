@@ -89,11 +89,23 @@ void QgsZonalStatisticsAlgorithm::initAlgorithm( const QVariantMap & )
   }
 
   addParameter( new QgsProcessingParameterRasterLayer( u"INPUT_RASTER"_s, QObject::tr( "Raster layer" ) ) );
-  addParameter( new QgsProcessingParameterBand( u"RASTER_BAND"_s, QObject::tr( "Raster band" ), 1, u"INPUT_RASTER"_s ) );
-  addParameter( new QgsProcessingParameterVectorLayer( u"INPUT_VECTOR"_s, QObject::tr( "Vector layer containing zones" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) ) );
-  addParameter( new QgsProcessingParameterString( u"COLUMN_PREFIX"_s, QObject::tr( "Output column prefix" ), u"_"_s ) );
 
-  addParameter( new QgsProcessingParameterEnum( u"STATISTICS"_s, QObject::tr( "Statistics to calculate" ), statChoices, true, QVariantList() << 0 << 1 << 2 ) );
+  auto rasterBandParam = std::make_unique<QgsProcessingParameterBand>( u"RASTER_BAND"_s, QObject::tr( "Raster band" ), 1, u"INPUT_RASTER"_s );
+  rasterBandParam->setHelp( QObject::tr( "If the raster is multiband, choose a band for the statistics." ) );
+  addParameter( rasterBandParam.release() );
+
+  auto inputVectorParam
+    = std::make_unique<QgsProcessingParameterVectorLayer>( u"INPUT_VECTOR"_s, QObject::tr( "Vector layer containing zones" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) );
+  inputVectorParam->setHelp( QObject::tr( "Vector polygon layer that contains the zones." ) );
+  addParameter( inputVectorParam.release() );
+
+  auto columnPrefixParam = std::make_unique<QgsProcessingParameterString>( u"COLUMN_PREFIX"_s, QObject::tr( "Output column prefix" ), u"_"_s );
+  columnPrefixParam->setHelp( QObject::tr( "Prefix for the output columns names." ) );
+  addParameter( columnPrefixParam.release() );
+
+  auto statisticsParam = std::make_unique<QgsProcessingParameterEnum>( u"STATISTICS"_s, QObject::tr( "Statistics to calculate" ), statChoices, true, QVariantList() << 0 << 1 << 2 );
+  statisticsParam->setHelp( QObject::tr( "List of statistical operator for the output. " ) );
+  addParameter( statisticsParam.release() );
 
   addOutput( new QgsProcessingOutputVectorLayer( u"INPUT_VECTOR"_s, QObject::tr( "Zonal statistics" ), Qgis::ProcessingSourceType::VectorPolygon ) );
 }

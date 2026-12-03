@@ -56,7 +56,11 @@ Qgis::ProcessingAlgorithmDocumentationFlags QgsNetworkAnalysisAlgorithmBase::doc
 void QgsNetworkAnalysisAlgorithmBase::addCommonParams()
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Vector layer representing network" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) ) );
-  addParameter( new QgsProcessingParameterEnum( u"STRATEGY"_s, QObject::tr( "Path type to calculate" ), QStringList() << QObject::tr( "Shortest" ) << QObject::tr( "Fastest" ), false, 0 ) );
+
+  auto strategyParam
+    = std::make_unique<QgsProcessingParameterEnum>( u"STRATEGY"_s, QObject::tr( "Path type to calculate" ), QStringList() << QObject::tr( "Shortest" ) << QObject::tr( "Fastest" ), false, 0 );
+  strategyParam->setHelp( QObject::tr( "The type of path to calculate." ) );
+  addParameter( strategyParam.release() );
 
   auto directionField
     = std::make_unique<QgsProcessingParameterField>( u"DIRECTION_FIELD"_s, QObject::tr( "Direction field" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, false, true );
@@ -81,18 +85,27 @@ void QgsNetworkAnalysisAlgorithmBase::addCommonParams()
 
   auto directionValue = std::make_unique<
     QgsProcessingParameterEnum>( u"DEFAULT_DIRECTION"_s, QObject::tr( "Default direction" ), QStringList() << QObject::tr( "Forward direction" ) << QObject::tr( "Backward direction" ) << QObject::tr( "Both directions" ), false, 2 );
+  directionValue->setHelp( QObject::tr( "If a feature has no value set in the direction field or if no direction field is set, then this direction value is used." ) );
   directionValue->setFlags( directionValue->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( directionValue.release() );
 
   auto speedField = std::make_unique<QgsProcessingParameterField>( u"SPEED_FIELD"_s, QObject::tr( "Speed field" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Numeric, false, true );
+  speedField->setHelp(
+    QObject::tr(
+      "Field providing the speed value (in km/h) for the edges of the network when looking for the fastest path. If a feature does not have a value in this field, or no field is set then the default "
+      "speed value (provided with the Default speed parameter) is used."
+    )
+  );
   speedField->setFlags( speedField->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( speedField.release() );
 
   auto speed = std::make_unique<QgsProcessingParameterNumber>( u"DEFAULT_SPEED"_s, QObject::tr( "Default speed (km/h)" ), Qgis::ProcessingNumberParameterType::Double, 50, false, 0 );
+  speed->setHelp( QObject::tr( "Value to use to calculate the travel time if no speed value is provided for an edge in the specified field" ) );
   speed->setFlags( speed->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( speed.release() );
 
   std::unique_ptr<QgsProcessingParameterNumber> tolerance = std::make_unique<QgsProcessingParameterDistance>( u"TOLERANCE"_s, QObject::tr( "Topology tolerance" ), 0, u"INPUT"_s, false, 0 );
+  tolerance->setHelp( QObject::tr( "Two lines with nodes closer than the specified tolerance are considered connected" ) );
   tolerance->setFlags( tolerance->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( tolerance.release() );
 }

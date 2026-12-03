@@ -79,15 +79,42 @@ void QgsPdalTransformAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterPointCloudLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
 
-  addParameter( new QgsProcessingParameterNumber( u"TRANSLATE_X"_s, QObject::tr( "X Translation" ), Qgis::ProcessingNumberParameterType::Double, 0.0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"TRANSLATE_Y"_s, QObject::tr( "Y Translation" ), Qgis::ProcessingNumberParameterType::Double, 0.0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"TRANSLATE_Z"_s, QObject::tr( "Z Translation" ), Qgis::ProcessingNumberParameterType::Double, 0.0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"SCALE_X"_s, QObject::tr( "X Scale" ), Qgis::ProcessingNumberParameterType::Double, 1.0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"SCALE_Y"_s, QObject::tr( "Y Scale" ), Qgis::ProcessingNumberParameterType::Double, 1.0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"SCALE_Z"_s, QObject::tr( "Z Scale" ), Qgis::ProcessingNumberParameterType::Double, 1.0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"ROTATE_X"_s, QObject::tr( "X Rotation" ), Qgis::ProcessingNumberParameterType::Double, 0.0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"ROTATE_Y"_s, QObject::tr( "Y Rotation" ), Qgis::ProcessingNumberParameterType::Double, 0.0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"ROTATE_Z"_s, QObject::tr( "Z Rotation" ), Qgis::ProcessingNumberParameterType::Double, 0.0 ) );
+
+  auto translateXParam = std::make_unique<QgsProcessingParameterNumber>( u"TRANSLATE_X"_s, QObject::tr( "X Translation" ), Qgis::ProcessingNumberParameterType::Double, 0.0 );
+  translateXParam->setHelp( QObject::tr( "Translation distance along X axis in layer CRS units." ) );
+  addParameter( translateXParam.release() );
+
+  auto translateYParam = std::make_unique<QgsProcessingParameterNumber>( u"TRANSLATE_Y"_s, QObject::tr( "Y Translation" ), Qgis::ProcessingNumberParameterType::Double, 0.0 );
+  translateYParam->setHelp( QObject::tr( "Translation distance along Y axis in layer CRS units." ) );
+  addParameter( translateYParam.release() );
+
+  auto translateZParam = std::make_unique<QgsProcessingParameterNumber>( u"TRANSLATE_Z"_s, QObject::tr( "Z Translation" ), Qgis::ProcessingNumberParameterType::Double, 0.0 );
+  translateZParam->setHelp( QObject::tr( "Translation distance along Z axis in layer CRS units." ) );
+  addParameter( translateZParam.release() );
+
+  auto scaleXParam = std::make_unique<QgsProcessingParameterNumber>( u"SCALE_X"_s, QObject::tr( "X Scale" ), Qgis::ProcessingNumberParameterType::Double, 1.0 );
+  scaleXParam->setHelp( QObject::tr( "Scaling factor along X axis." ) );
+  addParameter( scaleXParam.release() );
+
+  auto scaleYParam = std::make_unique<QgsProcessingParameterNumber>( u"SCALE_Y"_s, QObject::tr( "Y Scale" ), Qgis::ProcessingNumberParameterType::Double, 1.0 );
+  scaleYParam->setHelp( QObject::tr( "Scaling factor along Y axis." ) );
+  addParameter( scaleYParam.release() );
+
+  auto scaleZParam = std::make_unique<QgsProcessingParameterNumber>( u"SCALE_Z"_s, QObject::tr( "Z Scale" ), Qgis::ProcessingNumberParameterType::Double, 1.0 );
+  scaleZParam->setHelp( QObject::tr( "Scaling factor along Z axis." ) );
+  addParameter( scaleZParam.release() );
+
+  auto rotateXParam = std::make_unique<QgsProcessingParameterNumber>( u"ROTATE_X"_s, QObject::tr( "X Rotation" ), Qgis::ProcessingNumberParameterType::Double, 0.0 );
+  rotateXParam->setHelp( QObject::tr( "Rotation angle around X axis in decimal degrees." ) );
+  addParameter( rotateXParam.release() );
+
+  auto rotateYParam = std::make_unique<QgsProcessingParameterNumber>( u"ROTATE_Y"_s, QObject::tr( "Y Rotation" ), Qgis::ProcessingNumberParameterType::Double, 0.0 );
+  rotateYParam->setHelp( QObject::tr( "Rotation angle around Y axis in decimal degrees." ) );
+  addParameter( rotateYParam.release() );
+
+  auto rotateZParam = std::make_unique<QgsProcessingParameterNumber>( u"ROTATE_Z"_s, QObject::tr( "Z Rotation" ), Qgis::ProcessingNumberParameterType::Double, 0.0 );
+  rotateZParam->setHelp( QObject::tr( "Rotation angle around Z axis in decimal degrees." ) );
+  addParameter( rotateZParam.release() );
 
   createVpcOutputFormatParameter();
 

@@ -69,8 +69,13 @@ QgsExecuteRegisteredSpatialiteQueryAlgorithm *QgsExecuteRegisteredSpatialiteQuer
 
 void QgsExecuteRegisteredSpatialiteQueryAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterProviderConnection( u"DATABASE"_s, QObject::tr( "Database (connection name)" ), u"spatialite"_s ) );
-  addParameter( new QgsProcessingParameterString( u"SQL"_s, QObject::tr( "SQL query" ), QVariant(), true ) );
+  auto databaseParam = std::make_unique<QgsProcessingParameterProviderConnection>( u"DATABASE"_s, QObject::tr( "Database (connection name)" ), u"spatialite"_s );
+  databaseParam->setHelp( QObject::tr( "Select a SQLite/SpatiaLite database connected to the current session" ) );
+  addParameter( databaseParam.release() );
+
+  auto sqlParam = std::make_unique<QgsProcessingParameterString>( u"SQL"_s, QObject::tr( "SQL query" ), QVariant(), true );
+  sqlParam->setHelp( QObject::tr( "Defines the SQL query, for example 'UPDATE my_table SET field=10'." ) );
+  addParameter( sqlParam.release() );
 }
 
 QVariantMap QgsExecuteRegisteredSpatialiteQueryAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )

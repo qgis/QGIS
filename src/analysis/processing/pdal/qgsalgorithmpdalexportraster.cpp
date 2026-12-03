@@ -69,18 +69,34 @@ QgsPdalExportRasterAlgorithm *QgsPdalExportRasterAlgorithm::createInstance() con
 void QgsPdalExportRasterAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterPointCloudLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterPointCloudAttribute( u"ATTRIBUTE"_s, QObject::tr( "Attribute" ), u"Z"_s, u"INPUT"_s ) );
-  addParameter( new QgsProcessingParameterNumber( u"RESOLUTION"_s, QObject::tr( "Resolution of the density raster" ), Qgis::ProcessingNumberParameterType::Double, 1, false, 1e-6 ) );
-  addParameter( new QgsProcessingParameterNumber( u"TILE_SIZE"_s, QObject::tr( "Tile size for parallel runs" ), Qgis::ProcessingNumberParameterType::Integer, 1000, false, 1 ) );
+
+  auto attributeParam = std::make_unique<QgsProcessingParameterPointCloudAttribute>( u"ATTRIBUTE"_s, QObject::tr( "Attribute" ), u"Z"_s, u"INPUT"_s );
+  attributeParam->setHelp( QObject::tr( "A Field of the point cloud layer to extract the values from" ) );
+  addParameter( attributeParam.release() );
+
+  auto resolutionParam = std::make_unique<QgsProcessingParameterNumber>( u"RESOLUTION"_s, QObject::tr( "Resolution of the density raster" ), Qgis::ProcessingNumberParameterType::Double, 1, false, 1e-6 );
+  resolutionParam->setHelp( QObject::tr( "Cell size of the output raster" ) );
+  addParameter( resolutionParam.release() );
+
+  auto tileSizeParam = std::make_unique<QgsProcessingParameterNumber>( u"TILE_SIZE"_s, QObject::tr( "Tile size for parallel runs" ), Qgis::ProcessingNumberParameterType::Integer, 1000, false, 1 );
+  tileSizeParam->setHelp(
+    QObject::tr(
+      "The rasterization process will be split into square tiles of this size in layer CRS units. Should ideally be a multiple of output resolution in order to avoid resampling when stiching the "
+      "tiles into the output raster."
+    )
+  );
+  addParameter( tileSizeParam.release() );
 
   createCommonParameters();
 
   auto paramOriginX
     = std::make_unique<QgsProcessingParameterNumber>( u"ORIGIN_X"_s, QObject::tr( "X origin of a tile for parallel runs" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 0 );
+  paramOriginX->setHelp( QObject::tr( "Aligns the tiling scheme to have a tile border at the specified X value in layer CRS coordinates." ) );
   paramOriginX->setFlags( paramOriginX->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( paramOriginX.release() );
   auto paramOriginY
     = std::make_unique<QgsProcessingParameterNumber>( u"ORIGIN_Y"_s, QObject::tr( "Y origin of a tile for parallel runs" ), Qgis::ProcessingNumberParameterType::Integer, QVariant(), true, 0 );
+  paramOriginY->setHelp( QObject::tr( "Aligns the tiling scheme to have a tile border at the specified Y value in layer CRS coordinates." ) );
   paramOriginY->setFlags( paramOriginY->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( paramOriginY.release() );
 

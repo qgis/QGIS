@@ -99,13 +99,18 @@ void QgsFieldCalculatorAlgorithm::initParameters( const QVariantMap &configurati
   }
 
   auto fieldName = std::make_unique<QgsProcessingParameterString>( u"FIELD_NAME"_s, QObject::tr( "Field name" ), QVariant(), false );
+  fieldName->setHelp( QObject::tr( "The name of the field for the results" ) );
   auto fieldType = std::make_unique<QgsProcessingParameterEnum>( u"FIELD_TYPE"_s, QObject::tr( "Result field type" ), fieldTypes, false, 0 );
+  fieldType->setHelp( QObject::tr( "The type of the field." ) );
   fieldType->setMetadata( { QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"icons"_s, icons } } ) } } ) } );
 
   auto fieldLength = std::make_unique<QgsProcessingParameterNumber>( u"FIELD_LENGTH"_s, QObject::tr( "Result field length" ), Qgis::ProcessingNumberParameterType::Integer, QVariant( 0 ), false, 0 );
+  fieldLength->setHelp( QObject::tr( "The length of the result field" ) );
   auto fieldPrecision
     = std::make_unique<QgsProcessingParameterNumber>( u"FIELD_PRECISION"_s, QObject::tr( "Result field precision" ), Qgis::ProcessingNumberParameterType::Integer, QVariant( 0 ), false, 0 );
+  fieldPrecision->setHelp( QObject::tr( "The precision of the result field" ) );
   auto expression = std::make_unique<QgsProcessingParameterExpression>( u"FORMULA"_s, QObject::tr( "Formula" ), QVariant(), u"INPUT"_s, false );
+  expression->setHelp( QObject::tr( "The formula to use to calculate the result" ) );
 
   expression->setMetadata( QVariantMap( { { "inlineEditor", true } } ) );
 

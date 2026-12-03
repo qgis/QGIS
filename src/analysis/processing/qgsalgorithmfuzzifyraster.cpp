@@ -43,7 +43,10 @@ QString QgsFuzzifyRasterAlgorithmBase::groupId() const
 void QgsFuzzifyRasterAlgorithmBase::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterRasterLayer( u"INPUT"_s, QObject::tr( "Input Raster" ) ) );
-  addParameter( new QgsProcessingParameterBand( u"BAND"_s, QObject::tr( "Band Number" ), 1, u"INPUT"_s ) );
+
+  auto bandParam = std::make_unique<QgsProcessingParameterBand>( u"BAND"_s, QObject::tr( "Band Number" ), 1, u"INPUT"_s );
+  bandParam->setHelp( QObject::tr( "If the raster is multiband, choose the band that you want to fuzzify." ) );
+  addParameter( bandParam.release() );
 
   //add specific fuzzification parameters from subclass alg
   addAlgorithmParams();
@@ -62,6 +65,13 @@ void QgsFuzzifyRasterAlgorithmBase::initAlgorithm( const QVariantMap & )
   addParameter( createOptsParam.release() );
 
   auto creationOptsParam = std::make_unique<QgsProcessingParameterString>( u"CREATION_OPTIONS"_s, QObject::tr( "Creation options" ), QVariant(), false, true );
+  creationOptsParam->setHelp(
+    QObject::tr( "For adding one or more creation options that control the raster to be created (colors, block size, file compression…)." )
+    + "\n"
+    + QObject::tr( "The options are GDAL driver specific and should be compatible with the output raster format." )
+    + "\n\n"
+    + QObject::tr( "In Batch Process and Model Designer multiple options should be separated with a pipe character (|)." )
+  );
   creationOptsParam->setMetadata( QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"widget_type"_s, u"rasteroptions"_s } } ) } } ) );
   creationOptsParam->setFlags( creationOptsParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( creationOptsParam.release() );
@@ -202,8 +212,13 @@ QgsFuzzifyRasterLinearMembershipAlgorithm *QgsFuzzifyRasterLinearMembershipAlgor
 
 void QgsFuzzifyRasterLinearMembershipAlgorithm::addAlgorithmParams()
 {
-  addParameter( new QgsProcessingParameterNumber( u"FUZZYLOWBOUND"_s, u"Low fuzzy membership bound"_s, Qgis::ProcessingNumberParameterType::Double, 0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"FUZZYHIGHBOUND"_s, u"High fuzzy membership bound"_s, Qgis::ProcessingNumberParameterType::Double, 1 ) );
+  auto fuzzylowboundParam = std::make_unique<QgsProcessingParameterNumber>( u"FUZZYLOWBOUND"_s, u"Low fuzzy membership bound"_s, Qgis::ProcessingNumberParameterType::Double, 0 );
+  fuzzylowboundParam->setHelp( QObject::tr( "Low bound of the linear function" ) );
+  addParameter( fuzzylowboundParam.release() );
+
+  auto fuzzyhighboundParam = std::make_unique<QgsProcessingParameterNumber>( u"FUZZYHIGHBOUND"_s, u"High fuzzy membership bound"_s, Qgis::ProcessingNumberParameterType::Double, 1 );
+  fuzzyhighboundParam->setHelp( QObject::tr( "High bound of the linear function" ) );
+  addParameter( fuzzyhighboundParam.release() );
 }
 
 bool QgsFuzzifyRasterLinearMembershipAlgorithm::prepareAlgorithmFuzzificationParameters( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
@@ -334,9 +349,17 @@ QgsFuzzifyRasterPowerMembershipAlgorithm *QgsFuzzifyRasterPowerMembershipAlgorit
 
 void QgsFuzzifyRasterPowerMembershipAlgorithm::addAlgorithmParams()
 {
-  addParameter( new QgsProcessingParameterNumber( u"FUZZYLOWBOUND"_s, u"Low fuzzy membership bound"_s, Qgis::ProcessingNumberParameterType::Double, 0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"FUZZYHIGHBOUND"_s, u"High fuzzy membership bound"_s, Qgis::ProcessingNumberParameterType::Double, 1 ) );
-  addParameter( new QgsProcessingParameterNumber( u"FUZZYEXPONENT"_s, u"Membership function exponent"_s, Qgis::ProcessingNumberParameterType::Double, 2, false, 0 ) );
+  auto fuzzylowboundParam = std::make_unique<QgsProcessingParameterNumber>( u"FUZZYLOWBOUND"_s, u"Low fuzzy membership bound"_s, Qgis::ProcessingNumberParameterType::Double, 0 );
+  fuzzylowboundParam->setHelp( QObject::tr( "Low bound of the power function" ) );
+  addParameter( fuzzylowboundParam.release() );
+
+  auto fuzzyhighboundParam = std::make_unique<QgsProcessingParameterNumber>( u"FUZZYHIGHBOUND"_s, u"High fuzzy membership bound"_s, Qgis::ProcessingNumberParameterType::Double, 1 );
+  fuzzyhighboundParam->setHelp( QObject::tr( "High bound of the power function" ) );
+  addParameter( fuzzyhighboundParam.release() );
+
+  auto fuzzyexponentParam = std::make_unique<QgsProcessingParameterNumber>( u"FUZZYEXPONENT"_s, u"Membership function exponent"_s, Qgis::ProcessingNumberParameterType::Double, 2, false, 0 );
+  fuzzyexponentParam->setHelp( QObject::tr( "Exponent of the power function" ) );
+  addParameter( fuzzyexponentParam.release() );
 }
 
 bool QgsFuzzifyRasterPowerMembershipAlgorithm::prepareAlgorithmFuzzificationParameters( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
@@ -465,8 +488,13 @@ QgsFuzzifyRasterLargeMembershipAlgorithm *QgsFuzzifyRasterLargeMembershipAlgorit
 
 void QgsFuzzifyRasterLargeMembershipAlgorithm::addAlgorithmParams()
 {
-  addParameter( new QgsProcessingParameterNumber( u"FUZZYMIDPOINT"_s, u"Function midpoint"_s, Qgis::ProcessingNumberParameterType::Double, 50 ) );
-  addParameter( new QgsProcessingParameterNumber( u"FUZZYSPREAD"_s, u"Function spread"_s, Qgis::ProcessingNumberParameterType::Double, 5 ) );
+  auto fuzzymidpointParam = std::make_unique<QgsProcessingParameterNumber>( u"FUZZYMIDPOINT"_s, u"Function midpoint"_s, Qgis::ProcessingNumberParameterType::Double, 50 );
+  fuzzymidpointParam->setHelp( QObject::tr( "Midpoint of the large function" ) );
+  addParameter( fuzzymidpointParam.release() );
+
+  auto fuzzyspreadParam = std::make_unique<QgsProcessingParameterNumber>( u"FUZZYSPREAD"_s, u"Function spread"_s, Qgis::ProcessingNumberParameterType::Double, 5 );
+  fuzzyspreadParam->setHelp( QObject::tr( "Spread of the large function" ) );
+  addParameter( fuzzyspreadParam.release() );
 }
 
 bool QgsFuzzifyRasterLargeMembershipAlgorithm::prepareAlgorithmFuzzificationParameters( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
@@ -577,8 +605,13 @@ QgsFuzzifyRasterSmallMembershipAlgorithm *QgsFuzzifyRasterSmallMembershipAlgorit
 
 void QgsFuzzifyRasterSmallMembershipAlgorithm::addAlgorithmParams()
 {
-  addParameter( new QgsProcessingParameterNumber( u"FUZZYMIDPOINT"_s, u"Function midpoint"_s, Qgis::ProcessingNumberParameterType::Double, 50 ) );
-  addParameter( new QgsProcessingParameterNumber( u"FUZZYSPREAD"_s, u"Function spread"_s, Qgis::ProcessingNumberParameterType::Double, 5 ) );
+  auto fuzzymidpointParam = std::make_unique<QgsProcessingParameterNumber>( u"FUZZYMIDPOINT"_s, u"Function midpoint"_s, Qgis::ProcessingNumberParameterType::Double, 50 );
+  fuzzymidpointParam->setHelp( QObject::tr( "Midpoint of the small function" ) );
+  addParameter( fuzzymidpointParam.release() );
+
+  auto fuzzyspreadParam = std::make_unique<QgsProcessingParameterNumber>( u"FUZZYSPREAD"_s, u"Function spread"_s, Qgis::ProcessingNumberParameterType::Double, 5 );
+  fuzzyspreadParam->setHelp( QObject::tr( "Spread of the small function" ) );
+  addParameter( fuzzyspreadParam.release() );
 }
 
 bool QgsFuzzifyRasterSmallMembershipAlgorithm::prepareAlgorithmFuzzificationParameters( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
@@ -689,8 +722,13 @@ QgsFuzzifyRasterGaussianMembershipAlgorithm *QgsFuzzifyRasterGaussianMembershipA
 
 void QgsFuzzifyRasterGaussianMembershipAlgorithm::addAlgorithmParams()
 {
-  addParameter( new QgsProcessingParameterNumber( u"FUZZYMIDPOINT"_s, u"Function midpoint"_s, Qgis::ProcessingNumberParameterType::Double, 10 ) );
-  addParameter( new QgsProcessingParameterNumber( u"FUZZYSPREAD"_s, u"Function spread"_s, Qgis::ProcessingNumberParameterType::Double, 0.01 ) );
+  auto fuzzymidpointParam = std::make_unique<QgsProcessingParameterNumber>( u"FUZZYMIDPOINT"_s, u"Function midpoint"_s, Qgis::ProcessingNumberParameterType::Double, 10 );
+  fuzzymidpointParam->setHelp( QObject::tr( "Midpoint of the gaussian function" ) );
+  addParameter( fuzzymidpointParam.release() );
+
+  auto fuzzyspreadParam = std::make_unique<QgsProcessingParameterNumber>( u"FUZZYSPREAD"_s, u"Function spread"_s, Qgis::ProcessingNumberParameterType::Double, 0.01 );
+  fuzzyspreadParam->setHelp( QObject::tr( "Spread of the gaussian function" ) );
+  addParameter( fuzzyspreadParam.release() );
 }
 
 bool QgsFuzzifyRasterGaussianMembershipAlgorithm::prepareAlgorithmFuzzificationParameters( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
@@ -802,8 +840,13 @@ QgsFuzzifyRasterNearMembershipAlgorithm *QgsFuzzifyRasterNearMembershipAlgorithm
 
 void QgsFuzzifyRasterNearMembershipAlgorithm::addAlgorithmParams()
 {
-  addParameter( new QgsProcessingParameterNumber( u"FUZZYMIDPOINT"_s, u"Function midpoint"_s, Qgis::ProcessingNumberParameterType::Double, 50 ) );
-  addParameter( new QgsProcessingParameterNumber( u"FUZZYSPREAD"_s, u"Function spread"_s, Qgis::ProcessingNumberParameterType::Double, 0.01 ) );
+  auto fuzzymidpointParam = std::make_unique<QgsProcessingParameterNumber>( u"FUZZYMIDPOINT"_s, u"Function midpoint"_s, Qgis::ProcessingNumberParameterType::Double, 50 );
+  fuzzymidpointParam->setHelp( QObject::tr( "Midpoint of the near function" ) );
+  addParameter( fuzzymidpointParam.release() );
+
+  auto fuzzyspreadParam = std::make_unique<QgsProcessingParameterNumber>( u"FUZZYSPREAD"_s, u"Function spread"_s, Qgis::ProcessingNumberParameterType::Double, 0.01 );
+  fuzzyspreadParam->setHelp( QObject::tr( "Spread of the near function" ) );
+  addParameter( fuzzyspreadParam.release() );
 }
 
 bool QgsFuzzifyRasterNearMembershipAlgorithm::prepareAlgorithmFuzzificationParameters( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )

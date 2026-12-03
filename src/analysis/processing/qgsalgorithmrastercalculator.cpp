@@ -73,8 +73,12 @@ QgsRasterCalculatorAlgorithm *QgsRasterCalculatorAlgorithm::createInstance() con
 
 void QgsRasterCalculatorAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterMultipleLayers( u"LAYERS"_s, QObject::tr( "Input layers" ), Qgis::ProcessingSourceType::Raster ) );
-  addParameter( new QgsProcessingParameterExpression( u"EXPRESSION"_s, QObject::tr( "Expression" ), QVariant(), u"LAYERS"_s, false, Qgis::ExpressionType::RasterCalculator ) );
+  auto layersParam = std::make_unique<QgsProcessingParameterMultipleLayers>( u"LAYERS"_s, QObject::tr( "Input layers" ), Qgis::ProcessingSourceType::Raster );
+  layersParam->setHelp( QObject::tr( "List of input raster layers" ) );
+  addParameter( layersParam.release() );
+  auto expressionParam = std::make_unique<QgsProcessingParameterExpression>( u"EXPRESSION"_s, QObject::tr( "Expression" ), QVariant(), u"LAYERS"_s, false, Qgis::ExpressionType::RasterCalculator );
+  expressionParam->setHelp( QObject::tr( "Raster-based expression that will be used to calculate the output raster layer." ) );
+  addParameter( expressionParam.release() );
   auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Output extent" ), QVariant(), true );
   extentParam->setHelp( QObject::tr( "Extent of the output layer. If not specified, the extent will be the overall extent of all input layers" ) );
   addParameter( extentParam.release() );
@@ -87,6 +91,13 @@ void QgsRasterCalculatorAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter( crsParam.release() );
 
   auto creationOptsParam = std::make_unique<QgsProcessingParameterString>( u"CREATION_OPTIONS"_s, QObject::tr( "Creation options" ), QVariant(), false, true );
+  creationOptsParam->setHelp(
+    QObject::tr( "For adding one or more creation options that control the raster to be created (colors, block size, file compression…)." )
+    + "\n"
+    + QObject::tr( "The options are GDAL driver specific and should be compatible with the output raster format." )
+    + "\n\n"
+    + QObject::tr( "In Batch Process and Model Designer multiple options should be separated with a pipe character (|)." )
+  );
   creationOptsParam->setMetadata( QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"widget_type"_s, u"rasteroptions"_s } } ) } } ) );
   creationOptsParam->setFlags( creationOptsParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( creationOptsParam.release() );

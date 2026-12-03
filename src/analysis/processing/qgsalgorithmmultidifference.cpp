@@ -81,7 +81,16 @@ QgsProcessingAlgorithm *QgsMultiDifferenceAlgorithm::createInstance() const
 void QgsMultiDifferenceAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterMultipleLayers( u"OVERLAYS"_s, QObject::tr( "Overlay layers" ), Qgis::ProcessingSourceType::VectorAnyGeometry ) );
+
+  auto overlaysParam = std::make_unique<QgsProcessingParameterMultipleLayers>( u"OVERLAYS"_s, QObject::tr( "Overlay layers" ), Qgis::ProcessingSourceType::VectorAnyGeometry );
+  overlaysParam->setHelp(
+    QObject::tr(
+      "List of layers containing the geometries that will be subtracted from the input layer geometries. They are expected to have at least as many dimensions (point: 0D, line: 1D, polygon: 2D, "
+      "volume: 3D) as the input layer geometries."
+    )
+  );
+  addParameter( overlaysParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Difference" ) ) );
 }
 

@@ -71,10 +71,20 @@ QgsPdalFilterNoiseRadiusAlgorithm *QgsPdalFilterNoiseRadiusAlgorithm::createInst
 void QgsPdalFilterNoiseRadiusAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterPointCloudLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterBoolean( u"REMOVE_NOISE_POINTS"_s, QObject::tr( "Remove noise points" ), false ) );
 
-  addParameter( new QgsProcessingParameterNumber( u"MIN_K"_s, QObject::tr( "Minimum number of neighbors in radius" ), Qgis::ProcessingNumberParameterType::Integer, 2 ) );
-  addParameter( new QgsProcessingParameterNumber( u"RADIUS"_s, QObject::tr( "Radius" ), Qgis::ProcessingNumberParameterType::Double, 1.0 ) );
+  auto removeNoisePointsParam = std::make_unique<QgsProcessingParameterBoolean>( u"REMOVE_NOISE_POINTS"_s, QObject::tr( "Remove noise points" ), false );
+  removeNoisePointsParam->setHelp(
+    QObject::tr( "Set to True to remove points classified as noise from the output point cloud. If False, noise points are kept in the output but remain classified as noise." )
+  );
+  addParameter( removeNoisePointsParam.release() );
+
+  auto minKParam = std::make_unique<QgsProcessingParameterNumber>( u"MIN_K"_s, QObject::tr( "Minimum number of neighbors in radius" ), Qgis::ProcessingNumberParameterType::Integer, 2 );
+  minKParam->setHelp( QObject::tr( "Minimum number of neighboring points within the search radius." ) );
+  addParameter( minKParam.release() );
+
+  auto radiusParam = std::make_unique<QgsProcessingParameterNumber>( u"RADIUS"_s, QObject::tr( "Radius" ), Qgis::ProcessingNumberParameterType::Double, 1.0 );
+  radiusParam->setHelp( QObject::tr( "Search radius for counting neighboring points." ) );
+  addParameter( radiusParam.release() );
 
   createVpcOutputFormatParameter();
 

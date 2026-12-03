@@ -85,11 +85,27 @@ QgsShortestLineAlgorithm *QgsShortestLineAlgorithm::createInstance() const
 
 void QgsShortestLineAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterFeatureSource( u"SOURCE"_s, QObject::tr( "Source layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) ) );
-  addParameter( new QgsProcessingParameterFeatureSource( u"DESTINATION"_s, QObject::tr( "Destination layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) ) );
-  addParameter( new QgsProcessingParameterEnum( u"METHOD"_s, QObject::tr( "Method" ), QStringList() << "Distance to Nearest Point on feature" << "Distance to Feature Centroid", false, 0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"NEIGHBORS"_s, QObject::tr( "Maximum number of neighbors" ), Qgis::ProcessingNumberParameterType::Integer, 1, false, 1 ) );
-  addParameter( new QgsProcessingParameterDistance( u"DISTANCE"_s, QObject::tr( "Maximum distance" ), QVariant(), QString( "SOURCE" ), true ) );
+  auto sourceParam = std::make_unique<QgsProcessingParameterFeatureSource>( u"SOURCE"_s, QObject::tr( "Source layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) );
+  sourceParam->setHelp( QObject::tr( "Origin layer for which to search for nearest neighbors" ) );
+  addParameter( sourceParam.release() );
+
+  auto destinationParam
+    = std::make_unique<QgsProcessingParameterFeatureSource>( u"DESTINATION"_s, QObject::tr( "Destination layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) );
+  destinationParam->setHelp( QObject::tr( "Target Layer in which to search for nearest neighbors" ) );
+  addParameter( destinationParam.release() );
+
+  auto methodParam
+    = std::make_unique<QgsProcessingParameterEnum>( u"METHOD"_s, QObject::tr( "Method" ), QStringList() << "Distance to Nearest Point on feature" << "Distance to Feature Centroid", false, 0 );
+  methodParam->setHelp( QObject::tr( "Shortest distance calculation method" ) );
+  addParameter( methodParam.release() );
+
+  auto neighborsParam = std::make_unique<QgsProcessingParameterNumber>( u"NEIGHBORS"_s, QObject::tr( "Maximum number of neighbors" ), Qgis::ProcessingNumberParameterType::Integer, 1, false, 1 );
+  neighborsParam->setHelp( QObject::tr( "Maximum number of neighbors to look for" ) );
+  addParameter( neighborsParam.release() );
+
+  auto distanceParam = std::make_unique<QgsProcessingParameterDistance>( u"DISTANCE"_s, QObject::tr( "Maximum distance" ), QVariant(), QString( "SOURCE" ), true );
+  distanceParam->setHelp( QObject::tr( "Only destination features which are closer than this distance will be considered." ) );
+  addParameter( distanceParam.release() );
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Shortest lines" ), Qgis::ProcessingSourceType::VectorLine ) );
 }
 

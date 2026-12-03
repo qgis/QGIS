@@ -100,9 +100,18 @@ void QgsCheckValidityAlgorithm::initAlgorithm( const QVariantMap & )
   ignoreRingSelfIntersectionParam->setHelp( QObject::tr( "Ignore self intersecting rings when checking for validity." ) );
   addParameter( ignoreRingSelfIntersectionParam.release() );
 
-  addParameter( new QgsProcessingParameterFeatureSink( u"VALID_OUTPUT"_s, QObject::tr( "Valid output" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true ) );
-  addParameter( new QgsProcessingParameterFeatureSink( u"INVALID_OUTPUT"_s, QObject::tr( "Invalid output" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true ) );
-  addParameter( new QgsProcessingParameterFeatureSink( u"ERROR_OUTPUT"_s, QObject::tr( "Error output" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true ) );
+  auto validOutputParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"VALID_OUTPUT"_s, QObject::tr( "Valid output" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true );
+  validOutputParam->setHelp( QObject::tr( "Specify the vector layer to contain a copy of the valid features of the source layer." ) );
+  addParameter( validOutputParam.release() );
+
+  auto invalidOutputParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"INVALID_OUTPUT"_s, QObject::tr( "Invalid output" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true );
+  invalidOutputParam->setHelp( QObject::tr( "Vector layer containing copy of the invalid features of the source layer with the field _errors listing the summary of the error(s) found." ) );
+  addParameter( invalidOutputParam.release() );
+
+  auto errorOutputParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"ERROR_OUTPUT"_s, QObject::tr( "Error output" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true );
+  errorOutputParam->setHelp( QObject::tr( "Point layer of the exact position of the validity problems detected with the message field describing the error(s) found." ) );
+  addParameter( errorOutputParam.release() );
+
   addOutput( new QgsProcessingOutputNumber( u"VALID_COUNT"_s, QObject::tr( "Count of valid features" ) ) );
   addOutput( new QgsProcessingOutputNumber( u"INVALID_COUNT"_s, QObject::tr( "Count of invalid features" ) ) );
   addOutput( new QgsProcessingOutputNumber( u"ERROR_COUNT"_s, QObject::tr( "Count of errors" ) ) );

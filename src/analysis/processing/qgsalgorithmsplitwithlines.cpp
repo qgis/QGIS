@@ -57,9 +57,12 @@ void QgsSplitWithLinesAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter(
     new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) )
   );
-  addParameter(
-    new QgsProcessingParameterFeatureSource( u"LINES"_s, QObject::tr( "Split layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) )
-  );
+
+  auto linesParam = std::make_unique<
+    QgsProcessingParameterFeatureSource>( u"LINES"_s, QObject::tr( "Split layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) );
+  linesParam->setHelp( QObject::tr( "Layer whose lines or rings are used to define the breaking points." ) );
+  addParameter( linesParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Split" ) ) );
 }
 

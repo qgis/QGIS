@@ -53,14 +53,18 @@ class RasterLayerHistogram(QgisAlgorithm):
         self.addParameter(
             QgsProcessingParameterRasterLayer(self.INPUT, self.tr("Input layer"))
         )
-        self.addParameter(
-            QgsProcessingParameterBand(self.BAND, self.tr("Band number"), 1, self.INPUT)
+
+        param = QgsProcessingParameterBand(
+            self.BAND, self.tr("Band number"), 1, self.INPUT
         )
-        self.addParameter(
-            QgsProcessingParameterNumber(
-                self.BINS, self.tr("number of bins"), minValue=2, defaultValue=10
-            )
+        param.setHelp(self.tr("Raster band to use for the histogram"))
+        self.addParameter(param)
+
+        param = QgsProcessingParameterNumber(
+            self.BINS, self.tr("number of bins"), minValue=2, defaultValue=10
         )
+        param.setHelp(self.tr("The number of bins to use in the histogram (X axis)."))
+        self.addParameter(param)
 
         self.addParameter(
             QgsProcessingParameterFileDestination(

@@ -77,6 +77,7 @@ void QgsApplyLayerStylesAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter( new QgsProcessingParameterMapLayer( u"INPUT"_s, QObject::tr( "Layer" ) ) );
   auto stylesParam = new QgsProcessingParameterMultipleLayers( u"STYLES"_s, QObject::tr( "Style files" ), Qgis::ProcessingSourceType::File, QVariant(), true );
   stylesParam->setFileFilter( QgsFileFilterGenerator::fileFilter( QgsFileFilterGenerator::StandardFileFormat::QML ) );
+  stylesParam->setHelp( QObject::tr( "Styles will be imported from all the selected .qml files." ) );
   addParameter( stylesParam );
 
   auto removeExisting = new QgsProcessingParameterBoolean( u"REMOVE_EXISTING"_s, QObject::tr( "Remove existing styles" ), false );

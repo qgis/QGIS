@@ -71,9 +71,14 @@ QgsRasterSamplingAlgorithm *QgsRasterSamplingAlgorithm::createInstance() const
 void QgsRasterSamplingAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPoint ) ) );
-  addParameter( new QgsProcessingParameterRasterLayer( u"RASTERCOPY"_s, QObject::tr( "Raster layer" ) ) );
 
-  addParameter( new QgsProcessingParameterString( u"COLUMN_PREFIX"_s, QObject::tr( "Output column prefix" ), u"SAMPLE_"_s, false, true ) );
+  auto rastercopyParam = std::make_unique<QgsProcessingParameterRasterLayer>( u"RASTERCOPY"_s, QObject::tr( "Raster layer" ) );
+  rastercopyParam->setHelp( QObject::tr( "Raster layer to sample at the given point locations." ) );
+  addParameter( rastercopyParam.release() );
+
+  auto columnPrefixParam = std::make_unique<QgsProcessingParameterString>( u"COLUMN_PREFIX"_s, QObject::tr( "Output column prefix" ), u"SAMPLE_"_s, false, true );
+  columnPrefixParam->setHelp( QObject::tr( "Prefix for the names of the added columns." ) );
+  addParameter( columnPrefixParam.release() );
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Sampled" ), Qgis::ProcessingSourceType::VectorPoint ) );
 }
 

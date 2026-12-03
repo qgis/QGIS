@@ -61,11 +61,19 @@ QString QgsLayoutMapExtentToLayerAlgorithm::shortDescription() const
 
 void QgsLayoutMapExtentToLayerAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterLayout( u"LAYOUT"_s, QObject::tr( "Print layout" ) ) );
-  addParameter( new QgsProcessingParameterLayoutItem( u"MAP"_s, QObject::tr( "Map item" ), QVariant(), u"LAYOUT"_s, QgsLayoutItemRegistry::LayoutMap, true ) );
+  auto layoutParam = std::make_unique<QgsProcessingParameterLayout>( u"LAYOUT"_s, QObject::tr( "Print layout" ) );
+  layoutParam->setHelp( QObject::tr( "A print layout in the current project" ) );
+  addParameter( layoutParam.release() );
+
+  auto mapParam = std::make_unique<QgsProcessingParameterLayoutItem>( u"MAP"_s, QObject::tr( "Map item" ), QVariant(), u"LAYOUT"_s, QgsLayoutItemRegistry::LayoutMap, true );
+  mapParam->setHelp( QObject::tr( "The map item(s) whose information you want to extract. If none is provided then all the map items are processed." ) );
+  addParameter( mapParam.release() );
+
   auto crsParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS"_s, QObject::tr( "Override CRS" ), QVariant(), true );
+  crsParam->setHelp( QObject::tr( "Select the coordinate reference system for the layer in which the information will be reported." ) );
   crsParam->setFlags( crsParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( crsParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Extent" ), Qgis::ProcessingSourceType::VectorPolygon ) );
   addOutput( new QgsProcessingOutputNumber( u"WIDTH"_s, QObject::tr( "Map width" ) ) );
   addOutput( new QgsProcessingOutputNumber( u"HEIGHT"_s, QObject::tr( "Map height" ) ) );

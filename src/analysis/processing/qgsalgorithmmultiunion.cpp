@@ -89,9 +89,13 @@ QgsProcessingAlgorithm *QgsMultiUnionAlgorithm::createInstance() const
 void QgsMultiUnionAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterMultipleLayers( u"OVERLAYS"_s, QObject::tr( "Overlay layers" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true ) );
+
+  auto overlaysParam = std::make_unique<QgsProcessingParameterMultipleLayers>( u"OVERLAYS"_s, QObject::tr( "Overlay layers" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true );
+  overlaysParam->setHelp( QObject::tr( "Layers that will be combined to the first one. Ideally the geometry type should be the same as input layer." ) );
+  addParameter( overlaysParam.release() );
 
   auto prefix = std::make_unique<QgsProcessingParameterString>( u"OVERLAY_FIELDS_PREFIX"_s, QObject::tr( "Overlay fields prefix" ), QString(), false, true );
+  prefix->setHelp( QObject::tr( "Add a prefix to identify fields of the overlay layers. Duplicate field names will be appended a count suffix to avoid collision." ) );
   prefix->setFlags( prefix->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( prefix.release() );
 

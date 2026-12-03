@@ -69,10 +69,16 @@ QgsPdalTileAlgorithm *QgsPdalTileAlgorithm::createInstance() const
 
 void QgsPdalTileAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterMultipleLayers( u"LAYERS"_s, QObject::tr( "Input layers" ), Qgis::ProcessingSourceType::PointCloud ) );
-  addParameter( new QgsProcessingParameterNumber( u"LENGTH"_s, QObject::tr( "Tile length" ), Qgis::ProcessingNumberParameterType::Double, 1000.0, false, 1 ) );
+  auto layersParam = std::make_unique<QgsProcessingParameterMultipleLayers>( u"LAYERS"_s, QObject::tr( "Input layers" ), Qgis::ProcessingSourceType::PointCloud );
+  layersParam->setHelp( QObject::tr( "Input point cloud layers to create tiles from" ) );
+  addParameter( layersParam.release() );
+
+  auto lengthParam = std::make_unique<QgsProcessingParameterNumber>( u"LENGTH"_s, QObject::tr( "Tile length" ), Qgis::ProcessingNumberParameterType::Double, 1000.0, false, 1 );
+  lengthParam->setHelp( QObject::tr( "Size of the edge of each generated tile" ) );
+  addParameter( lengthParam.release() );
 
   auto paramCrs = std::make_unique<QgsProcessingParameterCrs>( u"CRS"_s, QObject::tr( "Assign CRS" ), QVariant(), true );
+  paramCrs->setHelp( QObject::tr( "The CRS to apply to the layer" ) );
   paramCrs->setFlags( paramCrs->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( paramCrs.release() );
 

@@ -40,7 +40,11 @@ void QgsBookmarksToLayerAlgorithm::initAlgorithm( const QVariantMap & )
   sourceParam->setMetadata( metadata );
   sourceParam->setHelp( QObject::tr( "The source(s) of the bookmarks." ) );
   addParameter( sourceParam.release() );
-  addParameter( new QgsProcessingParameterCrs( u"CRS"_s, QObject::tr( "Output CRS" ), QgsCoordinateReferenceSystem( u"EPSG:4326"_s ) ) );
+
+  auto crsParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS"_s, QObject::tr( "Output CRS" ), QgsCoordinateReferenceSystem( u"EPSG:4326"_s ) );
+  crsParam->setHelp( QObject::tr( "The coordinate reference system of the output layer" ) );
+  addParameter( crsParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Output" ), Qgis::ProcessingSourceType::VectorPolygon ) );
 }
 

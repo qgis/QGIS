@@ -52,13 +52,21 @@ void QgsFilterByGeometryAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Vector ) ) );
 
-  addParameter( new QgsProcessingParameterFeatureSink( u"POINTS"_s, QObject::tr( "Point features" ), Qgis::ProcessingSourceType::VectorPoint, QVariant(), true, true ) );
+  auto pointsParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"POINTS"_s, QObject::tr( "Point features" ), Qgis::ProcessingSourceType::VectorPoint, QVariant(), true, true );
+  pointsParam->setHelp( QObject::tr( "Layer with points" ) );
+  addParameter( pointsParam.release() );
 
-  addParameter( new QgsProcessingParameterFeatureSink( u"LINES"_s, QObject::tr( "Line features" ), Qgis::ProcessingSourceType::VectorLine, QVariant(), true, true ) );
+  auto linesParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"LINES"_s, QObject::tr( "Line features" ), Qgis::ProcessingSourceType::VectorLine, QVariant(), true, true );
+  linesParam->setHelp( QObject::tr( "Layer with lines" ) );
+  addParameter( linesParam.release() );
 
-  addParameter( new QgsProcessingParameterFeatureSink( u"POLYGONS"_s, QObject::tr( "Polygon features" ), Qgis::ProcessingSourceType::VectorPolygon, QVariant(), true, true ) );
+  auto polygonsParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"POLYGONS"_s, QObject::tr( "Polygon features" ), Qgis::ProcessingSourceType::VectorPolygon, QVariant(), true, true );
+  polygonsParam->setHelp( QObject::tr( "Layer with polygons" ) );
+  addParameter( polygonsParam.release() );
 
-  addParameter( new QgsProcessingParameterFeatureSink( u"NO_GEOMETRY"_s, QObject::tr( "Features with no geometry" ), Qgis::ProcessingSourceType::Vector, QVariant(), true, true ) );
+  auto noGeometryParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"NO_GEOMETRY"_s, QObject::tr( "Features with no geometry" ), Qgis::ProcessingSourceType::Vector, QVariant(), true, true );
+  noGeometryParam->setHelp( QObject::tr( "Geometry-less vector layer" ) );
+  addParameter( noGeometryParam.release() );
 
   addOutput( new QgsProcessingOutputNumber( u"POINT_COUNT"_s, QObject::tr( "Total count of point features" ) ) );
   addOutput( new QgsProcessingOutputNumber( u"LINE_COUNT"_s, QObject::tr( "Total count of line features" ) ) );
@@ -280,9 +288,13 @@ void QgsFilterByLayerTypeAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterMapLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
 
-  addParameter( new QgsProcessingParameterVectorDestination( u"VECTOR"_s, QObject::tr( "Vector features" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true, false ) );
+  auto vectorParam = std::make_unique<QgsProcessingParameterVectorDestination>( u"VECTOR"_s, QObject::tr( "Vector features" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true, false );
+  vectorParam->setHelp( QObject::tr( "A Vector Layer of the input, if compatible" ) );
+  addParameter( vectorParam.release() );
 
-  addParameter( new QgsProcessingParameterRasterDestination( u"RASTER"_s, QObject::tr( "Raster layer" ), QVariant(), true, false ) );
+  auto rasterParam = std::make_unique<QgsProcessingParameterRasterDestination>( u"RASTER"_s, QObject::tr( "Raster layer" ), QVariant(), true, false );
+  rasterParam->setHelp( QObject::tr( "A Raster Layer of the input, if compatible" ) );
+  addParameter( rasterParam.release() );
 }
 
 QString QgsFilterByLayerTypeAlgorithm::shortHelpString() const

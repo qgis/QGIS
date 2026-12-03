@@ -184,16 +184,25 @@ void QgsExportMeshOnElement::initAlgorithm( const QVariantMap &configuration )
 
   addParameter( new QgsProcessingParameterMeshLayer( u"INPUT"_s, QObject::tr( "Input mesh layer" ) ) );
 
+  auto datasetGroupsParam = std::make_unique<QgsProcessingParameterMeshDatasetGroups>( u"DATASET_GROUPS"_s, QObject::tr( "Dataset groups" ), u"INPUT"_s, supportedDataType(), true );
+  datasetGroupsParam->setHelp( QObject::tr( "The dataset groups" ) );
+  addParameter( datasetGroupsParam.release() );
 
-  addParameter( new QgsProcessingParameterMeshDatasetGroups( u"DATASET_GROUPS"_s, QObject::tr( "Dataset groups" ), u"INPUT"_s, supportedDataType(), true ) );
+  auto datasetTimeParam = std::make_unique<QgsProcessingParameterMeshDatasetTime>( u"DATASET_TIME"_s, QObject::tr( "Dataset time" ), u"INPUT"_s, u"DATASET_GROUPS"_s );
+  datasetTimeParam->setHelp( QObject::tr( "The time range to take into account" ) );
+  addParameter( datasetTimeParam.release() );
 
-  addParameter( new QgsProcessingParameterMeshDatasetTime( u"DATASET_TIME"_s, QObject::tr( "Dataset time" ), u"INPUT"_s, u"DATASET_GROUPS"_s ) );
-
-  addParameter( new QgsProcessingParameterCrs( u"CRS_OUTPUT"_s, QObject::tr( "Output coordinate system" ), QVariant(), true ) );
+  auto crsOutputParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS_OUTPUT"_s, QObject::tr( "Output coordinate system" ), QVariant(), true );
+  crsOutputParam->setHelp( QObject::tr( "Coordinate Reference System to assign to the output" ) );
+  addParameter( crsOutputParam.release() );
 
   QStringList exportVectorOptions;
   exportVectorOptions << QObject::tr( "Cartesian (x,y)" ) << QObject::tr( "Polar (magnitude,degree)" ) << QObject::tr( "Cartesian and Polar" );
-  addParameter( new QgsProcessingParameterEnum( u"VECTOR_OPTION"_s, QObject::tr( "Export vector option" ), exportVectorOptions, false, 0 ) );
+
+  auto vectorOptionParam = std::make_unique<QgsProcessingParameterEnum>( u"VECTOR_OPTION"_s, QObject::tr( "Export vector option" ), exportVectorOptions, false, 0 );
+  vectorOptionParam->setHelp( QObject::tr( "Coordinate type of vector value exportation." ) );
+  addParameter( vectorOptionParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Output vector layer" ), sinkType() ) );
 }
 
@@ -555,19 +564,33 @@ void QgsExportMeshOnGridAlgorithm::initAlgorithm( const QVariantMap &configurati
 
   addParameter( new QgsProcessingParameterMeshLayer( u"INPUT"_s, QObject::tr( "Input mesh layer" ) ) );
 
-  addParameter( new QgsProcessingParameterMeshDatasetGroups( u"DATASET_GROUPS"_s, QObject::tr( "Dataset groups" ), u"INPUT"_s, supportedDataType() ) );
+  auto datasetGroupsParam = std::make_unique<QgsProcessingParameterMeshDatasetGroups>( u"DATASET_GROUPS"_s, QObject::tr( "Dataset groups" ), u"INPUT"_s, supportedDataType() );
+  datasetGroupsParam->setHelp( QObject::tr( "The dataset groups" ) );
+  addParameter( datasetGroupsParam.release() );
 
-  addParameter( new QgsProcessingParameterMeshDatasetTime( u"DATASET_TIME"_s, QObject::tr( "Dataset time" ), u"INPUT"_s, u"DATASET_GROUPS"_s ) );
+  auto datasetTimeParam = std::make_unique<QgsProcessingParameterMeshDatasetTime>( u"DATASET_TIME"_s, QObject::tr( "Dataset time" ), u"INPUT"_s, u"DATASET_GROUPS"_s );
+  datasetTimeParam->setHelp( QObject::tr( "The time range to take into account" ) );
+  addParameter( datasetTimeParam.release() );
 
-  addParameter( new QgsProcessingParameterExtent( u"EXTENT"_s, QObject::tr( "Extent" ), QVariant(), true ) );
+  auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Extent" ), QVariant(), true );
+  extentParam->setHelp( QObject::tr( "Specify the spatial extent on which to process the data." ) );
+  addParameter( extentParam.release() );
 
-  addParameter( new QgsProcessingParameterDistance( u"GRID_SPACING"_s, QObject::tr( "Grid spacing" ), 10, u"INPUT"_s, false ) );
+  auto gridSpacingParam = std::make_unique<QgsProcessingParameterDistance>( u"GRID_SPACING"_s, QObject::tr( "Grid spacing" ), 10, u"INPUT"_s, false );
+  gridSpacingParam->setHelp( QObject::tr( "Spacing between the sample points to use" ) );
+  addParameter( gridSpacingParam.release() );
 
-  addParameter( new QgsProcessingParameterCrs( u"CRS_OUTPUT"_s, QObject::tr( "Output coordinate system" ), QVariant(), true ) );
+  auto crsOutputParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS_OUTPUT"_s, QObject::tr( "Output coordinate system" ), QVariant(), true );
+  crsOutputParam->setHelp( QObject::tr( "Coordinate Reference System to assign to the output" ) );
+  addParameter( crsOutputParam.release() );
 
   QStringList exportVectorOptions;
   exportVectorOptions << QObject::tr( "Cartesian (x,y)" ) << QObject::tr( "Polar (magnitude,degree)" ) << QObject::tr( "Cartesian and Polar" );
-  addParameter( new QgsProcessingParameterEnum( u"VECTOR_OPTION"_s, QObject::tr( "Export vector option" ), exportVectorOptions, false, 0 ) );
+
+  auto vectorOptionParam = std::make_unique<QgsProcessingParameterEnum>( u"VECTOR_OPTION"_s, QObject::tr( "Export vector option" ), exportVectorOptions, false, 0 );
+  vectorOptionParam->setHelp( QObject::tr( "Coordinate type of vector value exportation." ) );
+  addParameter( vectorOptionParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Output vector layer" ), Qgis::ProcessingSourceType::VectorPoint ) );
 }
 
@@ -818,13 +841,25 @@ void QgsMeshRasterizeAlgorithm::initAlgorithm( const QVariantMap &configuration 
 
   addParameter( new QgsProcessingParameterMeshLayer( u"INPUT"_s, QObject::tr( "Input mesh layer" ) ) );
 
-  addParameter( new QgsProcessingParameterMeshDatasetGroups( u"DATASET_GROUPS"_s, QObject::tr( "Dataset groups" ), u"INPUT"_s, supportedDataType(), true ) );
+  auto datasetGroupsParam = std::make_unique<QgsProcessingParameterMeshDatasetGroups>( u"DATASET_GROUPS"_s, QObject::tr( "Dataset groups" ), u"INPUT"_s, supportedDataType(), true );
+  datasetGroupsParam->setHelp( QObject::tr( "The dataset groups" ) );
+  addParameter( datasetGroupsParam.release() );
 
-  addParameter( new QgsProcessingParameterMeshDatasetTime( u"DATASET_TIME"_s, QObject::tr( "Dataset time" ), u"INPUT"_s, u"DATASET_GROUPS"_s ) );
+  auto datasetTimeParam = std::make_unique<QgsProcessingParameterMeshDatasetTime>( u"DATASET_TIME"_s, QObject::tr( "Dataset time" ), u"INPUT"_s, u"DATASET_GROUPS"_s );
+  datasetTimeParam->setHelp( QObject::tr( "The time range to take into account" ) );
+  addParameter( datasetTimeParam.release() );
 
-  addParameter( new QgsProcessingParameterExtent( u"EXTENT"_s, QObject::tr( "Extent" ), QVariant(), true ) );
-  addParameter( new QgsProcessingParameterDistance( u"PIXEL_SIZE"_s, QObject::tr( "Pixel size" ), 1, u"INPUT"_s, false ) );
-  addParameter( new QgsProcessingParameterCrs( u"CRS_OUTPUT"_s, QObject::tr( "Output coordinate system" ), QVariant(), true ) );
+  auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Extent" ), QVariant(), true );
+  extentParam->setHelp( QObject::tr( "Specify the spatial extent on which to process the data." ) );
+  addParameter( extentParam.release() );
+
+  auto pixelSizeParam = std::make_unique<QgsProcessingParameterDistance>( u"PIXEL_SIZE"_s, QObject::tr( "Pixel size" ), 1, u"INPUT"_s, false );
+  pixelSizeParam->setHelp( QObject::tr( "Pixel size of the output raster layer." ) );
+  addParameter( pixelSizeParam.release() );
+
+  auto crsOutputParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS_OUTPUT"_s, QObject::tr( "Output coordinate system" ), QVariant(), true );
+  crsOutputParam->setHelp( QObject::tr( "Coordinate Reference System to assign to the output" ) );
+  addParameter( crsOutputParam.release() );
 
   // backwards compatibility parameter
   // TODO QGIS 5: remove parameter and related logic
@@ -834,6 +869,13 @@ void QgsMeshRasterizeAlgorithm::initAlgorithm( const QVariantMap &configuration 
   addParameter( createOptsParam.release() );
 
   auto creationOptsParam = std::make_unique<QgsProcessingParameterString>( u"CREATION_OPTIONS"_s, QObject::tr( "Creation options" ), QVariant(), false, true );
+  creationOptsParam->setHelp(
+    QObject::tr( "For adding one or more creation options that control the raster to be created (colors, block size, file compression…)." )
+    + "\n"
+    + QObject::tr( "The options are GDAL driver specific and should be compatible with the output raster format." )
+    + "\n\n"
+    + QObject::tr( "In Batch Process and Model Designer multiple options should be separated with a pipe character (|)." )
+  );
   creationOptsParam->setMetadata( QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"widget_type"_s, u"rasteroptions"_s } } ) } } ) );
   creationOptsParam->setFlags( creationOptsParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( creationOptsParam.release() );
@@ -1047,24 +1089,41 @@ void QgsMeshContoursAlgorithm::initAlgorithm( const QVariantMap &configuration )
 
   addParameter( new QgsProcessingParameterMeshLayer( u"INPUT"_s, QObject::tr( "Input mesh layer" ) ) );
 
-  addParameter( new QgsProcessingParameterMeshDatasetGroups( u"DATASET_GROUPS"_s, QObject::tr( "Dataset groups" ), u"INPUT"_s, supportedDataType() ) );
+  auto datasetGroupsParam = std::make_unique<QgsProcessingParameterMeshDatasetGroups>( u"DATASET_GROUPS"_s, QObject::tr( "Dataset groups" ), u"INPUT"_s, supportedDataType() );
+  datasetGroupsParam->setHelp( QObject::tr( "The dataset groups" ) );
+  addParameter( datasetGroupsParam.release() );
 
-  addParameter( new QgsProcessingParameterMeshDatasetTime( u"DATASET_TIME"_s, QObject::tr( "Dataset time" ), u"INPUT"_s, u"DATASET_GROUPS"_s ) );
+  auto datasetTimeParam = std::make_unique<QgsProcessingParameterMeshDatasetTime>( u"DATASET_TIME"_s, QObject::tr( "Dataset time" ), u"INPUT"_s, u"DATASET_GROUPS"_s );
+  datasetTimeParam->setHelp( QObject::tr( "The time range to take into account" ) );
+  addParameter( datasetTimeParam.release() );
 
-  addParameter( new QgsProcessingParameterNumber( u"INCREMENT"_s, QObject::tr( "Increment between contour levels" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true ) );
+  auto incrementParam = std::make_unique<QgsProcessingParameterNumber>( u"INCREMENT"_s, QObject::tr( "Increment between contour levels" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true );
+  incrementParam->setHelp( QObject::tr( "Interval between generated levels." ) );
+  addParameter( incrementParam.release() );
 
-  addParameter( new QgsProcessingParameterNumber( u"MINIMUM"_s, QObject::tr( "Minimum contour level" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true ) );
-  addParameter( new QgsProcessingParameterNumber( u"MAXIMUM"_s, QObject::tr( "Maximum contour level" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true ) );
+  auto minimumParam = std::make_unique<QgsProcessingParameterNumber>( u"MINIMUM"_s, QObject::tr( "Minimum contour level" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true );
+  minimumParam->setHelp( QObject::tr( "Starting level values of contours. No generated levels will be lower than this value." ) );
+  addParameter( minimumParam.release() );
+
+  auto maximumParam = std::make_unique<QgsProcessingParameterNumber>( u"MAXIMUM"_s, QObject::tr( "Maximum contour level" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true );
+  maximumParam->setHelp( QObject::tr( "Maximum values of contours, i.e. no generated levels will be greater than this value." ) );
+  addParameter( maximumParam.release() );
 
   auto contourLevelList = std::make_unique<QgsProcessingParameterString>( u"CONTOUR_LEVEL_LIST"_s, QObject::tr( "List of contours level" ), QVariant(), false, true );
   contourLevelList->setHelp( QObject::tr( "Comma separated list of values to export. If filled, the increment, minimum and maximum settings are ignored." ) );
   addParameter( contourLevelList.release() );
 
-  addParameter( new QgsProcessingParameterCrs( u"CRS_OUTPUT"_s, QObject::tr( "Output coordinate system" ), QVariant(), true ) );
+  auto crsOutputParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS_OUTPUT"_s, QObject::tr( "Output coordinate system" ), QVariant(), true );
+  crsOutputParam->setHelp( QObject::tr( "Coordinate Reference System to assign to the output" ) );
+  addParameter( crsOutputParam.release() );
 
+  auto outputLinesParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"OUTPUT_LINES"_s, QObject::tr( "Exported contour lines" ), Qgis::ProcessingSourceType::VectorLine );
+  outputLinesParam->setHelp( QObject::tr( "Specify the output line layer representing the contours of the mesh layer." ) );
+  addParameter( outputLinesParam.release() );
 
-  addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT_LINES"_s, QObject::tr( "Exported contour lines" ), Qgis::ProcessingSourceType::VectorLine ) );
-  addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT_POLYGONS"_s, QObject::tr( "Exported contour polygons" ), Qgis::ProcessingSourceType::VectorPolygon ) );
+  auto outputPolygonsParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"OUTPUT_POLYGONS"_s, QObject::tr( "Exported contour polygons" ), Qgis::ProcessingSourceType::VectorPolygon );
+  outputPolygonsParam->setHelp( QObject::tr( "Specify the output polygon layer representing the contours of the mesh layer." ) );
+  addParameter( outputPolygonsParam.release() );
 }
 
 bool QgsMeshContoursAlgorithm::prepareAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
@@ -1338,19 +1397,32 @@ void QgsMeshExportCrossSection::initAlgorithm( const QVariantMap &configuration 
 
   addParameter( new QgsProcessingParameterMeshLayer( u"INPUT"_s, QObject::tr( "Input mesh layer" ) ) );
 
-  addParameter( new QgsProcessingParameterMeshDatasetGroups( u"DATASET_GROUPS"_s, QObject::tr( "Dataset groups" ), u"INPUT"_s, supportedDataType() ) );
+  auto datasetGroupsParam = std::make_unique<QgsProcessingParameterMeshDatasetGroups>( u"DATASET_GROUPS"_s, QObject::tr( "Dataset groups" ), u"INPUT"_s, supportedDataType() );
+  datasetGroupsParam->setHelp( QObject::tr( "The dataset groups" ) );
+  addParameter( datasetGroupsParam.release() );
 
-  addParameter( new QgsProcessingParameterMeshDatasetTime( u"DATASET_TIME"_s, QObject::tr( "Dataset time" ), u"INPUT"_s, u"DATASET_GROUPS"_s ) );
+  auto datasetTimeParam = std::make_unique<QgsProcessingParameterMeshDatasetTime>( u"DATASET_TIME"_s, QObject::tr( "Dataset time" ), u"INPUT"_s, u"DATASET_GROUPS"_s );
+  datasetTimeParam->setHelp( QObject::tr( "The time range to take into account" ) );
+  addParameter( datasetTimeParam.release() );
 
   QList<int> datatype;
   datatype << static_cast<int>( Qgis::ProcessingSourceType::VectorLine );
-  addParameter( new QgsProcessingParameterFeatureSource( u"INPUT_LINES"_s, QObject::tr( "Lines for data export" ), datatype, QVariant(), false ) );
 
-  addParameter( new QgsProcessingParameterDistance( u"RESOLUTION"_s, QObject::tr( "Line segmentation resolution" ), 10.0, u"INPUT_LINES"_s, false, 0 ) );
+  auto inputLinesParam = std::make_unique<QgsProcessingParameterFeatureSource>( u"INPUT_LINES"_s, QObject::tr( "Lines for data export" ), datatype, QVariant(), false );
+  inputLinesParam->setHelp( QObject::tr( "Lines where the data will be extracted from the dataset mesh" ) );
+  addParameter( inputLinesParam.release() );
 
-  addParameter( new QgsProcessingParameterNumber( u"COORDINATES_DIGITS"_s, QObject::tr( "Digits count for coordinates" ), Qgis::ProcessingNumberParameterType::Integer, 2 ) );
+  auto resolutionParam = std::make_unique<QgsProcessingParameterDistance>( u"RESOLUTION"_s, QObject::tr( "Line segmentation resolution" ), 10.0, u"INPUT_LINES"_s, false, 0 );
+  resolutionParam->setHelp( QObject::tr( "The distance between points on the lines where the data will be extracted from the dataset mesh. Units can be selected." ) );
+  addParameter( resolutionParam.release() );
 
-  addParameter( new QgsProcessingParameterNumber( u"DATASET_DIGITS"_s, QObject::tr( "Digits count for dataset value" ), Qgis::ProcessingNumberParameterType::Integer, 2 ) );
+  auto coordinatesDigitsParam = std::make_unique<QgsProcessingParameterNumber>( u"COORDINATES_DIGITS"_s, QObject::tr( "Digits count for coordinates" ), Qgis::ProcessingNumberParameterType::Integer, 2 );
+  coordinatesDigitsParam->setHelp( QObject::tr( "Number of digits for rounding the coordinate values" ) );
+  addParameter( coordinatesDigitsParam.release() );
+
+  auto datasetDigitsParam = std::make_unique<QgsProcessingParameterNumber>( u"DATASET_DIGITS"_s, QObject::tr( "Digits count for dataset value" ), Qgis::ProcessingNumberParameterType::Integer, 2 );
+  datasetDigitsParam->setHelp( QObject::tr( "Number of digits for rounding the dataset values" ) );
+  addParameter( datasetDigitsParam.release() );
 
   addParameter( new QgsProcessingParameterFileDestination( u"OUTPUT"_s, QObject::tr( "Exported data CSV file" ), QObject::tr( "CSV file (*.csv)" ) ) );
 }
@@ -1541,21 +1613,36 @@ void QgsMeshExportTimeSeries::initAlgorithm( const QVariantMap &configuration )
 
   addParameter( new QgsProcessingParameterMeshLayer( u"INPUT"_s, QObject::tr( "Input mesh layer" ) ) );
 
-  addParameter( new QgsProcessingParameterMeshDatasetGroups( u"DATASET_GROUPS"_s, QObject::tr( "Dataset groups" ), u"INPUT"_s, supportedDataType() ) );
+  auto datasetGroupsParam = std::make_unique<QgsProcessingParameterMeshDatasetGroups>( u"DATASET_GROUPS"_s, QObject::tr( "Dataset groups" ), u"INPUT"_s, supportedDataType() );
+  datasetGroupsParam->setHelp( QObject::tr( "The dataset groups" ) );
+  addParameter( datasetGroupsParam.release() );
 
-  addParameter( new QgsProcessingParameterMeshDatasetTime( u"STARTING_TIME"_s, QObject::tr( "Starting time" ), u"INPUT"_s, u"DATASET_GROUPS"_s ) );
+  auto startingTimeParam = std::make_unique<QgsProcessingParameterMeshDatasetTime>( u"STARTING_TIME"_s, QObject::tr( "Starting time" ), u"INPUT"_s, u"DATASET_GROUPS"_s );
+  startingTimeParam->setHelp( QObject::tr( "The start of the time range to take into account" ) );
+  addParameter( startingTimeParam.release() );
 
-  addParameter( new QgsProcessingParameterMeshDatasetTime( u"FINISHING_TIME"_s, QObject::tr( "Finishing time" ), u"INPUT"_s, u"DATASET_GROUPS"_s ) );
+  auto finishingTimeParam = std::make_unique<QgsProcessingParameterMeshDatasetTime>( u"FINISHING_TIME"_s, QObject::tr( "Finishing time" ), u"INPUT"_s, u"DATASET_GROUPS"_s );
+  finishingTimeParam->setHelp( QObject::tr( "The end of the time range to take into account" ) );
+  addParameter( finishingTimeParam.release() );
 
-  addParameter( new QgsProcessingParameterNumber( u"TIME_STEP"_s, QObject::tr( "Time step (hours)" ), Qgis::ProcessingNumberParameterType::Double, 0, true, 0 ) );
+  auto timeStepParam = std::make_unique<QgsProcessingParameterNumber>( u"TIME_STEP"_s, QObject::tr( "Time step (hours)" ), Qgis::ProcessingNumberParameterType::Double, 0, true, 0 );
+  timeStepParam->setHelp( QObject::tr( "Time between two consecutive steps to extract. Keep 0 to use time step of the first selected dataset group." ) );
+  addParameter( timeStepParam.release() );
 
   QList<int> datatype;
   datatype << static_cast<int>( Qgis::ProcessingSourceType::VectorPoint );
-  addParameter( new QgsProcessingParameterFeatureSource( u"INPUT_POINTS"_s, QObject::tr( "Points for data export" ), datatype, QVariant(), false ) );
 
-  addParameter( new QgsProcessingParameterNumber( u"COORDINATES_DIGITS"_s, QObject::tr( "Digits count for coordinates" ), Qgis::ProcessingNumberParameterType::Integer, 2 ) );
+  auto inputPointsParam = std::make_unique<QgsProcessingParameterFeatureSource>( u"INPUT_POINTS"_s, QObject::tr( "Points for data export" ), datatype, QVariant(), false );
+  inputPointsParam->setHelp( QObject::tr( "Vector layer containing points where the data will be extracted from the dataset mesh" ) );
+  addParameter( inputPointsParam.release() );
 
-  addParameter( new QgsProcessingParameterNumber( u"DATASET_DIGITS"_s, QObject::tr( "Digits count for dataset value" ), Qgis::ProcessingNumberParameterType::Integer, 2 ) );
+  auto coordinatesDigitsParam = std::make_unique<QgsProcessingParameterNumber>( u"COORDINATES_DIGITS"_s, QObject::tr( "Digits count for coordinates" ), Qgis::ProcessingNumberParameterType::Integer, 2 );
+  coordinatesDigitsParam->setHelp( QObject::tr( "Number of digits for rounding coordinate values" ) );
+  addParameter( coordinatesDigitsParam.release() );
+
+  auto datasetDigitsParam = std::make_unique<QgsProcessingParameterNumber>( u"DATASET_DIGITS"_s, QObject::tr( "Digits count for dataset value" ), Qgis::ProcessingNumberParameterType::Integer, 2 );
+  datasetDigitsParam->setHelp( QObject::tr( "Number of digits for rounding dataset values" ) );
+  addParameter( datasetDigitsParam.release() );
 
   addParameter( new QgsProcessingParameterFileDestination( u"OUTPUT"_s, QObject::tr( "Exported data CSV file" ), QObject::tr( "CSV file (*.csv)" ) ) );
 }

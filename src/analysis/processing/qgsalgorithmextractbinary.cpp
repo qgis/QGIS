@@ -73,11 +73,17 @@ void QgsExtractBinaryFieldAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Vector ) ) );
 
-  addParameter( new QgsProcessingParameterField( u"FIELD"_s, QObject::tr( "Binary field" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any ) );
+  auto fieldParam = std::make_unique<QgsProcessingParameterField>( u"FIELD"_s, QObject::tr( "Binary field" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any );
+  fieldParam->setHelp( QObject::tr( "Field containing the binary data" ) );
+  addParameter( fieldParam.release() );
 
-  addParameter( new QgsProcessingParameterExpression( u"FILENAME"_s, QObject::tr( "File name" ), QVariant(), u"INPUT"_s ) );
+  auto filenameParam = std::make_unique<QgsProcessingParameterExpression>( u"FILENAME"_s, QObject::tr( "File name" ), QVariant(), u"INPUT"_s );
+  filenameParam->setHelp( QObject::tr( "Field or expression-based text to name each output file" ) );
+  addParameter( filenameParam.release() );
 
-  addParameter( new QgsProcessingParameterFolderDestination( u"FOLDER"_s, QObject::tr( "Destination folder" ) ) );
+  auto folderParam = std::make_unique<QgsProcessingParameterFolderDestination>( u"FOLDER"_s, QObject::tr( "Destination folder" ) );
+  folderParam->setHelp( QObject::tr( "Folder in which to store the output files." ) );
+  addParameter( folderParam.release() );
 }
 
 QVariantMap QgsExtractBinaryFieldAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )

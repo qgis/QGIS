@@ -92,9 +92,19 @@ QgsDownloadVectorTilesAlgorithm *QgsDownloadVectorTilesAlgorithm::createInstance
 void QgsDownloadVectorTilesAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterMapLayer( u"INPUT"_s, QObject::tr( "Input layer" ), QVariant(), false, QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorTile ) ) );
-  addParameter( new QgsProcessingParameterExtent( u"EXTENT"_s, QObject::tr( "Extent" ) ) );
-  addParameter( new QgsProcessingParameterNumber( u"MAX_ZOOM"_s, QObject::tr( "Maximum zoom level to download" ), Qgis::ProcessingNumberParameterType::Integer, 10, false, 0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"TILE_LIMIT"_s, QObject::tr( "Tile limit" ), Qgis::ProcessingNumberParameterType::Integer, 100, false, 0 ) );
+
+  auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Extent" ) );
+  extentParam->setHelp( QObject::tr( "Specify the spatial extent of the downloaded area. It will internally be extended to a multiple of the tile size." ) );
+  addParameter( extentParam.release() );
+
+  auto maxZoomParam = std::make_unique<QgsProcessingParameterNumber>( u"MAX_ZOOM"_s, QObject::tr( "Maximum zoom level to download" ), Qgis::ProcessingNumberParameterType::Integer, 10, false, 0 );
+  maxZoomParam->setHelp( QObject::tr( "Defines how far to zoom in and fetch data from the tiles" ) );
+  addParameter( maxZoomParam.release() );
+
+  auto tileLimitParam = std::make_unique<QgsProcessingParameterNumber>( u"TILE_LIMIT"_s, QObject::tr( "Tile limit" ), Qgis::ProcessingNumberParameterType::Integer, 100, false, 0 );
+  tileLimitParam->setHelp( QObject::tr( "Maximum number of tiles to download, considering the zoom levels and the extent." ) );
+  addParameter( tileLimitParam.release() );
+
   addParameter( new QgsProcessingParameterVectorTileDestination( u"OUTPUT"_s, QObject::tr( "Output" ) ) );
 }
 

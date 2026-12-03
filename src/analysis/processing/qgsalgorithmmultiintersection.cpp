@@ -79,9 +79,17 @@ QgsProcessingAlgorithm *QgsMultiIntersectionAlgorithm::createInstance() const
 void QgsMultiIntersectionAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterMultipleLayers( u"OVERLAYS"_s, QObject::tr( "Overlay layers" ), Qgis::ProcessingSourceType::VectorAnyGeometry ) );
+
+  auto overlaysParam = std::make_unique<QgsProcessingParameterMultipleLayers>( u"OVERLAYS"_s, QObject::tr( "Overlay layers" ), Qgis::ProcessingSourceType::VectorAnyGeometry );
+  overlaysParam->setHelp(
+    QObject::tr(
+      "Layers containing the features to check for overlap. The features’ geometry is expected to have at least as many dimensions (point: 0D, line: 1D, polygon: 2D, volume: 3D) as the input layer’s."
+    )
+  );
+  addParameter( overlaysParam.release() );
 
   auto prefix = std::make_unique<QgsProcessingParameterString>( u"OVERLAY_FIELDS_PREFIX"_s, QObject::tr( "Overlay fields prefix" ), QString(), false, true );
+  prefix->setHelp( QObject::tr( "Add a prefix to identify fields of the overlay layers. Duplicate field names will be appended a count suffix to avoid collision." ) );
   prefix->setFlags( prefix->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( prefix.release() );
 

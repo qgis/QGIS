@@ -96,6 +96,7 @@ QgsRefactorFieldsAlgorithm *QgsRefactorFieldsAlgorithm::createInstance() const
 void QgsRefactorFieldsAlgorithm::initParameters( const QVariantMap & )
 {
   auto param = std::make_unique<QgsProcessingParameterFieldMapping>( u"FIELDS_MAPPING"_s, QObject::tr( "Fields mapping" ), u"INPUT"_s );
+  param->setHelp( QObject::tr( "List of output fields with their definitions." ) );
   addParameter( param.release() );
 }
 

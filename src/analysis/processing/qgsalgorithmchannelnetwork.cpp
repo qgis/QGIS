@@ -53,9 +53,17 @@ void QgsChannelNetworkAlgorithmBase::addCommonParameters()
   );
   addParameter( subbasinsParam.release() );
 
-  addParameter( new QgsProcessingParameterVectorDestination( u"CHANNELS"_s, QObject::tr( "Channels" ), Qgis::ProcessingSourceType::VectorLine, QVariant(), true, true ) );
-  addParameter( new QgsProcessingParameterVectorDestination( u"BASINS"_s, QObject::tr( "Drainage basins" ), Qgis::ProcessingSourceType::VectorPolygon, QVariant(), true, true ) );
-  addParameter( new QgsProcessingParameterVectorDestination( u"JUNCTIONS"_s, QObject::tr( "Junctions" ), Qgis::ProcessingSourceType::VectorPoint, QVariant(), true, true ) );
+  auto channelsParam = std::make_unique<QgsProcessingParameterVectorDestination>( u"CHANNELS"_s, QObject::tr( "Channels" ), Qgis::ProcessingSourceType::VectorLine, QVariant(), true, true );
+  channelsParam->setHelp( QObject::tr( "Specify the output line vector layer representing the extracted channels." ) );
+  addParameter( channelsParam.release() );
+
+  auto basinsParam = std::make_unique<QgsProcessingParameterVectorDestination>( u"BASINS"_s, QObject::tr( "Drainage basins" ), Qgis::ProcessingSourceType::VectorPolygon, QVariant(), true, true );
+  basinsParam->setHelp( QObject::tr( "Specify the output polygon vector layer representing the extracted drainage basins." ) );
+  addParameter( basinsParam.release() );
+
+  auto junctionsParam = std::make_unique<QgsProcessingParameterVectorDestination>( u"JUNCTIONS"_s, QObject::tr( "Junctions" ), Qgis::ProcessingSourceType::VectorPoint, QVariant(), true, true );
+  junctionsParam->setHelp( QObject::tr( "Specify the output point vector layer representing the extracted junctions." ) );
+  addParameter( junctionsParam.release() );
 }
 
 void QgsChannelNetworkAlgorithmBase::extractChannelNetwork(

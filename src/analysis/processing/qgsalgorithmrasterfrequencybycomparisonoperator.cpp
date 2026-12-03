@@ -46,9 +46,13 @@ void QgsRasterFrequencyByComparisonOperatorBase::initAlgorithm( const QVariantMa
   addParameter( new QgsProcessingParameterRasterLayer( u"INPUT_VALUE_RASTER"_s, QObject::tr( "Input value raster" ) ) );
   addParameter( new QgsProcessingParameterBand( u"INPUT_VALUE_RASTER_BAND"_s, QObject::tr( "Value raster band" ), 1, u"INPUT_VALUE_RASTER"_s ) );
   addParameter( new QgsProcessingParameterMultipleLayers( u"INPUT_RASTERS"_s, QObject::tr( "Input raster layers" ), Qgis::ProcessingSourceType::Raster ) );
-  addParameter( new QgsProcessingParameterBoolean( u"IGNORE_NODATA"_s, QObject::tr( "Ignore NoData values" ), false ) );
+
+  auto ignoreNodataParam = std::make_unique<QgsProcessingParameterBoolean>( u"IGNORE_NODATA"_s, QObject::tr( "Ignore NoData values" ), false );
+  ignoreNodataParam->setHelp( QObject::tr( "If unchecked, any NoData cells in the value raster or the data layer stack will result in a NoData cell in the output raster" ) );
+  addParameter( ignoreNodataParam.release() );
 
   auto output_nodata_parameter = std::make_unique<QgsProcessingParameterNumber>( u"OUTPUT_NODATA_VALUE"_s, QObject::tr( "Output NoData value" ), Qgis::ProcessingNumberParameterType::Double, -9999, true );
+  output_nodata_parameter->setHelp( QObject::tr( "Value to use for NoData in the output layer" ) );
   output_nodata_parameter->setFlags( output_nodata_parameter->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( output_nodata_parameter.release() );
 
@@ -60,6 +64,13 @@ void QgsRasterFrequencyByComparisonOperatorBase::initAlgorithm( const QVariantMa
   addParameter( createOptsParam.release() );
 
   auto creationOptsParam = std::make_unique<QgsProcessingParameterString>( u"CREATION_OPTIONS"_s, QObject::tr( "Creation options" ), QVariant(), false, true );
+  creationOptsParam->setHelp(
+    QObject::tr( "For adding one or more creation options that control the raster to be created (colors, block size, file compression…)." )
+    + "\n"
+    + QObject::tr( "The options are GDAL driver specific and should be compatible with the output raster format." )
+    + "\n\n"
+    + QObject::tr( "In Batch Process and Model Designer multiple options should be separated with a pipe character (|)." )
+  );
   creationOptsParam->setMetadata( QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"widget_type"_s, u"rasteroptions"_s } } ) } } ) );
   creationOptsParam->setFlags( creationOptsParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( creationOptsParam.release() );

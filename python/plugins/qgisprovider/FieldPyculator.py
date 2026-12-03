@@ -73,11 +73,11 @@ class FieldsPyculator(QgisAlgorithm):
                 types=[QgsProcessing.SourceType.TypeVector],
             )
         )
-        self.addParameter(
-            QgsProcessingParameterString(
-                self.FIELD_NAME, self.tr("Result field name"), defaultValue="NewField"
-            )
+        field_name_param = QgsProcessingParameterString(
+            self.FIELD_NAME, self.tr("Result field name"), defaultValue="NewField"
         )
+        field_name_param.setHelp(self.tr("Name of the new field"))
+        self.addParameter(field_name_param)
 
         types = [
             (QMetaType.Type.Int, QMetaType.Type.UnknownType),
@@ -99,39 +99,59 @@ class FieldsPyculator(QgisAlgorithm):
                 QgsVariantUtils.typeToDisplayString(type_name, subtype_name)
             )
             type_icons.append(QgsFields.iconForFieldType(type_name, subtype_name))
-        param = QgsProcessingParameterEnum(
+        field_type_param = QgsProcessingParameterEnum(
             "FIELD_TYPE", "Field type", options=type_names
         )
-        param.setMetadata({"widget_wrapper": {"icons": type_icons}})
-        self.addParameter(param)
+        field_type_param.setMetadata({"widget_wrapper": {"icons": type_icons}})
+        field_type_param.setHelp(self.tr("Type of the new field."))
+        self.addParameter(field_type_param)
 
-        self.addParameter(
-            QgsProcessingParameterNumber(
-                self.FIELD_LENGTH, self.tr("Field length"), minValue=0, defaultValue=10
+        field_length_param = QgsProcessingParameterNumber(
+            self.FIELD_LENGTH, self.tr("Field length"), minValue=0, defaultValue=10
+        )
+        field_length_param.setHelp(self.tr("Length of the field"))
+        self.addParameter(field_length_param)
+
+        field_precision_param = QgsProcessingParameterNumber(
+            self.FIELD_PRECISION,
+            self.tr("Field precision"),
+            minValue=0,
+            maxValue=15,
+            defaultValue=3,
+        )
+        field_precision_param.setHelp(
+            self.tr("Precision of the field. Useful with Float field type.")
+        )
+        self.addParameter(field_precision_param)
+
+        global_param = QgsProcessingParameterString(
+            self.GLOBAL, self.tr("Global expression"), multiLine=True, optional=True
+        )
+        global_param.setHelp(
+            self.tr(
+                "The code in the global expression section will be executed only once before the calculator starts iterating through all the features of the input layer. Therefore, this is the correct place to import necessary modules or to calculate variables that will be used in subsequent calculations."
             )
         )
-        self.addParameter(
-            QgsProcessingParameterNumber(
-                self.FIELD_PRECISION,
-                self.tr("Field precision"),
-                minValue=0,
-                maxValue=15,
-                defaultValue=3,
-            )
+        self.addParameter(global_param)
+
+        formula_param = QgsProcessingParameterString(
+            self.FORMULA,
+            self.tr("Formula"),
+            defaultValue="value = ",
+            multiLine=True,
         )
-        self.addParameter(
-            QgsProcessingParameterString(
-                self.GLOBAL, self.tr("Global expression"), multiLine=True, optional=True
+        formula_param.setHelp(
+            self.tr("The Python formula to evaluate.")
+            + "\n"
+            + self.tr(
+                "To access an existing field use its name enclosed in the angle brackets."
             )
+            + "\n"
+            + self.tr("For example, to uppercase values of the “address” field:")
+            + "\nvalue = <address>.upper()"
         )
-        self.addParameter(
-            QgsProcessingParameterString(
-                self.FORMULA,
-                self.tr("Formula"),
-                defaultValue="value = ",
-                multiLine=True,
-            )
-        )
+        self.addParameter(formula_param)
+
         self.addParameter(
             QgsProcessingParameterFeatureSink(self.OUTPUT, self.tr("Calculated"))
         )

@@ -71,10 +71,26 @@ QgsPdalBuildVpcAlgorithm *QgsPdalBuildVpcAlgorithm::createInstance() const
 
 void QgsPdalBuildVpcAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterMultipleLayers( u"LAYERS"_s, QObject::tr( "Input layers" ), Qgis::ProcessingSourceType::PointCloud ) );
-  addParameter( new QgsProcessingParameterBoolean( u"BOUNDARY"_s, QObject::tr( "Calculate boundary polygons" ), false ) );
-  addParameter( new QgsProcessingParameterBoolean( u"STATISTICS"_s, QObject::tr( "Calculate statistics" ), false ) );
-  addParameter( new QgsProcessingParameterBoolean( u"OVERVIEW"_s, QObject::tr( "Build overview point cloud" ), false ) );
+  auto layersParam = std::make_unique<QgsProcessingParameterMultipleLayers>( u"LAYERS"_s, QObject::tr( "Input layers" ), Qgis::ProcessingSourceType::PointCloud );
+  layersParam->setHelp( QObject::tr( "Input point cloud layers to combine inside a virtual point cloud layer" ) );
+  addParameter( layersParam.release() );
+
+  auto boundaryParam = std::make_unique<QgsProcessingParameterBoolean>( u"BOUNDARY"_s, QObject::tr( "Calculate boundary polygons" ), false );
+  boundaryParam->setHelp( QObject::tr( "Set to True to show the exact boundaries of data (rather than just rectangular extent)" ) );
+  addParameter( boundaryParam.release() );
+
+  auto statisticsParam = std::make_unique<QgsProcessingParameterBoolean>( u"STATISTICS"_s, QObject::tr( "Calculate statistics" ), false );
+  statisticsParam->setHelp( QObject::tr( "Set to True to understand ranges of values of the various attributes" ) );
+  addParameter( statisticsParam.release() );
+
+  auto overviewParam = std::make_unique<QgsProcessingParameterBoolean>( u"OVERVIEW"_s, QObject::tr( "Build overview point cloud" ), false );
+  overviewParam->setHelp(
+    QObject::tr(
+      "Generates a single “thinned” point cloud of all the input data (using only every 1000th point from original data). The overview point cloud will be created next to the VPC file - for example, "
+      "for mydata.vpc, the overview point cloud would be named mydata-overview.copc.laz"
+    )
+  );
+  addParameter( overviewParam.release() );
 
   auto convertParam = std::make_unique<QgsProcessingParameterBoolean>( u"CONVERT_COPC"_s, QObject::tr( "Convert individual files to COPC format" ), false );
   convertParam->setHelp(

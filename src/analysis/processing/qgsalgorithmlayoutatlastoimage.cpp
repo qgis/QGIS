@@ -74,39 +74,64 @@ QString QgsLayoutAtlasToImageAlgorithm::shortHelpString() const
 
 void QgsLayoutAtlasToImageAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterLayout( u"LAYOUT"_s, QObject::tr( "Atlas layout" ) ) );
+  auto layoutParam = std::make_unique<QgsProcessingParameterLayout>( u"LAYOUT"_s, QObject::tr( "Atlas layout" ) );
+  layoutParam->setHelp( QObject::tr( "Layout to export" ) );
+  addParameter( layoutParam.release() );
 
-  addParameter( new QgsProcessingParameterVectorLayer( u"COVERAGE_LAYER"_s, QObject::tr( "Coverage layer" ), QList<int>(), QVariant(), true ) );
-  addParameter( new QgsProcessingParameterExpression( u"FILTER_EXPRESSION"_s, QObject::tr( "Filter expression" ), QString(), u"COVERAGE_LAYER"_s, true ) );
-  addParameter( new QgsProcessingParameterExpression( u"SORTBY_EXPRESSION"_s, QObject::tr( "Sort expression" ), QString(), u"COVERAGE_LAYER"_s, true ) );
-  addParameter( new QgsProcessingParameterBoolean( u"SORTBY_REVERSE"_s, QObject::tr( "Reverse sort order (used when a sort expression is provided)" ), false ) );
+  auto coverageLayerParam = std::make_unique<QgsProcessingParameterVectorLayer>( u"COVERAGE_LAYER"_s, QObject::tr( "Coverage layer" ), QList<int>(), QVariant(), true );
+  coverageLayerParam->setHelp( QObject::tr( "Layer to use to generate the atlas" ) );
+  addParameter( coverageLayerParam.release() );
 
-  addParameter( new QgsProcessingParameterExpression( u"FILENAME_EXPRESSION"_s, QObject::tr( "Output filename expression" ), u"'output_'||@atlas_featurenumber"_s, u"COVERAGE_LAYER"_s ) );
-  addParameter( new QgsProcessingParameterFile( u"FOLDER"_s, QObject::tr( "Output folder" ), Qgis::ProcessingFileParameterBehavior::Folder ) );
+  auto filterExpressionParam = std::make_unique<QgsProcessingParameterExpression>( u"FILTER_EXPRESSION"_s, QObject::tr( "Filter expression" ), QString(), u"COVERAGE_LAYER"_s, true );
+  filterExpressionParam->setHelp( QObject::tr( "Expression to use to filter out atlas features" ) );
+  addParameter( filterExpressionParam.release() );
+
+  auto sortbyExpressionParam = std::make_unique<QgsProcessingParameterExpression>( u"SORTBY_EXPRESSION"_s, QObject::tr( "Sort expression" ), QString(), u"COVERAGE_LAYER"_s, true );
+  sortbyExpressionParam->setHelp( QObject::tr( "Expression to use to sort the atlas features" ) );
+  addParameter( sortbyExpressionParam.release() );
+
+  auto sortbyReverseParam = std::make_unique<QgsProcessingParameterBoolean>( u"SORTBY_REVERSE"_s, QObject::tr( "Reverse sort order" ), false );
+  sortbyReverseParam->setHelp( QObject::tr( "Determines if sorting should be inverted. Used when a sort expression is provided." ) );
+  addParameter( sortbyReverseParam.release() );
+
+  auto filenameExpressionParam
+    = std::make_unique<QgsProcessingParameterExpression>( u"FILENAME_EXPRESSION"_s, QObject::tr( "Output filename expression" ), u"'output_'||@atlas_featurenumber"_s, u"COVERAGE_LAYER"_s );
+  filenameExpressionParam->setHelp( QObject::tr( "Expression for use to generate filenames" ) );
+  addParameter( filenameExpressionParam.release() );
+
+  auto folderParam = std::make_unique<QgsProcessingParameterFile>( u"FOLDER"_s, QObject::tr( "Output folder" ), Qgis::ProcessingFileParameterBehavior::Folder );
+  folderParam->setHelp( QObject::tr( "Destination folder where the images will be generated" ) );
+  addParameter( folderParam.release() );
 
   auto layersParam
     = std::make_unique<QgsProcessingParameterMultipleLayers>( u"LAYERS"_s, QObject::tr( "Map layers to assign to unlocked map item(s)" ), Qgis::ProcessingSourceType::MapLayer, QVariant(), true );
   layersParam->setFlags( layersParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  layersParam->setHelp( QObject::tr( "Layers to display in the map item(s) whose contents are not locked" ) );
   addParameter( layersParam.release() );
 
   auto extensionParam = std::make_unique<QgsProcessingParameterEnum>( u"EXTENSION"_s, QObject::tr( "Image format" ), QgsProcessingUtils::supportedImageFormats(), false, 0 );
   extensionParam->setFlags( extensionParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  extensionParam->setHelp( QObject::tr( "File format of the generated output(s). The list of available formats varies depending on OS and installed drivers." ) );
   addParameter( extensionParam.release() );
 
   auto dpiParam = std::make_unique<QgsProcessingParameterNumber>( u"DPI"_s, QObject::tr( "DPI (leave blank for default layout DPI)" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 0 );
   dpiParam->setFlags( dpiParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  dpiParam->setHelp( QObject::tr( "DPI of the output file(s). If not set, the value in the print layout settings will be used." ) );
   addParameter( dpiParam.release() );
 
   auto appendGeorefParam = std::make_unique<QgsProcessingParameterBoolean>( u"GEOREFERENCE"_s, QObject::tr( "Generate world file" ), true );
   appendGeorefParam->setFlags( appendGeorefParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  appendGeorefParam->setHelp( QObject::tr( "Determines if a world file should be generated" ) );
   addParameter( appendGeorefParam.release() );
 
   auto exportRDFParam = std::make_unique<QgsProcessingParameterBoolean>( u"INCLUDE_METADATA"_s, QObject::tr( "Export RDF metadata (title, author, etc.)" ), true );
   exportRDFParam->setFlags( exportRDFParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  exportRDFParam->setHelp( QObject::tr( "Determines if RDF metadata (title, author, …) should be generated" ) );
   addParameter( exportRDFParam.release() );
 
   auto antialias = std::make_unique<QgsProcessingParameterBoolean>( u"ANTIALIAS"_s, QObject::tr( "Enable antialiasing" ), true );
   antialias->setFlags( antialias->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  antialias->setHelp( QObject::tr( "Determines if antialiasing should be enabled" ) );
   addParameter( antialias.release() );
 }
 

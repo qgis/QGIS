@@ -90,23 +90,34 @@ class HubDistancePoints(QgisAlgorithm):
                 self.INPUT, self.tr("Source points layer")
             )
         )
-        self.addParameter(
-            QgsProcessingParameterFeatureSource(
-                self.HUBS, self.tr("Destination hubs layer")
+
+        hubs_param = QgsProcessingParameterFeatureSource(
+            self.HUBS, self.tr("Destination hubs layer")
+        )
+        hubs_param.setHelp(
+            self.tr("Vector layer containing the features to search for")
+        )
+        self.addParameter(hubs_param)
+
+        field_param = QgsProcessingParameterField(
+            self.FIELD,
+            self.tr("Hub layer name attribute"),
+            parentLayerParameterName=self.HUBS,
+        )
+        field_param.setHelp(
+            self.tr(
+                "Field to use to uniquely identify features of the destination layer. Used in the output attribute table"
             )
         )
-        self.addParameter(
-            QgsProcessingParameterField(
-                self.FIELD,
-                self.tr("Hub layer name attribute"),
-                parentLayerParameterName=self.HUBS,
-            )
+        self.addParameter(field_param)
+
+        unit_param = QgsProcessingParameterEnum(
+            self.UNIT, self.tr("Measurement unit"), self.units
         )
-        self.addParameter(
-            QgsProcessingParameterEnum(
-                self.UNIT, self.tr("Measurement unit"), self.units
-            )
+        unit_param.setHelp(
+            self.tr("Units in which to report the distance to the closest feature")
         )
+        self.addParameter(unit_param)
 
         self.addParameter(
             QgsProcessingParameterFeatureSink(

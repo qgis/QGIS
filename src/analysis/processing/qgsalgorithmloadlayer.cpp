@@ -71,7 +71,11 @@ QgsLoadLayerAlgorithm *QgsLoadLayerAlgorithm::createInstance() const
 void QgsLoadLayerAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterMapLayer( u"INPUT"_s, QObject::tr( "Layer" ) ) );
-  addParameter( new QgsProcessingParameterString( u"NAME"_s, QObject::tr( "Loaded layer name" ) ) );
+
+  auto nameParam = std::make_unique<QgsProcessingParameterString>( u"NAME"_s, QObject::tr( "Loaded layer name" ) );
+  nameParam->setHelp( QObject::tr( "Name of the loaded layer" ) );
+  addParameter( nameParam.release() );
+
   addOutput( new QgsProcessingOutputMapLayer( u"OUTPUT"_s, QObject::tr( "Layer" ) ) );
 }
 

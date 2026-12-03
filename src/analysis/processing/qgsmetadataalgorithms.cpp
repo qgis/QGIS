@@ -65,9 +65,17 @@ QgsCopyLayerMetadataAlgorithm *QgsCopyLayerMetadataAlgorithm::createInstance() c
 
 void QgsCopyLayerMetadataAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterMapLayer( u"SOURCE"_s, QObject::tr( "Source layer" ) ) );
-  addParameter( new QgsProcessingParameterMapLayer( u"TARGET"_s, QObject::tr( "Target layer" ) ) );
-  addParameter( new QgsProcessingParameterBoolean( u"DEFAULT"_s, QObject::tr( "Save metadata as default" ), false ) );
+  auto sourceParam = std::make_unique<QgsProcessingParameterMapLayer>( u"SOURCE"_s, QObject::tr( "Source layer" ) );
+  sourceParam->setHelp( QObject::tr( "The layer from which metadata will be copied." ) );
+  addParameter( sourceParam.release() );
+
+  auto targetParam = std::make_unique<QgsProcessingParameterMapLayer>( u"TARGET"_s, QObject::tr( "Target layer" ) );
+  targetParam->setHelp( QObject::tr( "The layer to which metadata will be pasted. Any existing metadata in this layer will be replaced." ) );
+  addParameter( targetParam.release() );
+
+  auto defaultParam = std::make_unique<QgsProcessingParameterBoolean>( u"DEFAULT"_s, QObject::tr( "Save metadata as default" ), false );
+  defaultParam->setHelp( QObject::tr( "If checked, the metadata information will be saved with the layer, hence available by default in subsequent projects." ) );
+  addParameter( defaultParam.release() );
   addOutput( new QgsProcessingOutputMapLayer( u"OUTPUT"_s, QObject::tr( "Updated layer" ) ) );
 }
 
@@ -155,8 +163,15 @@ QgsApplyLayerMetadataAlgorithm *QgsApplyLayerMetadataAlgorithm::createInstance()
 void QgsApplyLayerMetadataAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterMapLayer( u"INPUT"_s, QObject::tr( "Layer" ) ) );
-  addParameter( new QgsProcessingParameterFile( u"METADATA"_s, QObject::tr( "Metadata file" ), Qgis::ProcessingFileParameterBehavior::File, u"qmd"_s ) );
-  addParameter( new QgsProcessingParameterBoolean( u"DEFAULT"_s, QObject::tr( "Save metadata as default" ), false ) );
+
+  auto metadataParam = std::make_unique<QgsProcessingParameterFile>( u"METADATA"_s, QObject::tr( "Metadata file" ), Qgis::ProcessingFileParameterBehavior::File, u"qmd"_s );
+  metadataParam->setHelp( QObject::tr( "The .qmd file containing the metadata to be applied." ) );
+  addParameter( metadataParam.release() );
+
+  auto defaultParam = std::make_unique<QgsProcessingParameterBoolean>( u"DEFAULT"_s, QObject::tr( "Save metadata as default" ), false );
+  defaultParam->setHelp( QObject::tr( "If checked, the metadata information will be saved with the layer, hence available by default in subsequent projects." ) );
+  addParameter( defaultParam.release() );
+
   addOutput( new QgsProcessingOutputMapLayer( u"OUTPUT"_s, QObject::tr( "Updated" ) ) );
 }
 
@@ -318,7 +333,11 @@ QgsAddHistoryMetadataAlgorithm *QgsAddHistoryMetadataAlgorithm::createInstance()
 void QgsAddHistoryMetadataAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterMapLayer( u"INPUT"_s, QObject::tr( "Layer" ) ) );
-  addParameter( new QgsProcessingParameterString( u"HISTORY"_s, QObject::tr( "History entry" ) ) );
+
+  auto historyParam = std::make_unique<QgsProcessingParameterString>( u"HISTORY"_s, QObject::tr( "History entry" ) );
+  historyParam->setHelp( QObject::tr( "The text to be appended as a new entry in the layer’s history metadata. This will be added to any existing history entries." ) );
+  addParameter( historyParam.release() );
+
   addOutput( new QgsProcessingOutputMapLayer( u"OUTPUT"_s, QObject::tr( "Updated" ) ) );
 }
 
@@ -395,8 +414,14 @@ QgsUpdateLayerMetadataAlgorithm *QgsUpdateLayerMetadataAlgorithm::createInstance
 
 void QgsUpdateLayerMetadataAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterMapLayer( u"SOURCE"_s, QObject::tr( "Source layer" ) ) );
-  addParameter( new QgsProcessingParameterMapLayer( u"TARGET"_s, QObject::tr( "Target layer" ) ) );
+  auto sourceParam = std::make_unique<QgsProcessingParameterMapLayer>( u"SOURCE"_s, QObject::tr( "Source layer" ) );
+  sourceParam->setHelp( QObject::tr( "The layer from which non-empty metadata fields will be copied" ) );
+  addParameter( sourceParam.release() );
+
+  auto targetParam = std::make_unique<QgsProcessingParameterMapLayer>( u"TARGET"_s, QObject::tr( "Target layer" ) );
+  targetParam->setHelp( QObject::tr( "The layer to which non-empty metadata fields will be pasted. Empty fields in the source layer will not overwrite existing metadata in the target layer." ) );
+  addParameter( targetParam.release() );
+
   addOutput( new QgsProcessingOutputMapLayer( u"OUTPUT"_s, QObject::tr( "Updated layer" ) ) );
 }
 
@@ -477,16 +502,47 @@ QgsSetMetadataFieldsAlgorithm *QgsSetMetadataFieldsAlgorithm::createInstance() c
 void QgsSetMetadataFieldsAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterMapLayer( u"INPUT"_s, QObject::tr( "Layer" ) ) );
-  addParameter( new QgsProcessingParameterString( u"IDENTIFIER"_s, QObject::tr( "Identifier" ), QVariant(), false, true ) );
-  addParameter( new QgsProcessingParameterString( u"PARENT_IDENTIFIER"_s, QObject::tr( "Parent identifier" ), QVariant(), false, true ) );
-  addParameter( new QgsProcessingParameterString( u"TITLE"_s, QObject::tr( "Title" ), QVariant(), false, true ) );
-  addParameter( new QgsProcessingParameterString( u"TYPE"_s, QObject::tr( "Type" ), QVariant(), false, true ) );
-  addParameter( new QgsProcessingParameterString( u"LANGUAGE"_s, QObject::tr( "Language" ), QVariant(), false, true ) );
-  addParameter( new QgsProcessingParameterString( u"ENCODING"_s, QObject::tr( "Encoding" ), QVariant(), false, true ) );
-  addParameter( new QgsProcessingParameterString( u"ABSTRACT"_s, QObject::tr( "Abstract" ), QVariant(), true, true ) );
-  addParameter( new QgsProcessingParameterCrs( u"CRS"_s, QObject::tr( "Coordinate reference system" ), QVariant(), true ) );
-  addParameter( new QgsProcessingParameterString( u"FEES"_s, QObject::tr( "Fees" ), QVariant(), false, true ) );
-  addParameter( new QgsProcessingParameterBoolean( u"IGNORE_EMPTY"_s, QObject::tr( "Ignore empty fields" ), false ) );
+
+  auto identifierParam = std::make_unique<QgsProcessingParameterString>( u"IDENTIFIER"_s, QObject::tr( "Identifier" ), QVariant(), false, true );
+  identifierParam->setHelp( QObject::tr( "A unique identifier for the layer" ) );
+  addParameter( identifierParam.release() );
+
+  auto parentIdentifierParam = std::make_unique<QgsProcessingParameterString>( u"PARENT_IDENTIFIER"_s, QObject::tr( "Parent identifier" ), QVariant(), false, true );
+  parentIdentifierParam->setHelp( QObject::tr( "The identifier of the parent resource, if applicable" ) );
+  addParameter( parentIdentifierParam.release() );
+
+  auto titleParam = std::make_unique<QgsProcessingParameterString>( u"TITLE"_s, QObject::tr( "Title" ), QVariant(), false, true );
+  titleParam->setHelp( QObject::tr( "The title of the layer" ) );
+  addParameter( titleParam.release() );
+
+  auto typeParam = std::make_unique<QgsProcessingParameterString>( u"TYPE"_s, QObject::tr( "Type" ), QVariant(), false, true );
+  typeParam->setHelp( QObject::tr( "The type of data stored in the layer" ) );
+  addParameter( typeParam.release() );
+
+  auto languageParam = std::make_unique<QgsProcessingParameterString>( u"LANGUAGE"_s, QObject::tr( "Language" ), QVariant(), false, true );
+  languageParam->setHelp( QObject::tr( "The language of the metadata" ) );
+  addParameter( languageParam.release() );
+
+  auto encodingParam = std::make_unique<QgsProcessingParameterString>( u"ENCODING"_s, QObject::tr( "Encoding" ), QVariant(), false, true );
+  encodingParam->setHelp( QObject::tr( "The character encoding used in the metadata" ) );
+  addParameter( encodingParam.release() );
+
+  auto abstractParam = std::make_unique<QgsProcessingParameterString>( u"ABSTRACT"_s, QObject::tr( "Abstract" ), QVariant(), true, true );
+  abstractParam->setHelp( QObject::tr( "A brief description or abstract of the layer" ) );
+  addParameter( abstractParam.release() );
+
+  auto crsParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS"_s, QObject::tr( "Coordinate reference system" ), QVariant(), true );
+  crsParam->setHelp( QObject::tr( "The coordinate reference system of the layer" ) );
+  addParameter( crsParam.release() );
+
+  auto feesParam = std::make_unique<QgsProcessingParameterString>( u"FEES"_s, QObject::tr( "Fees" ), QVariant(), false, true );
+  feesParam->setHelp( QObject::tr( "Information about any fees associated with accessing the layer" ) );
+  addParameter( feesParam.release() );
+
+  auto ignoreEmptyParam = std::make_unique<QgsProcessingParameterBoolean>( u"IGNORE_EMPTY"_s, QObject::tr( "Ignore empty fields" ), false );
+  ignoreEmptyParam->setHelp( QObject::tr( "If checked, no update will be done to metadata fields that are not filled" ) );
+  addParameter( ignoreEmptyParam.release() );
+
   addOutput( new QgsProcessingOutputMapLayer( u"OUTPUT"_s, QObject::tr( "Updated" ) ) );
 }
 

@@ -72,7 +72,10 @@ QgsOpenUrlAlgorithm *QgsOpenUrlAlgorithm::createInstance() const
 
 void QgsOpenUrlAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterString( u"URL"_s, tr( "URL or file path" ), QVariant(), false, false ) );
+  auto urlParam = std::make_unique<QgsProcessingParameterString>( u"URL"_s, tr( "URL or file path" ), QVariant(), false, false );
+  urlParam->setHelp( QObject::tr( "The URL or path of the file to open." ) );
+  addParameter( urlParam.release() );
+
   addOutput( new QgsProcessingOutputBoolean( u"SUCCESS"_s, QObject::tr( "Successfully performed opening file or URL" ) ) );
 }
 

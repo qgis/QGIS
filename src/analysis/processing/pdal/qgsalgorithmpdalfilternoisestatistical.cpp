@@ -74,10 +74,22 @@ QgsPdalFilterNoiseStatisticalAlgorithm *QgsPdalFilterNoiseStatisticalAlgorithm::
 void QgsPdalFilterNoiseStatisticalAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterPointCloudLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterBoolean( u"REMOVE_NOISE_POINTS"_s, QObject::tr( "Remove noise points" ), false ) );
 
-  addParameter( new QgsProcessingParameterNumber( u"MEAN_K"_s, QObject::tr( "Mean number of neighbors" ), Qgis::ProcessingNumberParameterType::Integer, 8 ) );
-  addParameter( new QgsProcessingParameterNumber( u"MULTIPLIER"_s, QObject::tr( "Standard deviation multiplier" ), Qgis::ProcessingNumberParameterType::Double, 2.0 ) );
+  auto removeNoisePointsParam = std::make_unique<QgsProcessingParameterBoolean>( u"REMOVE_NOISE_POINTS"_s, QObject::tr( "Remove noise points" ), false );
+  removeNoisePointsParam->setHelp(
+    QObject::tr( "Set to True to remove points classified as noise from the output point cloud. If False, noise points are kept in the output but remain classified as noise." )
+  );
+  addParameter( removeNoisePointsParam.release() );
+
+  auto meanKParam = std::make_unique<QgsProcessingParameterNumber>( u"MEAN_K"_s, QObject::tr( "Mean number of neighbors" ), Qgis::ProcessingNumberParameterType::Integer, 8 );
+  meanKParam->setHelp( QObject::tr( "Number of nearest neighbors (K) used to compute the average distance for each point." ) );
+  addParameter( meanKParam.release() );
+
+  auto multiplierParam = std::make_unique<QgsProcessingParameterNumber>( u"MULTIPLIER"_s, QObject::tr( "Standard deviation multiplier" ), Qgis::ProcessingNumberParameterType::Double, 2.0 );
+  multiplierParam->setHelp(
+    QObject::tr( "Value used to multiply the standard deviation of the mean distances in order to compute the threshold for classifying points as noise. Higher values result in fewer points being classified as noise." )
+  );
+  addParameter( multiplierParam.release() );
 
   createVpcOutputFormatParameter();
 

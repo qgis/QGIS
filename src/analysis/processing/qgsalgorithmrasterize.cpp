@@ -74,15 +74,39 @@ QString QgsRasterizeAlgorithm::groupId() const
 
 void QgsRasterizeAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterExtent( u"EXTENT"_s, QObject::tr( "Minimum extent to render" ) ) );
-  addParameter( new QgsProcessingParameterNumber( u"EXTENT_BUFFER"_s, QObject::tr( "Buffer around tiles in map units" ), Qgis::ProcessingNumberParameterType::Double, 0, true, 0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"TILE_SIZE"_s, QObject::tr( "Tile size" ), Qgis::ProcessingNumberParameterType::Integer, 1024, false, 64 ) );
-  addParameter( new QgsProcessingParameterNumber( u"MAP_UNITS_PER_PIXEL"_s, QObject::tr( "Map units per pixel" ), Qgis::ProcessingNumberParameterType::Double, 100, true, 0 ) );
-  addParameter( new QgsProcessingParameterBoolean( u"MAKE_BACKGROUND_TRANSPARENT"_s, QObject::tr( "Make background transparent" ), false ) );
+  auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Minimum extent to render" ) );
+  extentParam->setHelp( QObject::tr( "Specify the extent of the output raster layer. It will internally be extended to a multiple of the tile size." ) );
+  addParameter( extentParam.release() );
 
-  addParameter( new QgsProcessingParameterMapTheme( u"MAP_THEME"_s, QObject::tr( "Map theme to render" ), QVariant(), true ) );
+  auto extentBufferParam = std::make_unique<QgsProcessingParameterNumber>( u"EXTENT_BUFFER"_s, QObject::tr( "Buffer around tiles in map units" ), Qgis::ProcessingNumberParameterType::Double, 0, true, 0 );
+  extentBufferParam->setHelp(
+    QObject::tr(
+      "Sets the buffer in map units to use around the visible extent for rendering symbols whose corresponding geometries are outside the visible extent. This is useful when using tiles to avoid cut "
+      "symbols at tile boundaries."
+    )
+  );
+  addParameter( extentBufferParam.release() );
 
-  addParameter( new QgsProcessingParameterMultipleLayers( u"LAYERS"_s, QObject::tr( "Layers to render" ), Qgis::ProcessingSourceType::MapLayer, QVariant(), true ) );
+  auto tileSizeParam = std::make_unique<QgsProcessingParameterNumber>( u"TILE_SIZE"_s, QObject::tr( "Tile size" ), Qgis::ProcessingNumberParameterType::Integer, 1024, false, 64 );
+  tileSizeParam->setHelp( QObject::tr( "Size of the tile of the output raster layer." ) );
+  addParameter( tileSizeParam.release() );
+
+  auto mapUnitsPerPixelParam = std::make_unique<QgsProcessingParameterNumber>( u"MAP_UNITS_PER_PIXEL"_s, QObject::tr( "Map units per pixel" ), Qgis::ProcessingNumberParameterType::Double, 100, true, 0 );
+  mapUnitsPerPixelParam->setHelp( QObject::tr( "Pixel size (in map units)." ) );
+  addParameter( mapUnitsPerPixelParam.release() );
+
+  auto makeBackgroundTransparentParam = std::make_unique<QgsProcessingParameterBoolean>( u"MAKE_BACKGROUND_TRANSPARENT"_s, QObject::tr( "Make background transparent" ), false );
+  makeBackgroundTransparentParam->setHelp( QObject::tr( "Allows exporting the map with a transparent background. Outputs an RGBA (instead of RGB) image if set to True." ) );
+  addParameter( makeBackgroundTransparentParam.release() );
+
+  auto mapThemeParam = std::make_unique<QgsProcessingParameterMapTheme>( u"MAP_THEME"_s, QObject::tr( "Map theme to render" ), QVariant(), true );
+  mapThemeParam->setHelp( QObject::tr( "Use an existing map theme for the rendering." ) );
+  addParameter( mapThemeParam.release() );
+
+  auto layersParam = std::make_unique<QgsProcessingParameterMultipleLayers>( u"LAYERS"_s, QObject::tr( "Layers to render" ), Qgis::ProcessingSourceType::MapLayer, QVariant(), true );
+  layersParam->setHelp( QObject::tr( "List of layers that to be rendered. It is ignored if MAP_THEME is set." ) );
+  addParameter( layersParam.release() );
+
   addParameter( new QgsProcessingParameterRasterDestination( u"OUTPUT"_s, QObject::tr( "Output layer" ) ) );
 }
 

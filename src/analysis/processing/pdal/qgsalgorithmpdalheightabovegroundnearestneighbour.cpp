@@ -75,9 +75,18 @@ QgsPdalHeightAboveGroundNearestNeighbourAlgorithm *QgsPdalHeightAboveGroundNeare
 void QgsPdalHeightAboveGroundNearestNeighbourAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterPointCloudLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterBoolean( u"REPLACE_Z"_s, QObject::tr( "Replace Z values with height above ground" ), true ) );
-  addParameter( new QgsProcessingParameterNumber( u"COUNT"_s, QObject::tr( "Number of neighbors for terrain interpolation" ), Qgis::ProcessingNumberParameterType::Integer, 1 ) );
-  addParameter( new QgsProcessingParameterNumber( u"MAX_DISTANCE"_s, QObject::tr( "Maximum search distance" ), Qgis::ProcessingNumberParameterType::Double, 0.0 ) );
+
+  auto replaceZParam = std::make_unique<QgsProcessingParameterBoolean>( u"REPLACE_Z"_s, QObject::tr( "Replace Z values with height above ground" ), true );
+  replaceZParam->setHelp( QObject::tr( "If set to True, Z coordinate will be replaced with the height above ground value. Otherwise, the original Z values are kept." ) );
+  addParameter( replaceZParam.release() );
+
+  auto countParam = std::make_unique<QgsProcessingParameterNumber>( u"COUNT"_s, QObject::tr( "Number of neighbors for terrain interpolation" ), Qgis::ProcessingNumberParameterType::Integer, 1 );
+  countParam->setHelp( QObject::tr( "The number of neighboring ground points used to interpolate the terrain elevation." ) );
+  addParameter( countParam.release() );
+
+  auto maxDistanceParam = std::make_unique<QgsProcessingParameterNumber>( u"MAX_DISTANCE"_s, QObject::tr( "Maximum search distance" ), Qgis::ProcessingNumberParameterType::Double, 0.0 );
+  maxDistanceParam->setHelp( QObject::tr( "Maximum distance used to limit the search radius. If set to 0, the search distance is unlimited." ) );
+  addParameter( maxDistanceParam.release() );
 
   createVpcOutputFormatParameter();
 
