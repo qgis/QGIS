@@ -1837,6 +1837,20 @@ class CORE_EXPORT QgsProcessingParameters
     static QColor parameterAsColor( const QgsProcessingParameterDefinition *definition, const QVariant &value, QgsProcessingContext &context );
 
     /**
+     * Evaluates the parameter with matching \a definition and \a value to a symbol.
+     *
+     * \since QGIS 4.6
+     */
+    static std::unique_ptr< QgsSymbol > parameterAsSymbol( const QgsProcessingParameterDefinition *definition, const QVariant &value, QgsProcessingContext &context );
+
+    /**
+     * Evaluates the parameter with matching \a definition and \a value to a symbol.
+     *
+     * \since QGIS 4.6
+     */
+    static std::unique_ptr< QgsSymbol > parameterAsSymbol( const QgsProcessingParameterDefinition *definition, const QVariantMap &parameters, QgsProcessingContext &context );
+
+    /**
      * Evaluates the parameter with matching \a definition to a connection name string.
      *
      * \since QGIS 3.14

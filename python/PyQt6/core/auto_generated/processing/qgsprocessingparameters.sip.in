@@ -1926,6 +1926,22 @@ invalid color if the parameter was not set.
 .. versionadded:: 3.10
 %End
 
+    static std::unique_ptr< QgsSymbol > parameterAsSymbol( const QgsProcessingParameterDefinition *definition, const QVariant &value, QgsProcessingContext &context );
+%Docstring
+Evaluates the parameter with matching ``definition`` and ``value`` to a
+symbol.
+
+.. versionadded:: 4.6
+%End
+
+    static std::unique_ptr< QgsSymbol > parameterAsSymbol( const QgsProcessingParameterDefinition *definition, const QVariantMap &parameters, QgsProcessingContext &context );
+%Docstring
+Evaluates the parameter with matching ``definition`` and ``value`` to a
+symbol.
+
+.. versionadded:: 4.6
+%End
+
     static QString parameterAsConnectionName( const QgsProcessingParameterDefinition *definition, const QVariantMap &parameters, const QgsProcessingContext &context );
 %Docstring
 Evaluates the parameter with matching ``definition`` to a connection

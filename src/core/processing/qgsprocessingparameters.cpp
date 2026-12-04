@@ -39,6 +39,8 @@
 #include "qgsrasterfilewriter.h"
 #include "qgsreferencedgeometry.h"
 #include "qgssettings.h"
+#include "qgssymbolconverter.h"
+#include "qgssymbolconverterregistry.h"
 #include "qgssymbollayerutils.h"
 #include "qgsunittypes.h"
 #include "qgsvariantutils.h"
@@ -2262,6 +2264,64 @@ QColor QgsProcessingParameters::parameterAsColor( const QgsProcessingParameterDe
     if ( c.isValid() && !colorParam->opacityEnabled() )
       c.setAlpha( 255 );
   return c;
+}
+
+std::unique_ptr<QgsSymbol> QgsProcessingParameters::parameterAsSymbol( const QgsProcessingParameterDefinition *definition, const QVariant &value, QgsProcessingContext & )
+{
+  if ( !definition )
+    return nullptr;
+
+  if ( value.userType() == QMetaType::QVariantMap )
+  {
+    const QVariantMap map = value.toMap();
+    if ( !map.contains( u"format"_s ) || !map.contains( u"symbol"_s ) )
+      return nullptr;
+
+    const QgsAbstractSymbolConverter *converter = QgsApplication::symbolConverterRegistry()->converter( map.value( u"format"_s ).toString() );
+    if ( !converter )
+      return nullptr;
+
+    QgsReadWriteContext rwContext;
+    QgsSymbolConverterContext symbolContext( rwContext );
+    if ( auto symbolParam = dynamic_cast< const QgsProcessingParameterSymbol * >( definition ) )
+    {
+      symbolContext.setTypeHint( symbolParam->symbolType() );
+    }
+    try
+    {
+      std::unique_ptr<QgsSymbol> res = converter->createSymbol( map.value( u"symbol"_s ), symbolContext );
+      if ( !res )
+      {
+        QgsDebugError( symbolContext.errors().join( "\n" ) );
+      }
+      return res;
+    }
+    catch ( QgsNotSupportedException &e )
+    {
+      QgsDebugError( e.what() );
+      return nullptr;
+    }
+  }
+  else if ( value.userType() == QMetaType::QString )
+  {
+    const QString symbolXml = value.toString();
+    QDomDocument doc;
+    if ( !doc.setContent( symbolXml ) )
+      return nullptr;
+
+    QgsReadWriteContext context;
+    std::unique_ptr<QgsSymbol> symbol = QgsSymbolLayerUtils::loadSymbol( doc.documentElement(), context );
+    return symbol;
+  }
+  return nullptr;
+}
+
+std::unique_ptr<QgsSymbol> QgsProcessingParameters::parameterAsSymbol( const QgsProcessingParameterDefinition *definition, const QVariantMap &parameters, QgsProcessingContext &context )
+{
+  if ( !definition )
+    return nullptr;
+
+  return parameterAsSymbol( definition, parameters.value( definition->name() ), context );
 }
 
 QString QgsProcessingParameters::parameterAsConnectionName( const QgsProcessingParameterDefinition *definition, const QVariantMap &parameters, const QgsProcessingContext &context )
