@@ -1160,7 +1160,7 @@ Alt+click to select vertices by polygon.
 Shift+click/drag to add vertices to selection.
 Ctrl+click/drag to remove vertices from selection.
 Shift+R to enable range selection.
-O to turn segments into straight or circular arcs.</string>
+O to turn segments into straight lines or circular arcs.</string>
    </property>
   </action>
   <action name="mActionRotatePointSymbols">
@@ -3093,7 +3093,7 @@ Alt+click to select vertices by polygon.
 Shift+click/drag to add vertices to selection.
 Ctrl+click/drag to remove vertices from selection.
 Shift+R to enable range selection.
-Shift+O to turn segments into straight or circular arcs.</string>
+O to turn segments into straight lines or circular arcs.</string>
    </property>
   </action>
   <action name="mActionShowMeshCalculator">
