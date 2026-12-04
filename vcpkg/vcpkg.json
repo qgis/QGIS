@@ -8,7 +8,7 @@
     "registries": [
       {
         "kind": "git",
-        "baseline": "af49463f5aaa5463efd397316611a79c0db6d1de",
+        "baseline": "c990291f2c4a3040cd021a2763333d6bee8c88d3",
         "repository": "https://github.com/open-vcpkg/python-registry",
         "packages": [
           "arrow",
