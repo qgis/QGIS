@@ -32,8 +32,6 @@ Constructor for QgsProcessingModelChildDependency, with the specified
 
     QString fromChildId;
 
-    QString toChildId;
-
     QString conditionalBranch;
 
     QVariant toVariant() const;
@@ -53,7 +51,6 @@ Loads this dependency from a QVariantMap.
     bool operator==( const QgsProcessingModelChildDependency &other ) const;
 
     bool operator!=( const QgsProcessingModelChildDependency &other ) const;
-
 };
 
 
