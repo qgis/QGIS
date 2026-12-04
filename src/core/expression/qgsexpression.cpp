@@ -560,6 +560,13 @@ double QgsExpression::evaluateToDouble( const QString &text, const double fallba
   return evaluateToDouble( text, fallbackValue, &context );
 }
 
+bool QgsExpression::isNumeric( const QString &text )
+{
+  bool isNumeric;
+  QLocale().toDouble( text, &isNumeric );
+  return isNumeric;
+}
+
 double QgsExpression::evaluateToDouble( const QString &text, const double fallbackValue, const QgsExpressionContext *context )
 {
   bool ok;

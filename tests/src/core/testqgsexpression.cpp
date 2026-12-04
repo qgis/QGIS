@@ -5828,6 +5828,15 @@ class TestQgsExpression : public QObject
       QCOMPARE( result, 13 );
     }
 
+    void isNumeric()
+    {
+      QVERIFY( QgsExpression::isNumeric( QString( "5" ) ) );
+      QVERIFY( QgsExpression::isNumeric( QString( "5,6" ) ) || QgsExpression::isNumeric( QString( "5.6" ) ) );
+      QVERIFY( QgsExpression::isNumeric( QString( "-5,6" ) ) || QgsExpression::isNumeric( QString( "-5.6" ) ) );
+      QVERIFY( !QgsExpression::isNumeric( QString( "test" ) ) );
+      QVERIFY( !QgsExpression::isNumeric( QString() ) );
+    }
+
     void evaluateToDouble()
     {
       QgsExpressionContext context;

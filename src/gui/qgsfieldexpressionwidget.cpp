@@ -138,6 +138,9 @@ bool QgsFieldExpressionWidget::isValidExpression( QString *expressionError ) con
 
 bool QgsFieldExpressionWidget::isExpression() const
 {
+  const bool isNumeric = QgsExpression::isNumeric( currentText() );
+  if ( isNumeric )
+    return true;
   return !mFieldProxyModel->sourceFieldModel()->isField( currentText() );
 }
 

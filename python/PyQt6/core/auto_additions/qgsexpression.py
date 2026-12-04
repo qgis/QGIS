@@ -26,6 +26,7 @@ try:
     QgsExpression.checkExpression = staticmethod(QgsExpression.checkExpression)
     QgsExpression.replaceExpressionText = staticmethod(QgsExpression.replaceExpressionText)
     QgsExpression.evaluateToDouble = staticmethod(QgsExpression.evaluateToDouble)
+    QgsExpression.isNumeric = staticmethod(QgsExpression.isNumeric)
     QgsExpression.Functions = staticmethod(QgsExpression.Functions)
     QgsExpression.BuiltinFunctions = staticmethod(QgsExpression.BuiltinFunctions)
     QgsExpression.registerFunction = staticmethod(QgsExpression.registerFunction)
