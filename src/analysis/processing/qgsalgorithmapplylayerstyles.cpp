@@ -119,6 +119,13 @@ bool QgsApplyLayerStylesAlgorithm::prepareAlgorithm( const QVariantMap &paramete
 
   mLayerId = layer->id();
 
+  if ( context.sourceIsIntermediateModelOutput( parameters.value( u"INPUT"_s ) ) )
+  {
+    feedback->reportError(
+      QObject::tr( "This layer is an intermediate output in the model only, which will be discarded when the model finishes. The style should be applied to a final output from the model instead." )
+    );
+  }
+
   QgsMapLayerStyleManager *styleManager = layer->styleManager();
 
   const QString DUMMY_STYLE_NAME = u"!!!!!!!REMAINING_STYLE_TO_REMOVE!!!!!!!"_s;
