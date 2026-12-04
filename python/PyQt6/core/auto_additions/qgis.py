@@ -3,7 +3,7 @@
 Qgis.AuthConfigurationStorageCapability.ClearStorage.__doc__ = "Can clear all configurations from storage"
 Qgis.AuthConfigurationStorageCapability.ReadConfiguration.__doc__ = "Can read an authentication configuration"
 Qgis.AuthConfigurationStorageCapability.UpdateConfiguration.__doc__ = "Can update an authentication configuration"
-Qgis.AuthConfigurationStorageCapability.DeleteConfiguration.__doc__ = "Can deleet an authentication configuration"
+Qgis.AuthConfigurationStorageCapability.DeleteConfiguration.__doc__ = "Can delete an authentication configuration"
 Qgis.AuthConfigurationStorageCapability.CreateConfiguration.__doc__ = "Can create a new authentication configuration"
 Qgis.AuthConfigurationStorageCapability.ReadCertificateIdentity.__doc__ = "Can read a certificate identity"
 Qgis.AuthConfigurationStorageCapability.UpdateCertificateIdentity.__doc__ = "Can update a certificate identity"
@@ -36,7 +36,7 @@ Qgis.AuthConfigurationStorageCapability.__doc__ = """Authentication configuratio
 * ``ClearStorage``: Can clear all configurations from storage
 * ``ReadConfiguration``: Can read an authentication configuration
 * ``UpdateConfiguration``: Can update an authentication configuration
-* ``DeleteConfiguration``: Can deleet an authentication configuration
+* ``DeleteConfiguration``: Can delete an authentication configuration
 * ``CreateConfiguration``: Can create a new authentication configuration
 * ``ReadCertificateIdentity``: Can read a certificate identity
 * ``UpdateCertificateIdentity``: Can update a certificate identity
@@ -287,6 +287,20 @@ Qgis.LayerFilter.__doc__ = """Filter for layers
 Qgis.LayerFilters = lambda flags=0: Qgis.LayerFilter(flags)
 Qgis.LayerFilters.baseClass = Qgis
 LayerFilters = Qgis  # dirty hack since SIP seems to introduce the flags in module
+# monkey patching scoped based enum
+Qgis.LayerItemCapability.AddComments.__doc__ = "Comments can be added to the layer item"
+Qgis.LayerItemCapability.__doc__ = """Flags for layer item capabilities
+
+.. versionadded:: 4.40
+
+* ``AddComments``: Comments can be added to the layer item
+
+"""
+# --
+Qgis.LayerItemCapability.baseClass = Qgis
+Qgis.LayerItemCapabilities = lambda flags=0: Qgis.LayerItemCapability(flags)
+Qgis.LayerItemCapabilities.baseClass = Qgis
+LayerItemCapabilities = Qgis  # dirty hack since SIP seems to introduce the flags in module
 # monkey patching scoped based enum
 Qgis.LoadStyleFlag.IgnoreMissingStyleErrors.__doc__ = "If the style is missing, then don't flag it as an error. This flag can be used when the caller is not certain that a style exists, and accordingly a failure to find the style does not indicate an issue with loading the style itself."
 Qgis.LoadStyleFlag.__doc__ = """Flags for loading layer styles.
@@ -2061,6 +2075,7 @@ Qgis.HttpMethod.Post.__doc__ = "POST method"
 Qgis.HttpMethod.Head.__doc__ = "HEAD method. \n.. versionadded:: 3.44"
 Qgis.HttpMethod.Put.__doc__ = "PUT method. \n.. versionadded:: 3.44"
 Qgis.HttpMethod.Delete.__doc__ = "DELETE method. \n.. versionadded:: 3.44"
+Qgis.HttpMethod.Patch.__doc__ = "PATCH method. \n.. versionadded:: 4.6"
 Qgis.HttpMethod.__doc__ = """Different methods of HTTP requests
 
 .. versionadded:: 3.22
@@ -2078,6 +2093,10 @@ Qgis.HttpMethod.__doc__ = """Different methods of HTTP requests
 * ``Delete``: DELETE method.
 
   .. versionadded:: 3.44
+
+* ``Patch``: PATCH method.
+
+  .. versionadded:: 4.6
 
 
 """
@@ -4224,6 +4243,21 @@ Qgis.CoverageValidityResult.__doc__ = """Coverage validity results.
 # --
 Qgis.CoverageValidityResult.baseClass = Qgis
 # monkey patching scoped based enum
+Qgis.CoverageEdgeType.AllEdges.__doc__ = "All edges (both exterior and interior)"
+Qgis.CoverageEdgeType.Exterior.__doc__ = "Exterior (non-shared) edges"
+Qgis.CoverageEdgeType.Interior.__doc__ = "Interior (shared) edges"
+Qgis.CoverageEdgeType.__doc__ = """Coverage edge types.
+
+.. versionadded:: 4.4
+
+* ``AllEdges``: All edges (both exterior and interior)
+* ``Exterior``: Exterior (non-shared) edges
+* ``Interior``: Interior (shared) edges
+
+"""
+# --
+Qgis.CoverageEdgeType.baseClass = Qgis
+# monkey patching scoped based enum
 Qgis.MakeValidMethod.Linework.__doc__ = "Combines all rings into a set of noded lines and then extracts valid polygons from that linework."
 Qgis.MakeValidMethod.Structure.__doc__ = "Structured method, first makes all rings valid and then merges shells and subtracts holes from shells to generate valid result. Assumes that holes and shells are correctly categorized. Requires GEOS 3.10+."
 Qgis.MakeValidMethod.__doc__ = """Algorithms to use when repairing invalid geometries.
@@ -4598,6 +4632,23 @@ From "Geographic information — Well-known text representation of coordinate re
 """
 # --
 Qgis.CrsAxisDirection.baseClass = Qgis
+# monkey patching scoped based enum
+Qgis.CardinalDirection.North.__doc__ = "North"
+Qgis.CardinalDirection.East.__doc__ = "East"
+Qgis.CardinalDirection.South.__doc__ = "South"
+Qgis.CardinalDirection.West.__doc__ = "West"
+Qgis.CardinalDirection.__doc__ = """Cardinal directions.
+
+.. versionadded:: 4.6
+
+* ``North``: North
+* ``East``: East
+* ``South``: South
+* ``West``: West
+
+"""
+# --
+Qgis.CardinalDirection.baseClass = Qgis
 # monkey patching scoped based enum
 Qgis.CoordinateOrder.Default.__doc__ = "Respect the default axis ordering for the CRS, as defined in the CRS's parameters"
 Qgis.CoordinateOrder.XY.__doc__ = "Easting/Northing (or Longitude/Latitude for geographic CRS)"
@@ -5188,6 +5239,19 @@ Qgis.RasterizedRenderingPolicy.__doc__ = """Policies controlling when rasterisat
 """
 # --
 Qgis.RasterizedRenderingPolicy.baseClass = Qgis
+# monkey patching scoped based enum
+Qgis.RenderFormat.Raster.__doc__ = "Raster-based rendering"
+Qgis.RenderFormat.Vector.__doc__ = "Vector-based rendering"
+Qgis.RenderFormat.__doc__ = """Rendering formats.
+
+.. versionadded:: 4.4
+
+* ``Raster``: Raster-based rendering
+* ``Vector``: Vector-based rendering
+
+"""
+# --
+Qgis.RenderFormat.baseClass = Qgis
 QgsMapSettings.Flag = Qgis.MapSettingsFlag
 # monkey patching scoped based enum
 QgsMapSettings.Antialiasing = Qgis.MapSettingsFlag.Antialiasing
@@ -7202,6 +7266,39 @@ Qgis.ProcessingMode.__doc__ = """Types of modes which Processing widgets can be 
 """
 # --
 Qgis.ProcessingMode.baseClass = Qgis
+# monkey patching scoped based enum
+Qgis.ProcessingMenu.VectorAnalysis.__doc__ = "Vector Analysis menu"
+Qgis.ProcessingMenu.VectorResearch.__doc__ = "Vector Research menu"
+Qgis.ProcessingMenu.VectorGeoprocessing.__doc__ = "Vector Geoprocessing menu"
+Qgis.ProcessingMenu.VectorGeometry.__doc__ = "Vector Geometry menu"
+Qgis.ProcessingMenu.VectorDataManagement.__doc__ = "Vector Data Management menu"
+Qgis.ProcessingMenu.VectorGeneral.__doc__ = "Vector (top-level) menu"
+Qgis.ProcessingMenu.RasterProjections.__doc__ = "Raster Projections menu"
+Qgis.ProcessingMenu.RasterConversion.__doc__ = "Raster Conversion menu"
+Qgis.ProcessingMenu.RasterExtraction.__doc__ = "Raster Extraction menu"
+Qgis.ProcessingMenu.RasterAnalysis.__doc__ = "Raster Analysis menu"
+Qgis.ProcessingMenu.RasterMiscellaneous.__doc__ = "Raster Miscellaneous menu"
+Qgis.ProcessingMenu.RasterGeneral.__doc__ = "Raster (top-level) menu"
+Qgis.ProcessingMenu.__doc__ = """Standard menu groups for Processing tools
+
+.. versionadded:: 4.4
+
+* ``VectorAnalysis``: Vector Analysis menu
+* ``VectorResearch``: Vector Research menu
+* ``VectorGeoprocessing``: Vector Geoprocessing menu
+* ``VectorGeometry``: Vector Geometry menu
+* ``VectorDataManagement``: Vector Data Management menu
+* ``VectorGeneral``: Vector (top-level) menu
+* ``RasterProjections``: Raster Projections menu
+* ``RasterConversion``: Raster Conversion menu
+* ``RasterExtraction``: Raster Extraction menu
+* ``RasterAnalysis``: Raster Analysis menu
+* ``RasterMiscellaneous``: Raster Miscellaneous menu
+* ``RasterGeneral``: Raster (top-level) menu
+
+"""
+# --
+Qgis.ProcessingMenu.baseClass = Qgis
 QgsProcessingFeatureSourceDefinition.Flag = Qgis.ProcessingFeatureSourceDefinitionFlag
 # monkey patching scoped based enum
 QgsProcessingFeatureSourceDefinition.FlagOverrideDefaultGeometryCheck = Qgis.ProcessingFeatureSourceDefinitionFlag.OverrideDefaultGeometryCheck
@@ -7942,6 +8039,19 @@ Qgis.MaterialRenderingTechnique.__doc__ = """Material rendering techniques.
 """
 # --
 Qgis.MaterialRenderingTechnique.baseClass = Qgis
+# monkey patching scoped based enum
+Qgis.MaterialWidgetMode.Compact.__doc__ = "Shows only the main material settings"
+Qgis.MaterialWidgetMode.Full.__doc__ = "Shows all material settings"
+Qgis.MaterialWidgetMode.__doc__ = """Modes for material settings widgets.
+
+.. versionadded:: 4.4
+
+* ``Compact``: Shows only the main material settings
+* ``Full``: Shows all material settings
+
+"""
+# --
+Qgis.MaterialWidgetMode.baseClass = Qgis
 # monkey patching scoped based enum
 Qgis.InstancedMaterialFlag.DataDefinedScale.__doc__ = "Per-instance data-defined scale"
 Qgis.InstancedMaterialFlag.DataDefinedRotation.__doc__ = "Per-instance data-defined rotation"
@@ -11276,6 +11386,46 @@ Qgis.ScaleBarDistanceLabelHorizontalPlacement.__doc__ = """Scale bar distance la
 """
 # --
 Qgis.ScaleBarDistanceLabelHorizontalPlacement.baseClass = Qgis
+# monkey patching scoped based enum
+Qgis.ScaleBarUnitLabelPlacement.BeforeBar.__doc__ = "Vertically centered on the bar, before the bar begins"
+Qgis.ScaleBarUnitLabelPlacement.AfterBar.__doc__ = "Vertically centered on the bar, after the bar ends"
+Qgis.ScaleBarUnitLabelPlacement.LeftAbove.__doc__ = "Text centered over the left edge of the bar, above the bar"
+Qgis.ScaleBarUnitLabelPlacement.CenteredAbove.__doc__ = "Horizontally centered on the bar, above the bar"
+Qgis.ScaleBarUnitLabelPlacement.RightAbove.__doc__ = "Text centered over the right edge of the bar, above the bar"
+Qgis.ScaleBarUnitLabelPlacement.LeftBelow.__doc__ = "Text centered over the left edge of the bar, below the bar"
+Qgis.ScaleBarUnitLabelPlacement.CenteredBelow.__doc__ = "Horizontally centered on the bar, below the bar"
+Qgis.ScaleBarUnitLabelPlacement.RightBelow.__doc__ = "Text centered over the right edge of the bar, below the bar"
+Qgis.ScaleBarUnitLabelPlacement.BeforeFirstDistanceLabel.__doc__ = "Placed before the first distance label"
+Qgis.ScaleBarUnitLabelPlacement.AfterLastDistanceLabel.__doc__ = "Placed after the last distance label"
+Qgis.ScaleBarUnitLabelPlacement.OnBarAfterFirstDivision.__doc__ = "Placed on top of the bar, after the first bar division"
+Qgis.ScaleBarUnitLabelPlacement.BeforeEveryDistanceLabel.__doc__ = "Placed before every distance label (as part of the distance label text)"
+Qgis.ScaleBarUnitLabelPlacement.AfterEveryDistanceLabel.__doc__ = "Placed after every distance label (as part of the distance label text)"
+Qgis.ScaleBarUnitLabelPlacement.__doc__ = """Available placement options for a scale bar's unit label.
+
+This is exposed as a flag type enum to support multiple placements.
+
+.. versionadded:: 4.4
+
+* ``BeforeBar``: Vertically centered on the bar, before the bar begins
+* ``AfterBar``: Vertically centered on the bar, after the bar ends
+* ``LeftAbove``: Text centered over the left edge of the bar, above the bar
+* ``CenteredAbove``: Horizontally centered on the bar, above the bar
+* ``RightAbove``: Text centered over the right edge of the bar, above the bar
+* ``LeftBelow``: Text centered over the left edge of the bar, below the bar
+* ``CenteredBelow``: Horizontally centered on the bar, below the bar
+* ``RightBelow``: Text centered over the right edge of the bar, below the bar
+* ``BeforeFirstDistanceLabel``: Placed before the first distance label
+* ``AfterLastDistanceLabel``: Placed after the last distance label
+* ``OnBarAfterFirstDivision``: Placed on top of the bar, after the first bar division
+* ``BeforeEveryDistanceLabel``: Placed before every distance label (as part of the distance label text)
+* ``AfterEveryDistanceLabel``: Placed after every distance label (as part of the distance label text)
+
+"""
+# --
+Qgis.ScaleBarUnitLabelPlacement.baseClass = Qgis
+Qgis.ScaleBarUnitLabelPlacements = lambda flags=0: Qgis.ScaleBarUnitLabelPlacement(flags)
+Qgis.ScaleBarUnitLabelPlacements.baseClass = Qgis
+ScaleBarUnitLabelPlacements = Qgis  # dirty hack since SIP seems to introduce the flags in module
 QgsLayoutItemMapGrid.GridUnit = Qgis.MapGridUnit
 # monkey patching scoped based enum
 QgsLayoutItemMapGrid.MapUnit = Qgis.MapGridUnit.MapUnits
@@ -11675,6 +11825,19 @@ Qgis.MapGridAnnotationType.__doc__ = """Annotation coordinate type.
 # --
 Qgis.MapGridAnnotationType.baseClass = Qgis
 # monkey patching scoped based enum
+Qgis.ElevationProfileRangeMethod.ManualRange.__doc__ = "Distance/elevation ranges are manually set"
+Qgis.ElevationProfileRangeMethod.FixedScale.__doc__ = "Distance and elevation ranges are calculated from fixed scales."
+Qgis.ElevationProfileRangeMethod.__doc__ = """Elevation profile range calculation methods.
+
+.. versionadded:: 4.4
+
+* ``ManualRange``: Distance/elevation ranges are manually set
+* ``FixedScale``: Distance and elevation ranges are calculated from fixed scales.
+
+"""
+# --
+Qgis.ElevationProfileRangeMethod.baseClass = Qgis
+# monkey patching scoped based enum
 Qgis.InputControllerType.Map2D.__doc__ = "2D map controller"
 Qgis.InputControllerType.Map3D.__doc__ = "3D map controller"
 Qgis.InputControllerType.__doc__ = """Input controller types.
@@ -11724,6 +11887,7 @@ Qgis.DatabaseProviderConnectionCapability2.SetFieldAlias.__doc__ = "Can set alia
 Qgis.DatabaseProviderConnectionCapability2.SetTableComment.__doc__ = "Can set comments for tables via setTableComment() \n.. versionadded:: 3.44"
 Qgis.DatabaseProviderConnectionCapability2.EditFieldDomain.__doc__ = "Can edit existing field domain \n.. versionadded:: 4.0"
 Qgis.DatabaseProviderConnectionCapability2.DeleteFieldDomain.__doc__ = "Can delete existing field domain \n.. versionadded:: 4.0"
+Qgis.DatabaseProviderConnectionCapability2.StyleStorage.__doc__ = "Can save/load styles to/from the database \n.. versionadded:: 4.4"
 Qgis.DatabaseProviderConnectionCapability2.__doc__ = """The Capability enum represents the extended operations supported by the connection.
 
 .. versionadded:: 3.32
@@ -11741,6 +11905,10 @@ Qgis.DatabaseProviderConnectionCapability2.__doc__ = """The Capability enum repr
 * ``DeleteFieldDomain``: Can delete existing field domain
 
   .. versionadded:: 4.0
+
+* ``StyleStorage``: Can save/load styles to/from the database
+
+  .. versionadded:: 4.4
 
 
 """
@@ -13360,6 +13528,38 @@ Qgis.VectorFieldSeedingMethod.__doc__ = """Method used to define start points th
 # --
 Qgis.VectorFieldSeedingMethod.baseClass = Qgis
 # monkey patching scoped based enum
+Qgis.RasterVectorFieldSourceMode.CartesianComponents.__doc__ = "Two bands holding the x and y components of the vectors"
+Qgis.RasterVectorFieldSourceMode.EncodedDirection.__doc__ = "A single band holding integer coded compass directions, see Qgis.RasterDirectionEncoding"
+Qgis.RasterVectorFieldSourceMode.__doc__ = """Defines how a raster vector field renderer reads the vectors from the raster bands.
+
+.. versionadded:: 4.4
+
+* ``CartesianComponents``: Two bands holding the x and y components of the vectors
+* ``EncodedDirection``: A single band holding integer coded compass directions, see Qgis.RasterDirectionEncoding
+
+"""
+# --
+Qgis.RasterVectorFieldSourceMode.baseClass = Qgis
+# monkey patching scoped based enum
+Qgis.RasterDirectionEncoding.Esri.__doc__ = "Esri: 1=E, 2=SE, 4=S, 8=SW, 16=W, 32=NW, 64=N, 128=NE"
+Qgis.RasterDirectionEncoding.Grass.__doc__ = "GRASS: 1=NE, 2=N, 3=NW, 4=W, 5=SW, 6=S, 7=SE, 8=E"
+Qgis.RasterDirectionEncoding.Saga.__doc__ = "SAGA: 0=N, 1=NE, 2=E, 3=SE, 4=S, 5=SW, 6=W, 7=NW"
+Qgis.RasterDirectionEncoding.PcRaster.__doc__ = "PCRaster: 1=SW, 2=S, 3=SE, 4=W, 6=E, 7=NW, 8=N, 9=NE"
+Qgis.RasterDirectionEncoding.__doc__ = """Schemes used to encode a compass direction as an integer raster value.
+
+These are the conventions of the D8 flow direction rasters produced by different software
+
+.. versionadded:: 4.4
+
+* ``Esri``: Esri: 1=E, 2=SE, 4=S, 8=SW, 16=W, 32=NW, 64=N, 128=NE
+* ``Grass``: GRASS: 1=NE, 2=N, 3=NW, 4=W, 5=SW, 6=S, 7=SE, 8=E
+* ``Saga``: SAGA: 0=N, 1=NE, 2=E, 3=SE, 4=S, 5=SW, 6=W, 7=NW
+* ``PcRaster``: PCRaster: 1=SW, 2=S, 3=SE, 4=W, 6=E, 7=NW, 8=N, 9=NE
+
+"""
+# --
+Qgis.RasterDirectionEncoding.baseClass = Qgis
+# monkey patching scoped based enum
 Qgis.LinearMatrixMethod.Lu.__doc__ = "Fast lower-upper (LU) decomposition (fails on singular/collinear matrices)"
 Qgis.LinearMatrixMethod.Svd.__doc__ = "Singular Value Decomposition (handles collinearity and rank deficiency)"
 Qgis.LinearMatrixMethod.LuWithSvdFallback.__doc__ = "Try LU first; fallback to SVD on singularity"
@@ -13374,6 +13574,63 @@ Qgis.LinearMatrixMethod.__doc__ = """Mathematical methods to use for solving lin
 """
 # --
 Qgis.LinearMatrixMethod.baseClass = Qgis
+# monkey patching scoped based enum
+Qgis.AttributeTableFilterMode.ShowAll.__doc__ = "Show all features"
+Qgis.AttributeTableFilterMode.ShowSelected.__doc__ = "Show only selected features"
+Qgis.AttributeTableFilterMode.ShowVisible.__doc__ = "Show only visible features (depends on the map canvas)"
+Qgis.AttributeTableFilterMode.ShowFilteredList.__doc__ = "Show only features whose IDs are on the filter list"
+Qgis.AttributeTableFilterMode.ShowEdited.__doc__ = "Show only features which have unsaved changes"
+Qgis.AttributeTableFilterMode.ShowInvalid.__doc__ = "Show only features not respecting constraints \n.. versionadded:: 3.30"
+Qgis.AttributeTableFilterMode.__doc__ = """Defines how rows in attribute tables should be filtered.
+
+.. note::
+
+   Prior to QGIS 4.4 this was available as :py:class:`QgsAttributeTableFilterModel`.FilterMode.
+
+.. versionadded:: 4.4
+
+* ``ShowAll``: Show all features
+* ``ShowSelected``: Show only selected features
+* ``ShowVisible``: Show only visible features (depends on the map canvas)
+* ``ShowFilteredList``: Show only features whose IDs are on the filter list
+* ``ShowEdited``: Show only features which have unsaved changes
+* ``ShowInvalid``: Show only features not respecting constraints
+
+  .. versionadded:: 3.30
+
+
+"""
+# --
+Qgis.AttributeTableFilterMode.baseClass = Qgis
+# monkey patching scoped based enum
+Qgis.PointCloudOutputsTypes.All.__doc__ = "All point cloud formats supported by the processing provider"
+Qgis.PointCloudOutputsTypes.OnlyVPC.__doc__ = "Only virtual point cloud formats (VPC and VPZ)"
+Qgis.PointCloudOutputsTypes.__doc__ = """Point cloud output formats allowed for a point cloud destination.
+
+.. versionadded:: 4.4
+
+* ``All``: All point cloud formats supported by the processing provider
+* ``OnlyVPC``: Only virtual point cloud formats (VPC and VPZ)
+
+"""
+# --
+Qgis.PointCloudOutputsTypes.baseClass = Qgis
+# monkey patching scoped based enum
+Qgis.SaveStyleFormat.QML.__doc__ = "QML style format"
+Qgis.SaveStyleFormat.SLD.__doc__ = "SLD style format"
+Qgis.SaveStyleFormat.__doc__ = """Style save format
+
+.. versionadded:: 4.4
+
+* ``QML``: QML style format
+* ``SLD``: SLD style format
+
+"""
+# --
+Qgis.SaveStyleFormat.baseClass = Qgis
+Qgis.SaveStyleFormats = lambda flags=0: Qgis.SaveStyleFormat(flags)
+Qgis.SaveStyleFormats.baseClass = Qgis
+SaveStyleFormats = Qgis  # dirty hack since SIP seems to introduce the flags in module
 try:
     Qgis.__attribute_docs__ = {'QGIS_DEV_VERSION': 'The development version', 'DEFAULT_SEARCH_RADIUS_MM': 'Identify search radius in mm', 'DEFAULT_MAPTOPIXEL_THRESHOLD': 'Default threshold between map coordinates and device coordinates for map2pixel simplification', 'DEFAULT_HIGHLIGHT_COLOR': 'Default highlight color.  The transparency is expected to only be applied to polygon\nfill. Lines and outlines are rendered opaque.', 'DEFAULT_HIGHLIGHT_BUFFER_MM': 'Default highlight buffer in mm.', 'DEFAULT_HIGHLIGHT_MIN_WIDTH_MM': 'Default highlight line/stroke minimum width in mm.', 'SCALE_PRECISION': 'Fudge factor used to compare two scales. The code is often going from scale to scale\ndenominator. So it looses precision and, when a limit is inclusive, can lead to errors.\nTo avoid that, use this factor instead of using <= or >=.\n\n.. deprecated:: 3.40\n\n   No longer used by QGIS and will be removed in QGIS 5.0.', 'DEFAULT_Z_COORDINATE': 'Default Z coordinate value.\nThis value have to be assigned to the Z coordinate for the vertex.', 'DEFAULT_M_COORDINATE': 'Default M coordinate value.\nThis value have to be assigned to the M coordinate for the vertex.\n\n.. versionadded:: 3.20', 'UI_SCALE_FACTOR': 'UI scaling factor. This should be applied to all widget sizes obtained from font metrics,\nto account for differences in the default font sizes across different platforms.', 'DEFAULT_SNAP_TOLERANCE': 'Default snapping distance tolerance.', 'DEFAULT_SNAP_UNITS': 'Default snapping distance units.', 'USER_CRS_START_ID': 'Minimum ID number for a user-defined projection.', 'DEFAULT_POINT_SIZE': 'The default size (in millimeters) for point marker symbols', 'DEFAULT_LINE_WIDTH': 'The default width (in millimeters) for line symbols', 'DEFAULT_SEGMENT_EPSILON': 'Default snapping tolerance for segments'}
     Qgis.__annotations__ = {'QGIS_DEV_VERSION': str, 'DEFAULT_SEARCH_RADIUS_MM': float, 'DEFAULT_MAPTOPIXEL_THRESHOLD': float, 'DEFAULT_HIGHLIGHT_COLOR': 'QColor', 'DEFAULT_HIGHLIGHT_BUFFER_MM': float, 'DEFAULT_HIGHLIGHT_MIN_WIDTH_MM': float, 'SCALE_PRECISION': float, 'DEFAULT_Z_COORDINATE': float, 'DEFAULT_M_COORDINATE': float, 'UI_SCALE_FACTOR': float, 'DEFAULT_SNAP_TOLERANCE': float, 'DEFAULT_SNAP_UNITS': 'Qgis.MapToolUnit', 'USER_CRS_START_ID': int, 'DEFAULT_POINT_SIZE': float, 'DEFAULT_LINE_WIDTH': float, 'DEFAULT_SEGMENT_EPSILON': float}

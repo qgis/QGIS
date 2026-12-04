@@ -41,6 +41,7 @@ class QgsWelcomeScreenController : public QObject
     Q_INVOKABLE void openProject( const QString &path );
 
     Q_INVOKABLE void createBlankProject();
+    Q_INVOKABLE void createDefaultProject();
     Q_INVOKABLE void createProjectFromBasemap();
     Q_INVOKABLE void createProjectFromTemplate( const QString &path );
 
@@ -57,6 +58,7 @@ class QgsWelcomeScreenController : public QObject
   signals:
     void newVersionAvailable( const QString &versionString );
     void pluginUpdatesAvailable( const QStringList &plugins );
+    void welcomeScreenShown();
 
   private:
     QgsWelcomeScreen *mWelcomeScreen = nullptr;
@@ -136,10 +138,12 @@ class QgsWelcomeScreen : public QQuickWidget
     QgsNewsFeedParser *mNewsFeedParser = nullptr;
     QgsNewsFeedProxyModel *mNewsFeedModel = nullptr;
 
-    QgsVersionInfo *mVersionInfo = nullptr;
+    QPointer< QgsVersionInfo > mVersionInfo;
 
     int mOriginalWidth = 0;
     int mOriginalHeight = 0;
+
+    friend class TestQgisAppWidgetNames;
 };
 
 #endif // QGSWELCOMESCREEN_H

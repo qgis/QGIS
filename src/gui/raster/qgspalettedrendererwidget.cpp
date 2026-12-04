@@ -40,7 +40,7 @@
 using namespace Qt::StringLiterals;
 
 #ifdef ENABLE_MODELTEST
-#include "modeltest.h"
+#include <QAbstractItemModelTester>
 #endif
 
 
@@ -77,7 +77,7 @@ QgsPalettedRendererWidget::QgsPalettedRendererWidget( QgsRasterLayer *layer, con
   connect( this, &QgsPalettedRendererWidget::widgetChanged, this, [this] { mProxyModel->sort( QgsPalettedRendererModel::Column::ValueColumn ); } );
 
 #ifdef ENABLE_MODELTEST
-  new ModelTest( mModel, this );
+  new QAbstractItemModelTester( mModel, QAbstractItemModelTester::FailureReportingMode::Fatal, this );
 #endif
 
   mTreeView->setItemDelegateForColumn( QgsPalettedRendererModel::ColorColumn, new QgsColorSwatchDelegate( this ) );
@@ -149,7 +149,7 @@ QgsRasterRenderer *QgsPalettedRendererWidget::renderer()
   QgsPalettedRasterRenderer *r = new QgsPalettedRasterRenderer( mRasterLayer->dataProvider(), bandNumber, classes );
   if ( !btnColorRamp->isNull() )
   {
-    r->setSourceColorRamp( btnColorRamp->colorRamp() );
+    r->setSourceColorRamp( btnColorRamp->colorRamp().release() );
   }
   return r;
 }
@@ -439,7 +439,7 @@ void QgsPalettedRendererWidget::classify()
       return;
     }
 
-    mGatherer = new QgsPalettedRendererClassGatherer( mRasterLayer, mBandComboBox->currentBand(), mModel->classData(), btnColorRamp->colorRamp() );
+    mGatherer = new QgsPalettedRendererClassGatherer( mRasterLayer, mBandComboBox->currentBand(), mModel->classData(), btnColorRamp->colorRamp().release() );
 
     connect( mGatherer, &QgsPalettedRendererClassGatherer::progressChanged, mCalculatingProgressBar, [this]( int progress ) { mCalculatingProgressBar->setValue( progress ); } );
 

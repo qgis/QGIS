@@ -69,6 +69,7 @@ struct QgsPostgresSchemaProperty
     QString name;
     QString description;
     QString owner;
+    bool hasProjectVersioning;
 };
 
 //! Raster overview table properties structure
@@ -76,6 +77,9 @@ struct QgsPostgresRasterOverviewLayerProperty
 {
     QString schemaName;
     QString tableName;
+    QString rasterColumn;
+    QString overviewFactor;
+    QString refRasterColumn;
 };
 
 //! Layer Property structure
@@ -485,9 +489,9 @@ class QgsPostgresConn : public QObject
     void lock() { mLock.lock(); }
     void unlock() { mLock.unlock(); }
 
-    QgsCoordinateReferenceSystem sridToCrs( int srsId );
+    QgsCoordinateReferenceSystem sridToCrs( int srsId, QString &errorMessage );
 
-    int crsToSrid( const QgsCoordinateReferenceSystem &crs );
+    int crsToSrid( const QgsCoordinateReferenceSystem &crs, QString &errorMessage );
 
     /**
      * Returns the connection part of the \a uri URI.

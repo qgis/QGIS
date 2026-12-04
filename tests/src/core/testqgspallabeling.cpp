@@ -18,6 +18,7 @@
 #include "qgsnullsymbolrenderer.h"
 #include "qgspallabeling.h"
 #include "qgstest.h"
+#include "qgstextdocument.h"
 #include "qgsvectorlayer.h"
 #include "qgsvectorlayerlabeling.h"
 
@@ -38,11 +39,13 @@ class TestQgsPalLabeling : public QgsTest
     {}
 
   private slots:
-    void cleanupTestCase(); // will be called after the last testfunction was executed.
-    void wrapChar();        //test wrapping text lines
-    void graphemes();       //test splitting strings to graphemes
+    void cleanupTestCase();        // will be called after the last testfunction was executed.
+    void wrapChar();               //test wrapping text lines
+    void wrapCharCapitalization(); //test wrapping text lines with capitalization
+    void graphemes();              //test splitting strings to graphemes
     void testGeometryGenerator();
     void testLabelSettingsToFromMime();
+    void testRotationStartAndDirection();
 };
 
 void TestQgsPalLabeling::cleanupTestCase()
@@ -69,6 +72,27 @@ void TestQgsPalLabeling::wrapChar()
   QCOMPARE( QgsPalLabeling::splitToLines( u"with automatic-wrap and manual-wrap"_s, u"-"_s, 6, true ), QStringList() << "with" << "automatic" << "wrap" << "and" << "manual" << "wrap" );
   QCOMPARE( QgsPalLabeling::splitToLines( u"with auto-wrap and manual-wrap"_s, u"-"_s, 12, false ), QStringList() << "with auto" << "wrap and manual" << "wrap" );
   QCOMPARE( QgsPalLabeling::splitToLines( u"with auto-wrap and manual-wrap"_s, u"-"_s, 6, false ), QStringList() << "with auto" << "wrap and" << "manual" << "wrap" );
+}
+
+void TestQgsPalLabeling::wrapCharCapitalization()
+{
+  QgsPalLayerSettings settings;
+  QgsTextFormat format;
+  format.setCapitalization( Qgis::Capitalization::AllUppercase );
+  settings.setFormat( format );
+  settings.fieldName = u"'fooxbar'"_s;
+  settings.isExpression = true;
+  settings.wrapChar = u"x"_s;
+
+  QgsFeature feature;
+  QgsRenderContext context;
+  QgsTextDocument doc;
+  QString labelText;
+
+  QVERIFY( settings.evaluateLabelContent( feature, context, /* allowMultipleLines */ true, labelText, doc, format ) );
+  QCOMPARE( doc.size(), 2 );
+  QCOMPARE( doc.at( 0 ).toPlainText(), u"FOO"_s );
+  QCOMPARE( doc.at( 1 ).toPlainText(), u"BAR"_s );
 }
 
 void TestQgsPalLabeling::graphemes()
@@ -246,17 +270,48 @@ void TestQgsPalLabeling::testLabelSettingsToFromMime()
   settings.fieldName = u"'X'"_s;
   settings.isExpression = true;
   settings.placement = Qgis::LabelPlacement::OverPoint;
+  settings.setRotationStart( Qgis::CardinalDirection::North );
+  settings.setRotationDirection( Qgis::AngularDirection::CounterClockwise );
 
-  const QMimeData *md = settings.toMimeData();
+  const std::unique_ptr<QMimeData> md = settings.toMimeData();
 
   bool ok = false;
   QgsPalLayerSettings from_mime = QgsPalLayerSettings::fromMimeData( nullptr, &ok );
   QVERIFY( !ok );
-  from_mime = QgsPalLayerSettings::fromMimeData( md, &ok );
+  from_mime = QgsPalLayerSettings::fromMimeData( md.get(), &ok );
   QVERIFY( ok );
   QCOMPARE( from_mime.fieldName, settings.fieldName );
   QCOMPARE( from_mime.isExpression, settings.isExpression );
   QCOMPARE( from_mime.placement, settings.placement );
+  QCOMPARE( from_mime.rotationStart(), Qgis::CardinalDirection::North );
+  QCOMPARE( from_mime.rotationDirection(), Qgis::AngularDirection::CounterClockwise );
+  QCOMPARE( QgsPalLayerSettings( from_mime ).rotationStart(), Qgis::CardinalDirection::North );
+}
+
+void TestQgsPalLabeling::testRotationStartAndDirection()
+{
+  QgsPalLayerSettings settings;
+  // by default degrees clockwise from the east
+  QCOMPARE( settings.rotationStart(), Qgis::CardinalDirection::East );
+  QCOMPARE( settings.rotationDirection(), Qgis::AngularDirection::Clockwise );
+  QGSCOMPARENEAR( settings.rotationToDegrees( 30 ), 30, 0.0000001 );
+  QGSCOMPARENEAR( settings.rotationToDegrees( -30 ), 330, 0.0000001 );
+  QGSCOMPARENEAR( settings.rotationFromDegrees( -30 ), 330, 0.0000001 );
+
+  // an azimuth in gon, clockwise from north: 100 is horizontal
+  settings.setRotationUnit( Qgis::AngleUnit::Gon );
+  settings.setRotationStart( Qgis::CardinalDirection::North );
+  QGSCOMPARENEAR( settings.rotationToDegrees( 100 ), 0, 0.0000001 );
+  QGSCOMPARENEAR( settings.rotationToDegrees( 150 ), 45, 0.0000001 );
+  QGSCOMPARENEAR( settings.rotationFromDegrees( 45 ), 150, 0.0000001 );
+  QGSCOMPARENEAR( settings.rotationFromDegrees( -90 ), 0, 0.0000001 );
+
+  // degrees counter-clockwise from the west
+  settings.setRotationUnit( Qgis::AngleUnit::Degrees );
+  settings.setRotationStart( Qgis::CardinalDirection::West );
+  settings.setRotationDirection( Qgis::AngularDirection::CounterClockwise );
+  QGSCOMPARENEAR( settings.rotationToDegrees( 90 ), 90, 0.0000001 );
+  QGSCOMPARENEAR( settings.rotationFromDegrees( 0 ), 180, 0.0000001 );
 }
 
 QGSTEST_MAIN( TestQgsPalLabeling )

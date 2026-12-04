@@ -46,20 +46,41 @@ void QgsJoinByLocationAlgorithm::initAlgorithm( const QVariantMap & )
   widgetMetadata.insert( u"columns"_s, 2 );
   predicateMetadata.insert( u"widget_wrapper"_s, widgetMetadata );
   predicateParam->setMetadata( predicateMetadata );
-  addParameter( predicateParam.release() );
-  addParameter( new QgsProcessingParameterFeatureSource( u"JOIN"_s, QObject::tr( "By comparing to" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) ) );
-  addParameter(
-    new QgsProcessingParameterField( u"JOIN_FIELDS"_s, QObject::tr( "Fields to add (leave empty to use all fields)" ), QVariant(), u"JOIN"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true )
+  predicateParam->setHelp(
+    QObject::tr(
+      "Type of spatial relation the source feature should have with the target feature so that they could be joined. If more than one condition is chosen, at least one of them (OR operation) "
+      "has to be met for a feature to be joined."
+    )
   );
+  addParameter( predicateParam.release() );
+
+  auto joinParam = std::make_unique<QgsProcessingParameterFeatureSource>( u"JOIN"_s, QObject::tr( "By comparing to" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) );
+  joinParam->setHelp( QObject::tr( "The join layer. Features of this vector layer will add their attributes to the source layer attribute table if they satisfy the spatial relationship." ) );
+  addParameter( joinParam.release() );
+
+  auto joinFieldsParam = std::make_unique<
+    QgsProcessingParameterField>( u"JOIN_FIELDS"_s, QObject::tr( "Fields to add (leave empty to use all fields)" ), QVariant(), u"JOIN"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true );
+  joinFieldsParam->setHelp( QObject::tr( "Specific fields to add from the join layer. By default all the fields are added." ) );
+  addParameter( joinFieldsParam.release() );
 
   QStringList joinMethods;
   joinMethods
     << QObject::tr( "Create separate feature for each matching feature (one-to-many)" )
     << QObject::tr( "Take attributes of the first matching feature only (one-to-one)" )
     << QObject::tr( "Take attributes of the feature with largest overlap only (one-to-one)" );
-  addParameter( new QgsProcessingParameterEnum( u"METHOD"_s, QObject::tr( "Join type" ), joinMethods, false, static_cast<int>( OneToMany ) ) );
-  addParameter( new QgsProcessingParameterBoolean( u"DISCARD_NONMATCHING"_s, QObject::tr( "Discard records which could not be joined" ), false ) );
-  addParameter( new QgsProcessingParameterString( u"PREFIX"_s, QObject::tr( "Joined field prefix" ), QVariant(), false, true ) );
+
+  auto methodParam = std::make_unique<QgsProcessingParameterEnum>( u"METHOD"_s, QObject::tr( "Join type" ), joinMethods, false, static_cast<int>( OneToMany ) );
+  methodParam->setHelp( QObject::tr( "The type of the final joined layer." ) );
+  addParameter( methodParam.release() );
+
+  auto discardNonMatchingParam = std::make_unique<QgsProcessingParameterBoolean>( u"DISCARD_NONMATCHING"_s, QObject::tr( "Discard records which could not be joined" ), false );
+  discardNonMatchingParam->setHelp( QObject::tr( "If checked, the input layer's features which could not be joined are removed from the output." ) );
+  addParameter( discardNonMatchingParam.release() );
+
+  auto prefixParam = std::make_unique<QgsProcessingParameterString>( u"PREFIX"_s, QObject::tr( "Joined field prefix" ), QVariant(), false, true );
+  prefixParam->setHelp( QObject::tr( "Prefix added to joined fields in order to easily identify them and avoid field name collision." ) );
+  addParameter( prefixParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Joined layer" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true, true ) );
   addParameter( new QgsProcessingParameterFeatureSink( u"NON_MATCHING"_s, QObject::tr( "Unjoinable features from first layer" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true, false ) );
   addOutput( new QgsProcessingOutputNumber( u"JOINED_COUNT"_s, QObject::tr( "Number of joined features from input table" ) ) );
@@ -125,11 +146,11 @@ QVariantMap QgsJoinByLocationAlgorithm::processAlgorithm( const QVariantMap &par
 {
   QGS_MARK_ALGORITHM_SOURCE
 
-  mBaseSource.reset( parameterAsSource( parameters, u"INPUT"_s, context ) );
+  mBaseSource = parameterAsSource( parameters, u"INPUT"_s, context );
   if ( !mBaseSource )
     throw QgsProcessingException( invalidSourceError( parameters, u"INPUT"_s ) );
 
-  mJoinSource.reset( parameterAsSource( parameters, u"JOIN"_s, context ) );
+  mJoinSource = parameterAsSource( parameters, u"JOIN"_s, context );
   if ( !mJoinSource )
     throw QgsProcessingException( invalidSourceError( parameters, u"JOIN"_s ) );
 
@@ -173,7 +194,7 @@ QVariantMap QgsJoinByLocationAlgorithm::processAlgorithm( const QVariantMap &par
   const QgsFields outputFields = QgsProcessingUtils::combineFields( mBaseSource->fields(), joinFields );
 
   QString joinedSinkId;
-  mJoinedFeatures.reset( parameterAsSink( parameters, u"OUTPUT"_s, context, joinedSinkId, outputFields, mBaseSource->wkbType(), mBaseSource->sourceCrs(), QgsFeatureSink::RegeneratePrimaryKey ) );
+  mJoinedFeatures = parameterAsSink( parameters, u"OUTPUT"_s, context, joinedSinkId, outputFields, mBaseSource->wkbType(), mBaseSource->sourceCrs(), QgsFeatureSink::RegeneratePrimaryKey );
 
   if ( parameters.value( u"OUTPUT"_s ).isValid() && !mJoinedFeatures )
     throw QgsProcessingException( invalidSinkError( parameters, u"OUTPUT"_s ) );
@@ -181,9 +202,8 @@ QVariantMap QgsJoinByLocationAlgorithm::processAlgorithm( const QVariantMap &par
   mDiscardNonMatching = parameterAsBoolean( parameters, u"DISCARD_NONMATCHING"_s, context );
 
   QString nonMatchingSinkId;
-  mUnjoinedFeatures.reset(
-    parameterAsSink( parameters, u"NON_MATCHING"_s, context, nonMatchingSinkId, mBaseSource->fields(), mBaseSource->wkbType(), mBaseSource->sourceCrs(), QgsFeatureSink::RegeneratePrimaryKey )
-  );
+  mUnjoinedFeatures
+    = parameterAsSink( parameters, u"NON_MATCHING"_s, context, nonMatchingSinkId, mBaseSource->fields(), mBaseSource->wkbType(), mBaseSource->sourceCrs(), QgsFeatureSink::RegeneratePrimaryKey );
   if ( parameters.value( u"NON_MATCHING"_s ).isValid() && !mUnjoinedFeatures )
     throw QgsProcessingException( invalidSinkError( parameters, u"NON_MATCHING"_s ) );
 
@@ -237,7 +257,7 @@ QVariantMap QgsJoinByLocationAlgorithm::processAlgorithm( const QVariantMap &par
   return outputs;
 }
 
-bool QgsJoinByLocationAlgorithm::featureFilter( const QgsFeature &feature, QgsGeometryEngine *engine, bool comparingToJoinedFeature, const QList<int> &predicates )
+bool QgsJoinByLocationAlgorithm::featureFilter( const QgsFeature &feature, QgsGeometryEngine *engine, bool comparingToJoinedFeature, const QList<int> &predicates, QgsProcessingFeedback *feedback )
 {
   const QgsAbstractGeometry *geom = feature.geometry().constGet();
   bool ok = false;
@@ -247,7 +267,7 @@ bool QgsJoinByLocationAlgorithm::featureFilter( const QgsFeature &feature, QgsGe
     {
       case 0:
         // intersects
-        if ( engine->intersects( geom ) )
+        if ( engine->intersects( geom, nullptr, feedback ) )
         {
           ok = true;
         }
@@ -256,14 +276,14 @@ bool QgsJoinByLocationAlgorithm::featureFilter( const QgsFeature &feature, QgsGe
         // contains
         if ( comparingToJoinedFeature )
         {
-          if ( engine->contains( geom ) )
+          if ( engine->contains( geom, nullptr, feedback ) )
           {
             ok = true;
           }
         }
         else
         {
-          if ( engine->within( geom ) )
+          if ( engine->within( geom, nullptr, feedback ) )
           {
             ok = true;
           }
@@ -271,21 +291,21 @@ bool QgsJoinByLocationAlgorithm::featureFilter( const QgsFeature &feature, QgsGe
         break;
       case 2:
         // equals
-        if ( engine->isEqual( geom ) )
+        if ( engine->isEqual( geom, nullptr, feedback ) )
         {
           ok = true;
         }
         break;
       case 3:
         // touches
-        if ( engine->touches( geom ) )
+        if ( engine->touches( geom, nullptr, feedback ) )
         {
           ok = true;
         }
         break;
       case 4:
         // overlaps
-        if ( engine->overlaps( geom ) )
+        if ( engine->overlaps( geom, nullptr, feedback ) )
         {
           ok = true;
         }
@@ -294,14 +314,14 @@ bool QgsJoinByLocationAlgorithm::featureFilter( const QgsFeature &feature, QgsGe
         // within
         if ( comparingToJoinedFeature )
         {
-          if ( engine->within( geom ) )
+          if ( engine->within( geom, nullptr, feedback ) )
           {
             ok = true;
           }
         }
         else
         {
-          if ( engine->contains( geom ) )
+          if ( engine->contains( geom, nullptr, feedback ) )
           {
             ok = true;
           }
@@ -309,7 +329,7 @@ bool QgsJoinByLocationAlgorithm::featureFilter( const QgsFeature &feature, QgsGe
         break;
       case 6:
         // crosses
-        if ( engine->crosses( geom ) )
+        if ( engine->crosses( geom, nullptr, feedback ) )
         {
           ok = true;
         }
@@ -465,14 +485,14 @@ bool QgsJoinByLocationAlgorithm::processFeatureFromJoinSource( QgsFeature &joinF
 
     if ( !engine )
     {
-      engine.reset( QgsGeometry::createGeometryEngine( featGeom.constGet() ) );
+      engine = QgsGeometry::createGeometryEngine( featGeom.constGet() );
       engine->prepareGeometry();
       for ( int ix : std::as_const( mJoinedFieldIndices ) )
       {
         joinAttributes.append( joinFeature.attribute( ix ) );
       }
     }
-    if ( featureFilter( baseFeature, engine.get(), false, mPredicates ) )
+    if ( featureFilter( baseFeature, engine.get(), false, mPredicates, feedback ) )
     {
       if ( mJoinedFeatures )
       {
@@ -538,11 +558,11 @@ bool QgsJoinByLocationAlgorithm::processFeatureFromInputSource( QgsFeature &base
 
     if ( !engine )
     {
-      engine.reset( QgsGeometry::createGeometryEngine( featGeom.constGet() ) );
+      engine = QgsGeometry::createGeometryEngine( featGeom.constGet() );
       engine->prepareGeometry();
     }
 
-    if ( featureFilter( joinFeature, engine.get(), true, mPredicates ) )
+    if ( featureFilter( joinFeature, engine.get(), true, mPredicates, feedback ) )
     {
       switch ( mJoinMethod )
       {
@@ -665,5 +685,6 @@ bool QgsJoinByLocationAlgorithm::processFeatureFromInputSource( QgsFeature &base
   return ok;
 }
 
-#endif
 ///@endcond
+
+#endif

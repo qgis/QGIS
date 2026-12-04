@@ -114,7 +114,7 @@ class GUI_EXPORT QgsAttributesFormProperties : public QWidget, public QgsExpress
      *
      * \param actions Up-to-date list of actions
      */
-    void initAvailableWidgetsActions( const QList< QgsAction > actions );
+    void refreshAvailableWidgetsActions( const QList<QgsAction> &actions );
 
     QgsExpressionContext createExpressionContext() const override;
 
@@ -199,6 +199,8 @@ class GUI_EXPORT QgsAttributesFormProperties : public QWidget, public QgsExpress
     QgsAttributesFormProxyModel *mFormLayoutProxyModel = nullptr;
 
     QgsMessageBar *mMessageBar = nullptr;
+
+    QList<QgsAction> mLayerActions;
 
     Qgis::AttributeFormPythonInitCodeSource mInitCodeSource = Qgis::AttributeFormPythonInitCodeSource::NoSource;
     QString mInitFunction;

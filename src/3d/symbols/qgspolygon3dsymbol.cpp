@@ -153,9 +153,9 @@ void QgsPolygon3DSymbol::setDefaultPropertiesFromLayer( const QgsVectorLayer *la
   mOffset = static_cast<float>( props->zOffset() );
 }
 
-QgsAbstract3DSymbol *QgsPolygon3DSymbol::create()
+std::unique_ptr<QgsAbstract3DSymbol> QgsPolygon3DSymbol::create()
 {
-  return new QgsPolygon3DSymbol();
+  return std::make_unique<QgsPolygon3DSymbol>();
 }
 
 QgsAbstractMaterialSettings *QgsPolygon3DSymbol::materialSettings() const
@@ -190,6 +190,9 @@ bool QgsPolygon3DSymbol::exportGeometries( Qgs3DSceneExporter *exporter, Qt3DCor
         exporter->mObjects.push_back( object );
       }
     }
+
+    exporter->mObjects << exporter->processLines( entity, objectNamePrefix );
+
     return exporter->mObjects.size() > startSize;
   }
   else

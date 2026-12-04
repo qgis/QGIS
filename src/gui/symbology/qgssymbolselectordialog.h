@@ -50,7 +50,7 @@ class QgsMapCanvas;
 #ifndef SIP_RUN
 /// @cond PRIVATE
 
-class DataDefinedRestorer : public QObject
+class GUI_EXPORT DataDefinedRestorer : public QObject
 {
     Q_OBJECT
   public:
@@ -217,6 +217,13 @@ class GUI_EXPORT QgsSymbolSelectorWidget : public QgsPanelWidget, private Ui::Qg
      * the symbol preview to take changes into account.
      */
     void projectDataChanged();
+
+
+    /**
+     * Called when the symbol layer model data has changed (e.g enable property). Updates
+     * the symbol preview, widget to take changes into account.
+     */
+    void modelDataChanged( const QModelIndex &topLeft, const QModelIndex &bottomRight, const QList<int> &roles = QList<int>() );
 
     /**
      * Called when layers are about to be removed from the project.

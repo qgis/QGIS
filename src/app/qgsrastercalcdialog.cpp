@@ -241,6 +241,11 @@ void QgsRasterCalcDialog::insertAvailableOutputFormats()
           // close it in raster calculator and reopen the dataset again in raster layer)
           continue;
         }
+        else if ( driverShortName == "VRT"_L1 )
+        {
+          // skip GDAL vrt driver, since it makes no sense to write a pixel per pixel VRT file
+          continue;
+        }
 
         mOutputFormatComboBox->addItem( driverLongName, driverShortName );
 
@@ -433,12 +438,10 @@ void QgsRasterCalcDialog::setOutputToVirtual()
 bool QgsRasterCalcDialog::expressionValid() const
 {
   QString errorString;
-  QgsRasterCalcNode *testNode = QgsRasterCalcNode::parseRasterCalcString( mExpressionTextEdit->toPlainText(), errorString );
+  std::unique_ptr<QgsRasterCalcNode> testNode = QgsRasterCalcNode::parseRasterCalcString( mExpressionTextEdit->toPlainText(), errorString );
   if ( testNode )
-  {
-    delete testNode;
     return true;
-  }
+
   return false;
 }
 
