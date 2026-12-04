@@ -12757,6 +12757,7 @@ void TestQgsProcessing::parameterSymbol()
   QgsReadWriteContext rwContext;
 
   std::unique_ptr< QgsSymbol > symbol = QgsFillSymbol::createSimple( {} );
+  symbol->setColor( QColor( 1, 100, 200 ) );
   QDomElement symbolElem = QgsSymbolLayerUtils::saveSymbol( u"symbol"_s, symbol.get(), doc, rwContext );
   doc.appendChild( symbolElem );
   QVERIFY( def->checkValueIsAcceptable( doc.toString() ) );
@@ -12796,6 +12797,26 @@ void TestQgsProcessing::parameterSymbol()
 
   pythonCode = def->asPythonString();
   QCOMPARE( pythonCode, u"QgsProcessingParameterSymbol('optional', '', symbolType=Qgis.SymbolType.Line, optional=True, defaultValue=None)"_s );
+
+  // evaluating parameter as symbol
+
+  // string value
+  QVariantMap params;
+  params.insert( "optional", doc.toString() );
+  std::unique_ptr< QgsSymbol > symbolRes = QgsProcessingParameters::parameterAsSymbol( def.get(), params, context );
+  QCOMPARE( symbolRes->color(), symbol->color() );
+
+  // ogr value
+  def->setSymbolType( Qgis::SymbolType::Line );
+  params.insert( "optional", QVariantMap { { "format", "ogr" }, { "symbol", u"PEN(c:#3388ff,w:1.5mm)"_s } } );
+  symbolRes = QgsProcessingParameters::parameterAsSymbol( def.get(), params, context );
+  QVERIFY( symbolRes );
+  QCOMPARE( symbolRes->color().name(), u"#3388ff"_s );
+
+  // invalid value
+  params.insert( "optional", QVariantMap { { "x", "y" }, { "a", u"b"_s } } );
+  symbolRes = QgsProcessingParameters::parameterAsSymbol( def.get(), params, context );
+  QVERIFY( !symbolRes );
 }
 
 void TestQgsProcessing::parameterAlignRasterLayers()
