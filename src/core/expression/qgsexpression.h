@@ -632,6 +632,13 @@ class CORE_EXPORT QgsExpression
     Q_DECL_DEPRECATED static double evaluateToDouble( const QString &text, double fallbackValue ) SIP_DEPRECATED;
 
     /**
+     * This function checks if a string represents a numeric value
+     * \param text text to be checked
+     * \returns TRUE if the input text represents a numeric value
+     */
+    static bool isNumeric( const QString &text );
+
+    /**
      * Attempts to evaluate a text string as an expression to a resultant double
      * value.
      * \param text text to evaluate as expression

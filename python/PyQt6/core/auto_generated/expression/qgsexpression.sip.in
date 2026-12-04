@@ -494,6 +494,15 @@ double value.
 .. deprecated:: 4.4
 %End
 
+    static bool isNumeric( const QString &text );
+%Docstring
+This function checks if a string represents a numeric value
+
+:param text: text to be checked
+
+:return: ``True`` if the input text represents a numeric value
+%End
+
     static double evaluateToDouble( const QString &text, double fallbackValue, const QgsExpressionContext *context );
 %Docstring
 Attempts to evaluate a text string as an expression to a resultant
