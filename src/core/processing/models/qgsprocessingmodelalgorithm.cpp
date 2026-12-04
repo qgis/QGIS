@@ -377,15 +377,15 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
 
 
   QMap<QString, int> inComingDegree;
-  // Set of all nodes/child id with no incoming edge
+  // Stack of all nodes/child id with no incoming edge
   QStack<QString> noIncoming;
   for ( auto dagIt = dagToExecute.constBegin(); dagIt != dagToExecute.constEnd(); ++dagIt )
   {
     const QString childId = dagIt.key();
     for ( auto depIt = dagToExecute.constBegin(); depIt != dagToExecute.constEnd(); ++depIt )
     {
-      const QSet< QString > &dependencies = depIt.value();
-      if ( dependencies.contains( childId ) )
+      const QSet< QString > &childIddependencies = depIt.value();
+      if ( childIddependencies.contains( childId ) )
       {
         inComingDegree[childId]++;
       }

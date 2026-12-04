@@ -637,8 +637,8 @@ class CORE_EXPORT QgsProcessingModelAlgorithm : public QgsProcessingAlgorithm
     QMap< QString, QgsProcessingModelChildAlgorithm > mChildAlgorithms;
 
     /**
-     * Directed acyclic graph (DAG) representing the dependencies between child algorithms
-     * rebuilds before use see rebuildDAG() method.
+     * Directed acyclic graph (DAG) representing the dependencies between child algorithms.
+     * Rebuilds after each changes to the model child algorithms.
      */
     QMap< QString, QSet< QString > > mDag;
 

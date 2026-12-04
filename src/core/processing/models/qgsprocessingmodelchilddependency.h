@@ -47,9 +47,6 @@ class CORE_EXPORT QgsProcessingModelChildDependency
     //! Child algorithm ID
     QString fromChildId;
 
-    //! Target child algorithm ID
-    QString toChildId;
-
     //! Conditional branch output name, if applicable.
     QString conditionalBranch;
 
@@ -61,8 +58,6 @@ class CORE_EXPORT QgsProcessingModelChildDependency
     {
       QVariantMap res;
       res.insert( u"from_child_id"_s, fromChildId );
-      res.insert( u"to_child_id"_s, toChildId );
-      res.insert( u"child_id"_s, fromChildId ); // Keep to remain compatible with older versions of QGIS
       res.insert( u"conditional_branch"_s, conditionalBranch );
       return res;
     }
@@ -80,17 +75,14 @@ class CORE_EXPORT QgsProcessingModelChildDependency
         fromChildId = map.value( u"child_id"_s ).toString();
       }
 
-      toChildId = map.value( u"to_child_id"_s ).toString();
       conditionalBranch = map.value( u"conditional_branch"_s ).toString();
       return true;
     }
 
     // TODO c++20 - replace with = default
-    bool operator==( const QgsProcessingModelChildDependency &other ) const { return fromChildId == other.fromChildId && toChildId == other.toChildId && conditionalBranch == other.conditionalBranch; }
+    bool operator==( const QgsProcessingModelChildDependency &other ) const { return fromChildId == other.fromChildId && conditionalBranch == other.conditionalBranch; }
 
     bool operator!=( const QgsProcessingModelChildDependency &other ) const { return !( *this == other ); }
-
-    // bool operator<( const QgsProcessingModelChildDependency &other ) const { return toChildId == other.toChildId ? conditionalBranch < other.conditionalBranch : toChildId < other.toChildId; }
 };
 
 Q_DECLARE_METATYPE( QgsProcessingModelChildDependency )
