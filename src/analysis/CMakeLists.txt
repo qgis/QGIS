@@ -67,6 +67,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmcheckgeometryangle.cpp
   processing/qgsalgorithmcheckvalidity.cpp
   processing/qgsalgorithmd8base.cpp
+  processing/qgsalgorithmexecutedatabasequery.cpp
   processing/qgsalgorithmexecutesql.cpp
   processing/qgsalgorithmextrude.cpp
   processing/qgsalgorithmfixgeometryduplicatenodes.cpp
@@ -140,6 +141,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmexportgeometryattributes.cpp
   processing/qgsalgorithmexportlayersinformation.cpp
   processing/qgsalgorithmexportmesh.cpp
+  processing/qgsalgorithmexporttodatabase.cpp
   processing/qgsalgorithmexporttopostgresql.cpp
   processing/qgsalgorithmexporttospatialiteregistered.cpp
   processing/qgsalgorithmexporttospatialite.cpp

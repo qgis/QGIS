@@ -303,6 +303,7 @@ class TestProcessingGui : public QgsTest
     void paramConfigWidget();
     void testMapThemeWrapper();
     void testDateTimeWrapper();
+    void testProviderConnectionTypeWrapper();
     void testProviderConnectionWrapper();
     void testDatabaseSchemaWrapper();
     void testDatabaseTableWrapper();
@@ -8334,6 +8335,108 @@ void TestProcessingGui::testDateTimeWrapper()
   QCOMPARE( static_cast<QgsProcessingParameterDateTime *>( def.get() )->dataType(), Qgis::ProcessingDateTimeParameterDataType::Date );
 }
 
+void TestProcessingGui::testProviderConnectionTypeWrapper()
+{
+  auto testWrapper = []( Qgis::ProcessingMode type ) {
+    QgsProcessingParameterProviderConnectionType param( u"conn"_s, u"connection"_s, QVariant(), false );
+
+    QgsProcessingProviderConnectionTypeWidgetWrapper wrapper( &param, type );
+
+    QgsProcessingContext context;
+    QWidget *w = wrapper.createWrappedWidget( context );
+
+    QSignalSpy spy( &wrapper, &QgsProcessingProviderConnectionTypeWidgetWrapper::widgetValueHasChanged );
+    wrapper.setWidgetValue( u"postgres"_s, context );
+    QCOMPARE( spy.count(), 1 );
+    QCOMPARE( wrapper.widgetValue().toString(), u"postgres"_s );
+    QCOMPARE( static_cast<QComboBox *>( wrapper.wrappedWidget() )->currentData().toString(), u"postgres"_s );
+    wrapper.setWidgetValue( u"postgres"_s, context );
+    QCOMPARE( spy.count(), 1 );
+    wrapper.setWidgetValue( u"ogr"_s, context );
+    QCOMPARE( wrapper.widgetValue().toString(), u"ogr"_s );
+    QCOMPARE( spy.count(), 2 );
+    // not valid
+    wrapper.setWidgetValue( u"cc"_s, context );
+    QCOMPARE( spy.count(), 3 );
+    QVERIFY( !wrapper.widgetValue().isValid() );
+    QCOMPARE( static_cast<QComboBox *>( wrapper.wrappedWidget() )->currentIndex(), -1 );
+
+    delete w;
+    // optional
+    QgsProcessingParameterProviderConnectionType param2( u"conn"_s, u"connection"_s, QVariant(), true );
+    QgsProcessingProviderConnectionTypeWidgetWrapper wrapper3( &param2, type );
+    w = wrapper3.createWrappedWidget( context );
+
+    QSignalSpy spy3( &wrapper3, &QgsProcessingProviderConnectionTypeWidgetWrapper::widgetValueHasChanged );
+    wrapper3.setWidgetValue( u"postgres"_s, context );
+    QCOMPARE( spy3.count(), 1 );
+    QCOMPARE( wrapper3.widgetValue().toString(), u"postgres"_s );
+    QCOMPARE( static_cast<QComboBox *>( wrapper3.wrappedWidget() )->currentData().toString(), u"postgres"_s );
+    wrapper3.setWidgetValue( u"ogr"_s, context );
+    QCOMPARE( spy3.count(), 2 );
+    QCOMPARE( wrapper3.widgetValue().toString(), u"ogr"_s );
+    QCOMPARE( static_cast<QComboBox *>( wrapper3.wrappedWidget() )->currentData().toString(), u"ogr"_s );
+    wrapper3.setWidgetValue( QVariant(), context );
+    QCOMPARE( spy3.count(), 3 );
+    QVERIFY( !wrapper3.widgetValue().isValid() );
+    delete w;
+    QLabel *l = wrapper.createWrappedLabel();
+    if ( wrapper.type() != Qgis::ProcessingMode::Batch )
+    {
+      QVERIFY( l );
+      QCOMPARE( l->text(), u"connection"_s );
+      QCOMPARE( l->toolTip(), param.toolTip() );
+      delete l;
+    }
+    else
+    {
+      QVERIFY( !l );
+    }
+  };
+
+  // standard wrapper
+  testWrapper( Qgis::ProcessingMode::Standard );
+
+  // batch wrapper
+  testWrapper( Qgis::ProcessingMode::Batch );
+
+  // modeler wrapper
+  testWrapper( Qgis::ProcessingMode::Modeler );
+
+  // config widget
+  QgsProcessingParameterWidgetContext widgetContext;
+  QgsProcessingContext context;
+  auto widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnectiontype"_s, context, widgetContext );
+  std::unique_ptr<QgsProcessingParameterDefinition> def( widget->createParameter( u"param_name"_s ) );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) ); // should default to mandatory
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
+  QVERIFY( !static_cast<QgsProcessingParameterProviderConnectionType *>( def.get() )->defaultValue().isValid() );
+
+  // using a parameter definition as initial values
+  QgsProcessingParameterProviderConnectionType connParam( u"n"_s, u"test desc"_s, u"postgres"_s, false );
+  widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnectiontype"_s, context, widgetContext, &connParam );
+  def = widget->createParameter( u"param_name"_s );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QCOMPARE( def->description(), u"test desc"_s );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
+  QCOMPARE( static_cast<QgsProcessingParameterProviderConnectionType *>( def.get() )->defaultValue().toString(), u"postgres"_s );
+  connParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
+  connParam.setDefaultValue( u"xxx"_s );
+  widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnectiontype"_s, context, widgetContext, &connParam );
+  def = widget->createParameter( u"param_name"_s );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QCOMPARE( def->description(), u"test desc"_s );
+  QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
+  QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Advanced );
+  QCOMPARE( static_cast<QgsProcessingParameterProviderConnectionType *>( def.get() )->defaultValue().toString(), u"xxx"_s );
+  connParam.setDefaultValue( QVariant() );
+  widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnectiontype"_s, context, widgetContext, &connParam );
+  def = widget->createParameter( u"param_name"_s );
+  QVERIFY( !static_cast<QgsProcessingParameterProviderConnectionType *>( def.get() )->defaultValue().isValid() );
+}
+
 void TestProcessingGui::testProviderConnectionWrapper()
 {
   // register some connections
@@ -8438,9 +8541,11 @@ void TestProcessingGui::testProviderConnectionWrapper()
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) ); // should default to mandatory
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
   QVERIFY( !static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->defaultValue().isValid() );
+  QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->parentConnectionTypeParameterName(), QString() );
 
   // using a parameter definition as initial values
   QgsProcessingParameterProviderConnection connParam( u"n"_s, u"test desc"_s, u"spatialite"_s, u"aaa"_s, false );
+  connParam.setParentConnectionTypeParameterName( u"parent"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnection"_s, context, widgetContext, &connParam );
   def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
@@ -8449,6 +8554,7 @@ void TestProcessingGui::testProviderConnectionWrapper()
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
   QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->defaultValue().toString(), u"aaa"_s );
   QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->providerId(), u"spatialite"_s );
+  QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->parentConnectionTypeParameterName(), u"parent"_s );
   connParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   connParam.setDefaultValue( u"xxx"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnection"_s, context, widgetContext, &connParam );
