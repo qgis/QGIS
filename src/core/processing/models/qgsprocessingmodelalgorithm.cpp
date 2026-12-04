@@ -119,7 +119,13 @@ QString QgsProcessingModelAlgorithm::helpUrl() const
 }
 
 QVariantMap QgsProcessingModelAlgorithm::parametersForChildAlgorithm(
-  const QgsProcessingModelChildAlgorithm &child, const QVariantMap &modelParameters, const QVariantMap &results, const QgsExpressionContext &expressionContext, QString &error, const QgsProcessingContext *context
+  const QgsProcessingModelChildAlgorithm &child,
+  const QVariantMap &modelParameters,
+  const QVariantMap &results,
+  const QgsExpressionContext &expressionContext,
+  QString &error,
+  QStringList &intermediateOutputParameters,
+  QgsProcessingContext *context
 ) const
 {
   error.clear();
@@ -271,7 +277,11 @@ QVariantMap QgsProcessingModelAlgorithm::parametersForChildAlgorithm(
 
         // not optional, or required elsewhere in model
         if ( required )
-          childParams.insert( destParam->name(), destParam->generateTemporaryDestination( context ) );
+        {
+          const QString destId = destParam->generateTemporaryDestination( context );
+          childParams.insert( destParam->name(), destId );
+          intermediateOutputParameters.append( destParam->name() );
+        }
       }
     }
   }
@@ -456,7 +466,8 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
       context.setExpressionContext( expContext );
 
       QString error;
-      QVariantMap childParams = parametersForChildAlgorithm( child, parameters, childResults, expContext, error, &context );
+      QStringList intermediateOutputParameters;
+      QVariantMap childParams = parametersForChildAlgorithm( child, parameters, childResults, expContext, error, intermediateOutputParameters, &context );
       if ( !error.isEmpty() )
       {
         if ( modelFeedback )
@@ -675,6 +686,11 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
           }
           feedback->pushInfo( QObject::tr( "Results:" ) );
           feedback->pushCommandInfo( u"{ %1 }"_s.arg( formattedOutputs.join( ", "_L1 ) ) );
+        }
+
+        for ( const QString &intermediateOutput : std::as_const( intermediateOutputParameters ) )
+        {
+          context.modelResult().addIntermediateOutput( results.value( intermediateOutput ).toString() );
         }
 
         // look through child alg's outputs to determine whether any of these should be copied

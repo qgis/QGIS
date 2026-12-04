@@ -86,7 +86,7 @@ void QgsApplyLayerStyleAlgorithm::initAlgorithm( const QVariantMap & )
   addOutput( new QgsProcessingOutputMapLayer( u"OUTPUT"_s, QObject::tr( "Styled" ) ) );
 }
 
-bool QgsApplyLayerStyleAlgorithm::prepareAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback * )
+bool QgsApplyLayerStyleAlgorithm::prepareAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
   QGS_MARK_ALGORITHM_SOURCE
 
@@ -99,6 +99,13 @@ bool QgsApplyLayerStyleAlgorithm::prepareAlgorithm( const QVariantMap &parameter
     throw QgsProcessingException( QObject::tr( "Invalid input layer" ) );
 
   mLayerId = layer->id();
+
+  if ( context.sourceIsIntermediateModelOutput( parameters.value( u"INPUT"_s ) ) )
+  {
+    feedback->reportError(
+      QObject::tr( "This layer is an intermediate output in the model only, which will be discarded when the model finishes. The style should be applied to a final output from the model instead." )
+    );
+  }
 
   bool ok = false;
   const QString msg = layer->loadNamedStyle( style, ok, true );
