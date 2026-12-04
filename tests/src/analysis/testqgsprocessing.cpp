@@ -27,6 +27,7 @@
 #include "qgsdxfexport.h"
 #include "qgsexpressioncontext.h"
 #include "qgsexpressioncontextutils.h"
+#include "qgsfillsymbol.h"
 #include "qgsgeometry.h"
 #include "qgsjsonutils.h"
 #include "qgslayoutitemlabel.h"
@@ -812,6 +813,7 @@ class TestQgsProcessing : public QgsTest
     void parameterPointCloudLayer();
 #endif
     void parameterPointCloudAttribute();
+    void parameterSymbol();
     void parameterAnnotationLayer();
     void parameterVectorTileOut();
     void parameterInterpolationSource();
@@ -12737,6 +12739,63 @@ void TestQgsProcessing::parameterPointCloudAttribute()
   params.insert( "optional", QVariant() );
   attributes = QgsProcessingParameters::parameterAsStrings( def.get(), params, context );
   QCOMPARE( attributes, QStringList() << "abc" << "def" );
+}
+
+void TestQgsProcessing::parameterSymbol()
+{
+  QgsProcessingContext context;
+
+  // not optional!
+  auto def = std::make_unique<QgsProcessingParameterSymbol>( "non_optional", QString(), Qgis::SymbolType::Marker, QVariant(), false );
+  QVERIFY( !def->checkValueIsAcceptable( "test" ) );
+  QVERIFY( !def->checkValueIsAcceptable( "" ) );
+  QVERIFY( !def->checkValueIsAcceptable( QVariant() ) );
+
+  const QVariantMap mapSymbol { { "symbol", "test" }, { "format", "test" } };
+  const QVariantMap notMapSymbol { { "a", "test" }, { "b", "test" } };
+  QDomDocument doc;
+  QgsReadWriteContext rwContext;
+
+  std::unique_ptr< QgsSymbol > symbol = QgsFillSymbol::createSimple( {} );
+  QDomElement symbolElem = QgsSymbolLayerUtils::saveSymbol( u"symbol"_s, symbol.get(), doc, rwContext );
+  doc.appendChild( symbolElem );
+  QVERIFY( def->checkValueIsAcceptable( doc.toString() ) );
+  QVERIFY( def->checkValueIsAcceptable( mapSymbol ) );
+  QVERIFY( !def->checkValueIsAcceptable( notMapSymbol ) );
+
+  QCOMPARE( def->valueAsPythonString( QVariant(), context ), u"None"_s );
+  QCOMPARE( def->valueAsPythonString( QString( "qml" ), context ), u"'qml'"_s );
+  QCOMPARE( def->valueAsPythonString( mapSymbol, context ), u"{'format': 'test','symbol': 'test'}"_s );
+
+  QCOMPARE( def->valueAsJsonObject( QVariant(), context ), QVariant() );
+  QCOMPARE( def->valueAsJsonObject( u"qml"_s, context ), QVariant( u"qml"_s ) );
+  QCOMPARE( def->valueAsJsonObject( mapSymbol, context ), mapSymbol );
+
+  QString pythonCode = def->asPythonString();
+  QCOMPARE( pythonCode, u"QgsProcessingParameterSymbol('non_optional', '', symbolType=Qgis.SymbolType.Marker, defaultValue=None)"_s );
+
+  const QVariantMap map = def->toVariantMap();
+  QgsProcessingParameterSymbol fromMap( "x" );
+  QVERIFY( fromMap.fromVariantMap( map ) );
+  QCOMPARE( fromMap.name(), def->name() );
+  QCOMPARE( fromMap.description(), def->description() );
+  QCOMPARE( fromMap.flags(), def->flags() );
+  QCOMPARE( fromMap.defaultValue(), def->defaultValue() );
+  QCOMPARE( fromMap.symbolType(), def->symbolType() );
+  def = qgis::unique_ptr_dynamic_cast<QgsProcessingParameterSymbol>( QgsProcessingParameters::parameterFromVariantMap( map ) );
+  QVERIFY( dynamic_cast<QgsProcessingParameterSymbol *>( def.get() ) );
+
+  // optional
+  def = std::make_unique<QgsProcessingParameterSymbol>( "optional", QString(), Qgis::SymbolType::Line, QVariant(), true );
+  QVERIFY( !def->checkValueIsAcceptable( "test" ) );
+  QVERIFY( def->checkValueIsAcceptable( "" ) );
+  QVERIFY( def->checkValueIsAcceptable( QVariant() ) );
+  QVERIFY( def->checkValueIsAcceptable( doc.toString() ) );
+  QVERIFY( def->checkValueIsAcceptable( mapSymbol ) );
+  QVERIFY( !def->checkValueIsAcceptable( notMapSymbol ) );
+
+  pythonCode = def->asPythonString();
+  QCOMPARE( pythonCode, u"QgsProcessingParameterSymbol('optional', '', symbolType=Qgis.SymbolType.Line, optional=True, defaultValue=None)"_s );
 }
 
 void TestQgsProcessing::parameterAlignRasterLayers()

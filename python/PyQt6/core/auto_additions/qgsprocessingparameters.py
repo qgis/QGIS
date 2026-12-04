@@ -397,6 +397,12 @@ try:
 except (NameError, AttributeError):
     pass
 try:
+    QgsProcessingParameterSymbol.typeName = staticmethod(QgsProcessingParameterSymbol.typeName)
+    QgsProcessingParameterSymbol.__overridden_methods__ = ['clone', 'type', 'checkValueIsAcceptable', 'valueAsPythonString', 'asPythonString', 'toVariantMap', 'fromVariantMap', 'userFriendlyString']
+    QgsProcessingParameterSymbol.__group__ = ['processing']
+except (NameError, AttributeError):
+    pass
+try:
     QgsProcessingParameterDefinition.__virtual_methods__ = ['modelColor', 'userFriendlyString', 'isDestination', 'checkValueIsAcceptable', 'valueAsPythonString', 'valueAsJsonObject', 'valueAsString', 'valueAsStringList', 'valueAsPythonComment', 'asScriptCode', 'asPythonString', 'toVariantMap', 'fromVariantMap', 'dependsOnOtherParameters', 'toolTip']
     QgsProcessingParameterDefinition.__abstract_methods__ = ['clone', 'type']
     QgsProcessingParameterDefinition.__group__ = ['processing']
