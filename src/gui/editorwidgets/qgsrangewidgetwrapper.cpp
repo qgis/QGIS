@@ -504,6 +504,12 @@ void QgsRangeWidgetWrapper::setEnabled( bool enabled )
 QgsRangeWidgetSpinBox::QgsRangeWidgetSpinBox( QWidget *parent )
   : QgsSpinBox( parent )
 {
+  // Action is an indicator only, not connected to a clicked slot
+  mOutOfRangeAction = new QAction( QgsApplication::getThemeIcon( u"/mIndicatorWarning.svg"_s, QgsApplication::palette().color( QPalette::PlaceholderText ) ), QString(), this );
+  mOutOfRangeAction->setToolTip( tr( "The current value is outside the permitted range" ) );
+  mOutOfRangeAction->setVisible( false );
+  lineEdit()->addAction( mOutOfRangeAction, QLineEdit::LeadingPosition );
+
   connect( this, &QgsRangeWidgetSpinBox::textChanged, this, [this]() {
     // trigger the paint event when the text is changed to display the out-of-range-warning
     update();
@@ -579,18 +585,11 @@ void QgsRangeWidgetSpinBox::paintEvent( QPaintEvent *event )
   const int val = valueFromText( lineEdit()->text() );
   if ( ( minimum() > val || val > maximum() ) && val != clearValue() )
   {
-    //we must set the background of the lineedit to transparent to see the warnings
-    lineEdit()->setStyleSheet( u"QWidget { background-color: transparent; }"_s );
-
-    QPainter painter( this );
-    const QRect rect = geometry();
-    QIcon icon = QgsApplication::getThemeIcon( u"/mIndicatorWarning.svg"_s, QgsApplication::palette().color( QPalette::PlaceholderText ) );
-    int iconSize = fontMetrics().height();
-    int margin = ( rect.height() - iconSize ) / 2;
-    icon.paint( &painter, QRect( margin, margin * 1.5, iconSize, iconSize ), Qt::AlignLeft );
-    painter.setPen( QPen( palette().color( QPalette::PlaceholderText ) ) );
-    painter.drawText( QRectF( margin * 2 + iconSize, margin * 1.5, rect.width(), rect.height() ), Qt::AlignLeft, "out of range", nullptr );
-    painter.end();
+    mOutOfRangeAction->setVisible( true );
+  }
+  else
+  {
+    mOutOfRangeAction->setVisible( false );
   }
 }
 
@@ -626,6 +625,11 @@ void QgsRangeWidgetSpinBox::wheelEvent( QWheelEvent *event )
 QgsRangeWidgetDoubleSpinBox::QgsRangeWidgetDoubleSpinBox( QWidget *parent )
   : QgsDoubleSpinBox( parent )
 {
+  // Action is an indicator only, not connected to a clicked slot
+  mOutOfRangeAction = new QAction( QgsApplication::getThemeIcon( u"/mIndicatorWarning.svg"_s, QgsApplication::palette().color( QPalette::PlaceholderText ) ), QString(), this );
+  mOutOfRangeAction->setToolTip( tr( "The current value is outside the permitted range" ) );
+  mOutOfRangeAction->setVisible( false );
+  lineEdit()->addAction( mOutOfRangeAction, QLineEdit::LeadingPosition );
   connect( this, &QgsRangeWidgetDoubleSpinBox::textChanged, this, [this] {
     // trigger the paint event when the text is changed to display the out-of-range-warning
     update();
@@ -702,18 +706,11 @@ void QgsRangeWidgetDoubleSpinBox::paintEvent( QPaintEvent *event )
   const double val = valueFromText( lineEdit()->text() );
   if ( ( minimum() > val || val > maximum() ) && val != clearValue() )
   {
-    //we must set the background of the lineedit to transparent to see the warnings
-    lineEdit()->setStyleSheet( u"QWidget { background-color: transparent; }"_s );
-
-    QPainter painter( this );
-    const QRect rect = geometry();
-    QIcon icon = QgsApplication::getThemeIcon( u"/mIndicatorWarning.svg"_s, QgsApplication::palette().color( QPalette::PlaceholderText ) );
-    int iconSize = fontMetrics().height();
-    int margin = ( rect.height() - iconSize ) / 2;
-    icon.paint( &painter, QRect( margin, margin * 1.5, iconSize, iconSize ), Qt::AlignLeft );
-    painter.setPen( QPen( palette().color( QPalette::PlaceholderText ) ) );
-    painter.drawText( QRectF( margin * 2 + iconSize, margin * 1.5, rect.width(), rect.height() ), Qt::AlignLeft, "out of range", nullptr );
-    painter.end();
+    mOutOfRangeAction->setVisible( true );
+  }
+  else
+  {
+    mOutOfRangeAction->setVisible( false );
   }
 }
 
@@ -794,7 +791,7 @@ void QgsRangeWidgetSlider::paintEvent( QPaintEvent *event )
     QPainter painter( this );
     const QRect rect = geometry();
     QIcon icon = QgsApplication::getThemeIcon( u"/mIndicatorWarning.svg"_s, QgsApplication::palette().color( QPalette::PlaceholderText ) );
-    int iconSize = fontMetrics().height();
+    const int iconSize = std::floor( std::max( Qgis::UI_SCALE_FACTOR * fontMetrics().height() * 0.75, 16.0 ) );
     icon.paint( &painter, QRect( ( rect.width() / 2 ) - ( textWidth / 2 ) - iconSize, rect.height() * 0.5, iconSize, iconSize ), Qt::AlignLeft );
   }
 }
@@ -858,7 +855,7 @@ void QgsRangeWidgetDial::paintEvent( QPaintEvent *event )
     QPainter painter( this );
     const QRect rect = geometry();
     QIcon icon = QgsApplication::getThemeIcon( u"/mIndicatorWarning.svg"_s, QgsApplication::palette().color( QPalette::PlaceholderText ) );
-    int iconSize = fontMetrics().height();
+    const int iconSize = std::floor( std::max( Qgis::UI_SCALE_FACTOR * fontMetrics().height() * 0.75, 16.0 ) );
     icon.paint( &painter, QRect( ( rect.width() / 2 ) - ( textWidth / 2 ) - iconSize, rect.height() * 0.65, iconSize, iconSize ), Qt::AlignLeft );
   }
 }

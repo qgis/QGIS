@@ -80,6 +80,7 @@ class GUI_EXPORT QgsRangeWidgetSpinBox : public QgsSpinBox
   private:
     int mTolerantValue = 0;
     bool mTouched = false;
+    QAction *mOutOfRangeAction = nullptr;
 
     friend class TestQgsRangeWidgetWrapper;
 };
@@ -129,6 +130,7 @@ class GUI_EXPORT QgsRangeWidgetDoubleSpinBox : public QgsDoubleSpinBox
   private:
     double mTolerantValue = 0.0;
     bool mTouched = false;
+    QAction *mOutOfRangeAction = nullptr;
 
     friend class TestQgsRangeWidgetWrapper;
 };
