@@ -54,7 +54,11 @@ QString QgsExecuteDatabaseQueryAlgorithm::groupId() const
 
 QString QgsExecuteDatabaseQueryAlgorithm::shortHelpString() const
 {
-  return QObject::tr( "This algorithm executes a SQL command on a database." );
+  return QObject::tr(
+    "This algorithm executes a SQL command on a database.\n\n"
+    "Prior to this a connection between QGIS and the "
+    "database has to be created (for example through the QGIS Browser panel)."
+  );
 }
 
 QString QgsExecuteDatabaseQueryAlgorithm::shortDescription() const
