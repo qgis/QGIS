@@ -459,6 +459,8 @@ parameters, their acceptable ranges, defaults, etc.
       sipType = sipType_QgsProcessingParameterInterpolationPixelSize;
     else if ( sipCpp->type() == QgsProcessingParameterTileExtentMaxZoomList::typeName() )
       sipType = sipType_QgsProcessingParameterTileExtentMaxZoomList;
+    else if ( sipCpp->type() == QgsProcessingParameterSymbol::typeName() )
+      sipType = sipType_QgsProcessingParameterSymbol;
     else
       sipType = nullptr;
 %End
@@ -5717,6 +5719,66 @@ this parameter.
 %Docstring
 Creates a new parameter using the definition from a script code.
 %End
+};
+
+class QgsProcessingParameterSymbol : QgsProcessingParameterDefinition
+{
+%Docstring(signature="appended")
+A symbol parameter for processing algorithms.
+
+:py:class:`QgsProcessingParameterSymbol` should be evaluated by calling
+:py:func:`QgsProcessingAlgorithm.parameterAsSymbol()`.
+
+.. versionadded:: 4.6
+%End
+
+%TypeHeaderCode
+#include "qgsprocessingparameters.h"
+%End
+  public:
+    QgsProcessingParameterSymbol(
+      const QString &name, const QString &description = QString(), Qgis::SymbolType symbolType = Qgis::SymbolType::Fill, const QVariant &defaultValue = QVariant(), bool optional = false
+    );
+%Docstring
+Constructor for QgsProcessingParameterSymbol.
+
+The ``symbolType`` argument specifies the type of symbol allowed.
+%End
+
+    static QString typeName();
+%Docstring
+Returns the type name for the parameter class.
+%End
+    virtual QgsProcessingParameterDefinition *clone() const /Factory/;
+
+    virtual QString type() const;
+    virtual bool checkValueIsAcceptable( const QVariant &input, QgsProcessingContext *context = 0 ) const;
+
+    virtual QString valueAsPythonString( const QVariant &value, QgsProcessingContext &context ) const;
+
+    virtual QString asPythonString( QgsProcessing::PythonOutputType outputType = QgsProcessing::PythonOutputType::PythonQgsProcessingAlgorithmSubclass ) const;
+
+    virtual QVariantMap toVariantMap() const;
+
+    virtual bool fromVariantMap( const QVariantMap &map );
+
+    virtual QString userFriendlyString( const QVariant &value ) const;
+
+
+    Qgis::SymbolType symbolType() const;
+%Docstring
+Returns the symbol type.
+
+.. seealso:: :py:func:`setSymbolType`
+%End
+
+    void setSymbolType( Qgis::SymbolType type );
+%Docstring
+Sets the symbol ``type``.
+
+.. seealso:: :py:func:`symbolType`
+%End
+
 };
 
 
