@@ -158,7 +158,6 @@ QVariantMap QgsExportToDatabaseAlgorithm::processAlgorithm( const QVariantMap &p
 
   QString destUri;
 
-  QString destinationUri;
   QVariantMap providerOptions;
 
   QgsAbstractDatabaseProviderConnection::VectorLayerExporterOptions exporterOptions;
