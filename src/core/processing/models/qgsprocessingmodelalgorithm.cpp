@@ -35,6 +35,7 @@
 
 #include <QFile>
 #include <QRegularExpression>
+#include <QStack>
 #include <QString>
 #include <QTextStream>
 
@@ -327,19 +328,39 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
   // executing the model directly through the model designer dialog
   QgsProcessingModelFeedback *modelFeedback = qobject_cast< QgsProcessingModelFeedback * >( feedback );
 
-  QSet< QString > toExecute;
-  QMap< QString, QgsProcessingModelChildAlgorithm >::const_iterator childIt = mChildAlgorithms.constBegin();
+  // Generate the DAG of child algorithms to execute
+  // TODO replace with the dag from the model as is instead of regenerating it here
+  QMap< QString, QSet< QString > > dagToExecute = mDag;
+
   QSet< QString > broken;
   const QSet<QString> childSubset = context.modelInitialRunConfig() ? context.modelInitialRunConfig()->childAlgorithmSubset() : QSet<QString>();
   const bool useSubsetOfChildren = !childSubset.empty();
+
+  if ( useSubsetOfChildren )
+  {
+    for ( auto dagIt = dagToExecute.constBegin(); dagIt != dagToExecute.constEnd(); ++dagIt )
+    {
+      const QString childId = dagIt.key();
+      if ( !childSubset.contains( childId ) )
+      {
+        dagToExecute.erase( dagIt );
+      }
+    }
+  }
+
+  QMap< QString, QgsProcessingModelChildAlgorithm >::const_iterator childIt = mChildAlgorithms.constBegin();
   for ( ; childIt != mChildAlgorithms.constEnd(); ++childIt )
   {
-    if ( childIt->isActive() && ( !useSubsetOfChildren || childSubset.contains( childIt->childId() ) ) )
+    if ( !childIt->isActive() )
     {
-      if ( childIt->algorithm() )
-        toExecute.insert( childIt->childId() );
-      else
-        broken.insert( childIt->childId() );
+      dagToExecute.remove( childIt->childId() );
+      continue;
+    }
+
+    if ( !childIt->algorithm() )
+    {
+      dagToExecute.remove( childIt->childId() );
+      broken.insert( childIt->childId() );
     }
   }
 
@@ -354,10 +375,33 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
     );
   }
 
+
+  QMap<QString, int> inComingDegree;
+  // Stack of all nodes/child id with no incoming edge
+  QStack<QString> noIncoming;
+  for ( auto dagIt = dagToExecute.constBegin(); dagIt != dagToExecute.constEnd(); ++dagIt )
+  {
+    const QString childId = dagIt.key();
+    for ( auto depIt = dagToExecute.constBegin(); depIt != dagToExecute.constEnd(); ++depIt )
+    {
+      const QSet< QString > &childIddependencies = depIt.value();
+      if ( childIddependencies.contains( childId ) )
+      {
+        inComingDegree[childId]++;
+      }
+    }
+    if ( inComingDegree.value( childId ) == 0 )
+    {
+      noIncoming.push( childId );
+    }
+  }
+
   QElapsedTimer totalTime;
   totalTime.start();
 
-  QgsProcessingMultiStepFeedback childAlgorithmFeedback( toExecute.count(), feedback );
+  const int totalSteps = dagToExecute.count();
+
+  QgsProcessingMultiStepFeedback childAlgorithmFeedback( totalSteps, feedback );
   QgsExpressionContext baseContext = createExpressionContext( parameters, context );
 
   QVariantMap &childInputs = context.modelResult().rawChildInputs();
@@ -382,446 +426,447 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
 
   QVariantMap finalResults;
 
-  bool executedAlg = true;
   int previousHtmlLogLength = feedback ? feedback->htmlLog().length() : 0;
   int countExecuted = 0;
-  while ( executedAlg && countExecuted < toExecute.count() )
+  while ( !noIncoming.isEmpty() )
   {
-    executedAlg = false;
-    for ( const QString &childId : std::as_const( toExecute ) )
+    const QString childId = noIncoming.pop();
+
+    if ( feedback && feedback->isCanceled() )
+      break;
+
+
+    const QgsProcessingModelChildAlgorithm &child = mChildAlgorithms[childId];
+    std::unique_ptr< QgsProcessingAlgorithm > childAlg( child.algorithm()->create( child.configuration() ) );
+
+    bool skipGenericLogging = true;
+    switch ( context.logLevel() )
     {
-      if ( feedback && feedback->isCanceled() )
+      case Qgis::ProcessingLogLevel::DefaultLevel:
+        // at default log level we skip all the generic logs about prepare steps, step inputs and outputs
+        skipGenericLogging = true;
         break;
+      case Qgis::ProcessingLogLevel::Verbose:
+        // at verbose log level we include all the generic logs about prepare steps, step inputs and outputs
+        // UNLESS the algorithm specifically tells to skip these (eg raise warning steps and other special cases)
+        skipGenericLogging = childAlg->flags() & Qgis::ProcessingAlgorithmFlag::SkipGenericModelLogging;
+        break;
+      case Qgis::ProcessingLogLevel::ModelDebug:
+        // at model debug log level we'll show all the generic logs for step preparation, inputs and outputs
+        // for every child algorithm
+        skipGenericLogging = false;
+        break;
+    }
 
-      if ( executed.contains( childId ) )
-      {
-        continue;
-      }
+    childAlgorithmFeedback.resetFeatureSinkCounts();
 
-      bool canExecute = true;
-      const QSet< QString > dependencies = dependsOnChildAlgorithms( childId );
-      for ( const QString &dependency : dependencies )
-      {
-        if ( !executed.contains( dependency ) )
-        {
-          canExecute = false;
-          break;
-        }
-      }
+    if ( feedback && !skipGenericLogging )
+    {
+      feedback->pushDebugInfo( QObject::tr( "Prepare algorithm: %1" ).arg( childId ) );
+    }
+    if ( modelFeedback )
+    {
+      modelFeedback->reportPreparingChild( childId );
+    }
 
-      if ( !canExecute )
-      {
-        continue;
-      }
+    QgsExpressionContext expContext = baseContext;
+    expContext
+      << QgsExpressionContextUtils::processingAlgorithmScope( child.algorithm(), parameters, context )
+      << createExpressionContextScopeForChildAlgorithm( childId, context, parameters, childResults ).release();
+    context.setExpressionContext( expContext );
 
-      executedAlg = true;
-
-      const QgsProcessingModelChildAlgorithm &child = mChildAlgorithms[childId];
-      std::unique_ptr< QgsProcessingAlgorithm > childAlg( child.algorithm()->create( child.configuration() ) );
-
-      bool skipGenericLogging = true;
-      switch ( context.logLevel() )
-      {
-        case Qgis::ProcessingLogLevel::DefaultLevel:
-          // at default log level we skip all the generic logs about prepare steps, step inputs and outputs
-          skipGenericLogging = true;
-          break;
-        case Qgis::ProcessingLogLevel::Verbose:
-          // at verbose log level we include all the generic logs about prepare steps, step inputs and outputs
-          // UNLESS the algorithm specifically tells to skip these (eg raise warning steps and other special cases)
-          skipGenericLogging = childAlg->flags() & Qgis::ProcessingAlgorithmFlag::SkipGenericModelLogging;
-          break;
-        case Qgis::ProcessingLogLevel::ModelDebug:
-          // at model debug log level we'll show all the generic logs for step preparation, inputs and outputs
-          // for every child algorithm
-          skipGenericLogging = false;
-          break;
-      }
-
-      childAlgorithmFeedback.resetFeatureSinkCounts();
-
-      if ( feedback && !skipGenericLogging )
-      {
-        feedback->pushDebugInfo( QObject::tr( "Prepare algorithm: %1" ).arg( childId ) );
-      }
+    QString error;
+    QVariantMap childParams = parametersForChildAlgorithm( child, parameters, childResults, expContext, error, &context );
+    if ( !error.isEmpty() )
+    {
       if ( modelFeedback )
       {
-        modelFeedback->reportPreparingChild( childId );
+        modelFeedback->reportChildPreparationFailure( childId, error );
+      }
+      throw QgsProcessingException( error );
+    }
+
+    if ( feedback && !skipGenericLogging )
+      feedback->setProgressText( QObject::tr( "Running %1 [%2/%3]" ).arg( child.description() ).arg( executed.count() + 1 ).arg( totalSteps ) );
+
+    QgsProcessingModelChildAlgorithmResult childResult;
+
+    const QVariantMap thisChildParams = QgsProcessingUtils::removePointerValuesFromMap( childParams );
+    childInputs.insert( childId, thisChildParams );
+    childResult.setInputs( thisChildParams );
+
+    QStringList params;
+    for ( auto childParamIt = childParams.constBegin(); childParamIt != childParams.constEnd(); ++childParamIt )
+    {
+      params << u"%1: %2"_s.arg( childParamIt.key(), child.algorithm()->parameterDefinition( childParamIt.key() )->valueAsPythonString( childParamIt.value(), context ) );
+    }
+
+    if ( feedback && !skipGenericLogging )
+    {
+      feedback->pushInfo( QObject::tr( "Input Parameters:" ) );
+      feedback->pushCommandInfo( u"{ %1 }"_s.arg( params.join( ", "_L1 ) ) );
+    }
+
+    QElapsedTimer childTime;
+    childTime.start();
+
+    QVariantMap outerScopeChildInputs = childInputs;
+    QVariantMap outerScopePrevChildResults = childResults;
+    QSet< QString > outerScopeExecuted = executed;
+    QMap< QString, QgsProcessingModelChildAlgorithmResult > outerScopeContextChildResult = contextChildResults;
+    if ( dynamic_cast< QgsProcessingModelAlgorithm * >( childAlg.get() ) )
+    {
+      // don't allow results from outer models to "leak" into child models
+      childInputs.clear();
+      childResults.clear();
+      executed.clear();
+      contextChildResults.clear();
+    }
+
+    bool ok = false;
+
+    QThread *modelThread = QThread::currentThread();
+
+    auto prepareOnMainThread = [modelThread, &ok, &childAlg, &childParams, &context, &childAlgorithmFeedback] {
+      Q_ASSERT_X( QThread::currentThread() == qApp->thread(), "QgsProcessingModelAlgorithm::processAlgorithm", "childAlg->prepare() must be run on the main thread" );
+      ok = childAlg->prepare( childParams, context, &childAlgorithmFeedback );
+      context.pushToThread( modelThread );
+    };
+
+    // Make sure we only run prepare steps on the main thread!
+    if ( modelThread == qApp->thread() )
+      ok = childAlg->prepare( childParams, context, &childAlgorithmFeedback );
+    else
+    {
+      context.pushToThread( qApp->thread() );
+// silence false positive leak warning
+#ifndef __clang_analyzer__
+      QMetaObject::invokeMethod( qApp, prepareOnMainThread, Qt::BlockingQueuedConnection );
+#endif
+    }
+
+    Q_ASSERT_X( QThread::currentThread() == context.thread(), "QgsProcessingModelAlgorithm::processAlgorithm", "context was not transferred back to model thread" );
+
+    if ( !ok )
+    {
+      const QString error = ( childAlg->flags() & Qgis::ProcessingAlgorithmFlag::CustomException ) ? QString() : QObject::tr( "Error encountered while running %1" ).arg( child.description() );
+      if ( modelFeedback )
+      {
+        modelFeedback->reportChildPreparationFailure( childId, error );
+      }
+      throw QgsProcessingException( error );
+    }
+
+    if ( modelFeedback )
+    {
+      modelFeedback->reportChildStarted( childId, childParams );
+    }
+
+    QVariantMap results;
+
+    bool runResult = false;
+    try
+    {
+      QgsScopedConnection childProgressConnection;
+      QgsScopedConnection childSourceLoadedConnection;
+      QgsScopedConnection childSinkCountChangedConnection;
+      if ( modelFeedback )
+      {
+        // these are scoped connections -- we only want them to exist for the duration that we're actually running THIS
+        // particular child algorithm
+        childProgressConnection = QObject::connect( &childAlgorithmFeedback, &QgsFeedback::progressChanged, &childAlgorithmFeedback, [&modelFeedback, &childId]( double progress ) {
+          modelFeedback->reportChildProgress( childId, progress );
+        } );
+        childSinkCountChangedConnection
+          = QObject::connect( &childAlgorithmFeedback, &QgsProcessingFeedback::sinkFeatureCountChanged, &childAlgorithmFeedback, [&modelFeedback, &childId]( const QString &sinkId, long long featureCount ) {
+              modelFeedback->reportChildSinkFeatureCountChanged( childId, sinkId, featureCount );
+            } );
+        // note -- this is INTENTIONALLY connected to feedback, not childAlgorithmFeedback!
+        childSourceLoadedConnection = QObject::connect( feedback, &QgsProcessingFeedback::sourceLoaded, feedback, [&modelFeedback, &childId]( const QString &parameterName, long long featureCount ) {
+          modelFeedback->reportChildSourceLoaded( childId, parameterName, featureCount );
+        } );
       }
 
-      QgsExpressionContext expContext = baseContext;
-      expContext
-        << QgsExpressionContextUtils::processingAlgorithmScope( child.algorithm(), parameters, context )
-        << createExpressionContextScopeForChildAlgorithm( childId, context, parameters, childResults ).release();
-      context.setExpressionContext( expContext );
-
-      QString error;
-      QVariantMap childParams = parametersForChildAlgorithm( child, parameters, childResults, expContext, error, &context );
-      if ( !error.isEmpty() )
+      if ( ( childAlg->flags() & Qgis::ProcessingAlgorithmFlag::NoThreading ) && ( QThread::currentThread() != qApp->thread() ) )
       {
-        if ( modelFeedback )
-        {
-          modelFeedback->reportChildPreparationFailure( childId, error );
-        }
-        throw QgsProcessingException( error );
-      }
+        // child algorithm run step must be called on main thread
+        bool exceptionFromMainThread = false;
+        auto runOnMainThread = [modelThread, &context, &childAlgorithmFeedback, &results, &childAlg, &childParams, &exceptionFromMainThread, &child, &error, &childResult] {
+          Q_ASSERT_X( QThread::currentThread() == qApp->thread(), "QgsProcessingModelAlgorithm::processAlgorithm", "childAlg->runPrepared() must be run on the main thread" );
+          try
+          {
+            results = childAlg->runPrepared( childParams, context, &childAlgorithmFeedback );
+          }
+          catch ( QgsProcessingException &e )
+          {
+            error = ( childAlg->flags() & Qgis::ProcessingAlgorithmFlag::CustomException ) ? e.what() : QObject::tr( "Error encountered while running %1: %2" ).arg( child.description(), e.what() );
+            childResult.setExecutionStatus( Qgis::ProcessingModelChildAlgorithmExecutionStatus::Failed );
+            exceptionFromMainThread = true;
+          }
+          context.pushToThread( modelThread );
+        };
 
-      if ( feedback && !skipGenericLogging )
-        feedback->setProgressText( QObject::tr( "Running %1 [%2/%3]" ).arg( child.description() ).arg( executed.count() + 1 ).arg( toExecute.count() ) );
+        if ( feedback && !skipGenericLogging && modelThread != qApp->thread() )
+          feedback->pushWarning( QObject::tr( "Algorithm “%1” cannot be run in a background thread, switching to main thread for this step" ).arg( childAlg->displayName() ) );
 
-      QgsProcessingModelChildAlgorithmResult childResult;
-
-      const QVariantMap thisChildParams = QgsProcessingUtils::removePointerValuesFromMap( childParams );
-      childInputs.insert( childId, thisChildParams );
-      childResult.setInputs( thisChildParams );
-
-      QStringList params;
-      for ( auto childParamIt = childParams.constBegin(); childParamIt != childParams.constEnd(); ++childParamIt )
-      {
-        params << u"%1: %2"_s.arg( childParamIt.key(), child.algorithm()->parameterDefinition( childParamIt.key() )->valueAsPythonString( childParamIt.value(), context ) );
-      }
-
-      if ( feedback && !skipGenericLogging )
-      {
-        feedback->pushInfo( QObject::tr( "Input Parameters:" ) );
-        feedback->pushCommandInfo( u"{ %1 }"_s.arg( params.join( ", "_L1 ) ) );
-      }
-
-      QElapsedTimer childTime;
-      childTime.start();
-
-      QVariantMap outerScopeChildInputs = childInputs;
-      QVariantMap outerScopePrevChildResults = childResults;
-      QSet< QString > outerScopeExecuted = executed;
-      QMap< QString, QgsProcessingModelChildAlgorithmResult > outerScopeContextChildResult = contextChildResults;
-      if ( dynamic_cast< QgsProcessingModelAlgorithm * >( childAlg.get() ) )
-      {
-        // don't allow results from outer models to "leak" into child models
-        childInputs.clear();
-        childResults.clear();
-        executed.clear();
-        contextChildResults.clear();
-      }
-
-      bool ok = false;
-
-      QThread *modelThread = QThread::currentThread();
-
-      auto prepareOnMainThread = [modelThread, &ok, &childAlg, &childParams, &context, &childAlgorithmFeedback] {
-        Q_ASSERT_X( QThread::currentThread() == qApp->thread(), "QgsProcessingModelAlgorithm::processAlgorithm", "childAlg->prepare() must be run on the main thread" );
-        ok = childAlg->prepare( childParams, context, &childAlgorithmFeedback );
-        context.pushToThread( modelThread );
-      };
-
-      // Make sure we only run prepare steps on the main thread!
-      if ( modelThread == qApp->thread() )
-        ok = childAlg->prepare( childParams, context, &childAlgorithmFeedback );
-      else
-      {
         context.pushToThread( qApp->thread() );
 // silence false positive leak warning
 #ifndef __clang_analyzer__
-        QMetaObject::invokeMethod( qApp, prepareOnMainThread, Qt::BlockingQueuedConnection );
+        QMetaObject::invokeMethod( qApp, runOnMainThread, Qt::BlockingQueuedConnection );
 #endif
-      }
-
-      Q_ASSERT_X( QThread::currentThread() == context.thread(), "QgsProcessingModelAlgorithm::processAlgorithm", "context was not transferred back to model thread" );
-
-      if ( !ok )
-      {
-        const QString error = ( childAlg->flags() & Qgis::ProcessingAlgorithmFlag::CustomException ) ? QString() : QObject::tr( "Error encountered while running %1" ).arg( child.description() );
-        if ( modelFeedback )
+        if ( !exceptionFromMainThread )
         {
-          modelFeedback->reportChildPreparationFailure( childId, error );
-        }
-        throw QgsProcessingException( error );
-      }
-
-      if ( modelFeedback )
-      {
-        modelFeedback->reportChildStarted( childId, childParams );
-      }
-
-      QVariantMap results;
-
-      bool runResult = false;
-      try
-      {
-        QgsScopedConnection childProgressConnection;
-        QgsScopedConnection childSourceLoadedConnection;
-        QgsScopedConnection childSinkCountChangedConnection;
-        if ( modelFeedback )
-        {
-          // these are scoped connections -- we only want them to exist for the duration that we're actually running THIS
-          // particular child algorithm
-          childProgressConnection = QObject::connect( &childAlgorithmFeedback, &QgsFeedback::progressChanged, &childAlgorithmFeedback, [&modelFeedback, &childId]( double progress ) {
-            modelFeedback->reportChildProgress( childId, progress );
-          } );
-          childSinkCountChangedConnection
-            = QObject::connect( &childAlgorithmFeedback, &QgsProcessingFeedback::sinkFeatureCountChanged, &childAlgorithmFeedback, [&modelFeedback, &childId]( const QString &sinkId, long long featureCount ) {
-                modelFeedback->reportChildSinkFeatureCountChanged( childId, sinkId, featureCount );
-              } );
-          // note -- this is INTENTIONALLY connected to feedback, not childAlgorithmFeedback!
-          childSourceLoadedConnection = QObject::connect( feedback, &QgsProcessingFeedback::sourceLoaded, feedback, [&modelFeedback, &childId]( const QString &parameterName, long long featureCount ) {
-            modelFeedback->reportChildSourceLoaded( childId, parameterName, featureCount );
-          } );
-        }
-
-        if ( ( childAlg->flags() & Qgis::ProcessingAlgorithmFlag::NoThreading ) && ( QThread::currentThread() != qApp->thread() ) )
-        {
-          // child algorithm run step must be called on main thread
-          bool exceptionFromMainThread = false;
-          auto runOnMainThread = [modelThread, &context, &childAlgorithmFeedback, &results, &childAlg, &childParams, &exceptionFromMainThread, &child, &error, &childResult] {
-            Q_ASSERT_X( QThread::currentThread() == qApp->thread(), "QgsProcessingModelAlgorithm::processAlgorithm", "childAlg->runPrepared() must be run on the main thread" );
-            try
-            {
-              results = childAlg->runPrepared( childParams, context, &childAlgorithmFeedback );
-            }
-            catch ( QgsProcessingException &e )
-            {
-              error = ( childAlg->flags() & Qgis::ProcessingAlgorithmFlag::CustomException ) ? e.what() : QObject::tr( "Error encountered while running %1: %2" ).arg( child.description(), e.what() );
-              childResult.setExecutionStatus( Qgis::ProcessingModelChildAlgorithmExecutionStatus::Failed );
-              exceptionFromMainThread = true;
-            }
-            context.pushToThread( modelThread );
-          };
-
-          if ( feedback && !skipGenericLogging && modelThread != qApp->thread() )
-            feedback->pushWarning( QObject::tr( "Algorithm “%1” cannot be run in a background thread, switching to main thread for this step" ).arg( childAlg->displayName() ) );
-
-          context.pushToThread( qApp->thread() );
-// silence false positive leak warning
-#ifndef __clang_analyzer__
-          QMetaObject::invokeMethod( qApp, runOnMainThread, Qt::BlockingQueuedConnection );
-#endif
-          if ( !exceptionFromMainThread )
-          {
-            runResult = true;
-            childResult.setExecutionStatus( Qgis::ProcessingModelChildAlgorithmExecutionStatus::Success );
-          }
-        }
-        else
-        {
-          // safe to run on model thread
-          results = childAlg->runPrepared( childParams, context, &childAlgorithmFeedback );
           runResult = true;
           childResult.setExecutionStatus( Qgis::ProcessingModelChildAlgorithmExecutionStatus::Success );
         }
       }
-      catch ( QgsProcessingException &e )
-      {
-        error = ( childAlg->flags() & Qgis::ProcessingAlgorithmFlag::CustomException ) ? e.what() : QObject::tr( "Error encountered while running %1: %2" ).arg( child.description(), e.what() );
-        childResult.setExecutionStatus( Qgis::ProcessingModelChildAlgorithmExecutionStatus::Failed );
-      }
-
-      Q_ASSERT_X( QThread::currentThread() == context.thread(), "QgsProcessingModelAlgorithm::processAlgorithm", "context was not transferred back to model thread" );
-
-      QVariantMap ppRes;
-      auto postProcessOnMainThread = [modelThread, &ppRes, &childAlg, &context, &childAlgorithmFeedback, runResult] {
-        Q_ASSERT_X( QThread::currentThread() == qApp->thread(), "QgsProcessingModelAlgorithm::processAlgorithm", "childAlg->postProcess() must be run on the main thread" );
-        ppRes = childAlg->postProcess( context, &childAlgorithmFeedback, runResult );
-        context.pushToThread( modelThread );
-      };
-
-      // Make sure we only run postProcess steps on the main thread!
-      if ( modelThread == qApp->thread() )
-        ppRes = childAlg->postProcess( context, &childAlgorithmFeedback, runResult );
       else
       {
-        context.pushToThread( qApp->thread() );
+        // safe to run on model thread
+        results = childAlg->runPrepared( childParams, context, &childAlgorithmFeedback );
+        runResult = true;
+        childResult.setExecutionStatus( Qgis::ProcessingModelChildAlgorithmExecutionStatus::Success );
+      }
+    }
+    catch ( QgsProcessingException &e )
+    {
+      error = ( childAlg->flags() & Qgis::ProcessingAlgorithmFlag::CustomException ) ? e.what() : QObject::tr( "Error encountered while running %1: %2" ).arg( child.description(), e.what() );
+      childResult.setExecutionStatus( Qgis::ProcessingModelChildAlgorithmExecutionStatus::Failed );
+    }
+
+    Q_ASSERT_X( QThread::currentThread() == context.thread(), "QgsProcessingModelAlgorithm::processAlgorithm", "context was not transferred back to model thread" );
+
+    QVariantMap ppRes;
+    auto postProcessOnMainThread = [modelThread, &ppRes, &childAlg, &context, &childAlgorithmFeedback, runResult] {
+      Q_ASSERT_X( QThread::currentThread() == qApp->thread(), "QgsProcessingModelAlgorithm::processAlgorithm", "childAlg->postProcess() must be run on the main thread" );
+      ppRes = childAlg->postProcess( context, &childAlgorithmFeedback, runResult );
+      context.pushToThread( modelThread );
+    };
+
+    // Make sure we only run postProcess steps on the main thread!
+    if ( modelThread == qApp->thread() )
+      ppRes = childAlg->postProcess( context, &childAlgorithmFeedback, runResult );
+    else
+    {
+      context.pushToThread( qApp->thread() );
 // silence false positive leak warning
 #ifndef __clang_analyzer__
-        QMetaObject::invokeMethod( qApp, postProcessOnMainThread, Qt::BlockingQueuedConnection );
+      QMetaObject::invokeMethod( qApp, postProcessOnMainThread, Qt::BlockingQueuedConnection );
 #endif
+    }
+
+    Q_ASSERT_X( QThread::currentThread() == context.thread(), "QgsProcessingModelAlgorithm::processAlgorithm", "context was not transferred back to model thread" );
+
+    if ( !ppRes.isEmpty() )
+      results = ppRes;
+
+    if ( dynamic_cast< QgsProcessingModelAlgorithm * >( childAlg.get() ) )
+    {
+      childInputs = outerScopeChildInputs;
+      childResults = outerScopePrevChildResults;
+      executed = outerScopeExecuted;
+      contextChildResults = outerScopeContextChildResult;
+    }
+
+    childResults.insert( childId, results );
+    childResult.setOutputs( results );
+
+    if ( modelFeedback )
+    {
+      if ( childResult.executionStatus() == Qgis::ProcessingModelChildAlgorithmExecutionStatus::Failed )
+        modelFeedback->reportChildExecutionFailure( childId, error );
+      else if ( childResult.executionStatus() == Qgis::ProcessingModelChildAlgorithmExecutionStatus::Success )
+      {
+        modelFeedback->reportChildProgress( childId, 100 );
+        modelFeedback->reportChildExecutionSuccess( childId, results );
+      }
+    }
+
+    if ( runResult )
+    {
+      if ( feedback && !skipGenericLogging )
+      {
+        const QVariantMap displayOutputs = QgsProcessingUtils::removePointerValuesFromMap( results );
+        QStringList formattedOutputs;
+        for ( auto displayOutputIt = displayOutputs.constBegin(); displayOutputIt != displayOutputs.constEnd(); ++displayOutputIt )
+        {
+          formattedOutputs << u"%1: %2"_s.arg( displayOutputIt.key(), QgsProcessingUtils::variantToPythonLiteral( displayOutputIt.value() ) );
+          ;
+        }
+        feedback->pushInfo( QObject::tr( "Results:" ) );
+        feedback->pushCommandInfo( u"{ %1 }"_s.arg( formattedOutputs.join( ", "_L1 ) ) );
       }
 
-      Q_ASSERT_X( QThread::currentThread() == context.thread(), "QgsProcessingModelAlgorithm::processAlgorithm", "context was not transferred back to model thread" );
-
-      if ( !ppRes.isEmpty() )
-        results = ppRes;
-
-      if ( dynamic_cast< QgsProcessingModelAlgorithm * >( childAlg.get() ) )
+      // look through child alg's outputs to determine whether any of these should be copied
+      // to the final model outputs
+      const QMap<QString, QgsProcessingModelOutput> outputs = child.modelOutputs();
+      for ( auto outputIt = outputs.constBegin(); outputIt != outputs.constEnd(); ++outputIt )
       {
-        childInputs = outerScopeChildInputs;
-        childResults = outerScopePrevChildResults;
-        executed = outerScopeExecuted;
-        contextChildResults = outerScopeContextChildResult;
-      }
-
-      childResults.insert( childId, results );
-      childResult.setOutputs( results );
-
-      if ( modelFeedback )
-      {
-        if ( childResult.executionStatus() == Qgis::ProcessingModelChildAlgorithmExecutionStatus::Failed )
-          modelFeedback->reportChildExecutionFailure( childId, error );
-        else if ( childResult.executionStatus() == Qgis::ProcessingModelChildAlgorithmExecutionStatus::Success )
+        const int outputSortKey = mOutputOrder.indexOf( u"%1:%2"_s.arg( childId, outputIt->childOutputName() ) );
+        switch ( mInternalVersion )
         {
-          modelFeedback->reportChildProgress( childId, 100 );
-          modelFeedback->reportChildExecutionSuccess( childId, results );
-        }
-      }
-
-      if ( runResult )
-      {
-        if ( feedback && !skipGenericLogging )
-        {
-          const QVariantMap displayOutputs = QgsProcessingUtils::removePointerValuesFromMap( results );
-          QStringList formattedOutputs;
-          for ( auto displayOutputIt = displayOutputs.constBegin(); displayOutputIt != displayOutputs.constEnd(); ++displayOutputIt )
-          {
-            formattedOutputs << u"%1: %2"_s.arg( displayOutputIt.key(), QgsProcessingUtils::variantToPythonLiteral( displayOutputIt.value() ) );
-            ;
-          }
-          feedback->pushInfo( QObject::tr( "Results:" ) );
-          feedback->pushCommandInfo( u"{ %1 }"_s.arg( formattedOutputs.join( ", "_L1 ) ) );
-        }
-
-        // look through child alg's outputs to determine whether any of these should be copied
-        // to the final model outputs
-        const QMap<QString, QgsProcessingModelOutput> outputs = child.modelOutputs();
-        for ( auto outputIt = outputs.constBegin(); outputIt != outputs.constEnd(); ++outputIt )
-        {
-          const int outputSortKey = mOutputOrder.indexOf( u"%1:%2"_s.arg( childId, outputIt->childOutputName() ) );
-          switch ( mInternalVersion )
-          {
-            case QgsProcessingModelAlgorithm::InternalVersion::Version1:
-              finalResults.insert( childId + ':' + outputIt->name(), results.value( outputIt->childOutputName() ) );
-              break;
-            case QgsProcessingModelAlgorithm::InternalVersion::Version2:
-              if ( const QgsProcessingParameterDefinition *modelParam = modelParameterFromChildIdAndOutputName( child.childId(), outputIt.key() ) )
-              {
-                finalResults.insert( modelParam->name(), results.value( outputIt->childOutputName() ) );
-              }
-              break;
-          }
-
-          const QString outputLayer = results.value( outputIt->childOutputName() ).toString();
-          if ( !outputLayer.isEmpty() && context.willLoadLayerOnCompletion( outputLayer ) )
-          {
-            QgsProcessingContext::LayerDetails &details = context.layerToLoadOnCompletionDetails( outputLayer );
-            details.groupName = mOutputGroup;
-            if ( outputSortKey > 0 )
-              details.layerSortKey = outputSortKey;
-          }
-        }
-
-        executed.insert( childId );
-
-        std::function< void( const QString &, const QString & )> pruneAlgorithmBranchRecursive;
-        pruneAlgorithmBranchRecursive = [&]( const QString &id, const QString &branch = QString() ) {
-          const QSet<QString> toPrune = dependentChildAlgorithms( id, branch );
-          for ( const QString &targetId : toPrune )
-          {
-            if ( executed.contains( targetId ) )
-              continue;
-
-            executed.insert( targetId );
-            if ( modelFeedback )
+          case QgsProcessingModelAlgorithm::InternalVersion::Version1:
+            finalResults.insert( childId + ':' + outputIt->name(), results.value( outputIt->childOutputName() ) );
+            break;
+          case QgsProcessingModelAlgorithm::InternalVersion::Version2:
+            if ( const QgsProcessingParameterDefinition *modelParam = modelParameterFromChildIdAndOutputName( child.childId(), outputIt.key() ) )
             {
-              modelFeedback->reportChildPruned( targetId );
+              finalResults.insert( modelParam->name(), results.value( outputIt->childOutputName() ) );
             }
-            pruneAlgorithmBranchRecursive( targetId, branch );
-          }
-        };
-
-        // prune remaining algorithms if they are dependent on a branch from this child which didn't eventuate
-        const QgsProcessingOutputDefinitions outputDefs = childAlg->outputDefinitions();
-        for ( const QgsProcessingOutputDefinition *outputDef : outputDefs )
-        {
-          if ( outputDef->type() == QgsProcessingOutputConditionalBranch::typeName() && !results.value( outputDef->name() ).toBool() )
-          {
-            pruneAlgorithmBranchRecursive( childId, outputDef->name() );
-          }
+            break;
         }
 
-        if ( childAlg->flags() & Qgis::ProcessingAlgorithmFlag::PruneModelBranchesBasedOnAlgorithmResults )
+        const QString outputLayer = results.value( outputIt->childOutputName() ).toString();
+        if ( !outputLayer.isEmpty() && context.willLoadLayerOnCompletion( outputLayer ) )
         {
-          // check if any dependent algorithms should be canceled based on the outputs of this algorithm run
-          // first find all direct dependencies of this algorithm by looking through all remaining child algorithms
-          for ( const QString &candidateId : std::as_const( toExecute ) )
+          QgsProcessingContext::LayerDetails &details = context.layerToLoadOnCompletionDetails( outputLayer );
+          details.groupName = mOutputGroup;
+          if ( outputSortKey > 0 )
+            details.layerSortKey = outputSortKey;
+        }
+      }
+
+      executed.insert( childId );
+
+      std::function< void( const QString & )> pruneAlgorithmBranchRecursive;
+      pruneAlgorithmBranchRecursive = [&]( const QString &id ) {
+        dagToExecute.remove( id );
+        const QSet<QString> toPrune = dependentChildAlgorithms( id );
+        for ( const QString &targetId : toPrune )
+        {
+          if ( executed.contains( targetId ) )
+            continue;
+
+          executed.insert( targetId );
+          if ( modelFeedback )
+          {
+            modelFeedback->reportChildPruned( targetId );
+          }
+          dagToExecute.remove( targetId );
+        }
+      };
+
+
+      const QgsProcessingOutputDefinitions outputDefs = childAlg->outputDefinitions();
+      for ( const QgsProcessingOutputDefinition *outputDef : outputDefs )
+      {
+        if ( outputDef->type() == QgsProcessingOutputConditionalBranch::typeName() && !results.value( outputDef->name() ).toBool() )
+        {
+          QSet< QString > candidatesId = dagToExecute.value( childId );
+          for ( const QString &candidateId : candidatesId )
           {
             if ( executed.contains( candidateId ) )
               continue;
 
-            // a pending algorithm was found..., check it's parameter sources to see if it links to any of the current
-            // algorithm's outputs
             const QgsProcessingModelChildAlgorithm &candidate = mChildAlgorithms[candidateId];
-            const QMap<QString, QgsProcessingModelChildParameterSources> candidateParams = candidate.parameterSources();
-            QMap<QString, QgsProcessingModelChildParameterSources>::const_iterator paramIt = candidateParams.constBegin();
-            bool pruned = false;
-            for ( ; paramIt != candidateParams.constEnd(); ++paramIt )
+            const QList< QgsProcessingModelChildDependency > constDependencies = candidate.dependencies();
+
+            bool toPrune = false;
+            for ( const QgsProcessingModelChildDependency &dep : constDependencies )
             {
-              for ( const QgsProcessingModelChildParameterSource &source : paramIt.value() )
+              if ( dep.fromChildId == childId && dep.conditionalBranch == outputDef->name() )
               {
-                if ( source.source() == Qgis::ProcessingModelChildParameterSource::ChildOutput && source.outputChildId() == childId )
-                {
-                  // ok, this one is dependent on the current alg. Did we get a value for it?
-                  if ( !results.contains( source.outputName() ) )
-                  {
-                    // oh no, nothing returned for this parameter. Gotta trim the branch back!
-                    pruned = true;
-                    // skip the dependent alg..
-                    executed.insert( candidateId );
-                    if ( modelFeedback )
-                    {
-                      modelFeedback->reportChildPruned( candidateId );
-                    }
-                    //... and everything which depends on it
-                    pruneAlgorithmBranchRecursive( candidateId, QString() );
-                    break;
-                  }
-                }
-              }
-              if ( pruned )
+                toPrune = true;
                 break;
+              }
+            }
+
+            if ( toPrune )
+            {
+              dagToExecute[childId].remove( candidateId );
+              pruneAlgorithmBranchRecursive( candidateId );
             }
           }
         }
+      }
 
-        childAlg.reset( nullptr );
-        countExecuted++;
-        childAlgorithmFeedback.setCurrentStep( countExecuted );
-        if ( feedback && !skipGenericLogging )
+      if ( childAlg->flags() & Qgis::ProcessingAlgorithmFlag::PruneModelBranchesBasedOnAlgorithmResults )
+      {
+        // check if any dependent algorithms should be canceled based on the outputs of this algorithm run
+        // first find all direct dependencies of this algorithm by looking through all remaining child algorithms
+        for ( const QString &candidateId : dagToExecute.value( childId ) )
         {
-          feedback->pushInfo( QObject::tr( "OK. Execution took %1 s (%n output(s)).", nullptr, results.count() ).arg( childTime.elapsed() / 1000.0 ) );
+          if ( executed.contains( candidateId ) )
+            continue;
+
+          // a pending algorithm was found..., check it's parameter sources to see if it links to any of the current
+          // algorithm's outputs
+          const QgsProcessingModelChildAlgorithm &candidate = mChildAlgorithms[candidateId];
+          const QMap<QString, QgsProcessingModelChildParameterSources> candidateParams = candidate.parameterSources();
+          QMap<QString, QgsProcessingModelChildParameterSources>::const_iterator paramIt = candidateParams.constBegin();
+          bool pruned = false;
+          for ( ; paramIt != candidateParams.constEnd(); ++paramIt )
+          {
+            for ( const QgsProcessingModelChildParameterSource &source : paramIt.value() )
+            {
+              if ( source.source() == Qgis::ProcessingModelChildParameterSource::ChildOutput && source.outputChildId() == childId )
+              {
+                // ok, this one is dependent on the current alg. Did we get a value for it?
+                if ( !results.contains( source.outputName() ) )
+                {
+                  // oh no, nothing returned for this parameter. Gotta trim the branch back!
+                  pruned = true;
+                  // skip the dependent alg..
+                  executed.insert( candidateId );
+                  dagToExecute[childId].remove( candidateId );
+                  //... and everything which depends on it
+                  pruneAlgorithmBranchRecursive( candidateId );
+                  break;
+                }
+              }
+            }
+            if ( pruned )
+              break;
+          }
         }
       }
 
-      // trim out just the portion of the overall log which relates to this child
-      const QString thisAlgorithmHtmlLog = feedback ? feedback->htmlLog().mid( previousHtmlLogLength ) : QString();
-      previousHtmlLogLength = feedback ? feedback->htmlLog().length() : 0;
-
-      if ( !runResult )
+      for ( const QString &nextChildId : dagToExecute.value( childId ) )
       {
-        const QString formattedException = u"<span style=\"color:red\">%1</span><br/>"_s.arg( error.toHtmlEscaped() ).replace( '\n', "<br>"_L1 );
-        const QString formattedRunTime
-          = u"<span style=\"color:red\">%1</span><br/>"_s.arg( QObject::tr( "Failed after %1 s." ).arg( childTime.elapsed() / 1000.0 ).toHtmlEscaped() ).replace( '\n', "<br>"_L1 );
-
-        childResult.setHtmlLog( thisAlgorithmHtmlLog + formattedException + formattedRunTime );
-        context.modelResult().childResults().insert( childId, childResult );
-
-        if ( modelFeedback )
+        inComingDegree[nextChildId] -= 1;
+        if ( inComingDegree[nextChildId] == 0 )
         {
-          modelFeedback->reportChildResult( childId, childResult );
+          noIncoming.push( nextChildId );
         }
-
-        throw QgsProcessingException( error );
       }
-      else
+      childAlg.reset( nullptr );
+      countExecuted++;
+      childAlgorithmFeedback.setCurrentStep( countExecuted );
+      if ( feedback && !skipGenericLogging )
       {
-        childResult.setHtmlLog( thisAlgorithmHtmlLog );
-        context.modelResult().childResults().insert( childId, childResult );
-
-        if ( modelFeedback )
-        {
-          modelFeedback->reportChildResult( childId, childResult );
-        }
+        feedback->pushInfo( QObject::tr( "OK. Execution took %1 s (%n output(s)).", nullptr, results.count() ).arg( childTime.elapsed() / 1000.0 ) );
       }
     }
 
-    if ( feedback && feedback->isCanceled() )
-      break;
+    // trim out just the portion of the overall log which relates to this child
+    const QString thisAlgorithmHtmlLog = feedback ? feedback->htmlLog().mid( previousHtmlLogLength ) : QString();
+    previousHtmlLogLength = feedback ? feedback->htmlLog().length() : 0;
+
+    if ( !runResult )
+    {
+      const QString formattedException = u"<span style=\"color:red\">%1</span><br/>"_s.arg( error.toHtmlEscaped() ).replace( '\n', "<br>"_L1 );
+      const QString formattedRunTime = u"<span style=\"color:red\">%1</span><br/>"_s.arg( QObject::tr( "Failed after %1 s." ).arg( childTime.elapsed() / 1000.0 ).toHtmlEscaped() ).replace( '\n', "<br>"_L1 );
+
+      childResult.setHtmlLog( thisAlgorithmHtmlLog + formattedException + formattedRunTime );
+      context.modelResult().childResults().insert( childId, childResult );
+
+      if ( modelFeedback )
+      {
+        modelFeedback->reportChildResult( childId, childResult );
+      }
+
+      throw QgsProcessingException( error );
+    }
+    else
+    {
+      childResult.setHtmlLog( thisAlgorithmHtmlLog );
+      context.modelResult().childResults().insert( childId, childResult );
+
+      if ( modelFeedback )
+      {
+        modelFeedback->reportChildResult( childId, childResult );
+      }
+    }
   }
   if ( feedback )
     feedback->pushDebugInfo( QObject::tr( "Model processed OK. Executed %n algorithm(s) total in %1 s.", nullptr, countExecuted ).arg( static_cast< double >( totalTime.elapsed() ) / 1000.0 ) );
@@ -883,16 +928,19 @@ QStringList QgsProcessingModelAlgorithm::asPythonCode( const QgsProcessing::Pyth
 
   const QString algorithmClassName = safeName( name(), true );
 
-  QSet< QString > toExecute;
+  QMap< QString, QSet< QString > > dagToExecute = mDag;
   for ( auto childIt = mChildAlgorithms.constBegin(); childIt != mChildAlgorithms.constEnd(); ++childIt )
   {
     if ( childIt->isActive() && childIt->algorithm() )
     {
-      toExecute.insert( childIt->childId() );
       friendlyChildNames.insert( childIt->childId(), uniqueSafeName( childIt->description().isEmpty() ? childIt->childId() : childIt->description(), !childIt->description().isEmpty(), friendlyChildNames ) );
     }
+    else
+    {
+      dagToExecute.remove( childIt->childId() );
+    }
   }
-  const int totalSteps = toExecute.count();
+  const int totalSteps = dagToExecute.count();
 
   QStringList importLines; // not a set - we need regular ordering
   switch ( outputType )
@@ -1027,92 +1075,99 @@ QStringList QgsProcessingModelAlgorithm::asPythonCode( const QgsProcessing::Pyth
   lines << currentIndent + u"outputs = {}"_s;
   lines << QString();
 
-  QSet< QString > executed;
-  bool executedAlg = true;
-  int currentStep = 0;
-  while ( executedAlg && executed.count() < toExecute.count() )
+
+  QMap<QString, int> inComingDegree;
+  // Set of all nodes/child id with no incoming edge
+  QStack<QString> noIncoming;
+  for ( auto dagIt = dagToExecute.constBegin(); dagIt != dagToExecute.constEnd(); ++dagIt )
   {
-    executedAlg = false;
-    const auto constToExecute = toExecute;
-    for ( const QString &childId : constToExecute )
+    const QString childId = dagIt.key();
+    for ( auto depIt = dagToExecute.constBegin(); depIt != dagToExecute.constEnd(); ++depIt )
     {
-      if ( executed.contains( childId ) )
-        continue;
-
-      bool canExecute = true;
-      const auto constDependsOnChildAlgorithms = dependsOnChildAlgorithms( childId );
-      for ( const QString &dependency : constDependsOnChildAlgorithms )
+      const QSet< QString > dependencies = depIt.value();
+      if ( dependencies.contains( childId ) )
       {
-        if ( !executed.contains( dependency ) )
-        {
-          canExecute = false;
-          break;
-        }
+        inComingDegree[childId]++;
       }
+    }
+    if ( inComingDegree.value( childId ) == 0 )
+    {
+      noIncoming.push( childId );
+    }
+  }
+  QSet< QString > executed;
+  int currentStep = 0;
+  while ( !noIncoming.isEmpty() )
+  {
+    const QString childId = noIncoming.pop();
 
-      if ( !canExecute )
-        continue;
 
-      executedAlg = true;
+    const QgsProcessingModelChildAlgorithm &child = mChildAlgorithms[childId];
 
-      const QgsProcessingModelChildAlgorithm &child = mChildAlgorithms[childId];
-
-      // fill in temporary outputs
-      const QgsProcessingParameterDefinitions childDefs = child.algorithm()->parameterDefinitions();
-      QgsStringMap childParams;
-      for ( const QgsProcessingParameterDefinition *def : childDefs )
+    // fill in temporary outputs
+    const QgsProcessingParameterDefinitions childDefs = child.algorithm()->parameterDefinitions();
+    QgsStringMap childParams;
+    for ( const QgsProcessingParameterDefinition *def : childDefs )
+    {
+      if ( def->isDestination() )
       {
-        if ( def->isDestination() )
-        {
-          const QgsProcessingDestinationParameter *destParam = static_cast< const QgsProcessingDestinationParameter * >( def );
+        const QgsProcessingDestinationParameter *destParam = static_cast< const QgsProcessingDestinationParameter * >( def );
 
-          // is destination linked to one of the final outputs from this model?
-          bool isFinalOutput = false;
-          QMap<QString, QgsProcessingModelOutput> outputs = child.modelOutputs();
-          QMap<QString, QgsProcessingModelOutput>::const_iterator outputIt = outputs.constBegin();
-          for ( ; outputIt != outputs.constEnd(); ++outputIt )
+        // is destination linked to one of the final outputs from this model?
+        bool isFinalOutput = false;
+        QMap<QString, QgsProcessingModelOutput> outputs = child.modelOutputs();
+        QMap<QString, QgsProcessingModelOutput>::const_iterator outputIt = outputs.constBegin();
+        for ( ; outputIt != outputs.constEnd(); ++outputIt )
+        {
+          if ( outputIt->childOutputName() == destParam->name() )
           {
-            if ( outputIt->childOutputName() == destParam->name() )
-            {
-              QString paramName = child.childId() + ':' + outputIt.key();
-              paramName = friendlyOutputNames.value( paramName, paramName );
-              childParams.insert( destParam->name(), u"parameters['%1']"_s.arg( paramName ) );
-              isFinalOutput = true;
-              break;
-            }
+            QString paramName = child.childId() + ':' + outputIt.key();
+            paramName = friendlyOutputNames.value( paramName, paramName );
+            childParams.insert( destParam->name(), u"parameters['%1']"_s.arg( paramName ) );
+            isFinalOutput = true;
+            break;
+          }
+        }
+
+        if ( !isFinalOutput )
+        {
+          // output is temporary
+
+          // check whether it's optional, and if so - is it required?
+          bool required = true;
+          if ( destParam->flags() & Qgis::ProcessingParameterFlag::Optional )
+          {
+            required = childOutputIsRequired( child.childId(), destParam->name() );
           }
 
-          if ( !isFinalOutput )
+          // not optional, or required elsewhere in model
+          if ( required )
           {
-            // output is temporary
-
-            // check whether it's optional, and if so - is it required?
-            bool required = true;
-            if ( destParam->flags() & Qgis::ProcessingParameterFlag::Optional )
-            {
-              required = childOutputIsRequired( child.childId(), destParam->name() );
-            }
-
-            // not optional, or required elsewhere in model
-            if ( required )
-            {
-              childParams.insert( destParam->name(), u"QgsProcessing.TEMPORARY_OUTPUT"_s );
-            }
+            childParams.insert( destParam->name(), u"QgsProcessing.TEMPORARY_OUTPUT"_s );
           }
         }
       }
+    }
 
-      lines << child.asPythonCode( outputType, childParams, currentIndent.size(), indentSize, friendlyChildNames, friendlyOutputNames );
-      currentStep++;
-      if ( currentStep < totalSteps )
+    lines << child.asPythonCode( outputType, childParams, currentIndent.size(), indentSize, friendlyChildNames, friendlyOutputNames );
+    currentStep++;
+    if ( currentStep < totalSteps )
+    {
+      lines << QString();
+      lines << currentIndent + u"feedback.setCurrentStep(%1)"_s.arg( currentStep );
+      lines << currentIndent + u"if feedback.isCanceled():"_s;
+      lines << currentIndent + indent + u"return {}"_s;
+      lines << QString();
+    }
+    executed.insert( childId );
+
+    for ( const QString &nextChildId : dagToExecute.value( childId ) )
+    {
+      inComingDegree[nextChildId] -= 1;
+      if ( inComingDegree[nextChildId] == 0 )
       {
-        lines << QString();
-        lines << currentIndent + u"feedback.setCurrentStep(%1)"_s.arg( currentStep );
-        lines << currentIndent + u"if feedback.isCanceled():"_s;
-        lines << currentIndent + indent + u"return {}"_s;
-        lines << QString();
+        noIncoming.push( nextChildId );
       }
-      executed.insert( childId );
     }
   }
 
@@ -1896,6 +1951,7 @@ bool QgsProcessingModelAlgorithm::loadVariant( const QVariant &model )
 
     mChildAlgorithms.insert( child.childId(), child );
   }
+  mDag = buildDag();
 
   mParameterComponents.clear();
   QVariantMap paramMap = map.value( u"parameters"_s ).toMap();
@@ -2056,12 +2112,14 @@ std::unique_ptr< QgsProcessingModelAlgorithm > QgsProcessingModelAlgorithm::load
 void QgsProcessingModelAlgorithm::setChildAlgorithms( const QMap<QString, QgsProcessingModelChildAlgorithm> &childAlgorithms )
 {
   mChildAlgorithms = childAlgorithms;
+  mDag = buildDag();
   updateDestinationParameters();
 }
 
 void QgsProcessingModelAlgorithm::setChildAlgorithm( const QgsProcessingModelChildAlgorithm &algorithm )
 {
   mChildAlgorithms.insert( algorithm.childId(), algorithm );
+  mDag = buildDag();
   updateDestinationParameters();
 }
 
@@ -2071,6 +2129,7 @@ QString QgsProcessingModelAlgorithm::addChildAlgorithm( QgsProcessingModelChildA
     algorithm.generateChildId( *this );
 
   mChildAlgorithms.insert( algorithm.childId(), algorithm );
+  mDag = buildDag();
   updateDestinationParameters();
   return algorithm.childId();
 }
@@ -2086,6 +2145,7 @@ bool QgsProcessingModelAlgorithm::removeChildAlgorithm( const QString &id )
     return false;
 
   mChildAlgorithms.remove( id );
+  mDag = buildDag();
   updateDestinationParameters();
   return true;
 }
@@ -2261,31 +2321,18 @@ QMap<QString, QgsProcessingModelParameter> QgsProcessingModelAlgorithm::paramete
   return mParameterComponents;
 }
 
-void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends, const QString &branch ) const
+QMap< QString, QSet< QString > > QgsProcessingModelAlgorithm::buildDag() const
 {
+  QMap< QString, QSet< QString > > newDag;
+
   QMap< QString, QgsProcessingModelChildAlgorithm >::const_iterator childIt = mChildAlgorithms.constBegin();
   for ( ; childIt != mChildAlgorithms.constEnd(); ++childIt )
   {
-    if ( depends.contains( childIt->childId() ) )
-      continue;
-
     // does alg have a direct dependency on this child?
     const QList< QgsProcessingModelChildDependency > constDependencies = childIt->dependencies();
-    bool hasDependency = false;
     for ( const QgsProcessingModelChildDependency &dep : constDependencies )
     {
-      if ( dep.childId == childId && ( branch.isEmpty() || dep.conditionalBranch == branch ) )
-      {
-        hasDependency = true;
-        break;
-      }
-    }
-
-    if ( hasDependency )
-    {
-      depends.insert( childIt->childId() );
-      dependentChildAlgorithmsRecursive( childIt->childId(), depends, branch );
-      continue;
+      newDag[dep.fromChildId].insert( childIt->childId() );
     }
 
     // check whether child requires any outputs from the target alg
@@ -2296,33 +2343,47 @@ void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QStri
       const auto constValue = paramIt.value();
       for ( const QgsProcessingModelChildParameterSource &source : constValue )
       {
-        if ( source.source() == Qgis::ProcessingModelChildParameterSource::ChildOutput && source.outputChildId() == childId )
+        if ( source.source() == Qgis::ProcessingModelChildParameterSource::ChildOutput )
         {
-          depends.insert( childIt->childId() );
-          dependentChildAlgorithmsRecursive( childIt->childId(), depends, branch );
-          break;
+          newDag[source.outputChildId()].insert( childIt->childId() );
         }
       }
     }
+
+    if ( !newDag.contains( childIt->childId() ) )
+    {
+      newDag[childIt->childId()] = QSet<QString>();
+    }
+  }
+
+  return newDag;
+}
+
+void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends ) const
+{
+  for ( const QString &successorsChildId : mDag.value( childId ) )
+  {
+    depends.insert( successorsChildId );
+    dependentChildAlgorithmsRecursive( successorsChildId, depends );
   }
 }
 
 QSet<QString> QgsProcessingModelAlgorithm::dependentChildAlgorithms( const QString &childId, const QString &conditionalBranch ) const
 {
+  Q_UNUSED( conditionalBranch );
   QSet< QString > algs;
 
   // temporarily insert the target child algorithm to avoid
   // unnecessarily recursion though it
   algs.insert( childId );
 
-  dependentChildAlgorithmsRecursive( childId, algs, conditionalBranch );
+  dependentChildAlgorithmsRecursive( childId, algs );
 
   // remove temporary target alg
   algs.remove( childId );
 
   return algs;
 }
-
 
 void QgsProcessingModelAlgorithm::dependsOnChildAlgorithmsRecursive( const QString &childId, QSet< QString > &depends ) const
 {
@@ -2332,10 +2393,10 @@ void QgsProcessingModelAlgorithm::dependsOnChildAlgorithmsRecursive( const QStri
   const QList< QgsProcessingModelChildDependency > constDependencies = alg.dependencies();
   for ( const QgsProcessingModelChildDependency &val : constDependencies )
   {
-    if ( !depends.contains( val.childId ) )
+    if ( !depends.contains( val.fromChildId ) )
     {
-      depends.insert( val.childId );
-      dependsOnChildAlgorithmsRecursive( val.childId, depends );
+      depends.insert( val.fromChildId );
+      dependsOnChildAlgorithmsRecursive( val.fromChildId, depends );
     }
   }
 
@@ -2432,19 +2493,19 @@ QList<QgsProcessingModelChildDependency> QgsProcessingModelAlgorithm::availableD
           if ( def->type() == QgsProcessingOutputConditionalBranch::typeName() )
           {
             hasBranches = true;
-            QgsProcessingModelChildDependency alg;
-            alg.childId = it->childId();
-            alg.conditionalBranch = def->name();
-            res << alg;
+            QgsProcessingModelChildDependency dep;
+            dep.fromChildId = it->childId();
+            dep.conditionalBranch = def->name();
+            res << dep;
           }
         }
       }
 
       if ( !hasBranches )
       {
-        QgsProcessingModelChildDependency alg;
-        alg.childId = it->childId();
-        res << alg;
+        QgsProcessingModelChildDependency dep;
+        dep.fromChildId = it->childId();
+        res << dep;
       }
     }
   }
