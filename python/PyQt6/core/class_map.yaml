@@ -13020,6 +13020,7 @@ QgsProcessingContext.setProject: src/core/processing/qgsprocessingcontext.h#L131
 QgsProcessingContext.setTemporaryFolder: src/core/processing/qgsprocessingcontext.h#L685
 QgsProcessingContext.setTransformContext: src/core/processing/qgsprocessingcontext.h#L162
 QgsProcessingContext.setTransformErrorCallback: src/core/processing/qgsprocessingcontext.h#L469
+QgsProcessingContext.sourceIsIntermediateModelOutput: src/core/processing/qgsprocessingcontext.h#L821
 QgsProcessingContext.takeResultLayer: src/core/processing/qgsprocessingcontext.h#L569
 QgsProcessingContext.takeResultsFrom: src/core/processing/qgsprocessingcontext.h#L547
 QgsProcessingContext.temporaryFolder: src/core/processing/qgsprocessingcontext.h#L674
@@ -13117,8 +13118,8 @@ QgsProcessingFeedback.warningPushed: src/core/processing/qgsprocessingfeedback.h
 QgsProcessingFeedback: src/core/processing/qgsprocessingfeedback.h#L39
 QgsProcessingLayerPostProcessor.postProcessLayer: src/core/processing/qgsprocessingpostprocessor.h#L51
 QgsProcessingLayerPostProcessor: src/core/processing/qgsprocessingpostprocessor.h#L38
-QgsProcessingLayerPostProcessorInterface.postProcessLayer: src/core/processing/qgsprocessingcontext.h#L891
-QgsProcessingLayerPostProcessorInterface: src/core/processing/qgsprocessingcontext.h#L871
+QgsProcessingLayerPostProcessorInterface.postProcessLayer: src/core/processing/qgsprocessingcontext.h#L901
+QgsProcessingLayerPostProcessorInterface: src/core/processing/qgsprocessingcontext.h#L881
 QgsProcessingModelAlgorithm.VariableDefinition: src/core/processing/models/qgsprocessingmodelalgorithm.h#L495
 QgsProcessingModelAlgorithm.activateChildAlgorithm: src/core/processing/models/qgsprocessingmodelalgorithm.h#L157
 QgsProcessingModelAlgorithm.addChildAlgorithm: src/core/processing/models/qgsprocessingmodelalgorithm.h#L123
@@ -13297,7 +13298,9 @@ QgsProcessingModelProvider.name: src/core/processing/qgsprocessingmodelprovider.
 QgsProcessingModelProvider.supportsNonFileBasedOutput: src/core/processing/qgsprocessingmodelprovider.h#L48
 QgsProcessingModelProvider.svgIconPath: src/core/processing/qgsprocessingmodelprovider.h#L47
 QgsProcessingModelProvider: src/core/processing/qgsprocessingmodelprovider.h#L34
+QgsProcessingModelResult.addIntermediateOutput: src/core/processing/models/qgsprocessingmodelresult.h#L202
 QgsProcessingModelResult.clear: src/core/processing/models/qgsprocessingmodelresult.h#L122
+QgsProcessingModelResult.intermediateOutputs: src/core/processing/models/qgsprocessingmodelresult.h#L190
 QgsProcessingModelResult.mergeWith: src/core/processing/models/qgsprocessingmodelresult.h#L129
 QgsProcessingModelResult: src/core/processing/models/qgsprocessingmodelresult.h#L114
 QgsProcessingMultiStepFeedback.htmlLog: src/core/processing/qgsprocessingfeedback.h#L378
