@@ -1969,7 +1969,7 @@ bool QgsProcessingUtils::executeIterating(
     feedback->setProgress( 100 * static_cast< double >( i + 1 ) / sinkList.count() );
 
     bool ok = false;
-    const QVariantMap results = algorithm->run( parameters, context, feedback, &ok );
+    algorithm->run( parameters, context, feedback, &ok );
     if ( !ok )
     {
       return false;

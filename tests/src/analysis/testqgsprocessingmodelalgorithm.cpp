@@ -186,6 +186,7 @@ class TestQgsProcessingModelAlgorithm : public QgsTest
     void modelChildOrderWithVariables();
     void flags();
     void modelWithDuplicateNames();
+    void runModelWithIntermediateOutput();
 
   private:
 };
@@ -1256,7 +1257,8 @@ void TestQgsProcessingModelAlgorithm::modelExecution()
   modelInputs.insert( "cx3:MY_OUT", QVariant::fromValue( layerDef ) );
   QVariantMap childResults;
   QString error;
-  QVariantMap params = model2.parametersForChildAlgorithm( model2.childAlgorithm( u"cx1"_s ), modelInputs, childResults, expContext, error );
+  QStringList intermediateOutputs;
+  QVariantMap params = model2.parametersForChildAlgorithm( model2.childAlgorithm( u"cx1"_s ), modelInputs, childResults, expContext, error, intermediateOutputs, nullptr );
   QVERIFY( error.isEmpty() );
   QCOMPARE( params.value( "DISSOLVE" ).toBool(), false );
   QCOMPARE( params.value( "DISTANCE" ).toInt(), 271 );
@@ -1312,7 +1314,7 @@ void TestQgsProcessingModelAlgorithm::modelExecution()
   alg2c2.setAlgorithmId( "native:centroids" );
   alg2c2.addParameterSources( "INPUT", QgsProcessingModelChildParameterSources() << QgsProcessingModelChildParameterSource::fromChildOutput( u"cx1"_s, "OUTPUT" ) );
   model2.addChildAlgorithm( alg2c2 );
-  params = model2.parametersForChildAlgorithm( model2.childAlgorithm( "cx2" ), modelInputs, childResults, expContext, error );
+  params = model2.parametersForChildAlgorithm( model2.childAlgorithm( "cx2" ), modelInputs, childResults, expContext, error, intermediateOutputs, nullptr );
   QVERIFY( error.isEmpty() );
   QCOMPARE( params.value( "INPUT" ).toString(), u"dest.shp"_s );
   QCOMPARE( params.value( "OUTPUT" ).toString(), u"memory:Centroids"_s );
@@ -1368,7 +1370,7 @@ void TestQgsProcessingModelAlgorithm::modelExecution()
   QVERIFY( model2.parameterDefinition( u"My_output"_s ) );
 
   // using older version compatibility
-  params = model2.parametersForChildAlgorithm( model2.childAlgorithm( "cx3" ), modelInputs, childResults, expContext, error );
+  params = model2.parametersForChildAlgorithm( model2.childAlgorithm( "cx3" ), modelInputs, childResults, expContext, error, intermediateOutputs, nullptr );
   QVERIFY( error.isEmpty() );
   QCOMPARE( params.value( "INPUT" ).toString(), u"dest.shp"_s );
   QCOMPARE( params.value( "EXPRESSION" ).toString(), u"true"_s );
@@ -1381,7 +1383,7 @@ void TestQgsProcessingModelAlgorithm::modelExecution()
   // using newer version naming
   modelInputs.remove( u"cx3:MY_OUT"_s );
   modelInputs.insert( "my_output", QVariant::fromValue( layerDef ) );
-  params = model2.parametersForChildAlgorithm( model2.childAlgorithm( "cx3" ), modelInputs, childResults, expContext, error );
+  params = model2.parametersForChildAlgorithm( model2.childAlgorithm( "cx3" ), modelInputs, childResults, expContext, error, intermediateOutputs, nullptr );
   QVERIFY( error.isEmpty() );
   QCOMPARE( params.value( "INPUT" ).toString(), u"dest.shp"_s );
   QCOMPARE( params.value( "EXPRESSION" ).toString(), u"true"_s );
@@ -1401,7 +1403,7 @@ void TestQgsProcessingModelAlgorithm::modelExecution()
   alg2c3a.addParameterSources( "OUTPUT", QgsProcessingModelChildParameterSources() << QgsProcessingModelChildParameterSource::fromModelParameter( "MY_OUT" ) );
 
   model2.addChildAlgorithm( alg2c3a );
-  params = model2.parametersForChildAlgorithm( model2.childAlgorithm( "cx3a" ), modelInputs, childResults, expContext, error );
+  params = model2.parametersForChildAlgorithm( model2.childAlgorithm( "cx3a" ), modelInputs, childResults, expContext, error, intermediateOutputs, nullptr );
   QCOMPARE( error, u"Could not evaluate expression for parameter INPUT for Extract by expression: Cannot convert 'a' to double"_s );
   model2.removeChildAlgorithm( "cx3a" );
 
@@ -1411,14 +1413,14 @@ void TestQgsProcessingModelAlgorithm::modelExecution()
   alg2c4.setAlgorithmId( "native:extractbyexpression" );
   alg2c4.addParameterSources( "OUTPUT", QgsProcessingModelChildParameterSources() << QgsProcessingModelChildParameterSource::fromStaticValue( "STATIC" ) );
   model2.addChildAlgorithm( alg2c4 );
-  params = model2.parametersForChildAlgorithm( model2.childAlgorithm( "cx4" ), modelInputs, childResults, expContext, error );
+  params = model2.parametersForChildAlgorithm( model2.childAlgorithm( "cx4" ), modelInputs, childResults, expContext, error, intermediateOutputs, nullptr );
   QVERIFY( error.isEmpty() );
   QCOMPARE( params.value( "OUTPUT" ).toString(), u"STATIC"_s );
   model2.removeChildAlgorithm( "cx4" );
   // expression based output value
   alg2c4.addParameterSources( "OUTPUT", QgsProcessingModelChildParameterSources() << QgsProcessingModelChildParameterSource::fromExpression( "'A' || 'B'" ) );
   model2.addChildAlgorithm( alg2c4 );
-  params = model2.parametersForChildAlgorithm( model2.childAlgorithm( "cx4" ), modelInputs, childResults, expContext, error );
+  params = model2.parametersForChildAlgorithm( model2.childAlgorithm( "cx4" ), modelInputs, childResults, expContext, error, intermediateOutputs, nullptr );
   QVERIFY( error.isEmpty() );
   QCOMPARE( params.value( "OUTPUT" ).toString(), u"AB"_s );
   model2.removeChildAlgorithm( "cx4" );
@@ -1612,6 +1614,64 @@ void TestQgsProcessingModelAlgorithm::modelWithDuplicateNames()
   QCOMPARE( names, QStringList() << "Tampon" << "Tampon_2" );
 }
 
+void TestQgsProcessingModelAlgorithm::runModelWithIntermediateOutput()
+{
+  QgsProcessingModelAlgorithm model( u"chained_test"_s, u"testGroup"_s );
+
+  const QgsProcessingModelParameter inputParam( u"INPUT_LAYER"_s );
+  model.addModelParameter( new QgsProcessingParameterFeatureSource( u"INPUT_LAYER"_s ), inputParam );
+
+  QgsProcessingModelChildAlgorithm child1;
+  child1.setChildId( u"buffer"_s );
+  child1.setAlgorithmId( u"native:buffer"_s );
+  child1.addParameterSources( u"INPUT"_s, { QgsProcessingModelChildParameterSource::fromModelParameter( u"INPUT_LAYER"_s ) } );
+  child1.addParameterSources( u"DISTANCE"_s, { QgsProcessingModelChildParameterSource::fromStaticValue( 10.0 ) } );
+  model.addChildAlgorithm( child1 );
+
+  QgsProcessingModelChildAlgorithm child2;
+  child2.setChildId( u"centroids"_s );
+  child2.setAlgorithmId( u"native:centroids"_s );
+  child2.addParameterSources( u"INPUT"_s, { QgsProcessingModelChildParameterSource::fromChildOutput( u"buffer"_s, u"OUTPUT"_s ) } );
+
+  QgsProcessingModelOutput finalOutput( u"FINAL_OUTPUT"_s );
+  finalOutput.setChildId( u"centroids"_s );
+  finalOutput.setChildOutputName( u"OUTPUT"_s );
+  finalOutput.setDescription( u"Final centroids output"_s );
+  child2.setModelOutputs( { { u"FINAL_OUTPUT"_s, finalOutput } } );
+  model.addChildAlgorithm( child2 );
+
+  QVERIFY( model.childOutputIsRequired( u"buffer"_s, u"OUTPUT"_s ) );
+  QCOMPARE( model.dependsOnChildAlgorithms( u"centroids"_s ), QSet<QString> { u"buffer"_s } );
+  QCOMPARE( model.orderedOutputs().size(), 1 );
+  QCOMPARE( model.orderedOutputs().at( 0 ).name(), u"FINAL_OUTPUT"_s );
+
+  QgsVectorLayer *layer = new QgsVectorLayer( u"Point?crs=epsg:3111"_s, u"pts"_s, u"memory"_s );
+  QgsFeature f( layer->fields() );
+  f.setGeometry( QgsGeometry::fromPointXY( QgsPointXY( 100, 200 ) ) );
+  layer->dataProvider()->addFeature( f );
+
+  QgsProject project;
+  project.addMapLayer( layer );
+
+  QgsProcessingContext context;
+  context.setProject( &project );
+  QgsProcessingFeedback feedback;
+
+  QVariantMap params;
+  params.insert( u"INPUT_LAYER"_s, u"pts"_s );
+  params.insert( u"centroids:FINAL_OUTPUT"_s, QgsProcessing::TEMPORARY_OUTPUT );
+
+  bool ok = false;
+  const QVariantMap results = model.run( params, context, &feedback, &ok );
+  QVERIFY( ok );
+
+  const QString outputLayerId = results.value( u"final_centroids_output"_s ).toString();
+  QVERIFY( !outputLayerId.isEmpty() );
+
+  QCOMPARE( context.modelResult().intermediateOutputs().size(), 1 );
+  QVERIFY( context.sourceIsIntermediateModelOutput( context.modelResult().intermediateOutputs().at( 0 ) ) );
+  QVERIFY( context.temporaryLayerStore()->mapLayer( context.modelResult().intermediateOutputs().at( 0 ) ) );
+}
 
 void TestQgsProcessingModelAlgorithm::modelBranchPruning()
 {

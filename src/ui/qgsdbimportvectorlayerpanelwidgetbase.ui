@@ -1,24 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>QgsDbImportVectorLayerDialog</class>
- <widget class="QDialog" name="QgsDbImportVectorLayerDialog">
+ <class>QgsDbImportVectorLayerPanelWidgetBase</class>
+ <widget class="QgsPanelWidget" name="QgsDbImportVectorLayerPanelWidgetBase">
   <property name="geometry">
    <rect>
     <x>0</x>
     <y>0</y>
     <width>922</width>
-    <height>891</height>
+    <height>833</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>Import Vector Layer</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout" stretch="0,0,0,0,1,0,0,0,0">
-  <item>
-   <widget class="QgsMessageBar" name="mMessageBar" native="true"/>
-  </item>
+  <layout class="QVBoxLayout" name="mVerticalLayout" stretch="0,0,0,0,1,0,0,0">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
    <item>
-    <widget class="QGroupBox" name="groupBox">
+    <widget class="QgsMessageBar" name="mMessageBar" native="true"/>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="mGroupBoxInputLayer">
      <property name="title">
       <string>Input</string>
      </property>
@@ -44,7 +56,7 @@
         </property>
        </widget>
       </item>
-      <item row="2" column="0">
+      <item row="2" column="0" colspan="2">
        <widget class="QCheckBox" name="mSourceLayerOnlySelected">
         <property name="text">
          <string>Selected features only</string>
@@ -162,7 +174,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QgsCollapsibleGroupBox" name="groupBox_3">
+    <widget class="QgsCollapsibleGroupBox" name="mAttributesGroupBox">
      <property name="title">
       <string>Attributes</string>
      </property>
@@ -289,7 +301,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QgsCollapsibleGroupBox" name="groupBox_2">
+    <widget class="QgsCollapsibleGroupBox" name="mFilteringGroupBox">
      <property name="title">
       <string>Filtering</string>
      </property>
@@ -324,24 +336,14 @@
      </property>
     </spacer>
    </item>
-   <item>
-    <widget class="QDialogButtonBox" name="mButtonBox">
-     <property name="orientation">
-      <enum>Qt::Orientation::Horizontal</enum>
-     </property>
-     <property name="standardButtons">
-      <set>QDialogButtonBox::StandardButton::Cancel|QDialogButtonBox::StandardButton::Ok</set>
-     </property>
-    </widget>
-   </item>
   </layout>
+  <zorder>mMessageBar</zorder>
   <zorder>mGroupBoxSettings</zorder>
-  <zorder>mButtonBox</zorder>
   <zorder>mGroupBoxOutput</zorder>
-  <zorder>groupBox</zorder>
-  <zorder>groupBox_2</zorder>
+  <zorder>mGroupBoxInputLayer</zorder>
+  <zorder>mFilteringGroupBox</zorder>
   <zorder>mExtentGroupBox</zorder>
-  <zorder>groupBox_3</zorder>
+  <zorder>mAttributesGroupBox</zorder>
  </widget>
  <customwidgets>
   <customwidget>
@@ -384,7 +386,14 @@
    <class>QgsMessageBar</class>
    <extends>QWidget</extends>
    <header>qgsmessagebar.h</header>
-  </customwidget>s
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>QgsPanelWidget</class>
+   <extends>QWidget</extends>
+   <header>qgspanelwidget.h</header>
+   <container>1</container>
+  </customwidget>
  </customwidgets>
  <tabstops>
   <tabstop>mSourceLayerComboBox</tabstop>

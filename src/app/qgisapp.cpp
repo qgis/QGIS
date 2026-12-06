@@ -1161,13 +1161,11 @@ QgisApp::QgisApp(
   connect( this, &QgisApp::projectRead, this, [] { QgsApplication::colorSchemeRegistry()->setProject( QgsProject::instance() ); } );
 
   // what type of project to auto-open
+  // 0 = No project opened / created
+  // 1 = Most recent project re-opened
+  // 2 = Specific project opened
+  // 3 = New project created (blank or from default project)
   mProjOpen = settingsProjOpenAtLaunch->value();
-  if ( mProjOpen == 3 )
-  {
-    // Pre QGIS 4.4 setting migration
-    mProjOpen = 0;
-    settingsProjOpenAtLaunch->setValue( mProjOpen );
-  }
 
   // a bar to warn the user with non-blocking messages
   startProfile( tr( "Message bar" ) );
@@ -6227,7 +6225,7 @@ void QgisApp::fileOpenAfterLaunch()
     return;
   }
 
-  if ( mProjOpen == 0 ) // new project
+  if ( mProjOpen == 3 ) // new project (blank or from default project)
   {
     // open default template, if defined
     if ( settingsNewProjectDefault->value() )
@@ -6721,7 +6719,7 @@ bool QgisApp::addProject( const QString &projectFile )
     mFilterLegendByMapContentAction->setChecked( QgsProject::instance()->readBoolEntry( u"Legend"_s, u"filterByMap"_s ) );
 
     // Select the first layer
-    if ( mLayerTreeView->layerTreeModel()->rootGroup()->findLayers().count() > 0 )
+    if ( !mLayerTreeView->layerTreeModel()->rootGroup()->findLayers().isEmpty() )
     {
       mLayerTreeView->setCurrentLayer( mLayerTreeView->layerTreeModel()->rootGroup()->findLayers().at( 0 )->layer() );
     }
@@ -12941,6 +12939,11 @@ void QgisApp::showOptionsDialog( QWidget *parent, const QString &currentPage, in
     double factor = QgsSettingsRegistryGui::settingsMagnifierFactorDefault->value();
     mMagnifierWidget->setDefaultFactor( factor );
     mMagnifierWidget->updateMagnification( factor );
+
+    if ( mWelcomeScreen )
+    {
+      mWelcomeScreen->templateProjectsModel()->reload();
+    }
   }
 }
 
@@ -13273,6 +13276,30 @@ void QgisApp::unregisterApplicationExitBlocker( QgsApplicationExitBlockerInterfa
   mApplicationExitBlockers.removeAll( blocker );
 }
 
+void QgisApp::register3DMapCanvasToolBarFactory( Qgs3DMapCanvasToolBarFactory *factory )
+{
+  m3DMapCanvasToolBarFactories << factory;
+
+#ifdef HAVE_3D
+  for ( Qgs3DMapCanvasWidget *widget : std::as_const( mOpen3DMapViews ) )
+  {
+    widget->addToolBarFromFactory( factory );
+  }
+#endif
+}
+
+void QgisApp::unregister3DMapCanvasToolBarFactory( Qgs3DMapCanvasToolBarFactory *factory )
+{
+  m3DMapCanvasToolBarFactories.removeAll( factory );
+
+#ifdef HAVE_3D
+  for ( Qgs3DMapCanvasWidget *widget : std::as_const( mOpen3DMapViews ) )
+  {
+    widget->removeToolBarFromFactory( factory );
+  }
+#endif
+}
+
 void QgisApp::registerMapToolHandler( QgsAbstractMapToolHandler *handler )
 {
   if ( !handler->action() || !handler->mapTool() )
@@ -13551,6 +13578,10 @@ Qgs3DMapCanvasWidget *QgisApp::createNew3DMapCanvasDock( const QString &name, bo
 
   mOpen3DMapViews.insert( widget );
   widget->setMainCanvas( mMapCanvas );
+  for ( Qgs3DMapCanvasToolBarFactory *factory : std::as_const( m3DMapCanvasToolBarFactories ) )
+  {
+    widget->addToolBarFromFactory( factory );
+  }
   widget->mapCanvas3D()->setTemporalController( mTemporalControllerWidget->temporalController() );
 
   for ( QgsElevationProfileWidget *profileWidget : std::as_const( mElevationProfileWidgets ) )
@@ -17534,8 +17565,8 @@ void QgisApp::saveProjectToProjectStorage( const QString &uri )
     msgbox.setText( QgsProject::instance()->error() );
     msgbox.setIcon( QMessageBox::Icon::Critical );
     msgbox.addButton( QMessageBox::Cancel );
-    msgbox.addButton( QMessageBox::Save );
-    msgbox.setButtonText( QMessageBox::Save, tr( "Save as Local File" ) );
+    QPushButton *saveButton = msgbox.addButton( QMessageBox::Save );
+    saveButton->setText( tr( "Save as Local File" ) );
     msgbox.setDefaultButton( QMessageBox::Cancel );
     msgbox.exec();
 

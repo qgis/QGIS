@@ -346,10 +346,10 @@ bool QgsAnnotationManager::accept( QgsStyleEntityVisitorInterface *visitor ) con
   return true;
 }
 
-QgsAnnotation *QgsAnnotationManager::createAnnotationFromXml( const QDomElement &element, const QgsReadWriteContext &context )
+std::unique_ptr<QgsAnnotation> QgsAnnotationManager::createAnnotationFromXml( const QDomElement &element, const QgsReadWriteContext &context )
 {
   QString type = element.tagName();
-  QgsAnnotation *annotation = QgsApplication::annotationRegistry()->create( type );
+  std::unique_ptr<QgsAnnotation> annotation = QgsApplication::annotationRegistry()->create( type );
   if ( !annotation )
     return nullptr;
 

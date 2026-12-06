@@ -19,6 +19,7 @@
 
 #include "qgsfilefiltergenerator.h"
 #include "qgsmaplayerstylemanager.h"
+#include "qgsmaplayerutils.h"
 
 #include <QString>
 
@@ -83,6 +84,10 @@ void QgsApplyLayerStylesAlgorithm::initAlgorithm( const QVariantMap & )
   removeExisting->setHelp( QObject::tr( "If checked, any existing style presets for the layer will be removed." ) );
   addParameter( removeExisting );
 
+  auto saveToDatabaseParam = new QgsProcessingParameterBoolean( u"SAVE_TO_DATABASE"_s, QObject::tr( "Save styles to database" ), false );
+  saveToDatabaseParam->setHelp( QObject::tr( "Optionally allows the styles to be saved to the layer's database source as a named styles. This is only available for supported database providers." ) );
+  addParameter( saveToDatabaseParam );
+
   addOutput( new QgsProcessingOutputMapLayer( u"OUTPUT"_s, QObject::tr( "Styled" ) ) );
 }
 
@@ -92,6 +97,8 @@ bool QgsApplyLayerStylesAlgorithm::prepareAlgorithm( const QVariantMap &paramete
 
   QgsMapLayer *layer = parameterAsLayer( parameters, u"INPUT"_s, context );
   const QStringList styles = parameterAsFileList( parameters, u"STYLES"_s, context );
+  const bool saveToDatabase = parameterAsBoolean( parameters, u"SAVE_TO_DATABASE"_s, context );
+
   QStringList validPaths;
   for ( const QString &qmlPath : styles )
   {
@@ -111,6 +118,13 @@ bool QgsApplyLayerStylesAlgorithm::prepareAlgorithm( const QVariantMap &paramete
     throw QgsProcessingException( QObject::tr( "Invalid input layer" ) );
 
   mLayerId = layer->id();
+
+  if ( context.sourceIsIntermediateModelOutput( parameters.value( u"INPUT"_s ) ) )
+  {
+    feedback->reportError(
+      QObject::tr( "This layer is an intermediate output in the model only, which will be discarded when the model finishes. The style should be applied to a final output from the model instead." )
+    );
+  }
 
   QgsMapLayerStyleManager *styleManager = layer->styleManager();
 
@@ -148,7 +162,7 @@ bool QgsApplyLayerStylesAlgorithm::prepareAlgorithm( const QVariantMap &paramete
   QString firstStyleName;
   const double step = !validPaths.empty() ? 100.0 / static_cast< double >( validPaths.size() ) : 1;
   int index = 0;
-  for ( const QString &qmlPath : validPaths )
+  for ( const QString &qmlPath : std::as_const( validPaths ) )
   {
     if ( feedback->isCanceled() )
     {
@@ -183,7 +197,7 @@ bool QgsApplyLayerStylesAlgorithm::prepareAlgorithm( const QVariantMap &paramete
 
     styleManager->setCurrentStyle( styleName );
     bool ok = false;
-    const QString msg = layer->loadNamedStyle( qmlPath, ok );
+    const QString msg = layer->loadNamedStyle( qmlPath, ok, true );
     if ( !ok )
     {
       if ( removeExisting )
@@ -191,6 +205,24 @@ bool QgsApplyLayerStylesAlgorithm::prepareAlgorithm( const QVariantMap &paramete
         styleManager->renameStyle( DUMMY_STYLE_NAME, finalRemainingStyleName );
       }
       throw QgsProcessingException( QObject::tr( "Failed to load style %1. Error: %2" ).arg( QDir::toNativeSeparators( qmlPath ), msg ) );
+    }
+
+    if ( saveToDatabase )
+    {
+      const QgsDataProvider *provider = layer->dataProvider();
+      if ( !provider )
+      {
+        throw QgsProcessingException( QObject::tr( "Failed to save as database style. The layer does not have a valid data provider." ) );
+      }
+      if ( !provider->styleStorageCapabilities().testFlag( Qgis::ProviderStyleStorageCapability::SaveToDatabase ) )
+      {
+        throw QgsProcessingException( QObject::tr( "Failed to save as database style. The layer's database does not support saved styles." ) );
+      }
+      const QgsSaveStyleResult result = layer->saveStyleToDatabaseV3( styleName, styleName, false, QString(), Qgis::SaveStyleFormat::QML );
+      if ( result.saveResult != QgsMapLayer::SaveStyleResult::Success )
+      {
+        throw QgsProcessingException( QObject::tr( "Failed to save style to database: %1" ).arg( result.providerSaveStyleError ) );
+      }
     }
 
     if ( firstStyleName.isEmpty() )

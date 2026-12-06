@@ -112,7 +112,7 @@ QVariantMap QgsExportToRegisteredSpatialiteAlgorithm::processAlgorithm( const QV
   }
   catch ( QgsProviderConnectionException & )
   {
-    QgsProcessingException( QObject::tr( "Could not retrieve connection details for %1" ).arg( connectionName ) );
+    throw QgsProcessingException( QObject::tr( "Could not retrieve connection details for %1" ).arg( connectionName ) );
   }
 
   const QString primaryKeyField = parameterAsString( parameters, u"PRIMARY_KEY"_s, context );
