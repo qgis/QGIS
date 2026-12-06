@@ -348,12 +348,16 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
 
   if ( useSubsetOfChildren )
   {
-    for ( auto dagIt = dagToExecute.constBegin(); dagIt != dagToExecute.constEnd(); ++dagIt )
+    for ( auto dagIt = dagToExecute.constBegin(); dagIt != dagToExecute.constEnd(); )
     {
       const QString childId = dagIt.key();
       if ( !childSubset.contains( childId ) )
       {
-        dagToExecute.erase( dagIt );
+        dagIt = dagToExecute.erase( dagIt );
+      }
+      else
+      {
+        ++dagIt;
       }
     }
   }
@@ -693,20 +697,20 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
       }
     }
 
-  if ( runResult )
-  {
-    if ( feedback && !skipGenericLogging )
+    if ( runResult )
     {
-      const QVariantMap displayOutputs = QgsProcessingUtils::removePointerValuesFromMap( results );
-      QStringList formattedOutputs;
-      for ( auto displayOutputIt = displayOutputs.constBegin(); displayOutputIt != displayOutputs.constEnd(); ++displayOutputIt )
+      if ( feedback && !skipGenericLogging )
       {
-        formattedOutputs << u"%1: %2"_s.arg( displayOutputIt.key(), QgsProcessingUtils::variantToPythonLiteral( displayOutputIt.value() ) );
-        ;
+        const QVariantMap displayOutputs = QgsProcessingUtils::removePointerValuesFromMap( results );
+        QStringList formattedOutputs;
+        for ( auto displayOutputIt = displayOutputs.constBegin(); displayOutputIt != displayOutputs.constEnd(); ++displayOutputIt )
+        {
+          formattedOutputs << u"%1: %2"_s.arg( displayOutputIt.key(), QgsProcessingUtils::variantToPythonLiteral( displayOutputIt.value() ) );
+          ;
+        }
+        feedback->pushInfo( QObject::tr( "Results:" ) );
+        feedback->pushCommandInfo( u"{ %1 }"_s.arg( formattedOutputs.join( ", "_L1 ) ) );
       }
-      feedback->pushInfo( QObject::tr( "Results:" ) );
-      feedback->pushCommandInfo( u"{ %1 }"_s.arg( formattedOutputs.join( ", "_L1 ) ) );
-     }
 
       for ( const QString &intermediateOutput : std::as_const( intermediateOutputParameters ) )
       {
