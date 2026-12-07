@@ -596,12 +596,23 @@ void QgsRangeWidgetSpinBox::paintEvent( QPaintEvent *event )
 void QgsRangeWidgetSpinBox::focusInEvent( QFocusEvent *event )
 {
   QgsSpinBox::focusInEvent( event );
+
+  // special behavior only when editable
+  if ( isReadOnly() )
+    return;
+
   // remember that we "touched" the field
   mTouched = true;
 }
 
 void QgsRangeWidgetSpinBox::focusOutEvent( QFocusEvent *event )
 {
+  // special behavior only when editable
+  if ( isReadOnly() )
+  {
+    QgsSpinBox::focusOutEvent( event );
+    return;
+  }
   // first the values have to be set properly from the text
   setValues( valueFromText( lineEdit()->text() ) );
   QgsSpinBox::focusOutEvent( event );
@@ -613,6 +624,12 @@ void QgsRangeWidgetSpinBox::focusOutEvent( QFocusEvent *event )
 
 void QgsRangeWidgetSpinBox::wheelEvent( QWheelEvent *event )
 {
+  // special behavior only when editable
+  if ( isReadOnly() )
+  {
+    QgsSpinBox::wheelEvent( event );
+    return;
+  }
   // in case the value is below the minimum, we must reset it so that we start with the first valid value.
   QgsSpinBox::setValue( mTolerantValue );
   QgsSpinBox::wheelEvent( event );
@@ -717,12 +734,23 @@ void QgsRangeWidgetDoubleSpinBox::paintEvent( QPaintEvent *event )
 void QgsRangeWidgetDoubleSpinBox::focusInEvent( QFocusEvent *event )
 {
   QgsDoubleSpinBox::focusInEvent( event );
+
+  // special behavior only when editable
+  if ( isReadOnly() )
+    return;
+
   // remember that we "touched" the field
   mTouched = true;
 }
 
 void QgsRangeWidgetDoubleSpinBox::focusOutEvent( QFocusEvent *event )
 {
+  // special behavior only when editable
+  if ( isReadOnly() )
+  {
+    QgsDoubleSpinBox::focusOutEvent( event );
+    return;
+  }
   // first the values have to be set properly from the text
   setValues( valueFromText( lineEdit()->text() ) );
   QgsDoubleSpinBox::focusOutEvent( event );
@@ -734,6 +762,12 @@ void QgsRangeWidgetDoubleSpinBox::focusOutEvent( QFocusEvent *event )
 
 void QgsRangeWidgetDoubleSpinBox::wheelEvent( QWheelEvent *event )
 {
+  // special behavior only when editable
+  if ( isReadOnly() )
+  {
+    QgsDoubleSpinBox::wheelEvent( event );
+    return;
+  }
   // in case the value is below the minimum, we must reset it so that we start with the first valid value.
   QgsDoubleSpinBox::setValue( mTolerantValue );
   QgsDoubleSpinBox::wheelEvent( event );
