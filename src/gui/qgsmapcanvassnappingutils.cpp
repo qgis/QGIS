@@ -54,7 +54,6 @@ void QgsMapCanvasSnappingUtils::canvasTransformContextChanged()
 
 void QgsMapCanvasSnappingUtils::canvasCurrentLayerChanged()
 {
-  // any snappable layer (vector or annotation) can be the active-layer snap target
   setCurrentLayer( mCanvas->currentLayer() );
 }
 

@@ -553,9 +553,6 @@ void QgsSnappingUtils::prepareIndex( const QList<LayerAndAreaOfInterest> &layers
           loc->init( mHybridPerLayerFeatureLimit, relaxed );
         }
       }
-      else if ( !vl )
-        // non-vector (e.g. annotation) layer, index the whole layer
-        loc->init( -1, relaxed );
       else // full index strategy
         loc->init( -1, relaxed );
 

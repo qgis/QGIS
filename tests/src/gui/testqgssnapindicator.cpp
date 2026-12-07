@@ -38,7 +38,6 @@ class TestQgsSnapIndicator : public QObject
     void testVertexIcon();
 
   private:
-    // returns the vertex marker the indicator placed in the canvas scene, or nullptr
     QgsVertexMarker *marker( QgsMapCanvas &canvas ) const;
 };
 
@@ -79,7 +78,7 @@ void TestQgsSnapIndicator::testVertexIcon()
   indicator.setMatch( QgsPointLocator::Match( QgsPointLocator::Vertex, nullptr, 0, 0, QgsPointXY( 1, 1 ) ) );
   QCOMPARE( marker( canvas )->iconType(), static_cast<int>( QgsVertexMarker::ICON_X ) );
 
-  // vertex match on an annotation layer is a vertex snap, not an intersection: box
+  // vertex match on an annotation layer: box
   QgsAnnotationLayer al( u"annotations"_s, QgsAnnotationLayer::LayerOptions( QgsCoordinateTransformContext() ) );
   al.addItem( new QgsAnnotationMarkerItem( QgsPoint( 5, 5 ) ) );
   QgsPointLocator loc( &al );

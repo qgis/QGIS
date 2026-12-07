@@ -65,9 +65,9 @@ void QgsSnapIndicator::setMatch( const QgsPointLocator::Match &match )
     else if ( match.hasVertex() )
     {
       if ( match.layer() )
-        iconType = QgsVertexMarker::ICON_BOX; // vertex snap (any snappable layer, incl. annotation)
+        iconType = QgsVertexMarker::ICON_BOX; // vertex snap
       else
-        iconType = QgsVertexMarker::ICON_X; // intersection snap (no layer)
+        iconType = QgsVertexMarker::ICON_X; // intersection snap
     }
     else if ( match.hasMiddleSegment() )
     {
