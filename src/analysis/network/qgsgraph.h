@@ -267,7 +267,7 @@ class ANALYSIS_EXPORT QgsGraph
      * The incoming and outgoing edges for all graph vertices will be updated accordingly. Vertices which
      * no longer have any incoming or outgoing edges as a result will be removed from the graph automatically.
      *
-     * \throws IndexError if the vertex is not found.
+     * \throws IndexError if the edge is not found.
      * \since QGIS 3.24
      */
     void removeEdge( qsizetype index );

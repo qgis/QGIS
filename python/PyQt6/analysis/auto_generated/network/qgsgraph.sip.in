@@ -206,7 +206,7 @@ The incoming and outgoing edges for all graph vertices will be updated
 accordingly. Vertices which no longer have any incoming or outgoing
 edges as a result will be removed from the graph automatically.
 
-:raises IndexError: if the vertex is not found.
+:raises IndexError: if the edge is not found.
 
 .. versionadded:: 3.24
 %End
