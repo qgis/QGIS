@@ -178,11 +178,12 @@ bool QgsPointCloudLayerRenderer::render()
     mElapsedTimer.start();
   }
 
+  std::unique_ptr<QgsElevationMap> elevationMap;
   QgsElevationShadingRenderer elevationShadingRenderer = mRenderer->elevationShadingRenderer();
   if ( elevationShadingRenderer.isActive() )
   {
-    auto elevationMap = std::make_unique<QgsElevationMap>( renderContext()->deviceOutputSize(), renderContext()->devicePixelRatio() );
-    renderContext()->setElevationMap( elevationMap.release() );
+    elevationMap = std::make_unique<QgsElevationMap>( renderContext()->deviceOutputSize(), renderContext()->devicePixelRatio() );
+    renderContext()->setElevationMap( elevationMap.get() );
   }
 
   mRenderer->startRender( context );
