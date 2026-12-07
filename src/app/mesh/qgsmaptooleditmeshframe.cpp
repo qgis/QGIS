@@ -1100,7 +1100,8 @@ void QgsMapToolEditMeshFrame::cadCanvasReleaseEvent( QgsMapMouseEvent *e )
         else
         {
           //only one vertex, change also the Z value if snap on a 3D vector layer
-          if ( e->mapPointMatch().isValid() && QgsWkbTypes::hasZ( qobject_cast<QgsVectorLayer *>( e->mapPointMatch().layer() )->wkbType() ) )
+          QgsVectorLayer *matchLayer = e->mapPointMatch().isValid() ? qobject_cast<QgsVectorLayer *>( e->mapPointMatch().layer() ) : nullptr;
+          if ( matchLayer && QgsWkbTypes::hasZ( matchLayer->wkbType() ) )
           {
             const QgsMeshVertex mapPointInMapCoordinate = QgsMeshVertex( mapPoint.x(), mapPoint.y(), e->mapPointMatch().interpolatedPoint( mCanvas->mapSettings().destinationCrs() ).z() );
 

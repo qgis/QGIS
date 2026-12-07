@@ -285,7 +285,8 @@ void QgsAdvancedDigitizingCanvasItem::paint( QPainter *painter )
     req.setFilterFid( snap.featureId() );
     req.setNoAttributes();
     req.setDestinationCrs( mMapCanvas->mapSettings().destinationCrs(), mMapCanvas->mapSettings().transformContext() );
-    QgsFeatureIterator featureIt = qobject_cast<QgsVectorLayer *>( snap.layer() )->getFeatures( req );
+    QgsVectorLayer *snapLayer = qobject_cast<QgsVectorLayer *>( snap.layer() );
+    QgsFeatureIterator featureIt = snapLayer ? snapLayer->getFeatures( req ) : QgsFeatureIterator();
 
     QgsFeature feature;
     featureIt.nextFeature( feature );

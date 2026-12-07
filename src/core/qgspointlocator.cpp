@@ -903,7 +903,7 @@ QgsPointLocator::QgsPointLocator( QgsAnnotationLayer *layer, const QgsCoordinate
 
   mStorage.reset( StorageManager::createNewMemoryStorageManager() );
   // TODO: update the index per item instead of rebuilding it on every itemsChanged()
-  connect( layer, &QgsAnnotationLayer::itemsChanged, this, &QgsPointLocator::destroyIndex );
+  connect( layer, &QgsAnnotationLayer::itemsChanged, this, &QgsPointLocator::onAnnotationItemsChanged );
 }
 
 
@@ -993,6 +993,12 @@ void QgsPointLocator::onInitTaskFinished()
   if ( mSource )
     mSource->releaseIndexingResources();
 
+  if ( mPendingInvalidation )
+  {
+    mPendingInvalidation = false;
+    destroyIndex();
+  }
+
   // treat added and deleted feature while indexing
   for ( const QgsFeatureId fid : std::as_const( mAddedFeatures ) )
     onFeatureAdded( fid );
@@ -1045,6 +1051,7 @@ bool QgsPointLocator::init( int maxFeaturesToIndex, bool relaxed )
   {
     const bool ok = rebuildIndex( maxFeaturesToIndex );
     mIsIndexing = false;
+    mSource->releaseIndexingResources();
     emit initFinished( ok );
     return ok;
   }
@@ -1122,7 +1129,9 @@ bool QgsPointLocator::rebuildIndex( int maxFeaturesToIndex, QgsFeedback *feedbac
     const QgsRectangle bbox = g.geometry.boundingBox();
     SpatialIndex::Region r( QgsSpatialIndexUtils::rectangleToRegion( bbox ) );
     dataList << new RTree::Data( 0, nullptr, r, g.id );
-    mGeoms[g.id] = new QgsGeometry( g.geometry );
+    QgsGeometry *&geom = mGeoms[g.id];
+    delete geom;
+    geom = new QgsGeometry( g.geometry );
   }
 
   // R-Tree parameters
@@ -1150,6 +1159,18 @@ bool QgsPointLocator::rebuildIndex( int maxFeaturesToIndex, QgsFeedback *feedbac
   return true;
 }
 
+
+void QgsPointLocator::onAnnotationItemsChanged()
+{
+  if ( mIsIndexing )
+  {
+    // cannot destroy the index while a background build fills it
+    mPendingInvalidation = true;
+    return;
+  }
+
+  destroyIndex();
+}
 
 void QgsPointLocator::destroyIndex()
 {

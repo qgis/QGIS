@@ -525,6 +525,7 @@ class CORE_EXPORT QgsPointLocator : public QObject
     void destroyIndex();
   private slots:
     void onInitTaskFinished();
+    void onAnnotationItemsChanged();
     void onFeatureAdded( QgsFeatureId fid );
     void onFeatureDeleted( QgsFeatureId fid );
     void onGeometryChanged( QgsFeatureId fid, const QgsGeometry &geom );
@@ -573,6 +574,8 @@ class CORE_EXPORT QgsPointLocator : public QObject
     bool mIsDestroying = false;
     QgsFeatureIds mAddedFeatures;
     QgsFeatureIds mDeletedFeatures;
+    //! Set when annotation items change during a background build
+    bool mPendingInvalidation = false;
     QPointer<QgsPointLocatorInitTask> mInitTask;
 
     friend class QgsPointLocator_VisitorNearestVertex;

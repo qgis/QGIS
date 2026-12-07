@@ -189,11 +189,12 @@ class MatchCollectingFilter : public QgsPointLocator::MatchFilter
 
     bool acceptMatch( const QgsPointLocator::Match &match ) override
     {
-      if ( matchLayer( match )->geometryType() != Qgis::GeometryType::Polygon )
+      QgsVectorLayer *layer = matchLayer( match );
+      if ( !layer || layer->geometryType() != Qgis::GeometryType::Polygon )
         return true;
 
       QgsVertexId vid;
-      QgsGeometry matchGeom = vertextool->cachedGeometry( matchLayer( match ), match.featureId() );
+      QgsGeometry matchGeom = vertextool->cachedGeometry( layer, match.featureId() );
       if ( !matchGeom.vertexIdFromVertexNr( match.vertexIndex(), vid ) )
         // should not happen because vertex index in match object was created with vertexNrFromVertexId
         // so the methods are reversible and we will have a vid
