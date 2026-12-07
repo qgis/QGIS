@@ -349,8 +349,10 @@ class ANALYSIS_EXPORT QgsGraph
 
   protected:
 #ifndef SIP_RUN
+
     //! Graph vertices
     QHash<qsizetype, QgsGraphVertex> mGraphVertices;
+    QHash<QgsPointXY, qsizetype> mPointToVertexId;
 
     //! Graph edges
     QHash<qsizetype, QgsGraphEdge> mGraphEdges;
