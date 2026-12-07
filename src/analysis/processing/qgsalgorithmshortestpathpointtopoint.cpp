@@ -138,10 +138,10 @@ QVariantMap QgsShortestPathPointToPointAlgorithm::processAlgorithm( const QVaria
   feedback->pushInfo( QObject::tr( "Calculating shortest path…" ) );
   std::unique_ptr<QgsGraph> graph( mBuilder->takeGraph() );
 
-  const int idxStart = graph->findVertex( snappedStartPoint );
-  int idxEnd = graph->findVertex( snappedEndPoint );
+  const qsizetype idxStart = graph->findVertex( snappedStartPoint );
+  qsizetype idxEnd = graph->findVertex( snappedEndPoint );
 
-  QVector<int> tree;
+  QVector<qsizetype> tree;
   QVector<double> costs;
   QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs );
 

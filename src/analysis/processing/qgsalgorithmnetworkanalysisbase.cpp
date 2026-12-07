@@ -146,14 +146,14 @@ void QgsNetworkAnalysisAlgorithmBase::loadCommonParams( const QVariantMap &param
 }
 
 void QgsNetworkAnalysisAlgorithmBase::loadPoints(
-  QgsFeatureSource *source, QVector<QgsPointXY> *points, QHash<int, QgsAttributes> *attributes, QgsProcessingContext &context, QgsProcessingFeedback *feedback, QHash<int, QgsFeature> *featureHash
+  QgsFeatureSource *source, QVector<QgsPointXY> *points, QHash<qsizetype, QgsAttributes> *attributes, QgsProcessingContext &context, QgsProcessingFeedback *feedback, QHash<qsizetype, QgsFeature> *featureHash
 )
 {
   feedback->pushInfo( QObject::tr( "Loading points…" ) );
 
   QgsFeature feat;
-  int i = 0;
-  int pointId = 1;
+  qsizetype i = 0;
+  qsizetype pointId = 1;
   const double step = source->featureCount() > 0 ? 100.0 / source->featureCount() : 0;
   QgsFeatureIterator features = source->getFeatures( QgsFeatureRequest().setDestinationCrs( mNetwork->sourceCrs(), context.transformContext() ) );
 

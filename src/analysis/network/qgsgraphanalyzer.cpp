@@ -23,7 +23,7 @@
 #include <QPair>
 #include <QVector>
 
-void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, int startPointIdx, int criterionNum, QVector<int> *resultTree, QVector<double> *resultCost )
+void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx, int criterionNum, QVector<qsizetype> *resultTree, QVector<double> *resultCost )
 {
   if ( startPointIdx < 0 || startPointIdx >= source->vertexCount() )
   {
@@ -53,8 +53,8 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, int startPointIdx, int 
 
   // QMultiMap< cost, vertexIdx > not_begin
   // I use it and don't create any struct or class
-  QMultiMap<double, int> not_begin;
-  QMultiMap<double, int>::iterator it;
+  QMultiMap<double, qsizetype> not_begin;
+  QMultiMap<double, qsizetype>::iterator it;
 
   not_begin.insert( 0.0, startPointIdx );
 
@@ -62,12 +62,12 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, int startPointIdx, int 
   {
     it = not_begin.begin();
     const double curCost = it.key();
-    const int curVertex = it.value();
+    const qsizetype curVertex = it.value();
     not_begin.erase( it );
 
     // edge index list
     const QgsGraphEdgeIds &outgoingEdges = source->vertex( curVertex ).outgoingEdges();
-    for ( const int edgeId : outgoingEdges )
+    for ( const qsizetype edgeId : outgoingEdges )
     {
       const QgsGraphEdge &arc = source->edge( edgeId );
       const double cost = arc.cost( criterionNum ).toDouble() + curCost;
@@ -89,19 +89,19 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, int startPointIdx, int 
   }
 }
 
-QgsGraph *QgsGraphAnalyzer::shortestTree( const QgsGraph *source, int startVertexIdx, int criterionNum )
+QgsGraph *QgsGraphAnalyzer::shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum )
 {
   QgsGraph *treeResult = new QgsGraph();
-  QVector<int> tree;
+  QVector<qsizetype> tree;
 
   QgsGraphAnalyzer::dijkstra( source, startVertexIdx, criterionNum, &tree );
 
   // sourceVertexIdx2resultVertexIdx
-  QVector<int> source2result( tree.size(), -1 );
+  QVector<qsizetype> source2result( tree.size(), -1 );
 
   // Add reachable vertices to the result
   source2result[startVertexIdx] = treeResult->addVertex( source->vertex( startVertexIdx ).point() );
-  int i = 0;
+  qsizetype i = 0;
   for ( i = 0; i < source->vertexCount(); ++i )
   {
     if ( tree[i] != -1 )
