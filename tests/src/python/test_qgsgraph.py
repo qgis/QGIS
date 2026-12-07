@@ -388,6 +388,39 @@ class TestQgsGraph(QgisTestCase):
         self.assertEqual(graph.vertex(v2).incomingEdges(), [])
         self.assertEqual(graph.vertex(v3).incomingEdges(), [edge_2, edge_3])
 
+    def test_remove_vertex_edges(self):
+        graph = QgsGraph()
+        v1 = graph.addVertex(QgsPointXY(1, 1))
+        v2 = graph.addVertex(QgsPointXY(2, 2))
+        v3 = graph.addVertex(QgsPointXY(3, 3))
+
+        edge_1 = graph.addEdge(v1, v2, [1])
+        edge_2 = graph.addEdge(v2, v1, [1])
+        edge_3 = graph.addEdge(v2, v3, [1])
+
+        self.assertEqual(graph.vertexCount(), 3)
+        self.assertEqual(graph.edgeCount(), 3)
+
+        self.assertEqual(graph.vertex(v1).outgoingEdges(), [edge_1])
+        self.assertEqual(graph.vertex(v2).outgoingEdges(), [edge_2, edge_3])
+        self.assertEqual(graph.vertex(v3).outgoingEdges(), [])
+        self.assertEqual(graph.vertex(v1).incomingEdges(), [edge_2])
+        self.assertEqual(graph.vertex(v2).incomingEdges(), [edge_1])
+        self.assertEqual(graph.vertex(v3).incomingEdges(), [edge_3])
+
+        graph.removeVertex(v2)
+
+        self.assertEqual(graph.vertexCount(), 2)
+        self.assertEqual(graph.edgeCount(), 0)
+        self.assertTrue(graph.hasVertex(v1))
+        self.assertFalse(graph.hasVertex(v2))
+        self.assertTrue(graph.hasVertex(v3))
+
+        self.assertEqual(graph.vertex(v1).outgoingEdges(), [])
+        self.assertEqual(graph.vertex(v3).outgoingEdges(), [])
+        self.assertEqual(graph.vertex(v1).incomingEdges(), [])
+        self.assertEqual(graph.vertex(v3).incomingEdges(), [])
+
 
 if __name__ == "__main__":
     unittest.main()
