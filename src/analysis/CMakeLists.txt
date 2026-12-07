@@ -290,6 +290,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmserviceareafromlayer.cpp
   processing/qgsalgorithmserviceareafrompoint.cpp
   processing/qgsalgorithmsetlayerencoding.cpp
+  processing/qgsalgorithmsetlayersymbol.cpp
   processing/qgsalgorithmsetmvalue.cpp
   processing/qgsalgorithmsetvariable.cpp
   processing/qgsalgorithmsetzvalue.cpp
