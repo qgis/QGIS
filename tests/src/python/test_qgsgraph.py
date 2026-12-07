@@ -329,6 +329,65 @@ class TestQgsGraph(QgisTestCase):
         self.assertEqual(graph.findOppositeEdge(edge_4), -1)
         self.assertEqual(graph.findOppositeEdge(edge_5), -1)
 
+    def test_add_edge_after_removing(self):
+        graph = QgsGraph()
+        v1 = graph.addVertex(QgsPointXY(1, 1))
+        v2 = graph.addVertex(QgsPointXY(2, 2))
+        v3 = graph.addVertex(QgsPointXY(3, 3))
+
+        self.assertEqual(graph.vertexCount(), 3)
+        self.assertEqual(graph.edgeCount(), 0)
+
+        edge_1 = graph.addEdge(v1, v2, [10])
+        self.assertEqual(edge_1, 0)
+        edge_2 = graph.addEdge(v2, v3, [20])
+        self.assertEqual(edge_2, 1)
+
+        self.assertEqual(graph.vertexCount(), 3)
+        self.assertEqual(graph.edgeCount(), 2)
+
+        self.assertEqual(graph.vertex(v1).outgoingEdges(), [edge_1])
+        self.assertEqual(graph.vertex(v2).outgoingEdges(), [edge_2])
+        self.assertEqual(graph.vertex(v2).incomingEdges(), [edge_1])
+        self.assertEqual(graph.vertex(v3).incomingEdges(), [edge_2])
+
+        graph.removeEdge(edge_1)
+
+        self.assertEqual(graph.vertexCount(), 2)
+        self.assertEqual(graph.edgeCount(), 1)
+        self.assertFalse(graph.hasVertex(v1))
+        self.assertTrue(graph.hasVertex(v2))
+        self.assertTrue(graph.hasVertex(v3))
+
+        self.assertFalse(graph.hasEdge(edge_1))
+        self.assertTrue(graph.hasEdge(edge_2))
+
+        self.assertEqual(graph.vertex(v2).outgoingEdges(), [edge_2])
+        self.assertEqual(graph.vertex(v3).outgoingEdges(), [])
+        self.assertEqual(graph.vertex(v2).incomingEdges(), [])
+        self.assertEqual(graph.vertex(v3).incomingEdges(), [edge_2])
+
+        edge_3 = graph.addEdge(v1, v3, [30])
+        self.assertEqual(edge_3, 2)
+
+        self.assertEqual(graph.vertexCount(), 3)
+        self.assertEqual(graph.edgeCount(), 2)
+        self.assertTrue(graph.hasVertex(v1))
+        self.assertTrue(graph.hasVertex(v2))
+        self.assertTrue(graph.hasVertex(v3))
+
+        self.assertFalse(graph.hasEdge(edge_1))
+        self.assertTrue(graph.hasEdge(edge_2))
+        self.assertTrue(graph.hasEdge(edge_3))
+
+        self.assertEqual(graph.vertex(v1).outgoingEdges(), [edge_3])
+        self.assertEqual(graph.vertex(v2).outgoingEdges(), [edge_2])
+        self.assertEqual(graph.vertex(v3).outgoingEdges(), [])
+
+        self.assertEqual(graph.vertex(v1).incomingEdges(), [])
+        self.assertEqual(graph.vertex(v2).incomingEdges(), [])
+        self.assertEqual(graph.vertex(v3).incomingEdges(), [edge_2, edge_3])
+
 
 if __name__ == "__main__":
     unittest.main()

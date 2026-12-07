@@ -36,13 +36,13 @@ qsizetype QgsGraph::addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, con
   e.mToIdx = toVertexIdx;
   e.mFromIdx = fromVertexIdx;
 
-  mGraphEdges[mNextEdgeId] = e;
-  const qsizetype edgeIdx = mGraphEdges.size() - 1;
+  const qsizetype edgeIdx = mNextEdgeId++;
+  mGraphEdges[edgeIdx] = e;
 
   mGraphVertices[toVertexIdx].mIncomingEdges.push_back( edgeIdx );
   mGraphVertices[fromVertexIdx].mOutgoingEdges.push_back( edgeIdx );
 
-  return mNextEdgeId++;
+  return edgeIdx;
 }
 
 const QgsGraphVertex &QgsGraph::vertex( qsizetype idx ) const
