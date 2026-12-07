@@ -25,6 +25,7 @@
 qsizetype QgsGraph::addVertex( const QgsPointXY &pt )
 {
   mGraphVertices[mNextVertexId] = QgsGraphVertex( pt );
+  mPointToVertexId[pt] = mNextVertexId;
   return mNextVertexId++;
 }
 
@@ -61,6 +62,8 @@ void QgsGraph::removeVertex( qsizetype index )
   auto it = mGraphVertices.constFind( index );
   if ( it != mGraphVertices.constEnd() )
   {
+    mPointToVertexId.remove( it->point() );
+
     QSet<qsizetype> affectedEdges = qgis::listToSet( it->incomingEdges() );
     affectedEdges.unite( qgis::listToSet( it->outgoingEdges() ) );
 
@@ -112,7 +115,10 @@ void QgsGraph::removeEdge( qsizetype index )
     {
       vertexIt->mOutgoingEdges.removeAll( index );
       if ( vertexIt->mOutgoingEdges.empty() && vertexIt->mIncomingEdges.empty() )
+      {
+        mPointToVertexId.remove( vertexIt->point() );
         mGraphVertices.erase( vertexIt );
+      }
     }
 
     vertexIt = mGraphVertices.find( toVertex );
@@ -120,7 +126,10 @@ void QgsGraph::removeEdge( qsizetype index )
     {
       vertexIt->mIncomingEdges.removeAll( index );
       if ( vertexIt->mOutgoingEdges.empty() && vertexIt->mIncomingEdges.empty() )
+      {
+        mPointToVertexId.remove( vertexIt->point() );
         mGraphVertices.erase( vertexIt );
+      }
     }
   }
 }
@@ -137,15 +146,7 @@ qsizetype QgsGraph::edgeCount() const
 
 qsizetype QgsGraph::findVertex( const QgsPointXY &pt ) const
 {
-  qsizetype i = 0;
-  for ( i = 0; i < mGraphVertices.size(); ++i )
-  {
-    if ( mGraphVertices[i].point() == pt )
-    {
-      return i;
-    }
-  }
-  return -1;
+  return mPointToVertexId.value( pt, -1 );
 }
 
 bool QgsGraph::hasVertex( qsizetype index ) const

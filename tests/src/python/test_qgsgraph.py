@@ -421,6 +421,22 @@ class TestQgsGraph(QgisTestCase):
         self.assertEqual(graph.vertex(v1).incomingEdges(), [])
         self.assertEqual(graph.vertex(v3).incomingEdges(), [])
 
+    def test_find_vertex_after_remove(self):
+        graph = QgsGraph()
+        v1 = graph.addVertex(QgsPointXY(1, 1))
+        v2 = graph.addVertex(QgsPointXY(2, 2))
+        v3 = graph.addVertex(QgsPointXY(3, 3))
+
+        self.assertEqual(graph.findVertex(QgsPointXY(1, 1)), v1)
+        self.assertEqual(graph.findVertex(QgsPointXY(2, 2)), v2)
+        self.assertEqual(graph.findVertex(QgsPointXY(3, 3)), v3)
+
+        graph.removeVertex(v1)
+
+        self.assertEqual(graph.findVertex(QgsPointXY(1, 1)), -1)
+        self.assertEqual(graph.findVertex(QgsPointXY(2, 2)), v2)
+        self.assertEqual(graph.findVertex(QgsPointXY(3, 3)), v3)
+
 
 if __name__ == "__main__":
     unittest.main()
