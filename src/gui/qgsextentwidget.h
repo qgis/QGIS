@@ -190,6 +190,11 @@ class GUI_EXPORT QgsExtentWidget : public QWidget, private Ui::QgsExtentGroupBox
     void setOutputExtentFromCurrent();
 
     /**
+     * Sets the output extent to be the same as current extent (may be transformed to output CRS).
+     */
+    void setOutputExtentFromSelection();
+
+    /**
      * Sets the output extent to a custom extent (may be transformed to output CRS).
      */
     void setOutputExtentFromUser( const QgsRectangle &extent, const QgsCoordinateReferenceSystem &crs );
@@ -284,6 +289,7 @@ class GUI_EXPORT QgsExtentWidget : public QWidget, private Ui::QgsExtentGroupBox
     QList<QAction *> mLayerMenuActions;
     QAction *mUseCanvasExtentAction = nullptr;
     QAction *mUseCurrentExtentAction = nullptr;
+    QAction *mUseCurrentSelectionAction = nullptr;
     QAction *mDrawOnCanvasAction = nullptr;
 
     QPointer<const QgsMapLayer> mExtentLayer;
