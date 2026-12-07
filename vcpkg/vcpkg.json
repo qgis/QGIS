@@ -2,13 +2,13 @@
   "vcpkg-configuration": {
     "default-registry": {
       "kind": "git",
-      "baseline": "177e8175121536d414f405ed8b3099b325a42638",
+      "baseline": "20cea6e1fcc975e6c3cc4dc406b8030e12bcbe31",
       "repository": "https://github.com/microsoft/vcpkg"
     },
     "registries": [
       {
         "kind": "git",
-        "baseline": "c990291f2c4a3040cd021a2763333d6bee8c88d3",
+        "baseline": "9deb7fac0b62a21dcfe913d6c6b2c2d204e5967d",
         "repository": "https://github.com/open-vcpkg/python-registry",
         "packages": [
           "arrow",
