@@ -437,6 +437,79 @@ class TestQgsGraph(QgisTestCase):
         self.assertEqual(graph.findVertex(QgsPointXY(2, 2)), v2)
         self.assertEqual(graph.findVertex(QgsPointXY(3, 3)), v3)
 
+    def test_split_edge_one_way(self):
+        graph = QgsGraph()
+        v1 = graph.addVertex(QgsPointXY(0, 0))
+        v2 = graph.addVertex(QgsPointXY(10, 0))
+
+        e1 = graph.addEdge(v1, v2, [100.0, 20.0])
+
+        # invalid edge
+        self.assertFalse(graph.splitEdge(999, 0.5)[0])
+
+        res, v3, e2, e3 = graph.splitEdge(e1, 0.25)
+        self.assertTrue(res)
+        self.assertEqual(v3, 2)
+        self.assertEqual(e2, 1)
+        self.assertEqual(e3, 2)
+        self.assertEqual(graph.vertex(v3).point(), QgsPointXY(2.5, 0))
+        self.assertEqual(graph.findVertex(QgsPointXY(2.5, 0)), v3)
+
+        # original edge should be removed
+        self.assertFalse(graph.hasEdge(e1))
+        self.assertEqual(graph.vertexCount(), 3)
+        self.assertEqual(graph.edgeCount(), 2)
+
+        self.assertTrue(graph.hasVertex(v1))
+        self.assertTrue(graph.hasVertex(v2))
+        self.assertTrue(graph.hasVertex(v3))
+
+        self.assertEqual(graph.edge(e2).fromVertex(), v1)
+        self.assertEqual(graph.edge(e2).toVertex(), v3)
+        self.assertEqual(graph.edge(e2).strategies(), [25.0, 5.0])
+
+        self.assertEqual(graph.edge(e3).fromVertex(), v3)
+        self.assertEqual(graph.edge(e3).toVertex(), v2)
+        self.assertEqual(graph.edge(e3).strategies(), [75.0, 15.0])
+
+        self.assertEqual(graph.vertex(v1).outgoingEdges(), [e2])
+        self.assertEqual(graph.vertex(v3).incomingEdges(), [e2])
+        self.assertEqual(graph.vertex(v3).outgoingEdges(), [e3])
+        self.assertEqual(graph.vertex(v2).incomingEdges(), [e3])
+
+    def test_split_edge_with_opposite(self):
+        graph = QgsGraph()
+        v1 = graph.addVertex(QgsPointXY(0, 0))
+        v2 = graph.addVertex(QgsPointXY(10, 0))
+
+        forward_edge = graph.addEdge(v1, v2, [100.0, 20.0])
+        opposite_edge = graph.addEdge(v2, v1, [200.0, 40.0])
+        self.assertEqual(graph.edgeCount(), 2)
+
+        self.assertTrue(graph.hasEdge(forward_edge))
+        self.assertTrue(graph.hasEdge(opposite_edge))
+
+        res, v3, e1, e2 = graph.splitEdge(forward_edge, 0.25, splitOpposite=True)
+        self.assertTrue(res)
+        self.assertEqual(graph.vertexCount(), 3)
+        self.assertEqual(graph.edgeCount(), 4)
+        self.assertEqual(graph.vertex(v3).point(), QgsPointXY(2.5, 0))
+        self.assertFalse(graph.hasEdge(forward_edge))
+        self.assertFalse(graph.hasEdge(opposite_edge))
+
+        opposite_to_e2 = graph.findOppositeEdge(e2)
+        opposite_to_e1 = graph.findOppositeEdge(e1)
+        self.assertEqual(opposite_to_e1, 5)
+        self.assertEqual(opposite_to_e2, 4)
+
+        self.assertEqual(graph.edge(opposite_to_e2).fromVertex(), v2)
+        self.assertEqual(graph.edge(opposite_to_e2).toVertex(), v3)
+        self.assertEqual(graph.edge(opposite_to_e2).strategies(), [150.0, 30.0])
+
+        self.assertEqual(graph.edge(opposite_to_e1).fromVertex(), v3)
+        self.assertEqual(graph.edge(opposite_to_e1).toVertex(), v1)
+        self.assertEqual(graph.edge(opposite_to_e1).strategies(), [50.0, 10.0])
+
 
 if __name__ == "__main__":
     unittest.main()

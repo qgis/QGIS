@@ -347,6 +347,27 @@ class ANALYSIS_EXPORT QgsGraph
      */
     bool hasVertex( qsizetype index ) const;
 
+    /**
+     * Splits an existing edge into two edges.
+     *
+     * A new vertex will be added to the graph, placed at \a fraction along the existing
+     * edge. The strategy costs for the edge will be linearly interpolated for the new
+     * remaining line segments.
+     *
+     * \param edgeIndex index of edge to split
+     * \param fraction fraction of edge to place the split point at (between 0 and 1)
+     * \param newVertex will be set to the ID of the newly created vertex
+     * \param firstNewEdge will be set to the ID of the first new edge created
+     * \param secondNewEdge will be set to the ID of the second new edge created
+     * \param splitOpposite if set to TRUE and an opposite edge exists, it is also split at
+     * the new vertex (with opposite fraction).
+     *
+     * \returns TRUE if the edge was successfully split
+     *
+     * \since QGIS 4.6
+     */
+    bool splitEdge( qsizetype edgeIndex, double fraction, qsizetype &newVertex SIP_OUT, qsizetype &firstNewEdge SIP_OUT, qsizetype &secondNewEdge SIP_OUT, bool splitOpposite = true );
+
   protected:
 #ifndef SIP_RUN
 
@@ -358,8 +379,9 @@ class ANALYSIS_EXPORT QgsGraph
     QHash<qsizetype, QgsGraphEdge> mGraphEdges;
 #endif
 
-
   private:
+    void removeVerticesFromEdge( qsizetype edgeIdx, qsizetype fromVertexIdx, qsizetype toVertexIdx );
+
     qsizetype mNextVertexId = 0;
     qsizetype mNextEdgeId = 0;
 };
