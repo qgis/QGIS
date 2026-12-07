@@ -190,7 +190,7 @@ class GUI_EXPORT QgsExtentWidget : public QWidget, private Ui::QgsExtentGroupBox
     void setOutputExtentFromCurrent();
 
     /**
-     * Sets the output extent to be the same as current extent (may be transformed to output CRS).
+     * Sets the output extent to be the same as current selection in the active layer (may be transformed to output CRS).
      */
     void setOutputExtentFromSelection();
 
