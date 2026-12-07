@@ -511,11 +511,15 @@ class GdalUtils:
                     path = parts["vsiPrefix"] + path
                 if "vsiSuffix" in parts:
                     path += parts["vsiSuffix"]
+                if "layerName" in parts:
+                    if path.lower().endswith(".gpkg"):
+                        path = f"GPKG:{path}:{parts['layerName']}"
 
                 return GdalConnectionDetails(
                     connection_string=path,
                     open_options=parts.get("openOptions", None),
                     credential_options=parts.get("credentialOptions", None),
+                    layer_name=parts.get("layerName", None),
                 )
         elif provider == "postgresraster":
             gdal_source = ""
