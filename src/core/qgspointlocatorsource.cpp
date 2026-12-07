@@ -185,8 +185,7 @@ QVector<QgsPointLocatorSource::Geometry> QgsPointLocatorVectorSource::snappableG
 QgsPointLocatorAnnotationSource::QgsPointLocatorAnnotationSource( QgsAnnotationLayer *layer )
   : mLayerId( layer->id() )
 {
-  // Snapshot the snappable items on the main thread. The live layer must not be read once indexing
-  // moves to a worker thread.
+  // copy the items here, indexing may run on a worker thread
   const QMap<QString, QgsAnnotationItem *> items = layer->items();
 
   QgsFeatureId nextId = 0;
@@ -196,15 +195,13 @@ QgsPointLocatorAnnotationSource::QgsPointLocatorAnnotationSource( QgsAnnotationL
     if ( !item )
       continue;
 
-    // a disabled item is not drawn, so it should not be snappable
     if ( !item->enabled() )
       continue;
 
     const QgsAbstractGeometry *snapGeom = item->snapGeometry();
     if ( !snapGeom || snapGeom->isEmpty() )
-      continue; // item type does not support snapping
+      continue;
 
-    // the index needs its own copy it can reproject and that survives the item changing
     const QgsFeatureId fid = nextId++;
     mSnapshot.insert( fid, QgsGeometry( snapGeom->clone() ) );
     mItemIds.insert( fid, it.key() );
@@ -213,7 +210,7 @@ QgsPointLocatorAnnotationSource::QgsPointLocatorAnnotationSource( QgsAnnotationL
 
 void QgsPointLocatorAnnotationSource::releaseIndexingResources()
 {
-  // keep mItemIds, it is still needed to stamp matches at query time
+  // mItemIds is still needed by itemId()
   mSnapshot.clear();
 }
 

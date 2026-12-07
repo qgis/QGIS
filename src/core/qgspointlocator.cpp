@@ -929,13 +929,11 @@ Qgis::GeometryType QgsPointLocator::geometryType() const
     return vl->geometryType();
   }
 
-  // annotation layers do not have a fixed geometry type, so return Unknown
   return Qgis::GeometryType::Unknown;
 }
 
 QgsPointLocator::Match QgsPointLocator::makeMatch( Type type, QgsFeatureId fid, double dist, const QgsPointXY &pt, int vertexIndex, QgsPointXY *edgePoints ) const
 {
-  // resolve the item id for annotation sources here so the identity is populated before any MatchFilter runs
   Match m( type, mLayer, fid, dist, pt, vertexIndex, edgePoints );
   if ( mSource )
     m.mItemId = mSource->itemId( fid );
@@ -961,7 +959,6 @@ void QgsPointLocator::setRenderContext( const QgsRenderContext *context )
 
   QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( mLayer.data() );
   if ( !vl )
-    // render-context based filtering is only supported for vector layers
     return;
 
   disconnect( vl, &QgsVectorLayer::styleChanged, this, &QgsPointLocator::destroyIndex );
@@ -989,7 +986,6 @@ void QgsPointLocator::onInitTaskFinished()
     return;
 
   mIsIndexing = false;
-  // free the indexing resources, but keep the item id map so matches can still be stamped
   if ( mSource )
     mSource->releaseIndexingResources();
 
@@ -1014,13 +1010,12 @@ void QgsPointLocator::onInitTaskFinished()
 bool QgsPointLocator::init( int maxFeaturesToIndex, bool relaxed )
 {
   const Qgis::GeometryType geomType = geometryType();
-  if ( geomType == Qgis::GeometryType::Null // vector layer with no geometry: nothing to index
+  if ( geomType == Qgis::GeometryType::Null // nothing to index
        || hasIndex()
        || mIsIndexing ) // already indexing, return!
     return true;
 
-  // build the geometry source snapshot on the main thread, so a relaxed rebuild can run on a
-  // worker thread without touching the live layer
+  // created on the main thread, a relaxed build reads it from a worker thread
   if ( QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( mLayer.data() ) )
   {
     if ( !vl->dataProvider() || !vl->dataProvider()->isValid() )
@@ -1205,7 +1200,7 @@ void QgsPointLocator::onFeatureAdded( QgsFeatureId fid )
 
   QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( mLayer.data() );
   if ( !vl )
-    return; // incremental updates are only wired for vector layers
+    return;
 
   QgsFeature f;
   if ( vl->getFeatures( mContext ? QgsFeatureRequest( fid ) : QgsFeatureRequest( fid ).setNoAttributes() ).nextFeature( f ) )
@@ -1423,7 +1418,6 @@ QgsPointLocator::Match QgsPointLocator::nearestArea( const QgsPointXY &point, do
   const Match m = nearestEdge( point, tolerance, filter );
   if ( m.isValid() )
   {
-    // rebuild as an Area match, re-stamping the layer / item id identity
     return makeMatch( Area, m.featureId(), m.distance(), m.point() );
   }
   else

@@ -65,7 +65,7 @@ size_t qHash( const Vertex &v )
 // geomutils - may get moved elsewhere
 //
 
-//! Returns the vector layer of a snapping \a match, or NULLPTR for an intersection or a non-vector layer (e.g. an annotation layer)
+//! Returns the vector layer of \a match, or NULLPTR if it has none
 static QgsVectorLayer *matchLayer( const QgsPointLocator::Match &match )
 {
   return qobject_cast<QgsVectorLayer *>( match.layer() );

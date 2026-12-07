@@ -601,10 +601,8 @@ class TestQgsPointLocator : public QObject
       QVERIFY( mMarker.hasVertex() );
       QCOMPARE( mMarker.point(), QgsPointXY( 5, 5 ) );
       QGSCOMPARENEAR( mMarker.distance(), 0.2, 1e-9 );
-      // a Match on an annotation layer reports the annotation layer, which is not a vector layer
       QCOMPARE( mMarker.layer(), layer.get() );
       QVERIFY( !qobject_cast<QgsVectorLayer *>( mMarker.layer() ) );
-      // the synthetic feature id maps back to the marker item
       QCOMPARE( mMarker.itemId(), markerId );
 
       // near the line's start vertex
@@ -656,8 +654,6 @@ class TestQgsPointLocator : public QObject
       QVERIFY( !mOutside.isValid() );
     }
 
-    // Annotation layers must honour the relaxed (background) indexing path, just like vector layers.
-    // The source snapshots the items on the main thread, so the worker-thread rebuild is safe.
     void testAnnotationRelaxedIndexing()
     {
       QString markerId, lineId, polygonId;
@@ -668,16 +664,14 @@ class TestQgsPointLocator : public QObject
       QEventLoop loop;
       connect( &loc, &QgsPointLocator::initFinished, &loop, &QEventLoop::quit );
 
-      // the first relaxed query kicks off a background index build and returns an invalid match
+      // the first relaxed query starts a background build
       const QgsPointLocator::Match m0 = loc.nearestVertex( QgsPointXY( 5.2, 5.0 ), 1.0, nullptr, true );
       QVERIFY( !m0.isValid() );
       QVERIFY( loc.isIndexing() );
 
-      // block until the background index build finishes
       loop.exec();
       QVERIFY( !loc.isIndexing() );
 
-      // now the index is ready: matches are found and the item id survives releasing the source snapshot
       const QgsPointLocator::Match m = loc.nearestVertex( QgsPointXY( 5.2, 5.0 ), 1.0 );
       QVERIFY( m.isValid() );
       QVERIFY( m.hasVertex() );
@@ -686,8 +680,7 @@ class TestQgsPointLocator : public QObject
       QCOMPARE( m.itemId(), markerId );
     }
 
-    // A MatchFilter that inspects the match identity must see the annotation layer / item id already
-    // populated.
+    // a MatchFilter must see the layer and item id
     void testAnnotationEarlyMatchStamping()
     {
       QString markerId, lineId, polygonId;

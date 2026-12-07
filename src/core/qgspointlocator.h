@@ -142,8 +142,7 @@ class CORE_EXPORT QgsPointLocator : public QObject
     /**
      * Returns the layer this locator was built for.
      *
-     * Since QGIS 4.4 this is not necessarily a vector layer (e.g. it can be an annotation layer),
-     * so callers which need vector layer specific API must cast the result.
+     * Since QGIS 4.4 this can also be a non-vector layer, e.g. an annotation layer.
      */
     QgsMapLayer *layer() const { return mLayer.data(); }
 
@@ -263,8 +262,7 @@ class CORE_EXPORT QgsPointLocator : public QObject
          * The layer where the snap occurred.
          * Will be NULLPTR if the snap happened on an intersection.
          *
-         * Since QGIS 4.4 this is not necessarily a vector layer (e.g. it can be an annotation layer),
-         * so callers which need vector layer specific API must cast the result.
+         * Since QGIS 4.4 this can also be a non-vector layer, e.g. an annotation layer.
          */
         QgsMapLayer *layer() const { return mLayer; }
 
@@ -274,8 +272,7 @@ class CORE_EXPORT QgsPointLocator : public QObject
         QgsFeatureId featureId() const { return mFid; }
 
         /**
-         * The annotation item id the snapped geometry belongs to, for snaps to an annotation layer.
-         * Empty otherwise.
+         * The annotation item id of the snapped geometry, or an empty string for other layers.
          *
          * \since QGIS 4.4
          */
@@ -544,9 +541,7 @@ class CORE_EXPORT QgsPointLocator : public QObject
     Qgis::GeometryType geometryType() const;
 
     /**
-     * Builds a fully-stamped Match. It resolves the map layer and (for annotation
-     * sources) the item id from the source and the synthetic feature \a fid, so that the identity
-     * is populated before any MatchFilter runs.
+     * Builds a match for feature \a fid, with its layer and annotation item id set.
      */
     Match makeMatch( Type type, QgsFeatureId fid, double dist, const QgsPointXY &pt, int vertexIndex = 0, QgsPointXY *edgePoints = nullptr ) const;
 
@@ -562,12 +557,12 @@ class CORE_EXPORT QgsPointLocator : public QObject
 
     //! R-tree containing spatial index
     QgsCoordinateTransform mTransform;
-    //! Layer this locator was built for. QPointer so it survives layer deletion.
+    //! Indexed layer
     QPointer<QgsMapLayer> mLayer;
     std::unique_ptr< QgsRectangle > mExtent;
 
     std::unique_ptr<QgsRenderContext> mContext;
-    //! Generic geometry source (vector or annotation). Produces the geometries to index.
+    //! Source of the geometries to index
     std::unique_ptr<QgsPointLocatorSource> mSource;
     int mMaxFeaturesToIndex = -1;
     bool mIsIndexing = false;

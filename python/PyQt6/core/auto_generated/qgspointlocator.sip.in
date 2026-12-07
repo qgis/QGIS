@@ -76,9 +76,8 @@ item's :py:func:`~QgsPointLocator.snapGeometry`
 %Docstring
 Returns the layer this locator was built for.
 
-Since QGIS 4.4 this is not necessarily a vector layer (e.g. it can be an
-annotation layer), so callers which need vector layer specific API must
-cast the result.
+Since QGIS 4.4 this can also be a non-vector layer, e.g. an annotation
+layer.
 %End
 
     QgsCoordinateReferenceSystem destinationCrs() const;
@@ -207,9 +206,8 @@ for vertex / edge match (first vertex of the edge)
 The layer where the snap occurred. Will be ``None`` if the snap happened
 on an intersection.
 
-Since QGIS 4.4 this is not necessarily a vector layer (e.g. it can be an
-annotation layer), so callers which need vector layer specific API must
-cast the result.
+Since QGIS 4.4 this can also be a non-vector layer, e.g. an annotation
+layer.
 %End
 
         QgsFeatureId featureId() const;
@@ -219,8 +217,8 @@ The id of the feature to which the snapped geometry belongs.
 
         QString itemId() const;
 %Docstring
-The annotation item id the snapped geometry belongs to, for snaps to an
-annotation layer. Empty otherwise.
+The annotation item id of the snapped geometry, or an empty string for
+other layers.
 
 .. versionadded:: 4.4
 %End

@@ -52,11 +52,8 @@ class QgsFeedback;
  * \ingroup core
  * \brief Abstract source of snappable geometries for QgsPointLocator.
  *
- * A source decouples the point locator from the concrete layer type it indexes. It produces the
- * geometries to be indexed and resolves the identity (layer and item id) of a match. Anything a
- * source needs from the live layer must be captured on the main thread (typically in the
- * constructor) so that snappableGeometries() can run safely on a worker thread during a relaxed
- * (background) index build.
+ * snappableGeometries() may run on a worker thread, so anything read from the layer
+ * must be captured on the main thread, in the constructor.
  *
  * \note not available in Python bindings
  * \since QGIS 4.4
@@ -66,7 +63,7 @@ class QgsPointLocatorSource
   public:
     virtual ~QgsPointLocatorSource() = default;
 
-    //! A single snappable geometry, identified by a (possibly synthetic) feature id.
+    //! A snappable geometry and its feature id
     struct Geometry
     {
         QgsFeatureId id = 0;
@@ -74,28 +71,20 @@ class QgsPointLocatorSource
     };
 
     /**
-     * Produces all snappable geometries, already transformed into the locator's destination CRS
-     * via \a transform, optionally restricted to \a extent (destination CRS) and to at most
-     * \a maxFeaturesToIndex geometries (-1 for no limit).
+     * Returns the snappable geometries transformed with \a transform, limited to \a extent
+     * and to \a maxFeaturesToIndex geometries (-1 for no limit).
      *
-     * Sets \a ok to FALSE if the maximum feature count was exceeded, or if \a feedback was canceled,
-     * and indexing must be aborted.
-     *
-     * This may be called on a worker thread, so it must not read the live layer. It may only use
-     * state snapshotted on the main thread at construction.
+     * Sets \a ok to FALSE if the limit was exceeded or \a feedback was canceled.
      */
     virtual QVector<Geometry> snappableGeometries( const QgsRectangle *extent, const QgsCoordinateTransform &transform, int maxFeaturesToIndex, bool &ok, QgsFeedback *feedback = nullptr ) = 0;
 
-    //! The item id mapped to the synthetic feature \a id, or an empty string if this source has no item ids.
+    //! Returns the annotation item id for feature \a id, or an empty string
     virtual QString itemId( QgsFeatureId ) const { return QString(); }
 
-    //! An identifier for the source, used e.g. as the background indexing task name.
+    //! Returns an identifier for the source, used in the indexing task name
     virtual QString id() const = 0;
 
-    /**
-     * Releases resources only needed while (re)building the index (e.g. a cloned feature source),
-     * while keeping the lightweight identity data required to resolve matches at query time.
-     */
+    //! Releases resources only needed while building the index
     virtual void releaseIndexingResources() {}
 };
 
@@ -108,10 +97,7 @@ class QgsPointLocatorSource
 class QgsPointLocatorVectorSource : public QgsPointLocatorSource
 {
   public:
-    /**
-     * Constructs a vector source for \a layer. Clones the feature source (and, if \a context is
-     * not NULLPTR, the render context and the layer renderer) on the main thread.
-     */
+    //! Constructs a source for \a layer, must be called on the main thread
     QgsPointLocatorVectorSource( QgsVectorLayer *layer, const QgsRenderContext *context );
     ~QgsPointLocatorVectorSource() override;
 
@@ -129,17 +115,13 @@ class QgsPointLocatorVectorSource : public QgsPointLocatorSource
  * \ingroup core
  * \brief QgsPointLocatorSource backed by an annotation layer.
  *
- * Snapshots the enabled items' snap geometries (cloned) and their item ids on the main thread at
- * construction, so snappableGeometries() only reprojects the snapshot and never touches the live
- * layer.
- *
  * \note not available in Python bindings
  * \since QGIS 4.4
  */
 class QgsPointLocatorAnnotationSource : public QgsPointLocatorSource
 {
   public:
-    //! Snapshots the snappable items of the annotation \a layer on the main thread.
+    //! Constructs a source for \a layer, must be called on the main thread
     explicit QgsPointLocatorAnnotationSource( QgsAnnotationLayer *layer );
 
     QVector<Geometry> snappableGeometries( const QgsRectangle *extent, const QgsCoordinateTransform &transform, int maxFeaturesToIndex, bool &ok, QgsFeedback *feedback = nullptr ) override;
@@ -149,9 +131,9 @@ class QgsPointLocatorAnnotationSource : public QgsPointLocatorSource
 
   private:
     QString mLayerId;
-    //! Cloned snap geometries in the layer CRS, keyed by synthetic feature id. Freed after indexing.
+    //! Snap geometries in layer CRS, freed by releaseIndexingResources()
     QHash<QgsFeatureId, QgsGeometry> mSnapshot;
-    //! Maps each synthetic feature id to its annotation item id. Kept alive for query-time match stamping.
+    //! Annotation item id per feature id
     QHash<QgsFeatureId, QString> mItemIds;
 };
 
