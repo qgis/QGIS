@@ -58,7 +58,7 @@ QMap<int, QStringList> QgsProcessingGuiUtils::defaultProcessingMenuEntries()
         "native:multiparttosingleparts",
         "native:collect",
         "native:polygonstolines",
-        "qgis:linestopolygons",
+        "native:linestopolygons",
         "native:extractvertices" } },
     { static_cast< int >( Qgis::ProcessingMenu::VectorDataManagement ),
       { "native:reprojectlayer", "native:joinattributesbylocation", "native:splitvectorlayer", "native:mergevectorlayers", "native:createspatialindex" } },
