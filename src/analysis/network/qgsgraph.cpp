@@ -66,10 +66,22 @@ void QgsGraph::removeVertex( qsizetype index )
 
     mGraphVertices.erase( it );
 
-    // remove affected edges
+    // remove affected edges, and cleanup vertex references
     for ( qsizetype edgeId : std::as_const( affectedEdges ) )
     {
-      mGraphEdges.remove( edgeId );
+      auto edgeIt = mGraphEdges.find( edgeId );
+      if ( edgeIt != mGraphEdges.end() )
+      {
+        auto fromIt = mGraphVertices.find( edgeIt->fromVertex() );
+        if ( fromIt != mGraphVertices.end() )
+          fromIt->mOutgoingEdges.removeAll( edgeId );
+
+        auto toIt = mGraphVertices.find( edgeIt->toVertex() );
+        if ( toIt != mGraphVertices.end() )
+          toIt->mIncomingEdges.removeAll( edgeId );
+
+        mGraphEdges.erase( edgeIt );
+      }
     }
   }
 }
