@@ -107,10 +107,10 @@ void TestQgsNetworkAnalysis::testGraph()
   QCOMPARE( graph.edge( 0 ).cost( 0 ).toInt(), 9 );
   QCOMPARE( graph.edge( 0 ).fromVertex(), 0 );
   QCOMPARE( graph.edge( 0 ).toVertex(), 1 );
-  QCOMPARE( graph.vertex( 0 ).incomingEdges(), QList<int>() );
-  QCOMPARE( graph.vertex( 0 ).outgoingEdges(), QList<int>() << 0 );
-  QCOMPARE( graph.vertex( 1 ).incomingEdges(), QList<int>() << 0 );
-  QCOMPARE( graph.vertex( 1 ).outgoingEdges(), QList<int>() );
+  QCOMPARE( graph.vertex( 0 ).incomingEdges(), QList<qsizetype>() );
+  QCOMPARE( graph.vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
+  QCOMPARE( graph.vertex( 1 ).incomingEdges(), QList<qsizetype>() << 0 );
+  QCOMPARE( graph.vertex( 1 ).outgoingEdges(), QList<qsizetype>() );
 
   graph.addVertex( QgsPointXY( 7, 8 ) );
   QCOMPARE( graph.vertexCount(), 3 );
@@ -123,10 +123,10 @@ void TestQgsNetworkAnalysis::testGraph()
   QCOMPARE( graph.edge( 1 ).cost( 0 ).toInt(), 8 );
   QCOMPARE( graph.edge( 1 ).fromVertex(), 1 );
   QCOMPARE( graph.edge( 1 ).toVertex(), 2 );
-  QCOMPARE( graph.vertex( 1 ).incomingEdges(), QList<int>() << 0 );
-  QCOMPARE( graph.vertex( 1 ).outgoingEdges(), QList<int>() << 1 );
-  QCOMPARE( graph.vertex( 2 ).incomingEdges(), QList<int>() << 1 );
-  QCOMPARE( graph.vertex( 2 ).outgoingEdges(), QList<int>() );
+  QCOMPARE( graph.vertex( 1 ).incomingEdges(), QList<qsizetype>() << 0 );
+  QCOMPARE( graph.vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 1 );
+  QCOMPARE( graph.vertex( 2 ).incomingEdges(), QList<qsizetype>() << 1 );
+  QCOMPARE( graph.vertex( 2 ).outgoingEdges(), QList<qsizetype>() );
 }
 
 std::unique_ptr<QgsVectorLayer> TestQgsNetworkAnalysis::buildNetwork()
@@ -159,22 +159,22 @@ void TestQgsNetworkAnalysis::testBuild()
   QCOMPARE( graph->vertexCount(), 3 );
   QCOMPARE( graph->edgeCount(), 4 );
   QCOMPARE( graph->vertex( 0 ).point(), QgsPointXY( 0, 0 ) );
-  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<int>() << 0 );
+  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
   QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
   QCOMPARE( graph->edge( 0 ).toVertex(), 1 );
-  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<int>() << 1 );
+  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
   QCOMPARE( graph->edge( 1 ).fromVertex(), 1 );
   QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
   QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 10, 0 ) );
-  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<int>() << 1 << 2 );
-  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<int>() << 0 << 3 );
+  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 1 << 2 );
+  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 0 << 3 );
   QCOMPARE( graph->edge( 3 ).fromVertex(), 2 );
   QCOMPARE( graph->edge( 3 ).toVertex(), 1 );
   QCOMPARE( graph->edge( 2 ).fromVertex(), 1 );
   QCOMPARE( graph->edge( 2 ).toVertex(), 2 );
   QCOMPARE( graph->vertex( 2 ).point(), QgsPointXY( 10, 10 ) );
-  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<int>() << 3 );
-  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<int>() << 2 );
+  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<qsizetype>() << 3 );
+  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<qsizetype>() << 2 );
 
   // test sources for vertices
   {
@@ -236,25 +236,25 @@ void TestQgsNetworkAnalysis::testBuildTolerance()
   QCOMPARE( graph->vertexCount(), 5 );
   QCOMPARE( graph->edgeCount(), 6 );
   QCOMPARE( graph->vertex( 0 ).point(), QgsPointXY( 0, 0 ) );
-  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<int>() << 0 );
+  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
   QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
   QCOMPARE( graph->edge( 0 ).toVertex(), 1 );
-  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<int>() << 1 );
+  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
   QCOMPARE( graph->edge( 1 ).fromVertex(), 1 );
   QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
   QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 10, 0 ) );
-  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<int>() << 1 << 2 );
-  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<int>() << 0 << 3 );
+  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 1 << 2 );
+  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 0 << 3 );
   QCOMPARE( graph->edge( 3 ).fromVertex(), 2 );
   QCOMPARE( graph->edge( 3 ).toVertex(), 1 );
   QCOMPARE( graph->edge( 2 ).fromVertex(), 1 );
   QCOMPARE( graph->edge( 2 ).toVertex(), 2 );
   QCOMPARE( graph->vertex( 2 ).point(), QgsPointXY( 10, 10 ) );
-  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<int>() << 3 );
-  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<int>() << 2 );
+  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<qsizetype>() << 3 );
+  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<qsizetype>() << 2 );
   QCOMPARE( graph->vertex( 3 ).point(), QgsPointXY( 10.1, 10 ) );
-  QCOMPARE( graph->vertex( 3 ).outgoingEdges(), QList<int>() << 4 );
-  QCOMPARE( graph->vertex( 3 ).incomingEdges(), QList<int>() << 5 );
+  QCOMPARE( graph->vertex( 3 ).outgoingEdges(), QList<qsizetype>() << 4 );
+  QCOMPARE( graph->vertex( 3 ).incomingEdges(), QList<qsizetype>() << 5 );
   QCOMPARE( graph->vertex( 4 ).point(), QgsPointXY( 20, 10 ) );
   QCOMPARE( graph->edge( 5 ).fromVertex(), 4 );
   QCOMPARE( graph->edge( 5 ).toVertex(), 3 );
@@ -270,25 +270,25 @@ void TestQgsNetworkAnalysis::testBuildTolerance()
   QCOMPARE( graph->vertexCount(), 4 );
   QCOMPARE( graph->edgeCount(), 6 );
   QCOMPARE( graph->vertex( 0 ).point(), QgsPointXY( 0, 0 ) );
-  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<int>() << 0 );
+  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
   QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
   QCOMPARE( graph->edge( 0 ).toVertex(), 1 );
-  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<int>() << 1 );
+  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
   QCOMPARE( graph->edge( 1 ).fromVertex(), 1 );
   QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
   QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 10, 0 ) );
-  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<int>() << 1 << 2 );
-  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<int>() << 0 << 3 );
+  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 1 << 2 );
+  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 0 << 3 );
   QCOMPARE( graph->edge( 3 ).fromVertex(), 2 );
   QCOMPARE( graph->edge( 3 ).toVertex(), 1 );
   QCOMPARE( graph->edge( 2 ).fromVertex(), 1 );
   QCOMPARE( graph->edge( 2 ).toVertex(), 2 );
   QCOMPARE( graph->vertex( 2 ).point(), QgsPointXY( 10, 10 ) );
-  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<int>() << 3 << 4 );
-  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<int>() << 2 << 5 );
+  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<qsizetype>() << 3 << 4 );
+  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<qsizetype>() << 2 << 5 );
   QCOMPARE( graph->vertex( 3 ).point(), QgsPointXY( 20, 10 ) );
-  QCOMPARE( graph->vertex( 3 ).outgoingEdges(), QList<int>() << 5 );
-  QCOMPARE( graph->vertex( 3 ).incomingEdges(), QList<int>() << 4 );
+  QCOMPARE( graph->vertex( 3 ).outgoingEdges(), QList<qsizetype>() << 5 );
+  QCOMPARE( graph->vertex( 3 ).incomingEdges(), QList<qsizetype>() << 4 );
   QCOMPARE( graph->edge( 5 ).fromVertex(), 3 );
   QCOMPARE( graph->edge( 5 ).toVertex(), 2 );
   QCOMPARE( graph->edge( 4 ).fromVertex(), 2 );
@@ -379,7 +379,7 @@ void TestQgsNetworkAnalysis::dijkkjkjkskkjsktra()
   QVERIFY( startVertexIdx != -1 );
 
   // both directions
-  QVector<int> resultTree;
+  QVector<qsizetype> resultTree;
   QVector<double> resultCost;
   QgsGraphAnalyzer::dijkstra( graph.get(), startVertexIdx, 0, &resultTree, &resultCost );
 
@@ -548,7 +548,7 @@ void TestQgsNetworkAnalysis::testRouteFail()
   QVERIFY( endVertexIdx != -1 );
 
   // both directions
-  QVector<int> resultTree;
+  QVector<qsizetype> resultTree;
   QVector<double> resultCost;
   QgsGraphAnalyzer::dijkstra( graph.get(), startVertexIdx, 0, &resultTree, &resultCost );
 
@@ -606,7 +606,7 @@ void TestQgsNetworkAnalysis::testRouteFail2()
   QVERIFY( endVertexIdx != -1 );
 
   // both directions
-  QVector<int> resultTree;
+  QVector<qsizetype> resultTree;
   QVector<double> resultCost;
   QgsGraphAnalyzer::dijkstra( graph.get(), startVertexIdx, 0, &resultTree, &resultCost );
 
@@ -681,22 +681,22 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   QCOMPARE( graph->edgeCount(), 4 );
 
   QCOMPARE( graph->vertex( 0 ).point(), QgsPointXY( 0, 0 ) );
-  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<int>() << 0 );
+  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
   QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
   QCOMPARE( graph->edge( 0 ).toVertex(), 1 );
-  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<int>() << 1 );
+  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
   QCOMPARE( graph->edge( 1 ).fromVertex(), 1 );
   QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
   QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 10, 0 ) );
-  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<int>() << 1 << 2 );
-  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<int>() << 0 << 3 );
+  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 1 << 2 );
+  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 0 << 3 );
   QCOMPARE( graph->edge( 3 ).fromVertex(), 2 );
   QCOMPARE( graph->edge( 3 ).toVertex(), 1 );
   QCOMPARE( graph->edge( 2 ).fromVertex(), 1 );
   QCOMPARE( graph->edge( 2 ).toVertex(), 2 );
   QCOMPARE( graph->vertex( 2 ).point(), QgsPointXY( 10, 10 ) );
-  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<int>() << 3 );
-  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<int>() << 2 );
+  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<qsizetype>() << 3 );
+  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<qsizetype>() << 2 );
 
   builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
   director->makeGraph( builder.get(), QVector<QgsPointXY>() << QgsPointXY( 10, 0 ) << QgsPointXY( 10, 10 ), snapped );
