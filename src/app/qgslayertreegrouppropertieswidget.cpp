@@ -99,7 +99,7 @@ void QgsLayerTreeGroupPropertiesWidget::apply()
   else if ( !groupLayer && mRenderAsGroupCheckBox->isChecked() )
   {
     QgsGroupLayer::LayerOptions options( QgsProject::instance()->transformContext() );
-    groupLayer = mLayerTreeGroup->convertToGroupLayer( options );
+    groupLayer = mLayerTreeGroup->convertToGroupLayer( options ).release();
     QgsProject::instance()->addMapLayer( groupLayer, false );
   }
 

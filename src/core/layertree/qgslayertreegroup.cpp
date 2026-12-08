@@ -508,7 +508,7 @@ QList<QgsLayerTreeGroup *> QgsLayerTreeGroup::findGroups( bool recursive ) const
   return list;
 }
 
-QgsLayerTreeGroup *QgsLayerTreeGroup::readXml( const QDomElement &element, const QgsReadWriteContext &context ) // cppcheck-suppress duplInheritedMember
+std::unique_ptr<QgsLayerTreeGroup> QgsLayerTreeGroup::readXml( const QDomElement &element, const QgsReadWriteContext &context ) // cppcheck-suppress duplInheritedMember
 {
   if ( element.tagName() != "layer-tree-group"_L1 )
     return nullptr;
@@ -519,7 +519,7 @@ QgsLayerTreeGroup *QgsLayerTreeGroup::readXml( const QDomElement &element, const
   bool isMutuallyExclusive = element.attribute( u"mutually-exclusive"_s, u"0"_s ) == "1"_L1;
   int mutuallyExclusiveChildIndex = element.attribute( u"mutually-exclusive-child"_s, u"-1"_s ).toInt();
 
-  QgsLayerTreeGroup *groupNode = new QgsLayerTreeGroup( name, checked );
+  auto groupNode = std::make_unique<QgsLayerTreeGroup>( name, checked );
   // maintains backwards compatibility
   const QString id = element.attribute( u"id"_s );
   if ( !id.isEmpty() )
@@ -536,7 +536,7 @@ QgsLayerTreeGroup *QgsLayerTreeGroup::readXml( const QDomElement &element, const
 
   groupNode->mGroupLayer = QgsMapLayerRef( element.attribute( u"groupLayer"_s ) );
 
-  readLegacyServerProperties( groupNode );
+  readLegacyServerProperties( groupNode.get() );
 
   groupNode->serverProperties()->readXml( element );
 
@@ -576,9 +576,9 @@ void QgsLayerTreeGroup::readLegacyServerProperties( QgsLayerTreeGroup *groupNode
   }
 }
 
-QgsLayerTreeGroup *QgsLayerTreeGroup::readXml( const QDomElement &element, const QgsProject *project, const QgsReadWriteContext &context )
+std::unique_ptr<QgsLayerTreeGroup> QgsLayerTreeGroup::readXml( const QDomElement &element, const QgsProject *project, const QgsReadWriteContext &context )
 {
-  QgsLayerTreeGroup *node = readXml( element, context );
+  std::unique_ptr<QgsLayerTreeGroup> node = readXml( element, context );
   if ( !node )
     return nullptr;
 
@@ -621,9 +621,9 @@ void QgsLayerTreeGroup::readChildrenFromXml( const QDomElement &element, const Q
   QDomElement childElem = element.firstChildElement();
   while ( !childElem.isNull() )
   {
-    QgsLayerTreeNode *newNode = QgsLayerTreeNode::readXml( childElem, context );
+    std::unique_ptr<QgsLayerTreeNode> newNode = QgsLayerTreeNode::readXml( childElem, context );
     if ( newNode )
-      nodes << newNode;
+      nodes << newNode.release();
 
     childElem = childElem.nextSiblingElement();
   }
@@ -712,7 +712,7 @@ void QgsLayerTreeGroup::setGroupLayer( QgsGroupLayer *layer )
   refreshParentGroupLayerMembers();
 }
 
-QgsGroupLayer *QgsLayerTreeGroup::convertToGroupLayer( const QgsGroupLayer::LayerOptions &options )
+std::unique_ptr<QgsGroupLayer> QgsLayerTreeGroup::convertToGroupLayer( const QgsGroupLayer::LayerOptions &options )
 {
   if ( !mGroupLayer.layerId.isEmpty() )
     return nullptr;
@@ -722,7 +722,7 @@ QgsGroupLayer *QgsLayerTreeGroup::convertToGroupLayer( const QgsGroupLayer::Laye
   mGroupLayer.setLayer( res.get() );
   updateGroupLayers();
 
-  return res.release();
+  return res;
 }
 
 void QgsLayerTreeGroup::refreshParentGroupLayerMembers()
