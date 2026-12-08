@@ -32,6 +32,10 @@ Constructor for QgsProcessingModelChildDependency, with the specified
 
     QString fromChildId;
 
+    // TODO QGIS 5.0 remove
+%Property( name = childId, get = getChildId, set = setChildId )
+
+
     QString conditionalBranch;
 
     QVariant toVariant() const;
@@ -39,6 +43,14 @@ Constructor for QgsProcessingModelChildDependency, with the specified
 Saves this dependency to a QVariant.
 
 .. seealso:: :py:func:`loadVariant`
+%End
+ QString getChildId() const;
+%Docstring
+Do not use, use fromChildId instead.
+%End
+ void setChildId( const QString &id );
+%Docstring
+Do not use, use fromChildId instead.
 %End
 
     bool loadVariant( const QVariantMap &map );
@@ -51,6 +63,7 @@ Loads this dependency from a QVariantMap.
     bool operator==( const QgsProcessingModelChildDependency &other ) const;
 
     bool operator!=( const QgsProcessingModelChildDependency &other ) const;
+
 };
 
 
