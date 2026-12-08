@@ -443,13 +443,13 @@ void QgsAbstractReportSection::copyCommonProperties( QgsAbstractReportSection *d
 {
   destination->mHeaderEnabled = mHeaderEnabled;
   if ( mHeader )
-    destination->mHeader.reset( mHeader->clone() );
+    destination->mHeader = mHeader->clone();
   else
     destination->mHeader.reset();
 
   destination->mFooterEnabled = mFooterEnabled;
   if ( mFooter )
-    destination->mFooter.reset( mFooter->clone() );
+    destination->mFooter = mFooter->clone();
   else
     destination->mFooter.reset();
 
