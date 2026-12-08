@@ -19,7 +19,10 @@
 #include "qgis_core.h"
 #include "qgspointxy.h"
 
+#include <QString>
 #include <QVector>
+
+using namespace Qt::StringLiterals;
 
 /**
  * \ingroup core
@@ -45,12 +48,34 @@ class CORE_EXPORT QgsGraphVertex
      */
     QgsGraphVertex( const QgsPointXY &point, qsizetype id = 0 );
 
-    /**
+#ifdef SIP_RUN
+    // clang-format off
+    SIP_PYOBJECT __repr__();
+    %MethodCode
+        QString str;
+    if ( !sipCpp->point().isEmpty() )
+    {
+      str = u"<QgsGraphVertex: %1 (%2, %3)>"_s.arg( sipCpp->id() ).arg( qgsDoubleToString( sipCpp->point().x() ), qgsDoubleToString( sipCpp->point().y() ) );
+    }
+    else
+    {
+      str = u"<QgsGraphVertex: %1>"_s.arg( sipCpp->id() );
+    }
+
+    sipRes = PyUnicode_FromString( str.toUtf8().constData() );
+    %End
+    // clang-format on
+#endif
+
+        /**
      * Returns the vertex ID.
      *
      * \since QGIS 4.6
      */
-    qsizetype id() const { return mId; }
+        qsizetype id() const
+    {
+      return mId;
+    }
 
     /**
      * Returns the incoming edge ids, i.e. edges which end at this node.

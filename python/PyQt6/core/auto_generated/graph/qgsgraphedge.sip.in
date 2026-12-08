@@ -9,6 +9,7 @@
 
 
 
+
 class QgsGraphEdge
 {
 %Docstring(signature="appended")
@@ -21,14 +22,22 @@ Represents an edge in a graph.
 #include "qgsgraphedge.h"
 %End
   public:
-    explicit QgsGraphEdge( qsizetype id = 0 );
+    explicit QgsGraphEdge( qsizetype id = 0, qsizetype fromVertex = 0, qsizetype toVertex = 0 );
 %Docstring
 Constructor for QgsGraphEdge.
 
-The ``id`` argument was added in QGIS 4.6
+:param id: edge ID (since QGIS 4.6)
+:param fromVertex: from vertex ID (since QGIS 4.6)
+:param toVertex: to vertex ID (since QGIS 4.6)
 %End
 
-    qsizetype id() const;
+    SIP_PYOBJECT __repr__();
+%MethodCode
+        QString str= QStringLiteral( "<QgsGraphEdge: %1 (%2 -> %3)>" ).arg( sipCpp->id() ).arg( sipCpp->fromVertex() ).arg( sipCpp->toVertex() );
+    sipRes = PyUnicode_FromString( str.toUtf8().constData() );
+%End
+
+        qsizetype id() const;
 %Docstring
 Returns the edge ID.
 

@@ -13,8 +13,7 @@ __copyright__ = "Copyright 2021, The QGIS Project"
 
 import unittest
 
-from qgis.analysis import QgsGraph
-from qgis.core import QgsPointXY
+from qgis.core import QgsGraph, QgsGraphEdge, QgsGraphVertex, QgsPointXY
 from qgis.testing import QgisTestCase, start_app
 
 start_app()
@@ -25,6 +24,24 @@ class TestQgsGraph(QgisTestCase):
         graph = QgsGraph()
         self.assertEqual(graph.vertexCount(), 0)
         self.assertEqual(graph.edgeCount(), 0)
+
+    def test_graph_vertex(self):
+        vertex = QgsGraphVertex()
+        self.assertEqual(repr(vertex), "<QgsGraphVertex: 0>")
+        vertex = QgsGraphVertex(123)
+        self.assertEqual(vertex.id(), 123)
+        self.assertEqual(repr(vertex), "<QgsGraphVertex: 123>")
+        vertex = QgsGraphVertex(QgsPointXY(345.5, 678.5), 123)
+        self.assertEqual(repr(vertex), "<QgsGraphVertex: 123 (345.5, 678.5)>")
+
+    def test_graph_edge(self):
+        edge = QgsGraphEdge()
+        self.assertEqual(repr(edge), "<QgsGraphEdge: 0 (0 -> 0)>")
+        edge = QgsGraphEdge(1, 2, 3)
+        self.assertEqual(repr(edge), "<QgsGraphEdge: 1 (2 -> 3)>")
+        self.assertEqual(edge.id(), 1)
+        self.assertEqual(edge.fromVertex(), 2)
+        self.assertEqual(edge.toVertex(), 3)
 
     def test_graph_vertices(self):
         graph = QgsGraph()

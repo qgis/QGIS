@@ -18,8 +18,11 @@
 
 #include "qgis_core.h"
 
+#include <QString>
 #include <QVariant>
 #include <QVector>
+
+using namespace Qt::StringLiterals;
 
 /**
  * \ingroup core
@@ -34,16 +37,31 @@ class CORE_EXPORT QgsGraphEdge
     /**
      * Constructor for QgsGraphEdge.
      *
-     * The \a id argument was added in QGIS 4.6
+     * \param id edge ID (since QGIS 4.6)
+     * \param fromVertex from vertex ID (since QGIS 4.6)
+     * \param toVertex to vertex ID (since QGIS 4.6)
      */
-    explicit QgsGraphEdge( qsizetype id = 0 );
+    explicit QgsGraphEdge( qsizetype id = 0, qsizetype fromVertex = 0, qsizetype toVertex = 0 );
 
-    /**
+#ifdef SIP_RUN
+    // clang-format off
+    SIP_PYOBJECT __repr__();
+    % MethodCode
+        QString str= u"<QgsGraphEdge: %1 (%2 -> %3)>"_s.arg( sipCpp->id() ).arg( sipCpp->fromVertex() ).arg( sipCpp->toVertex() );
+    sipRes = PyUnicode_FromString( str.toUtf8().constData() );
+    % End
+    // clang-format on
+#endif
+
+        /**
      * Returns the edge ID.
      *
      * \since QGIS 4.6
      */
-    qsizetype id() const { return mId; }
+        qsizetype id() const
+    {
+      return mId;
+    }
 
     /**
      * Returns edge cost calculated using specified strategy
@@ -72,8 +90,8 @@ class CORE_EXPORT QgsGraphEdge
     qsizetype mId = 0;
     QVector<QVariant> mStrategies;
 
-    qsizetype mToIdx = 0;
     qsizetype mFromIdx = 0;
+    qsizetype mToIdx = 0;
 
     friend class QgsGraph;
 };
