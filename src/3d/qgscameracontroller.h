@@ -50,6 +50,7 @@ class QgsWindow3DEngine;
 class Qgs3DMapScene;
 class QgsCrossSection;
 class QgsPointerLocker;
+class QVariantAnimation;
 
 /**
  * \ingroup qgis_3d
@@ -359,6 +360,8 @@ class _3D_EXPORT QgsCameraController : public QObject
     void updateOrthographicProjectionPlane();
     //! Sets mCamera parameters based on mCameraPose
     void updateCameraFromPose();
+    //! Applies camera pose
+    void applyCameraPose();
     //! Returns a pointer to the scene's engine's window or nullptr if engine is QgsOffscreen3DEngine
     QWindow *window() const;
 
@@ -437,6 +440,7 @@ class _3D_EXPORT QgsCameraController : public QObject
     void onWheel( Qt3DInput::QWheelEvent *wheel );
     void onMousePressed( Qt3DInput::QMouseEvent *mouse );
     void onMouseReleased( Qt3DInput::QMouseEvent *mouse );
+    void onMouseDoubleClicked( Qt3DInput::QMouseEvent *mouse );
     void applyFlyModeKeyMovements();
 
   private:
@@ -447,8 +451,12 @@ class _3D_EXPORT QgsCameraController : public QObject
     void onPositionChangedFlyNavigation( Qt3DInput::QMouseEvent *mouse );
     void onPositionChangedTerrainNavigation( Qt3DInput::QMouseEvent *mouse );
     void onPositionChangedGlobeTerrainNavigation( Qt3DInput::QMouseEvent *mouse );
-
+    void onPositionChangedOrbitNavigation( Qt3DInput::QMouseEvent *mouse );
     void handleTerrainNavigationWheelZoom();
+    void handleZoomAroundPivot();
+    void handleRotationAroundPivot( Qt3DInput::QMouseEvent *mouse );
+    void moveCameraToScreenPoint( const QPoint &position );
+    void animateCameraToPivotPoint( float progress );
 
     // Returns the average depth of all non void pixels
     double depthBufferNonVoidAverage();
@@ -501,6 +509,15 @@ class _3D_EXPORT QgsCameraController : public QObject
 
     bool mZoomPointCalculated = false;
     QVector3D mZoomPoint;
+
+    // on double click, waiting for depth buffer ready to continue
+    bool mPivotClickPending = false;
+    QPoint mPivotClickPoint;
+
+    // used in orbit mode to slowly animate the camera from old pivot point to the new one
+    QVariantAnimation *mCameraAnimation = nullptr;
+    QgsVector3D mCameraAnimationStartCenter;
+    QgsVector3D mCameraAnimationEndCenter;
 
     // used for globe
     QgsVector3D mMousePressViewCenter;

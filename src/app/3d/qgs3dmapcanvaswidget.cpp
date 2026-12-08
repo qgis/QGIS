@@ -318,6 +318,38 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
   QToolButton *cameraButton = qobject_cast<QToolButton *>( toolBar->widgetForAction( mActionCamera ) );
   cameraButton->setPopupMode( QToolButton::ToolButtonPopupMode::InstantPopup );
 
+  // Navigation submenu
+  mNavigationMenu = new QMenu( tr( "Navigation Mode" ), this );
+  mNavigationMenu->setObjectName( u"m3DNavigationModeMenu"_s );
+
+  mActionNavigationTerrainBased = new QAction( tr( "Terrain Based" ), this );
+  mActionNavigationTerrainBased->setObjectName( u"m3DActionNavigationTerrainBased"_s );
+  mActionNavigationTerrainBased->setCheckable( true );
+  connect( mActionNavigationTerrainBased, &QAction::triggered, this, [this] { mCanvas->mapSettings()->setCameraNavigationMode( Qgis::NavigationMode::TerrainBased ); } );
+  mNavigationMenu->addAction( mActionNavigationTerrainBased );
+
+  mActionNavigationWalk = new QAction( tr( "Walk Mode (First Person)" ), this );
+  mActionNavigationWalk->setObjectName( u"m3DActionNavigationWalk"_s );
+  mActionNavigationWalk->setCheckable( true );
+  connect( mActionNavigationWalk, &QAction::triggered, this, [this] { mCanvas->mapSettings()->setCameraNavigationMode( Qgis::NavigationMode::Walk ); } );
+  mNavigationMenu->addAction( mActionNavigationWalk );
+
+  mActionNavigationOrbit = new QAction( tr( "Orbit" ), this );
+  mActionNavigationOrbit->setObjectName( u"m3DActionNavigationOrbit"_s );
+  mActionNavigationOrbit->setCheckable( true );
+  connect( mActionNavigationOrbit, &QAction::triggered, this, [this] { mCanvas->mapSettings()->setCameraNavigationMode( Qgis::NavigationMode::Orbit ); } );
+  mNavigationMenu->addAction( mActionNavigationOrbit );
+
+  // make naviagtion modes exclusive
+  QActionGroup *navigationModeGroup = new QActionGroup( this );
+  navigationModeGroup->addAction( mActionNavigationTerrainBased );
+  navigationModeGroup->addAction( mActionNavigationWalk );
+  navigationModeGroup->addAction( mActionNavigationOrbit );
+  navigationModeGroup->setExclusive( true );
+
+  mCameraMenu->addMenu( mNavigationMenu );
+  mCameraMenu->addSeparator();
+
   mActionSync2DNavTo3D = new QAction( tr( "2D Map View Follows 3D Camera" ), this );
   mActionSync2DNavTo3D->setObjectName( u"m3DActionSync2DNavTo3D"_s );
   mActionSync2DNavTo3D->setCheckable( true );
@@ -965,6 +997,9 @@ void Qgs3DMapCanvasWidget::setMapSettings( Qgs3DMapSettings *map )
   // none of the actions in the Camera menu are supported by globe yet, so just hide it completely
   mActionCamera->setVisible( map->sceneMode() == Qgis::SceneMode::Local );
 
+  connect( map, &Qgs3DMapSettings::cameraNavigationModeChanged, this, &Qgs3DMapCanvasWidget::onCameraNavigationModeChanged );
+  onCameraNavigationModeChanged();
+
   connect( map, &Qgs3DMapSettings::viewFrustumVisualizationEnabledChanged, this, &Qgs3DMapCanvasWidget::onViewFrustumVisualizationEnabledChanged );
   connect( map, &Qgs3DMapSettings::extentChanged, this, &Qgs3DMapCanvasWidget::onExtentChanged );
   connect( map, &Qgs3DMapSettings::showExtentIn2DViewChanged, this, &Qgs3DMapCanvasWidget::onExtentChanged );
@@ -1285,6 +1320,14 @@ void Qgs3DMapCanvasWidget::onGpuMemoryLimitReached()
     Qgis::MessageLevel::Warning
   );
   mGpuMemoryLimitReachedReported = true;
+}
+
+void Qgs3DMapCanvasWidget::onCameraNavigationModeChanged()
+{
+  const Qgis::NavigationMode mode = mCanvas->mapSettings()->cameraNavigationMode();
+  mActionNavigationTerrainBased->setChecked( mode == Qgis::NavigationMode::TerrainBased );
+  mActionNavigationWalk->setChecked( mode == Qgis::NavigationMode::Walk );
+  mActionNavigationOrbit->setChecked( mode == Qgis::NavigationMode::Orbit );
 }
 
 void Qgs3DMapCanvasWidget::onPointCloudChangeAttributeSettingsChanged()

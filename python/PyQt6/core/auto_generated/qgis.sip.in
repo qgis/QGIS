@@ -2593,7 +2593,8 @@ The development version
     {
       TerrainBased,
       Walk,
-      GlobeTerrainBased
+      GlobeTerrainBased,
+      Orbit,
     };
 
     enum class SceneMode /BaseType=IntEnum/

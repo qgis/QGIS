@@ -179,6 +179,7 @@ class APP_EXPORT Qgs3DMapCanvasWidget : public QWidget
     void onViewFrustumVisualizationEnabledChanged();
     void onExtentChanged();
     void onGpuMemoryLimitReached();
+    void onCameraNavigationModeChanged();
 
     void onPointCloudChangeAttributeSettingsChanged();
 
@@ -212,6 +213,7 @@ class APP_EXPORT Qgs3DMapCanvasWidget : public QWidget
     QMenu *mExportMenu = nullptr;
     QMenu *mMapThemeMenu = nullptr;
     QMenu *mCameraMenu = nullptr;
+    QMenu *mNavigationMenu = nullptr;
     QMenu *mCrossSectionMenu = nullptr;
     QMenu *mEffectsMenu = nullptr;
     QMenu *mEditingToolsMenu = nullptr;
@@ -225,6 +227,9 @@ class APP_EXPORT Qgs3DMapCanvasWidget : public QWidget
     QAction *mShowFrustumPolygon = nullptr;
     QAction *mActionShow2DMapOverlay = nullptr;
     QAction *mActionOpenCameraControlsWidget = nullptr;
+    QAction *mActionNavigationTerrainBased = nullptr;
+    QAction *mActionNavigationWalk = nullptr;
+    QAction *mActionNavigationOrbit = nullptr;
     QAction *mActionAnim = nullptr;
     QAction *mActionExport = nullptr;
     QAction *mActionMapThemes = nullptr;

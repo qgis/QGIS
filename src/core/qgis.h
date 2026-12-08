@@ -4618,9 +4618,10 @@ int QgisEvent = QEvent::User + 1;
      */
     enum class NavigationMode : int
     {
-      TerrainBased,     //!< The default navigation based on the terrain
-      Walk,             //!< Uses WASD keys or arrows to navigate in walking (first person) manner
-      GlobeTerrainBased //!< Navigation similar to TerrainBased, but for use with globe  \since QGIS 3.44
+      TerrainBased,      //!< The default navigation based on the terrain
+      Walk,              //!< Uses WASD keys or arrows to navigate in walking (first person) manner
+      GlobeTerrainBased, //!< Navigation similar to TerrainBased, but for use with globe  \since QGIS 3.44
+      Orbit,             //!< Left button orbits around the pivot point, right button pans, double click sets new pivot point. \since QGIS 4.6
     };
     Q_ENUM( NavigationMode )
 
