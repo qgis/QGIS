@@ -157,7 +157,7 @@ class CORE_EXPORT QgsProcessingModelAlgorithm : public QgsProcessingAlgorithm
     bool activateChildAlgorithm( const QString &id );
 
     /**
-     * Remove and attemps to "melt it" into the parent child algorithm
+     * Remove an algorithm andattempts to "melt it" into the parent child algorithm
      * The melt is done by an heuristic that try its best to match the removed algorithm's inputs
      * to the dependent child algorithm's inputs and parent algorithm's outputs.
      *
