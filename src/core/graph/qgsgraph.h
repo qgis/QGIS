@@ -127,12 +127,30 @@ class CORE_EXPORT QgsGraph
       */
     qsizetype edgeCount() const;
 
+#ifdef SIP_RUN
+    // clang-format off
+    int __len__() const;
+    % Docstring
+        Returns the number of edges in the graph.
+      % End
+      % MethodCode
+        sipRes = sipCpp->edgeCount();
+    % End
+
+      //! Ensures that bool(obj) returns TRUE (otherwise __len__() would be used)
+      int __bool__() const;
+    % MethodCode
+        sipRes = true;
+    % End
+// clang-format on
+#endif
+
 #ifndef SIP_RUN
 
-    /**
+      /**
      * Returns the edge at the given index.
      */
-    const QgsGraphEdge &edge( qsizetype idx ) const;
+      const QgsGraphEdge &edge( qsizetype idx ) const;
 #else
 
     /**
