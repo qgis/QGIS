@@ -23,6 +23,7 @@
 #include "qgsexpressioncontext.h"
 #include "qgsexpressioncontextutils.h"
 #include "qgsexpressionlineedit.h"
+#include "qgsfilterablecombobox.h"
 #include "qgsfilterlineedit.h"
 #include "qgsgui.h"
 #include "qgsguiutils.h"
@@ -107,8 +108,10 @@ QgsProcessingModelerParameterWidget::QgsProcessingModelerParameterWidget(
   mStackedWidget->addWidget( mExpressionWidget );
   connect( mExpressionWidget, &QgsExpressionLineEdit::expressionChanged, this, &QgsProcessingModelerParameterWidget::emitChangedSignal );
 
-  mModelInputCombo = new QComboBox();
-  mModelInputCombo->setSizeAdjustPolicy( QComboBox::SizeAdjustPolicy::AdjustToMinimumContentsLengthWithIcon );
+  mModelInputCombo = new QgsFilterableComboBox();
+  connect( mModelInputCombo, &QgsFilterableComboBox::itemDataPreselected, this, [this]( const QVariant &data ) { emit inputParameterHighlighted( data.toString() ); } );
+  connect( mModelInputCombo, &QgsFilterableComboBox::itemDataPreselectionCleared, this, [this] { emit inputParameterHighlighted( QString() ); } );
+
   QHBoxLayout *hLayout2 = new QHBoxLayout();
   hLayout2->setContentsMargins( 0, 0, 0, 0 );
   hLayout2->addWidget( new QLabel( tr( "Using model input" ) ) );
@@ -118,8 +121,19 @@ QgsProcessingModelerParameterWidget::QgsProcessingModelerParameterWidget(
   mStackedWidget->addWidget( hWidget2 );
   connect( mModelInputCombo, qOverload< int >( &QComboBox::currentIndexChanged ), this, &QgsProcessingModelerParameterWidget::emitChangedSignal );
 
-  mChildOutputCombo = new QComboBox();
-  mChildOutputCombo->setSizeAdjustPolicy( QComboBox::SizeAdjustPolicy::AdjustToMinimumContentsLengthWithIcon );
+  mChildOutputCombo = new QgsFilterableComboBox();
+  connect( mChildOutputCombo, &QgsFilterableComboBox::itemDataPreselected, this, [this]( const QVariant &data ) {
+    const QStringList dataList = data.toStringList();
+    if ( dataList.size() != 2 )
+    {
+      QgsDebugError( u"Unexpected child output item data size, expected 2 got %1"_s.arg( dataList.size() ) );
+      emit childAlgorithmOutputHighlighted( QString(), QString() );
+      return;
+    }
+    emit childAlgorithmOutputHighlighted( dataList.at( 0 ), dataList.at( 1 ) );
+  } );
+  connect( mChildOutputCombo, &QgsFilterableComboBox::itemDataPreselectionCleared, this, [this] { emit childAlgorithmOutputHighlighted( QString(), QString() ); } );
+
   QHBoxLayout *hLayout3 = new QHBoxLayout();
   hLayout3->setContentsMargins( 0, 0, 0, 0 );
   hLayout3->addWidget( new QLabel( tr( "Using algorithm output" ) ) );
@@ -283,18 +297,18 @@ QgsExpressionContext QgsProcessingModelerParameterWidget::createExpressionContex
     const QgsProcessingAlgorithm *alg = nullptr;
     if ( mModel->childAlgorithms().contains( mChildId ) )
       alg = mModel->childAlgorithm( mChildId ).algorithm();
-    QgsExpressionContextScope *algorithmScope = QgsExpressionContextUtils::processingAlgorithmScope( alg, QVariantMap(), mContext );
-    c << algorithmScope;
-    QgsExpressionContextScope *modelScope = QgsExpressionContextUtils::processingModelAlgorithmScope( mModel, QVariantMap(), mContext );
-    c << modelScope;
-    QgsExpressionContextScope *childScope = mModel->createExpressionContextScopeForChildAlgorithm( mChildId, mContext, QVariantMap(), QVariantMap() ).release();
-    c << childScope;
+    std::unique_ptr<QgsExpressionContextScope> algorithmScope = QgsExpressionContextUtils::processingAlgorithmScope( alg, QVariantMap(), mContext );
+    std::unique_ptr<QgsExpressionContextScope> modelScope = QgsExpressionContextUtils::processingModelAlgorithmScope( mModel, QVariantMap(), mContext );
+    std::unique_ptr<QgsExpressionContextScope> childScope = mModel->createExpressionContextScopeForChildAlgorithm( mChildId, mContext, QVariantMap(), QVariantMap() );
 
     QStringList highlightedVariables = childScope->variableNames();
     QStringList highlightedFunctions = childScope->functionNames();
     highlightedVariables += algorithmScope->variableNames();
     highlightedVariables += mModel->variables().keys();
     highlightedFunctions += algorithmScope->functionNames();
+    c << std::move( algorithmScope );
+    c << std::move( modelScope );
+    c << std::move( childScope );
     c.setHighlightedVariables( highlightedVariables );
     c.setHighlightedFunctions( highlightedFunctions );
   }
@@ -466,7 +480,7 @@ void QgsProcessingModelerParameterWidget::populateSources( const QStringList &co
         const QString outputDescription = alg.algorithm()->outputDefinition( source.outputName() )->description();
         const QString childDescription = alg.description();
 
-        mChildOutputCombo->addItem( tr( "“%1” from algorithm “%2”" ).arg( outputDescription, childDescription ), QStringList() << source.outputChildId() << source.outputName() );
+        mChildOutputCombo->addItem( tr( "%1 → %2" ).arg( childDescription, outputDescription ), QStringList() << source.outputChildId() << source.outputName() );
         break;
       }
 

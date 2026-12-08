@@ -36,7 +36,7 @@ using namespace Qt::StringLiterals;
 // None of this is stable API!
 
 //! Creates a new annotation object
-typedef std::function< QgsAnnotation *() > QgsCreateAnnotationFunc;
+typedef std::function< std::unique_ptr<QgsAnnotation>() > QgsCreateAnnotationFunc;
 
 /**
  * \class QgsAnnotationMetadata
@@ -63,7 +63,7 @@ class CORE_EXPORT QgsAnnotationMetadata
     /**
      * Creates a new annotation of the associated type.
      */
-    QgsAnnotation *createAnnotation() const { return mCreateFunc ? mCreateFunc() : nullptr; }
+    std::unique_ptr<QgsAnnotation> createAnnotation() const { return mCreateFunc ? mCreateFunc() : nullptr; }
 
   private:
     QString mTypeName;
@@ -110,7 +110,7 @@ class CORE_EXPORT QgsAnnotationRegistry
      * Creates a new annotation of the specified type. Returns NULLPTR if no
      * matching annotations types were found.
      */
-    QgsAnnotation *create( const QString &typeName ) const
+    std::unique_ptr<QgsAnnotation> create( const QString &typeName ) const
     {
       if ( !mMetadata.contains( typeName ) )
         return nullptr;

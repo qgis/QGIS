@@ -17,10 +17,13 @@
 #define QGS3DMAPTOOL_H
 
 #include "qgis_3d.h"
+#include "qgis_sip.h"
 
 #include <QObject>
+#include <QPointer>
 
 class Qgs3DMapCanvas;
+class QAction;
 class QMouseEvent;
 class QKeyEvent;
 class QWheelEvent;
@@ -39,6 +42,9 @@ class _3D_EXPORT Qgs3DMapTool : public QObject
     //! Base constructor for a Qgs3DMapTool for the specified \a canvas
     Qgs3DMapTool( Qgs3DMapCanvas *canvas );
 
+    //! Destructor
+    ~Qgs3DMapTool() override;
+
     //! Reimplement to handle mouse \a event forwarded by the parent Qgs3DMapCanvas
     virtual void mousePressEvent( QMouseEvent *event );
     //! Reimplement to handle mouse release \a event forwarded by the parent Qgs3DMapCanvas
@@ -52,6 +58,15 @@ class _3D_EXPORT Qgs3DMapTool : public QObject
     //! Reimplement to handle mouse wheel \a event forwarded by the parent Qgs3DMapCanvas
     virtual void mouseWheelEvent( QWheelEvent *event );
 
+    /**
+     * Shortcut events coming from the application for overriding. The default
+     * implementation does nothing. Returns whether the event was handled by
+     * the tool and should not be propagated further.
+     *
+     * \since QGIS 4.4.1
+     */
+    virtual bool shortcutEvent( QKeyEvent *event SIP_DISALLOWNONE );
+
     //! Called when set as currently active map tool
     virtual void activate();
 
@@ -64,12 +79,35 @@ class _3D_EXPORT Qgs3DMapTool : public QObject
     //! Returns the parent Qgs3DMapCanvas
     Qgs3DMapCanvas *canvas();
 
+    /**
+     * Use this to associate a QAction to this maptool. Then when the setMapTool
+     * method of Qgs3DMapCanvas is called the action state will be set to checked.
+     * Usually this will cause e.g. a toolbutton to appear pressed in and
+     * the previously used toolbutton to pop out.
+     *
+     * \since QGIS 4.4.1
+     */
+    void setAction( QAction *action );
+
+    /**
+     * Returns the action associated with the map tool, or ``None`` if no action is associated.
+     *
+     * \since QGIS 4.4.1
+     */
+    QAction *action() const;
+
   private slots:
     //! Called when canvas's map setting is changed
     virtual void onMapSettingsChanged();
 
   protected:
-    Qgs3DMapCanvas *mCanvas = nullptr;
+    QPointer<Qgs3DMapCanvas> mCanvas;
+
+    /**
+     * Optional pointer to an action that will be checked on map tool activation
+     * and unchecked on map tool deactivation.
+     */
+    QPointer<QAction> mAction;
 };
 
 #endif // QGS3DMAPTOOL_H

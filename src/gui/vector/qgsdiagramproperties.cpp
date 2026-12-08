@@ -255,7 +255,7 @@ QgsDiagramProperties::QgsDiagramProperties( QgsVectorLayer *layer, QWidget *pare
     newItem->setFlags( newItem->flags() & ~Qt::ItemIsDropEnabled );
   }
 
-  mPaintEffect.reset( QgsPaintEffectRegistry::defaultStack() );
+  mPaintEffect = QgsPaintEffectRegistry::defaultStack();
   mPaintEffect->setEnabled( false );
 
   mOrientationLeftButton->setProperty( "direction", QgsDiagramSettings::Left );
@@ -1235,7 +1235,7 @@ void QgsDiagramProperties::showSizeLegendDialog()
   connect( buttonBox, &QDialogButtonBox::rejected, &dlg, &QDialog::reject );
   dlg.layout()->addWidget( buttonBox );
   if ( dlg.exec() )
-    mSizeLegend.reset( panel->dataDefinedSizeLegend() );
+    mSizeLegend = panel->dataDefinedSizeLegend();
 }
 
 void QgsDiagramProperties::showHelp()

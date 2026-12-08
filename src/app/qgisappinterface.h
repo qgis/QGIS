@@ -121,6 +121,7 @@ class APP_EXPORT QgisAppInterface : public QgisInterface
     void showLayoutManager() override;
     QList<QgsLayoutDesignerInterface *> openLayoutDesigners() override;
     QgsLayoutDesignerInterface *openLayoutDesigner( QgsMasterLayoutInterface *layout ) override;
+    QgsModelDesignerDialog *openModelDesigner( QgsProcessingModelAlgorithm *layout ) override;
     void showOptionsDialog( QWidget *parent = nullptr, const QString &currentPage = QString() ) override;
     void showProjectPropertiesDialog( const QString &currentPage = QString() ) override;
     QMap<QString, QVariant> defaultStyleSheetOptions() override;
@@ -164,6 +165,8 @@ class APP_EXPORT QgisAppInterface : public QgisInterface
     void showApiDocumentation( Qgis::DocumentationApi api, Qgis::DocumentationBrowser browser, const QString &object, const QString &module ) override;
     void registerApplicationExitBlocker( QgsApplicationExitBlockerInterface *blocker ) override;
     void unregisterApplicationExitBlocker( QgsApplicationExitBlockerInterface *blocker ) override;
+    void register3DMapCanvasToolBarFactory( Qgs3DMapCanvasToolBarFactory *factory ) override;
+    void unregister3DMapCanvasToolBarFactory( Qgs3DMapCanvasToolBarFactory *factory ) override;
     void registerMapToolHandler( QgsAbstractMapToolHandler *handler ) override;
     void unregisterMapToolHandler( QgsAbstractMapToolHandler *handler ) override;
     void registerCustomDropHandler( QgsCustomDropHandler *handler ) override;

@@ -527,8 +527,12 @@ void QgsAttributesFormModel::setShowAliases( bool show )
 
 void QgsAttributesFormModel::emitDataChangedRecursively( const QModelIndex &parent, const QVector<int> &roles )
 {
-  emit dataChanged( index( 0, 0, parent ), index( rowCount( parent ) - 1, 0, parent ), roles );
-  for ( int i = 0; i < rowCount( parent ); i++ )
+  const int childCount = rowCount( parent );
+  if ( childCount == 0 )
+    return;
+
+  emit dataChanged( index( 0, 0, parent ), index( childCount - 1, 0, parent ), roles );
+  for ( int i = 0; i < childCount; i++ )
   {
     const QModelIndex childIndex = index( i, 0, parent );
     if ( hasChildren( childIndex ) )
@@ -1468,7 +1472,7 @@ QMimeData *QgsAttributesFormLayoutModel::mimeData( const QModelIndexList &indexe
       QDomDocument doc;
 
       QDomElement rootElem = doc.createElement( u"form_layout_mime"_s );
-      QgsAttributeEditorElement *editor = createAttributeEditorWidget( index, nullptr );
+      std::unique_ptr< QgsAttributeEditorElement > editor( createAttributeEditorWidget( index, nullptr ) );
       QDomElement editorElem = editor->toDomElement( doc );
       rootElem.appendChild( editorElem );
 
@@ -1650,6 +1654,51 @@ void QgsAttributesFormLayoutModel::updateFieldConfigForFieldItemsRecursive( QgsA
     if ( child->childCount() > 0 )
     {
       updateFieldConfigForFieldItemsRecursive( child, fieldName, config );
+    }
+  }
+}
+
+void QgsAttributesFormLayoutModel::updateLayerActions( const QList<QgsAction> &actions )
+{
+  updateLayerActionsRecursive( mRootItem.get(), actions );
+}
+
+void QgsAttributesFormLayoutModel::updateLayerActionsRecursive( QgsAttributesFormItem *parent, const QList<QgsAction> &actions )
+{
+  for ( int i = 0; i < parent->childCount(); i++ )
+  {
+    QgsAttributesFormItem *child = parent->child( i );
+    switch ( child->type() )
+    {
+      case QgsAttributesFormData::Action:
+      {
+        for ( const QgsAction &action : actions )
+        {
+          if ( action.id().toString() == child->id() )
+          {
+            child->setData( ItemNameRole, action.name() );
+            const QModelIndex index = createIndex( child->row(), 0, child );
+            emit dataChanged( index, index );
+            break;
+          }
+        }
+        continue;
+      }
+
+      case QgsAttributesFormData::Field:
+      case QgsAttributesFormData::Relation:
+      case QgsAttributesFormData::Container:
+      case QgsAttributesFormData::QmlWidget:
+      case QgsAttributesFormData::HtmlWidget:
+      case QgsAttributesFormData::WidgetType:
+      case QgsAttributesFormData::TextWidget:
+      case QgsAttributesFormData::SpacerWidget:
+        break;
+    }
+
+    if ( child->childCount() > 0 )
+    {
+      updateLayerActionsRecursive( child, actions );
     }
   }
 }

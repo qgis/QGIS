@@ -407,7 +407,7 @@ QList<QgsSpatiaLiteProviderConnection::TableProperty> QgsSpatiaLiteProviderConne
       {
         msg = u"%1 (%2)"_s.arg( msg, msgDetails );
       }
-      throw QgsProviderConnectionException( QObject::tr( "Error fetching table information for connection: %1" ).arg( pathFromUri() ) );
+      throw QgsProviderConnectionException( QObject::tr( "Error fetching table information for connection %1: %2" ).arg( pathFromUri(), msg ) );
     }
     else
     {
@@ -536,8 +536,8 @@ void QgsSpatiaLiteProviderConnection::setDefaultCapabilities()
     GeometryColumnCapability::SinglePolygon,
   };
   mSqlLayerDefinitionCapabilities = { Qgis::SqlLayerDefinitionCapability::SubsetStringFilter, Qgis::SqlLayerDefinitionCapability::GeometryColumn };
-
-  mCapabilities2 |= Qgis::DatabaseProviderConnectionCapability2::CreateIndex | Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes | Qgis::DatabaseProviderConnectionCapability2::DeleteIndex;
+  mCapabilities2
+    = { Qgis::DatabaseProviderConnectionCapability2::StyleStorage, Qgis::DatabaseProviderConnectionCapability2::CreateIndex, Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes, Qgis::DatabaseProviderConnectionCapability2::DeleteIndex };
 }
 
 QgsAbstractDatabaseProviderConnection::QueryResult QgsSpatiaLiteProviderConnection::executeSqlPrivate( const QString &sql, QgsFeedback *feedback ) const

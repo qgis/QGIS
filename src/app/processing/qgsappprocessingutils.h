@@ -16,9 +16,11 @@
 #define QGSAPPPROCESSINGUTILS_H
 
 #include "qgsprocessingguiregistry.h"
+#include "qgsprocessingpostprocessor.h"
 #include "qgsprocessingwidgetcontext.h"
 
 #include <QObject>
+#include <QPointer>
 
 class QgisApp;
 class QToolBar;
@@ -47,6 +49,34 @@ class QgsAppProcessingContextFactory : public QgsProcessingContextFactory
     QgisApp *mQgisApp = nullptr;
 };
 
+
+class QgsAppProcessingLayerPostProcessor : public QgsProcessingLayerPostProcessor
+{
+  public:
+    QgsAppProcessingLayerPostProcessor() = default;
+
+    void postProcessLayer( QgsMapLayer *layer, const QString &outputName, const QgsProcessingAlgorithm *algorithm ) final;
+};
+
+
+class QgsAppProcessingResultsHandler : public QgsProcessingResultsHandler
+{
+  public:
+    QgsAppProcessingResultsHandler( QgisApp *app );
+
+  protected:
+    QgsProcessingResultsHandler::ResultDetails handleAlgorithmResultsProtected(
+      const QgsProcessingAlgorithm *algorithm, QgsProcessingContext &context, const QVariantMap &parameters, QgsProcessingFeedback *feedback
+    ) final;
+    QgsMapLayer *handleAddResultLayers( const QgsProcessingResultsHandler::ResultDetails &details, const QgsProcessingContext &context ) final;
+    void setNewActiveLayer( QgsMapLayer *layer ) final;
+
+  private:
+    QgisApp *mQgisApp = nullptr;
+    QPointer< QgsLayerTreeNode > mCurrentSelectedNode;
+};
+
+
 class QgsAppProcessingUtils : public QObject
 {
     Q_OBJECT
@@ -54,8 +84,6 @@ class QgsAppProcessingUtils : public QObject
     QgsAppProcessingUtils( QgisApp *app );
 
     void registerActions();
-
-    void openModelDesigner();
 
     void openHistory();
 
@@ -84,9 +112,17 @@ class QgsAppProcessingUtils : public QObject
      */
     void addAlgorithmsToDefaultToolbars();
 
-  private slots:
+    /**
+     * Opens a model designer dialog for an existing \a model.
+     * If a designer already exists for this model then it will be activated.
+     *
+     * Ownership of \a model is transferred to the dialog.
+     *
+     * \since QGIS 4.4
+     */
+    QgsModelDesignerDialog *openModelDesignerDialog( QgsProcessingModelAlgorithm *model );
 
-    void updateModels();
+  private slots:
 
     //! Adds projects models to menu
     void updateProjectModelMenu();
@@ -120,6 +156,8 @@ class QgsAppProcessingUtils : public QObject
     QgisApp *mQgisApp = nullptr;
     QList< QAction * > mAlgorithmActions;
     QToolBar *mAlgorithmsToolbar = nullptr;
+
+    QSet<QgsModelDesignerDialog *> mModelDesignerDialogs;
 };
 
 #endif // QGSAPPPROCESSINGUTILS_H

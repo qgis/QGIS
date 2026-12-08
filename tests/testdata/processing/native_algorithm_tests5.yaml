@@ -88,6 +88,9 @@ tests:
       OUTPUT:
         name: expected/buffer_dissolve_keep_disjoint.gml
         type: vector
+        compare:
+          geometry:
+            normalize: True
 
   - algorithm: native:buffer
     name: Buffer, separate disjoint with disjoint results
@@ -214,6 +217,9 @@ tests:
       OUTPUT:
         name: expected/coverage_dissolve.gml
         type: vector
+        compare:
+          geometry:
+            normalize: True
 
   - algorithm: native:coveragesimplify
     name: Simplify coverage
@@ -393,6 +399,9 @@ tests:
       OUTPUT:
         name: expected/concave_hull_by_feature.gml
         type: vector
+        compare:
+          geometry:
+            normalize: True
 
   - algorithm: native:removepartsbylength
     name: Remove line parts by length
@@ -1311,3 +1320,76 @@ tests:
               cast: str
             max:
               cast: str
+
+  - algorithm: native:coverageedges
+    name: Coverage edges all
+    condition:
+      geos:
+        at_least: 31500
+    params:
+      EDGE_TYPE: 0
+      INPUT:
+        name: custom/adjacent_polys.gml|layername=adjacent_polys
+        type: vector
+    results:
+      OUTPUT:
+        name: expected/coverage_edges_all.gml
+        type: vector
+
+  - algorithm: native:coverageedges
+    name: Coverage edges interior
+    condition:
+      geos:
+        at_least: 31500
+    params:
+      EDGE_TYPE: 2
+      INPUT:
+        name: custom/adjacent_polys.gml|layername=adjacent_polys
+        type: vector
+    results:
+      OUTPUT:
+        name: expected/coverage_edges_interior.gml
+        type: vector
+
+  - algorithm: native:coverageedges
+    name: Coverage edges exterior
+    condition:
+      geos:
+        at_least: 31500
+    params:
+      EDGE_TYPE: 1
+      INPUT:
+        name: custom/adjacent_polys.gml|layername=adjacent_polys
+        type: vector
+    results:
+      OUTPUT:
+        name: expected/coverage_edges_exterior.gml
+        type: vector
+
+  - algorithm: native:linestopolygons
+    name: convert lines to polygon
+    params:
+      INPUT:
+        name: lines.gml
+        type: vector
+    results:
+      OUTPUT:
+        name: expected/lines_to_polygon.gml
+        type: vector
+
+  - algorithm: native:linestopolygons
+    name: convert lines to polygon (preserving curves)
+    condition:
+      geos:
+        at_least: 31500
+    params:
+      INPUT:
+        name: custom/closed_compound_curves.gml
+        type: vector
+    results:
+      OUTPUT:
+        name: expected/lines_to_polygon_with_curves.gml
+        type: vector
+        compare:
+          fields:
+            gml_id: skip

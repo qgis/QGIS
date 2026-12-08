@@ -63,6 +63,7 @@ set(TESTS
  testqgscredentials.cpp
  testqgscurve.cpp
  testqgsdatadefinedsizelegend.cpp
+ testqgsdatadefinedutils.cpp
  testqgsdataitem.cpp
  testqgsdatasourceuri.cpp
  testqgsdiagram.cpp
@@ -75,16 +76,19 @@ set(TESTS
  testqgsfeature.cpp
  testqgsfeaturerequest.cpp
  testqgsfield.cpp
+ testqgsfieldpropertycollectortask.cpp
  testqgsfields.cpp
  testqgsfilledmarker.cpp
  testqgsfontmarker.cpp
  testqgsfontutils.cpp
+ testqgsfutureutils.cpp
  testqgsgdalcloudconnection.cpp
  testqgsgdalprovider.cpp
  testqgsgdalutils.cpp
  testqgsgenericspatialindex.cpp
  testqgsgeometryimport.cpp
  testqgsgeopdfexport.cpp
+ testqgsgeos.cpp
  testqgsgltfutils.cpp
  testqgsgml.cpp
  testqgsgpkgtiles.cpp
@@ -153,6 +157,7 @@ set(TESTS
  testqgsofflineediting.cpp
  testqgsogcutils.cpp
  testqgsogrprovider.cpp
+ testqgsogrproviderdeadlock.cpp
  testqgsogrutils.cpp
  testqgsoverlayexpression.cpp
  testqgspagesizeregistry.cpp
@@ -176,6 +181,7 @@ set(TESTS
  testqgsrange.cpp
  testqgsrasterblock.cpp
  testqgsrastercontourrenderer.cpp
+ testqgsrastervectorfieldrenderer.cpp
  testqgsrasterdataprovidertemporalcapabilities.cpp
  testqgsrasterfilewriter.cpp
  testqgsrasterfill.cpp
@@ -245,6 +251,12 @@ set(TESTS
 if(HAVE_OPENCL)
   set(TESTS ${TESTS}
     testqgsopenclutils.cpp
+     )
+endif()
+
+if (WITH_QTWEBENGINE AND WITH_PDF4QT)
+  set(TESTS ${TESTS}
+    testqgslayouthtml.cpp
      )
 endif()
 

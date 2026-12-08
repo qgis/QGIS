@@ -119,7 +119,13 @@ QString QgsProcessingModelAlgorithm::helpUrl() const
 }
 
 QVariantMap QgsProcessingModelAlgorithm::parametersForChildAlgorithm(
-  const QgsProcessingModelChildAlgorithm &child, const QVariantMap &modelParameters, const QVariantMap &results, const QgsExpressionContext &expressionContext, QString &error, const QgsProcessingContext *context
+  const QgsProcessingModelChildAlgorithm &child,
+  const QVariantMap &modelParameters,
+  const QVariantMap &results,
+  const QgsExpressionContext &expressionContext,
+  QString &error,
+  QStringList &intermediateOutputParameters,
+  QgsProcessingContext *context
 ) const
 {
   error.clear();
@@ -271,7 +277,11 @@ QVariantMap QgsProcessingModelAlgorithm::parametersForChildAlgorithm(
 
         // not optional, or required elsewhere in model
         if ( required )
-          childParams.insert( destParam->name(), destParam->generateTemporaryDestination( context ) );
+        {
+          const QString destId = destParam->generateTemporaryDestination( context );
+          childParams.insert( destParam->name(), destId );
+          intermediateOutputParameters.append( destParam->name() );
+        }
       }
     }
   }
@@ -456,7 +466,8 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
       context.setExpressionContext( expContext );
 
       QString error;
-      QVariantMap childParams = parametersForChildAlgorithm( child, parameters, childResults, expContext, error, &context );
+      QStringList intermediateOutputParameters;
+      QVariantMap childParams = parametersForChildAlgorithm( child, parameters, childResults, expContext, error, intermediateOutputParameters, &context );
       if ( !error.isEmpty() )
       {
         if ( modelFeedback )
@@ -675,6 +686,11 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
           }
           feedback->pushInfo( QObject::tr( "Results:" ) );
           feedback->pushCommandInfo( u"{ %1 }"_s.arg( formattedOutputs.join( ", "_L1 ) ) );
+        }
+
+        for ( const QString &intermediateOutput : std::as_const( intermediateOutputParameters ) )
+        {
+          context.modelResult().addIntermediateOutput( results.value( intermediateOutput ).toString() );
         }
 
         // look through child alg's outputs to determine whether any of these should be copied
@@ -1814,6 +1830,7 @@ QVariant QgsProcessingModelAlgorithm::toVariant() const
   map.insert( u"model_group"_s, mModelGroup );
   map.insert( u"help"_s, mHelpContent );
   map.insert( u"internal_version"_s, qgsEnumValueToKey( mInternalVersion ) );
+  map.insert( u"qgis_version"_s, mModelQgisVersion );
 
   QVariantMap childMap;
   QMap< QString, QgsProcessingModelChildAlgorithm >::const_iterator childIt = mChildAlgorithms.constBegin();
@@ -1863,6 +1880,13 @@ bool QgsProcessingModelAlgorithm::loadVariant( const QVariant &model )
   mModelName = map.value( u"model_name"_s ).toString();
   mModelGroup = map.value( u"model_group"_s ).toString();
   mModelGroupId = map.value( u"model_group"_s ).toString();
+  mModelQgisVersion = map.value( u"qgis_version"_s, QString() ).toString();
+
+  if ( mModelQgisVersion == QString() )
+  {
+    mModelQgisVersion = QgsProjectVersion( 0, 0, 0 ).text();
+  }
+
   mHelpContent = map.value( u"help"_s ).toMap();
 
   mInternalVersion = qgsEnumKeyToValue( map.value( u"internal_version"_s ).toString(), InternalVersion::Version1 );
@@ -1993,7 +2017,9 @@ void QgsProcessingModelAlgorithm::reattachAlgorithms() const
 bool QgsProcessingModelAlgorithm::toFile( const QString &path ) const
 {
   QDomDocument doc = QDomDocument( u"model"_s );
-  QDomElement elem = QgsXmlUtils::writeVariant( toVariant(), doc );
+  QVariantMap map = toVariant().toMap();
+  map.insert( u"qgis_version"_s, Qgis::version() );
+  QDomElement elem = QgsXmlUtils::writeVariant( map, doc );
   doc.appendChild( elem );
 
   QFile file( path );
@@ -2027,6 +2053,21 @@ bool QgsProcessingModelAlgorithm::fromFile( const QString &path )
   QVariant props = QgsXmlUtils::readVariant( doc.firstChildElement() );
   return loadVariant( props );
 }
+
+std::unique_ptr< QgsProcessingModelAlgorithm > QgsProcessingModelAlgorithm::loadModel( const QString &path )
+{
+  auto alg = std::make_unique<QgsProcessingModelAlgorithm>();
+  if ( alg->fromFile( path ) )
+  {
+    alg->setProvider( QgsApplication::processingRegistry()->providerById( QgsProcessing::MODEL_PROVIDER_ID ) );
+    alg->setSourceFilePath( path );
+    return alg;
+  }
+
+  QgsMessageLog::logMessage( QObject::tr( "Could not load model %1" ).arg( path ), QObject::tr( "Processing" ), Qgis::MessageLevel::Critical );
+  return nullptr;
+}
+
 
 void QgsProcessingModelAlgorithm::setChildAlgorithms( const QMap<QString, QgsProcessingModelChildAlgorithm> &childAlgorithms )
 {

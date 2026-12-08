@@ -180,8 +180,8 @@ QMenu *QgsAppMenuUtils::getSubMenu( QMenu *parentMenu, const QString &menuName )
       return actions.at( i )->menu();
     }
   }
-  // It doesn't exist, so create
-  QMenu *menu = new QMenu( cleanedMenuName, parentMenu->parentWidget() );
+  // It doesn't exist, so create (with the formatted name as title)
+  QMenu *menu = new QMenu( menuName, parentMenu->parentWidget() );
   menu->setObjectName( normalizedMenuName( cleanedMenuName ) );
   if ( before )
     parentMenu->insertMenu( before, menu );

@@ -30,6 +30,7 @@ from qgis.core import (
     QgsProcessingAlgRunnerTask,
     QgsProcessingFeatureSourceDefinition,
     QgsProcessingOutputHtml,
+    QgsProcessingUtils,
     QgsProxyProgressTask,
 )
 from qgis.gui import (
@@ -50,9 +51,8 @@ from qgis.utils import iface
 
 from processing.core.ProcessingConfig import ProcessingConfig
 from processing.core.ProcessingResults import resultsList
-from processing.gui.AlgorithmExecutor import execute, execute_in_place, executeIterating
+from processing.gui.AlgorithmExecutor import execute_in_place
 from processing.gui.BatchAlgorithmDialog import BatchAlgorithmDialog
-from processing.gui.Postprocessing import handleAlgorithmResults
 from processing.tools import dataobjects
 
 
@@ -268,7 +268,8 @@ class AlgorithmWidget(QgsProcessingAlgorithmWidget):
             self.cancelButton().setEnabled(
                 self.algorithm().flags() & QgsProcessingAlgorithm.Flag.FlagCanCancel
             )
-            if executeIterating(
+
+            if QgsProcessingUtils.executeIterating(
                 self.algorithm(),
                 parameters,
                 self.iterateParam,
@@ -384,9 +385,8 @@ class AlgorithmWidget(QgsProcessingAlgorithmWidget):
                         self.algorithm(), parameters, self.context, self.feedback
                     )
                 else:
-                    ok, results = execute(
-                        self.algorithm(), parameters, self.context, self.feedback
-                    )
+                    alg = self.algorithm()
+                    results, ok = alg.run(parameters, self.context, self.feedback)
                 self.feedback.progressChanged.disconnect()
                 self.proxy_progress.finalize(ok)
                 on_complete(ok, results)
@@ -414,7 +414,9 @@ class AlgorithmWidget(QgsProcessingAlgorithmWidget):
                         result=result[out.name()],
                     )
                     generated_html_outputs = True
-            if not handleAlgorithmResults(self.algorithm(), context, feedback, result):
+            if not QgsApplication.processingRegistry().handleAlgorithmResults(
+                self.algorithm(), context, result, feedback
+            ):
                 self.resetGui()
                 return
 
@@ -424,7 +426,7 @@ class AlgorithmWidget(QgsProcessingAlgorithmWidget):
             self.tr("Algorithm '{0}' finished").format(self.algorithm().displayName()),
             escapeHtml=False,
         )
-        self.algorithmFinished.emit(successful, result)
+        self.algorithmFinished.emit(successful, result, self.context)
 
         if not in_place and not keepOpen:
             self.close()
