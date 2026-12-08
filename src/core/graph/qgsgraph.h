@@ -13,121 +13,28 @@
 *                                                                          *
 ***************************************************************************/
 
-/*
- * This file describes the built-in QGIS classes for modeling a mathematical graph.
- * Vertices are identified by their geographic coordinates and have no additional
- * properties. Number of strategies for calculating edge cost is not limited.
- * Graph may have incidence edges.
- *
- * \file qgsgraph.h
- */
-
 #ifndef QGSGRAPH_H
 #define QGSGRAPH_H
 
-#include "qgis_analysis.h"
+#include "qgis_core.h"
+#include "qgsgraphedge.h"
+#include "qgsgraphvertex.h"
 #include "qgspointxy.h"
 
-#include <QList>
 #include <QVariant>
 #include <QVector>
 
 class QgsGraphVertex;
-
-
-/**
- * \ingroup analysis
- * \class QgsGraphEdge
- * \brief Represents an edge in a graph.
- */
-class ANALYSIS_EXPORT QgsGraphEdge
-{
-  public:
-    QgsGraphEdge() = default;
-
-    /**
-     * Returns edge cost calculated using specified strategy
-     * \param strategyIndex strategy index
-     */
-    QVariant cost( int strategyIndex ) const;
-
-    /**
-     * Returns array of available strategies
-     */
-    QVector<QVariant> strategies() const;
-
-    /**
-     * Returns the index of the vertex at the end of this edge.
-     * \see fromVertex()
-     */
-    qsizetype toVertex() const;
-
-    /**
-     * Returns the index of the vertex at the start of this edge.
-     * \see toVertex()
-     */
-    qsizetype fromVertex() const;
-
-  private:
-    QVector<QVariant> mStrategies;
-
-    qsizetype mToIdx = 0;
-    qsizetype mFromIdx = 0;
-
-    friend class QgsGraph;
-};
-
-
-typedef QList<qsizetype> QgsGraphEdgeIds;
+class QgsGraphEdge;
 
 /**
- * \ingroup analysis
- * \class QgsGraphVertex
- * \brief Represents vertex in a graph.
- */
-class ANALYSIS_EXPORT QgsGraphVertex
-{
-  public:
-    QgsGraphVertex() = default;
-
-    /**
-     * This constructor initializes QgsGraphVertex object and associates a vertex with a point
-     */
-
-    QgsGraphVertex( const QgsPointXY &point );
-
-    /**
-     * Returns the incoming edge ids, i.e. edges which end at this node.
-     * \see outgoingEdges()
-     */
-    QgsGraphEdgeIds incomingEdges() const;
-
-    /**
-     * Returns outgoing edge ids, i.e. edges which start at this node.
-     * \see incomingEdges()
-     */
-    QgsGraphEdgeIds outgoingEdges() const;
-
-    /**
-     * Returns point associated with graph vertex.
-     */
-    QgsPointXY point() const;
-
-  private:
-    QgsPointXY mCoordinate;
-    QgsGraphEdgeIds mIncomingEdges;
-    QgsGraphEdgeIds mOutgoingEdges;
-
-    friend class QgsGraph;
-};
-
-/**
- * \ingroup analysis
+ * \ingroup core
  * \class QgsGraph
  * \brief Mathematical graph representation.
+ *
+ * \since QGIS 4.6. Prior to QGIS 4.6 this class was available in the analysis library.
  */
-
-class ANALYSIS_EXPORT QgsGraph
+class CORE_EXPORT QgsGraph
 {
   public:
     QgsGraph() = default;

@@ -1,0 +1,63 @@
+/************************************************************************
+ * This file has been generated automatically from                      *
+ *                                                                      *
+ * src/core/graph/qgsgraphedge.h                                        *
+ *                                                                      *
+ * Do not edit manually ! Edit header and run scripts/sipify.py again   *
+ ************************************************************************/
+
+
+
+
+class QgsGraphEdge
+{
+%Docstring(signature="appended")
+Represents an edge in a graph.
+
+.. versionadded:: 4.6.
+%End
+
+%TypeHeaderCode
+#include "qgsgraphedge.h"
+%End
+  public:
+    QgsGraphEdge();
+
+    QVariant cost( int strategyIndex ) const;
+%Docstring
+Returns edge cost calculated using specified strategy
+
+:param strategyIndex: strategy index
+%End
+
+    QVector<QVariant> strategies() const;
+%Docstring
+Returns array of available strategies
+%End
+
+    qsizetype toVertex() const;
+%Docstring
+Returns the index of the vertex at the end of this edge.
+
+.. seealso:: :py:func:`fromVertex`
+%End
+
+    qsizetype fromVertex() const;
+%Docstring
+Returns the index of the vertex at the start of this edge.
+
+.. seealso:: :py:func:`toVertex`
+%End
+
+};
+
+
+typedef QList<qsizetype> QgsGraphEdgeIds;
+
+/************************************************************************
+ * This file has been generated automatically from                      *
+ *                                                                      *
+ * src/core/graph/qgsgraphedge.h                                        *
+ *                                                                      *
+ * Do not edit manually ! Edit header and run scripts/sipify.py again   *
+ ************************************************************************/

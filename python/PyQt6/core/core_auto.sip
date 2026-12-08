@@ -411,6 +411,9 @@
 %Include auto_generated/gps/qgsgpsconnectionregistry.sip
 %Include auto_generated/gps/qgssatelliteinformation.sip
 %Include auto_generated/gps/qgsvectorlayergpslogger.sip
+%Include auto_generated/graph/qgsgraph.sip
+%Include auto_generated/graph/qgsgraphedge.sip
+%Include auto_generated/graph/qgsgraphvertex.sip
 %Include auto_generated/labeling/qgscalloutposition.sip
 %Include auto_generated/labeling/qgslabeling.sip
 %Include auto_generated/labeling/qgslabelingengine.sip

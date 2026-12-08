@@ -1,0 +1,60 @@
+/************************************************************************
+ * This file has been generated automatically from                      *
+ *                                                                      *
+ * src/core/graph/qgsgraphvertex.h                                      *
+ *                                                                      *
+ * Do not edit manually ! Edit header and run scripts/sipify.py again   *
+ ************************************************************************/
+
+
+
+
+class QgsGraphVertex
+{
+%Docstring(signature="appended")
+Represents vertex in a graph.
+
+.. versionadded:: 4.6.
+%End
+
+%TypeHeaderCode
+#include "qgsgraphvertex.h"
+%End
+  public:
+    QgsGraphVertex();
+
+
+    QgsGraphVertex( const QgsPointXY &point );
+%Docstring
+This constructor initializes QgsGraphVertex object and associates a
+vertex with a point
+%End
+
+    QList<qsizetype> incomingEdges() const;
+%Docstring
+Returns the incoming edge ids, i.e. edges which end at this node.
+
+.. seealso:: :py:func:`outgoingEdges`
+%End
+
+    QList<qsizetype> outgoingEdges() const;
+%Docstring
+Returns outgoing edge ids, i.e. edges which start at this node.
+
+.. seealso:: :py:func:`incomingEdges`
+%End
+
+    QgsPointXY point() const;
+%Docstring
+Returns point associated with graph vertex.
+%End
+
+};
+
+/************************************************************************
+ * This file has been generated automatically from                      *
+ *                                                                      *
+ * src/core/graph/qgsgraphvertex.h                                      *
+ *                                                                      *
+ * Do not edit manually ! Edit header and run scripts/sipify.py again   *
+ ************************************************************************/

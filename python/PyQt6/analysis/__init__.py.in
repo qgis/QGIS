@@ -26,8 +26,9 @@ from qgis.PyQt import QtCore
 from qgis._analysis import *
 from qgis.core import Qgis as _Qgis
 
-# preserve API compatibility following QgsExifTools moved to core
-from qgis.core import QgsExifTools
+# preserve API compatibility following classes moved to core
+from qgis.core import QgsExifTools, QgsGraph, QgsGraphEdge, QgsGraphVertex
+
 
 # preserve API compatibility as QgsAlignRaster.Item moved to QgsAlignRasterData.RasterItem
 from qgis.core import QgsAlignRasterData

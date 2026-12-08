@@ -13,12 +13,10 @@
 *                                                                          *
 ***************************************************************************/
 
-/**
- * \file qgsgraph.cpp
- * \brief implementation QgsGraph, QgsGraphVertex, QgsGraphEdge
- */
-
 #include "qgsgraph.h"
+
+#include "qgsgraphedge.h"
+#include "qgsgraphvertex.h"
 
 #include <QSet>
 
@@ -239,43 +237,4 @@ qsizetype QgsGraph::findOppositeEdge( qsizetype index ) const
     }
   }
   return -1;
-}
-
-QVariant QgsGraphEdge::cost( int i ) const
-{
-  return mStrategies[i];
-}
-
-QVector<QVariant> QgsGraphEdge::strategies() const
-{
-  return mStrategies;
-}
-
-qsizetype QgsGraphEdge::fromVertex() const
-{
-  return mFromIdx;
-}
-
-qsizetype QgsGraphEdge::toVertex() const
-{
-  return mToIdx;
-}
-
-QgsGraphVertex::QgsGraphVertex( const QgsPointXY &point )
-  : mCoordinate( point )
-{}
-
-QgsGraphEdgeIds QgsGraphVertex::incomingEdges() const
-{
-  return mIncomingEdges;
-}
-
-QgsGraphEdgeIds QgsGraphVertex::outgoingEdges() const
-{
-  return mOutgoingEdges;
-}
-
-QgsPointXY QgsGraphVertex::point() const
-{
-  return mCoordinate;
 }
