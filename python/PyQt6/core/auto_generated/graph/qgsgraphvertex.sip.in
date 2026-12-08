@@ -21,13 +21,26 @@ Represents vertex in a graph.
 #include "qgsgraphvertex.h"
 %End
   public:
-    QgsGraphVertex();
+    explicit QgsGraphVertex( qsizetype id = 0 );
+%Docstring
+Constructor for QgsGraphVertex.
 
+The ``id`` argument was added in QGIS 4.6
+%End
 
-    QgsGraphVertex( const QgsPointXY &point );
+    QgsGraphVertex( const QgsPointXY &point, qsizetype id = 0 );
 %Docstring
 This constructor initializes QgsGraphVertex object and associates a
-vertex with a point
+vertex with a point.
+
+The ``id`` argument was added in QGIS 4.6
+%End
+
+    qsizetype id() const;
+%Docstring
+Returns the vertex ID.
+
+.. versionadded:: 4.6
 %End
 
     QList<qsizetype> incomingEdges() const;

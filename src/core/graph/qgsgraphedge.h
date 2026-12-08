@@ -31,7 +31,19 @@
 class CORE_EXPORT QgsGraphEdge
 {
   public:
-    QgsGraphEdge() = default;
+    /**
+     * Constructor for QgsGraphEdge.
+     *
+     * The \a id argument was added in QGIS 4.6
+     */
+    explicit QgsGraphEdge( qsizetype id = 0 );
+
+    /**
+     * Returns the edge ID.
+     *
+     * \since QGIS 4.6
+     */
+    qsizetype id() const { return mId; }
 
     /**
      * Returns edge cost calculated using specified strategy
@@ -57,6 +69,7 @@ class CORE_EXPORT QgsGraphEdge
     qsizetype fromVertex() const;
 
   private:
+    qsizetype mId = 0;
     QVector<QVariant> mStrategies;
 
     qsizetype mToIdx = 0;

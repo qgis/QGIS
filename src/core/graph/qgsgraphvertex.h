@@ -31,13 +31,26 @@
 class CORE_EXPORT QgsGraphVertex
 {
   public:
-    QgsGraphVertex() = default;
+    /**
+     * Constructor for QgsGraphVertex.
+     *
+     * The \a id argument was added in QGIS 4.6
+     */
+    explicit QgsGraphVertex( qsizetype id = 0 );
 
     /**
-     * This constructor initializes QgsGraphVertex object and associates a vertex with a point
+     * This constructor initializes QgsGraphVertex object and associates a vertex with a point.
+     *
+     * The \a id argument was added in QGIS 4.6
      */
+    QgsGraphVertex( const QgsPointXY &point, qsizetype id = 0 );
 
-    QgsGraphVertex( const QgsPointXY &point );
+    /**
+     * Returns the vertex ID.
+     *
+     * \since QGIS 4.6
+     */
+    qsizetype id() const { return mId; }
 
     /**
      * Returns the incoming edge ids, i.e. edges which end at this node.
@@ -57,6 +70,7 @@ class CORE_EXPORT QgsGraphVertex
     QgsPointXY point() const;
 
   private:
+    qsizetype mId = 0;
     QgsPointXY mCoordinate;
     QList<qsizetype> mIncomingEdges;
     QList<qsizetype> mOutgoingEdges;
