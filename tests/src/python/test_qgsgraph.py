@@ -38,6 +38,7 @@ class TestQgsGraph(QgisTestCase):
 
         vertex_1 = graph.addVertex(QgsPointXY(1, 2))
         self.assertEqual(graph.vertexCount(), 1)
+        self.assertEqual(graph.vertex(vertex_1).id(), vertex_1)
         self.assertEqual(graph.vertex(vertex_1).point(), QgsPointXY(1, 2))
         self.assertFalse(graph.vertex(vertex_1).incomingEdges())
         self.assertFalse(graph.vertex(vertex_1).outgoingEdges())
@@ -52,9 +53,11 @@ class TestQgsGraph(QgisTestCase):
 
         vertex_2 = graph.addVertex(QgsPointXY(3, 4))
         self.assertEqual(graph.vertexCount(), 2)
+        self.assertEqual(graph.vertex(vertex_1).id(), vertex_1)
         self.assertEqual(graph.vertex(vertex_1).point(), QgsPointXY(1, 2))
         self.assertFalse(graph.vertex(vertex_1).incomingEdges())
         self.assertFalse(graph.vertex(vertex_1).outgoingEdges())
+        self.assertEqual(graph.vertex(vertex_2).id(), vertex_2)
         self.assertEqual(graph.vertex(vertex_2).point(), QgsPointXY(3, 4))
         self.assertFalse(graph.vertex(vertex_2).incomingEdges())
         self.assertFalse(graph.vertex(vertex_2).outgoingEdges())
@@ -79,6 +82,7 @@ class TestQgsGraph(QgisTestCase):
 
         edge_1 = graph.addEdge(vertex_1, vertex_2, [1, 2])
         self.assertEqual(graph.edgeCount(), 1)
+        self.assertEqual(graph.edge(edge_1).id(), edge_1)
         self.assertEqual(graph.edge(edge_1).cost(0), 1)
         self.assertEqual(graph.edge(edge_1).cost(1), 2)
         self.assertEqual(graph.edge(edge_1).strategies(), [1, 2])
@@ -92,8 +96,10 @@ class TestQgsGraph(QgisTestCase):
 
         edge_2 = graph.addEdge(vertex_2, vertex_1, [1, 2])
         self.assertEqual(graph.edgeCount(), 2)
+        self.assertEqual(graph.edge(edge_1).id(), edge_1)
         self.assertEqual(graph.edge(edge_1).fromVertex(), vertex_1)
         self.assertEqual(graph.edge(edge_1).toVertex(), vertex_2)
+        self.assertEqual(graph.edge(edge_2).id(), edge_2)
         self.assertEqual(graph.edge(edge_2).cost(0), 1)
         self.assertEqual(graph.edge(edge_2).cost(1), 2)
         self.assertEqual(graph.edge(edge_2).strategies(), [1, 2])
@@ -105,10 +111,13 @@ class TestQgsGraph(QgisTestCase):
 
         edge_3 = graph.addEdge(vertex_3, vertex_1, [11, 12])
         self.assertEqual(graph.edgeCount(), 3)
+        self.assertEqual(graph.edge(edge_1).id(), edge_1)
         self.assertEqual(graph.edge(edge_1).fromVertex(), vertex_1)
         self.assertEqual(graph.edge(edge_1).toVertex(), vertex_2)
+        self.assertEqual(graph.edge(edge_2).id(), edge_2)
         self.assertEqual(graph.edge(edge_2).fromVertex(), vertex_2)
         self.assertEqual(graph.edge(edge_2).toVertex(), vertex_1)
+        self.assertEqual(graph.edge(edge_3).id(), edge_3)
         self.assertEqual(graph.edge(edge_3).cost(0), 11)
         self.assertEqual(graph.edge(edge_3).cost(1), 12)
         self.assertEqual(graph.edge(edge_3).strategies(), [11, 12])

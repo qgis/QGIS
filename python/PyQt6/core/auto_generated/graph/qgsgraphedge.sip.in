@@ -21,7 +21,19 @@ Represents an edge in a graph.
 #include "qgsgraphedge.h"
 %End
   public:
-    QgsGraphEdge();
+    explicit QgsGraphEdge( qsizetype id = 0 );
+%Docstring
+Constructor for QgsGraphEdge.
+
+The ``id`` argument was added in QGIS 4.6
+%End
+
+    qsizetype id() const;
+%Docstring
+Returns the edge ID.
+
+.. versionadded:: 4.6
+%End
 
     QVariant cost( int strategyIndex ) const;
 %Docstring

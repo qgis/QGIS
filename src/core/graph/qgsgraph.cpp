@@ -22,20 +22,20 @@
 
 qsizetype QgsGraph::addVertex( const QgsPointXY &pt )
 {
-  mGraphVertices[mNextVertexId] = QgsGraphVertex( pt );
+  mGraphVertices[mNextVertexId] = QgsGraphVertex( pt, mNextVertexId );
   mPointToVertexId[pt] = mNextVertexId;
   return mNextVertexId++;
 }
 
 qsizetype QgsGraph::addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies )
 {
-  QgsGraphEdge e;
+  const qsizetype edgeIdx = mNextEdgeId++;
+  QgsGraphEdge e( edgeIdx );
 
   e.mStrategies = strategies;
   e.mToIdx = toVertexIdx;
   e.mFromIdx = fromVertexIdx;
 
-  const qsizetype edgeIdx = mNextEdgeId++;
   mGraphEdges[edgeIdx] = e;
 
   mGraphVertices[toVertexIdx].mIncomingEdges.push_back( edgeIdx );

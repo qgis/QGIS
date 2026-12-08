@@ -17,8 +17,13 @@
 
 #include <QSet>
 
-QgsGraphVertex::QgsGraphVertex( const QgsPointXY &point )
-  : mCoordinate( point )
+QgsGraphVertex::QgsGraphVertex( qsizetype id )
+  : mId( id )
+{}
+
+QgsGraphVertex::QgsGraphVertex( const QgsPointXY &point, qsizetype id )
+  : mId( id )
+  , mCoordinate( point )
 {}
 
 QList<qsizetype> QgsGraphVertex::incomingEdges() const

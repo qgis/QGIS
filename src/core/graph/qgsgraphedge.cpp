@@ -15,6 +15,10 @@
 
 #include "qgsgraphedge.h"
 
+QgsGraphEdge::QgsGraphEdge( qsizetype id )
+  : mId( id )
+{}
+
 QVariant QgsGraphEdge::cost( int i ) const
 {
   return mStrategies[i];
