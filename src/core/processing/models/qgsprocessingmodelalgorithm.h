@@ -157,6 +157,17 @@ class CORE_EXPORT QgsProcessingModelAlgorithm : public QgsProcessingAlgorithm
     bool activateChildAlgorithm( const QString &id );
 
     /**
+     * Remove and attemps to "melt it" into the parent child algorithm
+     * The melt is done by an heuristic that try its best to match the removed algorithm's inputs
+     * to the dependent child algorithm's inputs and parent algorithm's outputs.
+     *
+     * \see removeMeltAlgorithm()
+     *
+     * \since QGIS 4.6
+     */
+    SIP_SKIP bool removeMeltAlgorithm( const QString &id );
+
+    /**
      * Returns a list of the child algorithm IDs depending on the child
      * algorithm with the specified \a childId.
      *
@@ -167,6 +178,16 @@ class CORE_EXPORT QgsProcessingModelAlgorithm : public QgsProcessingAlgorithm
      * \see dependsOnChildAlgorithms()
      */
     QSet< QString > dependentChildAlgorithms( const QString &childId, const QString &conditionalBranch = QString() ) const;
+
+    /**
+     * Returns a list of the child algorithm IDs *directly* depending on the child
+     * algorithm with the specified \a childId. This method does not perform a recursive search.
+     *
+     * \see dependentChildAlgorithms()
+     *
+     * \since QGIS 4.6
+     */
+    SIP_SKIP QSet< QString > directlyDependentChildAlgorithms( const QString &childId, const QString &conditionalBranch = QString() ) const;
 
     /**
      * Returns a list of the child algorithm IDs on which the child
@@ -657,7 +678,7 @@ class CORE_EXPORT QgsProcessingModelAlgorithm : public QgsProcessingAlgorithm
     QString mOutputGroup;
 
     void dependsOnChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends ) const;
-    void dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends, const QString &branch ) const;
+    void dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends, const QString &branch, const bool directlyDependentOnly ) const;
 
     QVariantMap parametersForChildAlgorithm(
       const QgsProcessingModelChildAlgorithm &child,
@@ -668,6 +689,12 @@ class CORE_EXPORT QgsProcessingModelAlgorithm : public QgsProcessingAlgorithm
       QStringList &intermediateOutputParameters,
       QgsProcessingContext *context
     ) const;
+
+    /**
+     * Forces the removal of the child algorithm with matching \a id.
+     * Any dependencies on this child algorithm by other child algorithms will be removed.
+     */
+    void forceRemoveChildAlgorithm( const QString &id );
 
     /**
      * Returns TRUE if an output from a child algorithm is required elsewhere in

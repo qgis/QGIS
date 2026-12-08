@@ -182,6 +182,7 @@ child will not be activated and ``False`` will be returned.
 .. seealso:: :py:func:`deactivateChildAlgorithm`
 %End
 
+
     QSet< QString > dependentChildAlgorithms( const QString &childId, const QString &conditionalBranch = QString() ) const;
 %Docstring
 Returns a list of the child algorithm IDs depending on the child
@@ -193,6 +194,7 @@ algorithms which depend on this specific branch.
 
 .. seealso:: :py:func:`dependsOnChildAlgorithms`
 %End
+
 
     QSet< QString > dependsOnChildAlgorithms( const QString &childId ) const;
 %Docstring

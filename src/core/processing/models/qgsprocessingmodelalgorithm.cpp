@@ -2106,6 +2106,46 @@ bool QgsProcessingModelAlgorithm::removeChildAlgorithm( const QString &id )
   return true;
 }
 
+void QgsProcessingModelAlgorithm::forceRemoveChildAlgorithm( const QString &id )
+{
+  const QSet<QString> dependentAlgs = directlyDependentChildAlgorithms( id, QString() );
+  for ( const QString &dependentAlgId : dependentAlgs )
+  {
+    QgsProcessingModelChildAlgorithm childIt = mChildAlgorithms[dependentAlgId];
+    // does alg have a direct dependency on this child?
+    const QList< QgsProcessingModelChildDependency > constDependencies = childIt.dependencies();
+    QList< QgsProcessingModelChildDependency > newDependencies;
+    for ( const QgsProcessingModelChildDependency &dep : constDependencies )
+    {
+      if ( dep.childId != id )
+      {
+        newDependencies.append( dep );
+      }
+    }
+    mChildAlgorithms[dependentAlgId].setDependencies( newDependencies );
+
+
+    // check whether child requires any outputs from the target alg
+    QMap<QString, QgsProcessingModelChildParameterSources> childParams = childIt.parameterSources();
+    QMap<QString, QgsProcessingModelChildParameterSources>::const_iterator paramIt = childParams.constBegin();
+
+    for ( ; paramIt != childParams.constEnd(); ++paramIt )
+    {
+      QgsProcessingModelChildParameterSources sources = paramIt.value();
+      for ( const QgsProcessingModelChildParameterSource &source : sources )
+      {
+        if ( source.source() == Qgis::ProcessingModelChildParameterSource::ChildOutput && source.outputChildId() == id )
+        {
+          sources.removeAll( source );
+        }
+      }
+      mChildAlgorithms[dependentAlgId].addParameterSources( paramIt.key(), sources );
+    }
+  }
+
+  mChildAlgorithms.remove( id );
+}
+
 void QgsProcessingModelAlgorithm::deactivateChildAlgorithm( const QString &id )
 {
   const auto constDependentChildAlgorithms = dependentChildAlgorithms( id );
@@ -2126,6 +2166,78 @@ bool QgsProcessingModelAlgorithm::activateChildAlgorithm( const QString &id )
       return false;
   }
   childAlgorithm( id ).setActive( true );
+  updateDestinationParameters();
+  return true;
+}
+
+bool QgsProcessingModelAlgorithm::removeMeltAlgorithm( const QString &childId )
+{
+  QgsProcessingParameterDefinitions candidateOriginParamDefs;
+  const QgsProcessingModelChildAlgorithm &originAlg = mChildAlgorithms.value( childId );
+  const QgsProcessingParameterDefinitions paramdefs = originAlg.algorithm()->parameterDefinitions();
+
+  for ( const QgsProcessingParameterDefinition *def : paramdefs )
+  {
+    const QList< QgsProcessingModelChildParameterSource > sources = originAlg.parameterSources().value( def->name() );
+    for ( const QgsProcessingModelChildParameterSource &source : sources )
+    {
+      switch ( source.source() )
+      {
+        case Qgis::ProcessingModelChildParameterSource::StaticValue:
+        case Qgis::ProcessingModelChildParameterSource::Expression:
+        case Qgis::ProcessingModelChildParameterSource::ExpressionText:
+        case Qgis::ProcessingModelChildParameterSource::ModelOutput:
+          break;
+
+        case Qgis::ProcessingModelChildParameterSource::ModelParameter:
+        case Qgis::ProcessingModelChildParameterSource::ChildOutput:
+          candidateOriginParamDefs.append( def );
+          break;
+      }
+    }
+  }
+
+  for ( const QgsProcessingParameterDefinition *originDefinition : std::as_const( candidateOriginParamDefs ) )
+  {
+    const QSet<QString> dependentAlgs = directlyDependentChildAlgorithms( childId, QString() );
+    for ( const QString &dependentAlgId : dependentAlgs )
+    {
+      QgsProcessingModelChildAlgorithm &targetAlg = mChildAlgorithms[dependentAlgId];
+      const QgsProcessingParameterDefinitions paramdefs = targetAlg.algorithm()->parameterDefinitions();
+
+      for ( const QgsProcessingParameterDefinition *def : paramdefs )
+      {
+        QList< QgsProcessingModelChildParameterSource > sources = targetAlg.parameterSources().value( def->name() );
+        for ( const QgsProcessingModelChildParameterSource &source : std::as_const( sources ) )
+        {
+          switch ( source.source() )
+          {
+            case Qgis::ProcessingModelChildParameterSource::Expression:
+            case Qgis::ProcessingModelChildParameterSource::ExpressionText:
+              break;
+            case Qgis::ProcessingModelChildParameterSource::StaticValue:
+            case Qgis::ProcessingModelChildParameterSource::ModelOutput:
+            case Qgis::ProcessingModelChildParameterSource::ModelParameter:
+              break;
+
+
+            case Qgis::ProcessingModelChildParameterSource::ChildOutput:
+
+
+              if ( originDefinition->type() == def->type() )
+              {
+                QList< QgsProcessingModelChildParameterSource > newSource = mChildAlgorithms[childId].parameterSources().value( originDefinition->name() );
+                mChildAlgorithms[dependentAlgId].addParameterSources( def->name(), newSource );
+              }
+
+              break;
+          }
+        }
+      }
+    }
+  }
+
+  forceRemoveChildAlgorithm( childId );
   updateDestinationParameters();
   return true;
 }
@@ -2277,7 +2389,7 @@ QMap<QString, QgsProcessingModelParameter> QgsProcessingModelAlgorithm::paramete
   return mParameterComponents;
 }
 
-void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends, const QString &branch ) const
+void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QString &childId, QSet<QString> &depends, const QString &branch, const bool directlyDependentOnly ) const
 {
   QMap< QString, QgsProcessingModelChildAlgorithm >::const_iterator childIt = mChildAlgorithms.constBegin();
   for ( ; childIt != mChildAlgorithms.constEnd(); ++childIt )
@@ -2300,7 +2412,8 @@ void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QStri
     if ( hasDependency )
     {
       depends.insert( childIt->childId() );
-      dependentChildAlgorithmsRecursive( childIt->childId(), depends, branch );
+      if ( !directlyDependentOnly )
+        dependentChildAlgorithmsRecursive( childIt->childId(), depends, branch, directlyDependentOnly );
       continue;
     }
 
@@ -2315,7 +2428,8 @@ void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QStri
         if ( source.source() == Qgis::ProcessingModelChildParameterSource::ChildOutput && source.outputChildId() == childId )
         {
           depends.insert( childIt->childId() );
-          dependentChildAlgorithmsRecursive( childIt->childId(), depends, branch );
+          if ( !directlyDependentOnly )
+            dependentChildAlgorithmsRecursive( childIt->childId(), depends, branch, directlyDependentOnly );
           break;
         }
       }
@@ -2331,7 +2445,7 @@ QSet<QString> QgsProcessingModelAlgorithm::dependentChildAlgorithms( const QStri
   // unnecessarily recursion though it
   algs.insert( childId );
 
-  dependentChildAlgorithmsRecursive( childId, algs, conditionalBranch );
+  dependentChildAlgorithmsRecursive( childId, algs, conditionalBranch, false );
 
   // remove temporary target alg
   algs.remove( childId );
@@ -2339,6 +2453,21 @@ QSet<QString> QgsProcessingModelAlgorithm::dependentChildAlgorithms( const QStri
   return algs;
 }
 
+QSet< QString > QgsProcessingModelAlgorithm::directlyDependentChildAlgorithms( const QString &childId, const QString &conditionalBranch ) const
+{
+  QSet< QString > algs;
+
+  // temporarily insert the target child algorithm to avoid
+  // unnecessarily recursion though it
+  algs.insert( childId );
+
+  dependentChildAlgorithmsRecursive( childId, algs, conditionalBranch, true );
+
+  // remove temporary target alg
+  algs.remove( childId );
+
+  return algs;
+}
 
 void QgsProcessingModelAlgorithm::dependsOnChildAlgorithmsRecursive( const QString &childId, QSet< QString > &depends ) const
 {
