@@ -302,12 +302,22 @@ bool QgsMapLayerStyleGuiUtils::loadDefaultStyle( QgsMapLayer *layer )
   }
 
   QString errorMessage;
-  if ( !layer->restoreDefaultStyle( errorMessage, loadFromProvider ) )
+  switch ( layer->restoreDefaultStyle( errorMessage, loadFromProvider ) )
   {
-    QMessageBox::information( nullptr, tr( "Default Style" ), errorMessage );
-    return false;
+    case Qgis::StyleLoadResult::Success:
+      return true;
+
+    case Qgis::StyleLoadResult::NotFound:
+      QMessageBox::information( nullptr, tr( "Default Style" ), errorMessage );
+      return false;
+
+    case Qgis::StyleLoadResult::Failed:
+      QMessageBox::warning( nullptr, tr( "Default Style" ), errorMessage );
+      return false;
+
+    default:
+      return false;
   }
-  return true;
 }
 
 bool QgsMapLayerStyleGuiUtils::supportsDefaultStyle( QgsMapLayer *layer )

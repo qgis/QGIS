@@ -1268,13 +1268,13 @@ class CORE_EXPORT QgsMapLayer : public QObject
      *
      * \param errorMessage error message about what went wrong
      * \param loadFromProvider TRUE to load the default style from theprovider's storage
-     * \returns TRUE if the default style was restored
+     * \returns Qgis::StyleLoadResult
      *
      * \see loadDefaultStyle()
      * \see saveDefaultStyle()
      * \since QGIS 4.6
      */
-    bool restoreDefaultStyle( QString &errorMessage SIP_OUT, bool loadFromProvider = false );
+    Qgis::StyleLoadResult restoreDefaultStyle( QString &errorMessage SIP_OUT, bool loadFromProvider = false );
 
     // TODO QGIS 5.0 -- fix this. We incorrectly have a single boolean flag which in which false is used inconsistently for "a style WAS found but an error occurred loading it" vs "no style was found".
     // The first (style found, error occurred loading it) should trigger a user-facing warning, whereas the second (no style found) isn't reflective of an error at all.

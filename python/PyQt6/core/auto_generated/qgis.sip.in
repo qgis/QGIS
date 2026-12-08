@@ -187,6 +187,13 @@ The development version
     typedef QFlags<Qgis::LoadStyleFlag> LoadStyleFlags;
 
 
+    enum class StyleLoadResult /BaseType=IntEnum/
+    {
+      Failed,
+      NotFound,
+      Success
+    };
+
     enum class WkbType /BaseType=IntEnum/
     {
       Unknown,
