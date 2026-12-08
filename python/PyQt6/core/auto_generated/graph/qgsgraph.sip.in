@@ -93,6 +93,20 @@ be removed.
 Returns number of graph edges
 %End
 
+    Py_ssize_t __len__() const;
+%Docstring
+        Returns the number of edges in the graph.
+%End
+%MethodCode
+        sipRes = sipCpp->edgeCount();
+%End
+
+      //! Ensures that bool(obj) returns ``True`` (otherwise __len__() would be used)
+      int __bool__() const;
+%MethodCode
+        sipRes = true;
+%End
+
 
     QgsGraphEdge edge( qsizetype idx ) const;
 %Docstring

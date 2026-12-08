@@ -90,6 +90,9 @@ class TestQgsGraph(QgisTestCase):
 
     def test_graph_edges(self):
         graph = QgsGraph()
+
+        self.assertEqual(len(graph), 0)
+        self.assertTrue(bool(graph))
         with self.assertRaises(IndexError):
             graph.edge(0)
 
@@ -99,6 +102,8 @@ class TestQgsGraph(QgisTestCase):
 
         edge_1 = graph.addEdge(vertex_1, vertex_2, [1, 2])
         self.assertEqual(graph.edgeCount(), 1)
+        self.assertEqual(len(graph), 1)
+        self.assertTrue(bool(graph))
         self.assertEqual(graph.edge(edge_1).id(), edge_1)
         self.assertEqual(graph.edge(edge_1).cost(0), 1)
         self.assertEqual(graph.edge(edge_1).cost(1), 2)
