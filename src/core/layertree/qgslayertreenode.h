@@ -208,13 +208,13 @@ class CORE_EXPORT QgsLayerTreeNode : public QObject
      * Read layer tree from XML. Returns new instance.
      * Does not resolve textual references to layers. Call resolveReferences() afterwards to do it.
      */
-    static QgsLayerTreeNode *readXml( QDomElement &element, const QgsReadWriteContext &context ) SIP_FACTORY;
+    static std::unique_ptr<QgsLayerTreeNode> readXml( QDomElement &element, const QgsReadWriteContext &context );
 
     /**
      * Read layer tree from XML. Returns new instance.
      * Also resolves textual references to layers from the project (calls resolveReferences() internally).
      */
-    static QgsLayerTreeNode *readXml( QDomElement &element, const QgsProject *project ) SIP_FACTORY;
+    static std::unique_ptr<QgsLayerTreeNode> readXml( QDomElement &element, const QgsProject *project );
 
     //! Write layer tree to XML
     virtual void writeXml( QDomElement &parentElement, const QgsReadWriteContext &context ) = 0;

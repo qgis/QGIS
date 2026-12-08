@@ -69,9 +69,9 @@ void QgsLayerTreeNode::makeOrphan()
   mParent = nullptr;
 }
 
-QgsLayerTreeNode *QgsLayerTreeNode::readXml( QDomElement &element, const QgsReadWriteContext &context )
+std::unique_ptr<QgsLayerTreeNode> QgsLayerTreeNode::readXml( QDomElement &element, const QgsReadWriteContext &context )
 {
-  QgsLayerTreeNode *node = nullptr;
+  std::unique_ptr<QgsLayerTreeNode> node;
   if ( element.tagName() == "layer-tree-group"_L1 )
     node = QgsLayerTreeGroup::readXml( element, context );
   else if ( element.tagName() == "layer-tree-layer"_L1 )
@@ -82,7 +82,7 @@ QgsLayerTreeNode *QgsLayerTreeNode::readXml( QDomElement &element, const QgsRead
   return node;
 }
 
-QgsLayerTreeNode *QgsLayerTreeNode::readXml( QDomElement &element, const QgsProject *project )
+std::unique_ptr<QgsLayerTreeNode> QgsLayerTreeNode::readXml( QDomElement &element, const QgsProject *project )
 {
   QgsReadWriteContext context;
   QgsPathResolver resolver;
@@ -91,7 +91,7 @@ QgsLayerTreeNode *QgsLayerTreeNode::readXml( QDomElement &element, const QgsProj
   context.setPathResolver( resolver );
   context.setProjectTranslator( const_cast<QgsProject *>( project ) );
 
-  QgsLayerTreeNode *node = readXml( element, context );
+  std::unique_ptr<QgsLayerTreeNode> node = readXml( element, context );
   if ( node && node->nodeType() != NodeCustom )
     node->resolveReferences( project );
   return node;

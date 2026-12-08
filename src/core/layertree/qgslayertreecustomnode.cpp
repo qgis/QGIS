@@ -51,7 +51,7 @@ void QgsLayerTreeCustomNode::setName( const QString &name )
   emit nameChanged( this, name );
 }
 
-QgsLayerTreeCustomNode *QgsLayerTreeCustomNode::readXml( const QDomElement &element, const QgsReadWriteContext & ) // cppcheck-suppress duplInheritedMember
+std::unique_ptr<QgsLayerTreeCustomNode> QgsLayerTreeCustomNode::readXml( const QDomElement &element, const QgsReadWriteContext & ) // cppcheck-suppress duplInheritedMember
 {
   if ( element.tagName() != "layer-tree-custom-node"_L1 )
     return nullptr;
@@ -60,7 +60,7 @@ QgsLayerTreeCustomNode *QgsLayerTreeCustomNode::readXml( const QDomElement &elem
   const QString name = element.attribute( u"name"_s );
   bool checked = QgsLayerTreeUtils::checkStateFromXml( element.attribute( u"checked"_s ) ) != Qt::Unchecked;
 
-  QgsLayerTreeCustomNode *customNode = new QgsLayerTreeCustomNode( nodeId, name, checked );
+  auto customNode = std::make_unique<QgsLayerTreeCustomNode>( nodeId, name, checked );
   customNode->readCommonXml( element );
 
   return customNode;
