@@ -282,26 +282,26 @@ void QgsPointCloudLayerExporter::doExport()
   }
 }
 
-QgsMapLayer *QgsPointCloudLayerExporter::takeExportedLayer()
+std::unique_ptr<QgsMapLayer> QgsPointCloudLayerExporter::takeExportedLayer()
 {
   switch ( mFormat )
   {
     case ExportFormat::Memory:
     {
-      return mMemoryLayer.release();
+      return std::move( mMemoryLayer );
     }
 
     case ExportFormat::Las:
     {
       const QFileInfo fileInfo( mFilename );
-      return new QgsPointCloudLayer( mFilename, fileInfo.completeBaseName(), u"pdal"_s );
+      return std::make_unique<QgsPointCloudLayer>( mFilename, fileInfo.completeBaseName(), u"pdal"_s );
     }
 
     case ExportFormat::Gpkg:
     {
       QString uri( mFilename );
       uri += "|layername=" + mName;
-      return new QgsVectorLayer( uri, mName, u"ogr"_s );
+      return std::make_unique<QgsVectorLayer>( uri, mName, u"ogr"_s );
     }
 
     case ExportFormat::Dxf:
@@ -309,7 +309,7 @@ QgsMapLayer *QgsPointCloudLayerExporter::takeExportedLayer()
     case ExportFormat::Csv:
     {
       const QFileInfo fileInfo( mFilename );
-      return new QgsVectorLayer( mFilename, fileInfo.completeBaseName(), u"ogr"_s );
+      return std::make_unique<QgsVectorLayer>( mFilename, fileInfo.completeBaseName(), u"ogr"_s );
     }
   }
   BUILTIN_UNREACHABLE
