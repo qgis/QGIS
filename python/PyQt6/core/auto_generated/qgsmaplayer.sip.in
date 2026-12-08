@@ -1197,7 +1197,7 @@ personal qgis.db)
 .. seealso:: :py:func:`loadNamedStyle`
 %End
 
-    bool restoreDefaultStyle( QString &errorMessage /Out/, bool loadFromProvider = false );
+    Qgis::StyleLoadResult restoreDefaultStyle( QString &errorMessage /Out/, bool loadFromProvider = false );
 %Docstring
 Restores the default style for this layer and triggers a repaint.
 
@@ -1211,7 +1211,7 @@ unchanged.
 :param loadFromProvider: ``True`` to load the default style from
                          theprovider's storage
 
-:return: - ``True`` if the default style was restored
+:return: - :py:class:`Qgis`.StyleLoadResult
          - errorMessage: error message about what went wrong
 
 .. seealso:: :py:func:`loadDefaultStyle`

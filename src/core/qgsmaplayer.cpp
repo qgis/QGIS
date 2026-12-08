@@ -1535,7 +1535,7 @@ QString QgsMapLayer::loadDefaultStyle( bool &resultFlag )
   return loadNamedStyle( styleURI(), resultFlag, QgsMapLayer::AllStyleCategories, Qgis::LoadStyleFlag::IgnoreMissingStyleErrors );
 }
 
-bool QgsMapLayer::restoreDefaultStyle( QString &errorMessage, bool loadFromProvider )
+Qgis::StyleLoadResult QgsMapLayer::restoreDefaultStyle( QString &errorMessage, bool loadFromProvider )
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
@@ -1544,7 +1544,7 @@ bool QgsMapLayer::restoreDefaultStyle( QString &errorMessage, bool loadFromProvi
     if ( !dataProvider() || !dataProvider()->styleStorageCapabilities().testFlag( Qgis::ProviderStyleStorageCapability::LoadFromDatabase ) )
     {
       errorMessage = QObject::tr( "The data provider does not support loading styles from the datasource." );
-      return false;
+      return Qgis::StyleLoadResult::Failed;
     }
 
     // fetch the stored style first, so that the layer is left untouched if there is none
@@ -1553,8 +1553,13 @@ bool QgsMapLayer::restoreDefaultStyle( QString &errorMessage, bool loadFromProvi
     const QString qml = QgsProviderRegistry::instance()->loadStoredStyle( mProviderKey, mDataSource, styleName, loadError );
     if ( qml.isEmpty() )
     {
-      errorMessage = loadError.isEmpty() ? QObject::tr( "No default style was found for this layer." ) : loadError;
-      return false;
+      if ( !loadError.isEmpty() )
+      {
+        errorMessage = loadError;
+        return Qgis::StyleLoadResult::Failed;
+      }
+      errorMessage = QObject::tr( "No default style was found for this layer." );
+      return Qgis::StyleLoadResult::NotFound;
     }
 
     QDomDocument document( u"qgis"_s );
@@ -1563,7 +1568,7 @@ bool QgsMapLayer::restoreDefaultStyle( QString &errorMessage, bool loadFromProvi
     if ( !importNamedStyle( document, importError ) )
     {
       errorMessage = importError;
-      return false;
+      return Qgis::StyleLoadResult::Failed;
     }
 
     if ( !styleName.isEmpty() )
@@ -1574,17 +1579,22 @@ bool QgsMapLayer::restoreDefaultStyle( QString &errorMessage, bool loadFromProvi
   else
   {
     bool resultFlag = false;
-    const QString message = loadNamedStyle( styleURI(), resultFlag, true );
+    const QString message = loadNamedStyle( styleURI(), resultFlag, true, QgsMapLayer::AllStyleCategories, Qgis::LoadStyleFlag::IgnoreMissingStyleErrors );
     if ( !resultFlag )
     {
-      errorMessage = message.isEmpty() ? QObject::tr( "No default style was found for this layer." ) : message;
-      return false;
+      if ( !message.isEmpty() )
+      {
+        errorMessage = message;
+        return Qgis::StyleLoadResult::Failed;
+      }
+      errorMessage = QObject::tr( "No default style was found for this layer." );
+      return Qgis::StyleLoadResult::NotFound;
     }
   }
 
   triggerRepaint();
   emitStyleChanged();
-  return true;
+  return Qgis::StyleLoadResult::Success;
 }
 
 bool QgsMapLayer::loadNamedMetadataFromDatabase( const QString &db, const QString &uri, QString &qmd )
@@ -1718,6 +1728,7 @@ QString QgsMapLayer::loadNamedProperty( const QString &uri, QgsMapLayer::Propert
         }
         else
         {
+          // needed for the function of restoreDefaultStyle()
           if ( !flags.testFlag( Qgis::LoadStyleFlag::IgnoreMissingStyleErrors ) )
           {
             myErrorMessage = tr( "Style not found in database" );

@@ -284,6 +284,19 @@ int QgisEvent = QEvent::User + 1;
     Q_FLAG( LoadStyleFlags )
 
     /**
+     * Result of loading a layer style.
+     *
+     * \since QGIS 4.6
+     */
+    enum class StyleLoadResult : int
+    {
+      Failed,   //!< Failed to apply a style
+      NotFound, //!< Style was not found
+      Success   //!< Style applied successfully
+    };
+    Q_ENUM( StyleLoadResult )
+
+    /**
      * The WKB type describes the number of dimensions a geometry has
      *
      * - Point

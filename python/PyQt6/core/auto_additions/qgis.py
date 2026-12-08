@@ -315,6 +315,21 @@ Qgis.LoadStyleFlag.baseClass = Qgis
 Qgis.LoadStyleFlags = lambda flags=0: Qgis.LoadStyleFlag(flags)
 Qgis.LoadStyleFlags.baseClass = Qgis
 LoadStyleFlags = Qgis  # dirty hack since SIP seems to introduce the flags in module
+# monkey patching scoped based enum
+Qgis.StyleLoadResult.Failed.__doc__ = "Failed to apply a style"
+Qgis.StyleLoadResult.NotFound.__doc__ = "Style was not found"
+Qgis.StyleLoadResult.Success.__doc__ = "Style applied successfully"
+Qgis.StyleLoadResult.__doc__ = """Result of loading a layer style.
+
+.. versionadded:: 4.6
+
+* ``Failed``: Failed to apply a style
+* ``NotFound``: Style was not found
+* ``Success``: Style applied successfully
+
+"""
+# --
+Qgis.StyleLoadResult.baseClass = Qgis
 QgsWkbTypes.Type = Qgis.WkbType
 # monkey patching scoped based enum
 QgsWkbTypes.Unknown = Qgis.WkbType.Unknown
