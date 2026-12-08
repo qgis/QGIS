@@ -9,6 +9,7 @@
 
 
 
+
 class QgsGraphVertex
 {
 %Docstring(signature="appended")
@@ -36,7 +37,22 @@ vertex with a point.
 The ``id`` argument was added in QGIS 4.6
 %End
 
-    qsizetype id() const;
+    SIP_PYOBJECT __repr__();
+%MethodCode
+        QString str;
+    if ( !sipCpp->point().isEmpty() )
+    {
+      str = QStringLiteral( "<QgsGraphVertex: %1 (%2, %3)>" ).arg( sipCpp->id() ).arg( qgsDoubleToString( sipCpp->point().x() ), qgsDoubleToString( sipCpp->point().y() ) );
+    }
+    else
+    {
+      str = QStringLiteral( "<QgsGraphVertex: %1>" ).arg( sipCpp->id() );
+    }
+
+    sipRes = PyUnicode_FromString( str.toUtf8().constData() );
+%End
+
+        qsizetype id() const;
 %Docstring
 Returns the vertex ID.
 
