@@ -286,6 +286,7 @@ class QgsMssqlProviderMetadata final : public QgsProviderMetadata
   public:
     QgsMssqlProviderMetadata();
     QgsProviderMetadata::ProviderMetadataCapabilities capabilities() const override;
+    ProviderCapabilities providerCapabilities() const override;
     QIcon icon() const override;
     QString getStyleById( const QString &uri, const QString &styleId, QString &errCause ) override;
     int listStyles( const QString &uri, QStringList &ids, QStringList &names, QStringList &descriptions, QString &errCause ) override;

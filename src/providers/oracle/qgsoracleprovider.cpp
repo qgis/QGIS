@@ -4209,6 +4209,11 @@ QgsProviderMetadata::ProviderMetadataCapabilities QgsOracleProviderMetadata::cap
   return QgsProviderMetadata::ProviderMetadataCapability::UrisReferToSame;
 }
 
+QgsProviderMetadata::ProviderCapabilities QgsOracleProviderMetadata::providerCapabilities() const
+{
+  return DatabaseConnections;
+}
+
 QGISEXTERN QgsProviderMetadata *providerMetadataFactory()
 {
   return QSqlDatabase::isDriverAvailable( "QOCISPATIAL" ) ? new QgsOracleProviderMetadata() : nullptr;

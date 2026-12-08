@@ -355,11 +355,11 @@ void TestQgisApp::toggleEditingVectorLayer()
   QVERIFY( vectorLayer->isModified() );
 
   // cancel stop editing
-  QTimer::singleShot( 0, clickCancel );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickCancel );
   QVERIFY( !mQgisApp->toggleEditing( vectorLayer.get() ) );
 
   // discard changes
-  QTimer::singleShot( 0, clickDiscard );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickDiscard );
   QVERIFY( mQgisApp->toggleEditing( vectorLayer.get() ) );
 
   // restart editing
@@ -370,7 +370,7 @@ void TestQgisApp::toggleEditingVectorLayer()
   QVERIFY( vectorLayer->isModified() );
 
   // save changes
-  QTimer::singleShot( 0, clickSave );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickSave );
   QVERIFY( mQgisApp->toggleEditing( vectorLayer.get() ) );
 
   // test layer was changed, reload from disk
@@ -386,14 +386,14 @@ void TestQgisApp::toggleEditingMeshLayer()
   QVERIFY( meshLayer->isValid() );
 
   // start editing
-  QTimer::singleShot( 0, clickEditCurrentMesh );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickEditCurrentMesh );
   QVERIFY( mQgisApp->toggleEditing( meshLayer.get() ) );
 
   // close editing, no changes were made, no dialogs should popup
   QVERIFY( mQgisApp->toggleEditing( meshLayer.get() ) );
 
   // restart editing
-  QTimer::singleShot( 0, clickEditCurrentMesh );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickEditCurrentMesh );
   QVERIFY( mQgisApp->toggleEditing( meshLayer.get() ) );
 
   const int verticesCountStart = meshLayer->meshVertexCount();
@@ -401,15 +401,15 @@ void TestQgisApp::toggleEditingMeshLayer()
   QVERIFY( meshLayer->isModified() );
 
   // cancel stop editing
-  QTimer::singleShot( 0, clickCancel );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickCancel );
   QVERIFY( !mQgisApp->toggleEditing( meshLayer.get() ) );
 
   // discard changes
-  QTimer::singleShot( 0, clickDiscard );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickDiscard );
   QVERIFY( mQgisApp->toggleEditing( meshLayer.get() ) );
 
   // restart editing
-  QTimer::singleShot( 0, clickEditCurrentMesh );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickEditCurrentMesh );
   QVERIFY( mQgisApp->toggleEditing( meshLayer.get() ) );
 
   // modify layer again
@@ -417,7 +417,7 @@ void TestQgisApp::toggleEditingMeshLayer()
   QVERIFY( meshLayer->isModified() );
 
   // save changes
-  QTimer::singleShot( 0, clickSave );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickSave );
   QVERIFY( mQgisApp->toggleEditing( meshLayer.get() ) );
 
   // test layer was changed, reload from disk
@@ -457,11 +457,11 @@ void TestQgisApp::toggleEditingPointCloudsLayer()
 
   // cancel stop editing
 
-  QTimer::singleShot( 0, clickCancel );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickCancel );
   QVERIFY( !mQgisApp->toggleEditing( pointCloudLayer.get() ) );
 
   // discard changes
-  QTimer::singleShot( 0, clickDiscard );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickDiscard );
   QVERIFY( mQgisApp->toggleEditing( pointCloudLayer.get() ) );
 
   // restart editing
@@ -472,7 +472,7 @@ void TestQgisApp::toggleEditingPointCloudsLayer()
   QVERIFY( pointCloudLayer->isModified() );
 
   // save changes
-  QTimer::singleShot( 0, clickSave );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickSave );
   QVERIFY( mQgisApp->toggleEditing( pointCloudLayer.get() ) );
 
   // test layer was changed, reload from disk
@@ -495,13 +495,13 @@ void TestQgisApp::removeVectorLayerFromProject()
   QVERIFY( mQgisApp->setActiveLayer( vectorLayer ) );
 
   // cancel layer removal, no edits made
-  QTimer::singleShot( 0, clickCancel );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickCancel );
   mQgisApp->removeLayer();
   vectorLayer = qobject_cast<QgsVectorLayer *>( mQgisApp->activeLayer() );
   QVERIFY( vectorLayer );
 
   // no edits made, remove layer
-  QTimer::singleShot( 0, clickOK );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickOK );
   mQgisApp->removeLayer();
   vectorLayer = qobject_cast<QgsVectorLayer *>( mQgisApp->activeLayer() );
   QVERIFY( !vectorLayer );
@@ -535,14 +535,14 @@ void TestQgisApp::removeVectorLayerFromProject()
   QVERIFY( vectorLayer->isModified() );
 
   // cancel editing
-  QTimer::singleShot( 0, clickCancel );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickCancel );
   mQgisApp->removeLayer();
   QVERIFY( vectorLayer->isModified() );
   vectorLayer = qobject_cast<QgsVectorLayer *>( mQgisApp->activeLayer() );
   QVERIFY( vectorLayer );
 
   // discard changes
-  QTimer::singleShot( 0, clickDiscard );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickDiscard );
   mQgisApp->removeLayer();
   vectorLayer = qobject_cast<QgsVectorLayer *>( mQgisApp->activeLayer() );
   QVERIFY( !vectorLayer );
@@ -558,7 +558,7 @@ void TestQgisApp::removeVectorLayerFromProject()
   QVERIFY( vectorLayer->isModified() );
 
   // save changes
-  QTimer::singleShot( 0, clickSave );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickSave );
   mQgisApp->removeLayer();
   vectorLayer = qobject_cast<QgsVectorLayer *>( mQgisApp->activeLayer() );
   QVERIFY( !vectorLayer );
@@ -576,13 +576,13 @@ void TestQgisApp::removePointCloudLayerFromProject()
   QVERIFY( mQgisApp->setActiveLayer( pointCloudLayer ) );
 
   // cancel layer removal, no edits made
-  QTimer::singleShot( 0, clickCancel );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickCancel );
   mQgisApp->removeLayer();
   pointCloudLayer = qobject_cast<QgsPointCloudLayer *>( mQgisApp->activeLayer() );
   QVERIFY( pointCloudLayer );
 
   // no edits made, remove layer
-  QTimer::singleShot( 0, clickOK );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickOK );
   mQgisApp->removeLayer();
   pointCloudLayer = qobject_cast<QgsPointCloudLayer *>( mQgisApp->activeLayer() );
   QVERIFY( !pointCloudLayer );
@@ -622,14 +622,14 @@ void TestQgisApp::removePointCloudLayerFromProject()
   QVERIFY( pointCloudLayer->isModified() );
 
   // cancel editing
-  QTimer::singleShot( 0, clickCancel );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickCancel );
   mQgisApp->removeLayer();
   QVERIFY( pointCloudLayer->isModified() );
   pointCloudLayer = qobject_cast<QgsPointCloudLayer *>( mQgisApp->activeLayer() );
   QVERIFY( pointCloudLayer );
 
   // discard changes
-  QTimer::singleShot( 0, clickDiscard );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickDiscard );
   mQgisApp->removeLayer();
   pointCloudLayer = qobject_cast<QgsPointCloudLayer *>( mQgisApp->activeLayer() );
   QVERIFY( !pointCloudLayer );
@@ -645,7 +645,7 @@ void TestQgisApp::removePointCloudLayerFromProject()
   QVERIFY( pointCloudLayer->isModified() );
 
   // save changes
-  QTimer::singleShot( 0, clickSave );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickSave );
   mQgisApp->removeLayer();
   pointCloudLayer = qobject_cast<QgsPointCloudLayer *>( mQgisApp->activeLayer() );
   QVERIFY( !pointCloudLayer );
@@ -663,13 +663,13 @@ void TestQgisApp::removeMeshFromProject()
   QVERIFY( mQgisApp->setActiveLayer( meshLayer ) );
 
   // cancel layer removal, no edits made
-  QTimer::singleShot( 0, clickCancel );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickCancel );
   mQgisApp->removeLayer();
   meshLayer = qobject_cast<QgsMeshLayer *>( mQgisApp->activeLayer() );
   QVERIFY( meshLayer );
 
   // no edits made, remove layer
-  QTimer::singleShot( 0, clickOK );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickOK );
   mQgisApp->removeLayer();
   meshLayer = qobject_cast<QgsMeshLayer *>( mQgisApp->activeLayer() );
   QVERIFY( !meshLayer );
@@ -684,7 +684,7 @@ void TestQgisApp::removeMeshFromProject()
   QVERIFY( mQgisApp->setActiveLayer( meshLayer ) );
 
   // start editing
-  QTimer::singleShot( 0, clickEditCurrentMesh );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickEditCurrentMesh );
   QVERIFY( mQgisApp->toggleEditing( meshLayer ) );
 
   // stop editing, no changes made, no dialog should popup
@@ -697,7 +697,7 @@ void TestQgisApp::removeMeshFromProject()
   QVERIFY( meshLayer->isValid() );
   QVERIFY( mQgisApp->setActiveLayer( meshLayer ) );
 
-  QTimer::singleShot( 0, clickEditCurrentMesh );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickEditCurrentMesh );
   QVERIFY( mQgisApp->toggleEditing( meshLayer ) );
 
   // modify layer
@@ -705,14 +705,14 @@ void TestQgisApp::removeMeshFromProject()
   QVERIFY( meshLayer->isModified() );
 
   // cancel editing
-  QTimer::singleShot( 0, clickCancel );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickCancel );
   mQgisApp->removeLayer();
   QVERIFY( meshLayer->isModified() );
   meshLayer = qobject_cast<QgsMeshLayer *>( mQgisApp->activeLayer() );
   QVERIFY( meshLayer );
 
   // discard changes
-  QTimer::singleShot( 0, clickDiscard );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickDiscard );
   mQgisApp->removeLayer();
   meshLayer = qobject_cast<QgsMeshLayer *>( mQgisApp->activeLayer() );
   QVERIFY( !meshLayer );
@@ -723,13 +723,13 @@ void TestQgisApp::removeMeshFromProject()
   QVERIFY( mQgisApp->setActiveLayer( meshLayer ) );
 
   // start editing
-  QTimer::singleShot( 0, clickEditCurrentMesh );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickEditCurrentMesh );
   QVERIFY( mQgisApp->toggleEditing( meshLayer ) );
   QCOMPARE( meshLayer->meshEditor()->addVertices( { QgsMeshVertex( 2500, 3500, 0 ) }, 10 ), 1 );
   QVERIFY( meshLayer->isModified() );
 
   // save changes
-  QTimer::singleShot( 0, clickSave );
+  QTimer::singleShot( 0, QApplication::activeModalWidget(), clickSave );
   mQgisApp->removeLayer();
   meshLayer = qobject_cast<QgsMeshLayer *>( mQgisApp->activeLayer() );
   QVERIFY( !meshLayer );

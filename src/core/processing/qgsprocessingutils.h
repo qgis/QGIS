@@ -697,6 +697,21 @@ class CORE_EXPORT QgsProcessingUtils
     static QStringList modelFolders();
 
     /**
+     * Executes an \a algorithm in the iterating mode.
+     *
+     * \param algorithm algorithm to execute
+     * \param parameters algorithm parameters
+     * \param parameterToIterate name of parameter corresponding to the layer to iterate over
+     * \param context Processing context
+     * \param feedback feedback object
+     *
+     * \returns TRUE if all executions were successful
+     *
+     * \since QGIS 4.4
+     */
+    static bool executeIterating( QgsProcessingAlgorithm* algorithm, const QVariantMap& parameters, const QString& parameterToIterate, QgsProcessingContext& context, QgsProcessingFeedback* feedback );
+
+    /**
      * Returns TRUE if a layer \a source string refers to a layer available within the \a context,
      * i.e. a layer from the context's project or temporary layer store (matched by layer ID,
      * name or source) or an existing file.

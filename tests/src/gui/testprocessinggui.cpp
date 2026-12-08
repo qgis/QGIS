@@ -305,6 +305,7 @@ class TestProcessingGui : public QgsTest
     void paramConfigWidget();
     void testMapThemeWrapper();
     void testDateTimeWrapper();
+    void testProviderConnectionTypeWrapper();
     void testProviderConnectionWrapper();
     void testDatabaseSchemaWrapper();
     void testDatabaseTableWrapper();
@@ -338,6 +339,7 @@ class TestProcessingGui : public QgsTest
     void testMeshDatasetWrapperLayerInProject();
     void testMeshDatasetWrapperLayerOutsideProject();
     void testModelGraphicsView();
+    void testModelGraphicsViewGroupBoxLogic();
     void testExecuteSqlWidget();
     void testExecuteSqlWidgetWrapper();
     void testInterpolationSourceWidget();
@@ -8447,6 +8449,108 @@ void TestProcessingGui::testDateTimeWrapper()
   QCOMPARE( static_cast<QgsProcessingParameterDateTime *>( def.get() )->dataType(), Qgis::ProcessingDateTimeParameterDataType::Date );
 }
 
+void TestProcessingGui::testProviderConnectionTypeWrapper()
+{
+  auto testWrapper = []( Qgis::ProcessingMode type ) {
+    QgsProcessingParameterProviderConnectionType param( u"conn"_s, u"connection"_s, QVariant(), false );
+
+    QgsProcessingProviderConnectionTypeWidgetWrapper wrapper( &param, type );
+
+    QgsProcessingContext context;
+    QWidget *w = wrapper.createWrappedWidget( context );
+
+    QSignalSpy spy( &wrapper, &QgsProcessingProviderConnectionTypeWidgetWrapper::widgetValueHasChanged );
+    wrapper.setWidgetValue( u"postgres"_s, context );
+    QCOMPARE( spy.count(), 1 );
+    QCOMPARE( wrapper.widgetValue().toString(), u"postgres"_s );
+    QCOMPARE( static_cast<QComboBox *>( wrapper.wrappedWidget() )->currentData().toString(), u"postgres"_s );
+    wrapper.setWidgetValue( u"postgres"_s, context );
+    QCOMPARE( spy.count(), 1 );
+    wrapper.setWidgetValue( u"ogr"_s, context );
+    QCOMPARE( wrapper.widgetValue().toString(), u"ogr"_s );
+    QCOMPARE( spy.count(), 2 );
+    // not valid
+    wrapper.setWidgetValue( u"cc"_s, context );
+    QCOMPARE( spy.count(), 3 );
+    QVERIFY( !wrapper.widgetValue().isValid() );
+    QCOMPARE( static_cast<QComboBox *>( wrapper.wrappedWidget() )->currentIndex(), -1 );
+
+    delete w;
+    // optional
+    QgsProcessingParameterProviderConnectionType param2( u"conn"_s, u"connection"_s, QVariant(), true );
+    QgsProcessingProviderConnectionTypeWidgetWrapper wrapper3( &param2, type );
+    w = wrapper3.createWrappedWidget( context );
+
+    QSignalSpy spy3( &wrapper3, &QgsProcessingProviderConnectionTypeWidgetWrapper::widgetValueHasChanged );
+    wrapper3.setWidgetValue( u"postgres"_s, context );
+    QCOMPARE( spy3.count(), 1 );
+    QCOMPARE( wrapper3.widgetValue().toString(), u"postgres"_s );
+    QCOMPARE( static_cast<QComboBox *>( wrapper3.wrappedWidget() )->currentData().toString(), u"postgres"_s );
+    wrapper3.setWidgetValue( u"ogr"_s, context );
+    QCOMPARE( spy3.count(), 2 );
+    QCOMPARE( wrapper3.widgetValue().toString(), u"ogr"_s );
+    QCOMPARE( static_cast<QComboBox *>( wrapper3.wrappedWidget() )->currentData().toString(), u"ogr"_s );
+    wrapper3.setWidgetValue( QVariant(), context );
+    QCOMPARE( spy3.count(), 3 );
+    QVERIFY( !wrapper3.widgetValue().isValid() );
+    delete w;
+    QLabel *l = wrapper.createWrappedLabel();
+    if ( wrapper.type() != Qgis::ProcessingMode::Batch )
+    {
+      QVERIFY( l );
+      QCOMPARE( l->text(), u"connection"_s );
+      QCOMPARE( l->toolTip(), param.toolTip() );
+      delete l;
+    }
+    else
+    {
+      QVERIFY( !l );
+    }
+  };
+
+  // standard wrapper
+  testWrapper( Qgis::ProcessingMode::Standard );
+
+  // batch wrapper
+  testWrapper( Qgis::ProcessingMode::Batch );
+
+  // modeler wrapper
+  testWrapper( Qgis::ProcessingMode::Modeler );
+
+  // config widget
+  QgsProcessingParameterWidgetContext widgetContext;
+  QgsProcessingContext context;
+  auto widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnectiontype"_s, context, widgetContext );
+  std::unique_ptr<QgsProcessingParameterDefinition> def( widget->createParameter( u"param_name"_s ) );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) ); // should default to mandatory
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
+  QVERIFY( !static_cast<QgsProcessingParameterProviderConnectionType *>( def.get() )->defaultValue().isValid() );
+
+  // using a parameter definition as initial values
+  QgsProcessingParameterProviderConnectionType connParam( u"n"_s, u"test desc"_s, u"postgres"_s, false );
+  widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnectiontype"_s, context, widgetContext, &connParam );
+  def = widget->createParameter( u"param_name"_s );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QCOMPARE( def->description(), u"test desc"_s );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
+  QCOMPARE( static_cast<QgsProcessingParameterProviderConnectionType *>( def.get() )->defaultValue().toString(), u"postgres"_s );
+  connParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
+  connParam.setDefaultValue( u"xxx"_s );
+  widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnectiontype"_s, context, widgetContext, &connParam );
+  def = widget->createParameter( u"param_name"_s );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QCOMPARE( def->description(), u"test desc"_s );
+  QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
+  QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Advanced );
+  QCOMPARE( static_cast<QgsProcessingParameterProviderConnectionType *>( def.get() )->defaultValue().toString(), u"xxx"_s );
+  connParam.setDefaultValue( QVariant() );
+  widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnectiontype"_s, context, widgetContext, &connParam );
+  def = widget->createParameter( u"param_name"_s );
+  QVERIFY( !static_cast<QgsProcessingParameterProviderConnectionType *>( def.get() )->defaultValue().isValid() );
+}
+
 void TestProcessingGui::testProviderConnectionWrapper()
 {
   // register some connections
@@ -8551,9 +8655,11 @@ void TestProcessingGui::testProviderConnectionWrapper()
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) ); // should default to mandatory
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
   QVERIFY( !static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->defaultValue().isValid() );
+  QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->parentConnectionTypeParameterName(), QString() );
 
   // using a parameter definition as initial values
   QgsProcessingParameterProviderConnection connParam( u"n"_s, u"test desc"_s, u"spatialite"_s, u"aaa"_s, false );
+  connParam.setParentConnectionTypeParameterName( u"parent"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnection"_s, context, widgetContext, &connParam );
   def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
@@ -8562,6 +8668,7 @@ void TestProcessingGui::testProviderConnectionWrapper()
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
   QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->defaultValue().toString(), u"aaa"_s );
   QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->providerId(), u"spatialite"_s );
+  QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->parentConnectionTypeParameterName(), u"parent"_s );
   connParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   connParam.setDefaultValue( u"xxx"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnection"_s, context, widgetContext, &connParam );
@@ -12313,6 +12420,132 @@ void TestProcessingGui::testModelGraphicsView()
   QCOMPARE( algDest.childAlgorithms().size(), 3 );
   QCOMPARE( algDest.childAlgorithms().value( u"native:buffer_2"_s ).modelOutputs().size(), 1 );
   QCOMPARE( algDest.childAlgorithms().value( u"native:buffer_2"_s ).modelOutputs().value( algDest.childAlgorithms().value( u"native:buffer_2"_s ).modelOutputs().keys().at( 0 ) ).comment()->description(), u"output comm"_s );
+}
+
+void TestProcessingGui::testModelGraphicsViewGroupBoxLogic()
+{
+  // test model
+  QgsProcessingModelAlgorithm model1;
+
+  QgsProcessingModelChildAlgorithm algc1;
+  algc1.setChildId( "buffer" );
+  algc1.setAlgorithmId( "native:buffer" );
+  algc1.setSize( QSizeF( 100, 100 ) );
+  algc1.setPosition( QPointF( 200, 500 ) );
+
+  QgsProcessingModelParameter param;
+  param.setParameterName( u"LAYER"_s );
+  param.setSize( QSizeF( 100, 100 ) );
+  param.setPosition( QPointF( 400, 500 ) );
+  model1.addModelParameter( new QgsProcessingParameterMapLayer( u"LAYER"_s ), param );
+  algc1.addParameterSources( u"INPUT"_s, QList<QgsProcessingModelChildParameterSource>() << QgsProcessingModelChildParameterSource::fromModelParameter( u"LAYER"_s ) );
+
+  QgsProcessingModelOutput modelOut;
+  modelOut.setChildId( algc1.childId() );
+  modelOut.setChildOutputName( u"my_output"_s );
+  modelOut.setSize( QSizeF( 100, 100 ) );
+  modelOut.setPosition( QPointF( 700, 600 ) );
+
+  QMap<QString, QgsProcessingModelOutput> outs;
+  outs.insert( u"OUTPUT"_s, modelOut );
+  algc1.setModelOutputs( outs );
+  model1.addChildAlgorithm( algc1 );
+
+  QgsProcessingModelGroupBox groupBox;
+  groupBox.setDescription( u"group"_s );
+  groupBox.setSize( QSizeF( 160, 160 ) );
+  groupBox.setPosition( QPointF( 380, 480 ) );
+  model1.addGroupBox( groupBox );
+
+  QgsProcessingContext context;
+  auto scene = std::make_unique< QgsModelGraphicsScene >();
+  scene->setModel( &model1 );
+  scene->createItems( &model1, context );
+
+  auto view = std::make_unique< QgsModelGraphicsView >();
+  view->setModelScene( scene.get() );
+
+  QList<QgsModelComponentGraphicItem *> children = view->groupBoxChildren( scene->groupBoxItem( groupBox.uuid() ) );
+  QCOMPARE( children.size(), 1 );
+  QCOMPARE( dynamic_cast< QgsProcessingModelParameter * >( children.at( 0 )->component() )->parameterName(), u"LAYER"_s );
+
+  QCOMPARE( view->parentGroupBoxForItem( scene->groupBoxItem( groupBox.uuid() ) ), nullptr );
+  QCOMPARE( view->parentGroupBoxForItem( scene->childAlgorithmItem( u"buffer"_s ) ), nullptr );
+  QCOMPARE( view->parentGroupBoxForItem( children.at( 0 ) ), scene->groupBoxItem( groupBox.uuid() ) );
+
+  // group box only partial intersects item, should no longer be considered a child
+  groupBox.setSize( QSizeF( 60, 60 ) );
+  model1.addGroupBox( groupBox );
+  view.reset();
+  scene.reset();
+
+  scene = std::make_unique< QgsModelGraphicsScene >();
+  scene->setModel( &model1 );
+  scene->createItems( &model1, context );
+  view = std::make_unique< QgsModelGraphicsView >();
+  view->setModelScene( scene.get() );
+
+  children = view->groupBoxChildren( scene->groupBoxItem( groupBox.uuid() ) );
+  QCOMPARE( children.size(), 0 );
+
+  QCOMPARE( view->parentGroupBoxForItem( scene->groupBoxItem( groupBox.uuid() ) ), nullptr );
+  QCOMPARE( view->parentGroupBoxForItem( scene->childAlgorithmItem( u"buffer"_s ) ), nullptr );
+  QCOMPARE( view->parentGroupBoxForItem( scene->parameterItem( u"LAYER"_s ) ), nullptr );
+
+  // a big group box which covers all items
+  groupBox.setSize( QSizeF( 160, 160 ) );
+  model1.addGroupBox( groupBox );
+  QgsProcessingModelGroupBox groupBox2;
+  groupBox2.setDescription( u"group"_s );
+  groupBox2.setSize( QSizeF( 1660, 1660 ) );
+  groupBox2.setPosition( QPointF( 80, 80 ) );
+  model1.addGroupBox( groupBox2 );
+
+  view.reset();
+  scene.reset();
+
+  scene = std::make_unique< QgsModelGraphicsScene >();
+  scene->setModel( &model1 );
+  scene->createItems( &model1, context );
+  view = std::make_unique< QgsModelGraphicsView >();
+  view->setModelScene( scene.get() );
+
+  children = view->groupBoxChildren( scene->groupBoxItem( groupBox.uuid() ) );
+  QCOMPARE( children.size(), 1 );
+  QCOMPARE( dynamic_cast< QgsProcessingModelParameter * >( children.at( 0 )->component() )->parameterName(), u"LAYER"_s );
+
+  children = view->groupBoxChildren( scene->groupBoxItem( groupBox2.uuid() ) );
+  QCOMPARE( children.size(), 3 );
+
+  QgsModelOutputGraphicItem *outputItem = nullptr;
+  QgsModelChildAlgorithmGraphicItem *childItem = nullptr;
+  QgsModelGroupBoxGraphicItem *groupBoxItem = nullptr;
+  for ( QgsModelComponentGraphicItem *item : children )
+  {
+    if ( auto output = dynamic_cast< QgsModelOutputGraphicItem * >( item ) )
+    {
+      outputItem = output;
+    }
+    else if ( auto child = dynamic_cast< QgsModelChildAlgorithmGraphicItem * >( item ) )
+    {
+      childItem = child;
+    }
+    else if ( auto groupBox = dynamic_cast< QgsModelGroupBoxGraphicItem * >( item ) )
+    {
+      groupBoxItem = groupBox;
+    }
+  }
+
+  QCOMPARE( dynamic_cast< QgsProcessingModelChildAlgorithm * >( childItem->component() )->childId(), u"buffer"_s );
+  QCOMPARE( dynamic_cast< QgsProcessingModelOutput * >( outputItem->component() )->childOutputName(), u"my_output"_s );
+  // little group is a child of the big group
+  QCOMPARE( dynamic_cast< QgsProcessingModelGroupBox * >( groupBoxItem->component() )->uuid(), groupBox.uuid() );
+
+  QCOMPARE( view->parentGroupBoxForItem( scene->groupBoxItem( groupBox.uuid() ) ), scene->groupBoxItem( groupBox2.uuid() ) );
+  QCOMPARE( view->parentGroupBoxForItem( scene->childAlgorithmItem( u"buffer"_s ) ), scene->groupBoxItem( groupBox2.uuid() ) );
+  QCOMPARE( view->parentGroupBoxForItem( groupBoxItem ), scene->groupBoxItem( groupBox2.uuid() ) );
+
+  view.reset();
 }
 
 void TestProcessingGui::testExecuteSqlWidget()

@@ -522,6 +522,8 @@ class CORE_EXPORT QgsProcessingParameterDefinition
       sipType = sipType_QgsProcessingParameterMapTheme;
     else if ( sipCpp->type() == QgsProcessingParameterDateTime::typeName() )
       sipType = sipType_QgsProcessingParameterDateTime;
+    else if ( sipCpp->type() == QgsProcessingParameterProviderConnectionType::typeName() )
+      sipType = sipType_QgsProcessingParameterProviderConnectionType;
     else if ( sipCpp->type() == QgsProcessingParameterProviderConnection::typeName() )
       sipType = sipType_QgsProcessingParameterProviderConnection;
     else if ( sipCpp->type() == QgsProcessingParameterDatabaseSchema::typeName() )
@@ -2402,6 +2404,26 @@ class CORE_EXPORT QgsProcessingParameterMultipleLayers : public QgsProcessingPar
      */
     void setMinimumNumberInputs( int minimum );
 
+    /**
+     * Returns the file filter string for files compatible with this parameter.
+     *
+     * This is only used when the layerType() is Qgis::ProcessingSourceType::File.
+     *
+     * \see setFileFilter()
+     * \since QGIS 4.6
+     */
+    QString fileFilter() const;
+
+    /**
+     * Sets the file \a filter string for files compatible with this parameter.
+     *
+     * This is only used when the layerType() is Qgis::ProcessingSourceType::File.
+     *
+     * \see fileFilter()
+     * \since QGIS 4.6
+     */
+    void setFileFilter( const QString &filter );
+
     QVariantMap toVariantMap() const override;
     bool fromVariantMap( const QVariantMap &map ) override;
 
@@ -2413,6 +2435,7 @@ class CORE_EXPORT QgsProcessingParameterMultipleLayers : public QgsProcessingPar
   private:
     Qgis::ProcessingSourceType mLayerType = Qgis::ProcessingSourceType::VectorAnyGeometry;
     int mMinimumNumberInputs = 0;
+    QString mFileFilter;
 };
 
 /**
@@ -4470,6 +4493,39 @@ class CORE_EXPORT QgsProcessingParameterDateTime : public QgsProcessingParameter
 
 
 /**
+ * \class QgsProcessingParameterProviderConnectionType
+ * \ingroup core
+ * \brief A data provider connection type parameter for processing algorithms, allowing users to select from available registered
+ * connection types (database providers).
+ *
+ * QgsProcessingParameterProviderConnectionType should be evaluated by calling QgsProcessingAlgorithm::parameterAsString().
+ *
+ * \since QGIS 4.6
+ */
+class CORE_EXPORT QgsProcessingParameterProviderConnectionType : public QgsProcessingParameterDefinition
+{
+  public:
+    /**
+     * Constructor for QgsProcessingParameterProviderConnectionType.
+     */
+    QgsProcessingParameterProviderConnectionType( const QString &name, const QString &description, const QVariant &defaultValue = QVariant(), bool optional = false );
+
+    /**
+     * Returns the type name for the parameter class.
+     */
+    static QString typeName() { return u"providerconnectiontype"_s; }
+    QgsProcessingParameterDefinition *clone() const override SIP_FACTORY;
+    QString type() const override { return typeName(); }
+    QString valueAsPythonString( const QVariant &value, QgsProcessingContext &context ) const override;
+
+    /**
+     * Creates a new parameter using the definition from a script code.
+     */
+    static std::unique_ptr<QgsProcessingParameterProviderConnectionType> fromScriptCode( const QString &name, const QString &description, bool isOptional, const QString &definition );
+};
+
+
+/**
  * \class QgsProcessingParameterProviderConnection
  * \ingroup core
  * \brief A data provider connection parameter for processing algorithms, allowing users to select from available registered
@@ -4487,8 +4543,12 @@ class CORE_EXPORT QgsProcessingParameterProviderConnection : public QgsProcessin
      *
      * \warning The provider must support the connection API methods in its QgsProviderMetadata implementation
      * in order for the model to work correctly. This is only implemented for a subset of current data providers.
+     *
+     * The \a parentConnectionTypeParameterName argument was introduced in QGIS 4.6.
      */
-    QgsProcessingParameterProviderConnection( const QString &name, const QString &description, const QString &provider, const QVariant &defaultValue = QVariant(), bool optional = false );
+    QgsProcessingParameterProviderConnection(
+      const QString &name, const QString &description, const QString &provider, const QVariant &defaultValue = QVariant(), bool optional = false, const QString &parentConnectionTypeParameterName = QString()
+    );
 
     /**
      * Returns the type name for the parameter class.
@@ -4502,6 +4562,7 @@ class CORE_EXPORT QgsProcessingParameterProviderConnection : public QgsProcessin
     QString asPythonString( QgsProcessing::PythonOutputType outputType = QgsProcessing::PythonOutputType::PythonQgsProcessingAlgorithmSubclass ) const override;
     QVariantMap toVariantMap() const override;
     bool fromVariantMap( const QVariantMap &map ) override;
+    QStringList dependsOnOtherParameters() const override;
 
     /**
      * Returns the ID of the provider associated with the connections.
@@ -4516,12 +4577,31 @@ class CORE_EXPORT QgsProcessingParameterProviderConnection : public QgsProcessin
     void setProviderId( const QString &provider ) { mProviderId = provider; }
 
     /**
+     * Returns the name of the parent connection type parameter, or an empty string if this is not set.
+     *
+     * \see setParentConnectionTypeParameterName()
+     *
+     * \since QGIS 4.6
+     */
+    QString parentConnectionTypeParameterName() const;
+
+    /**
+     * Sets the \a name of the parent connection parameter. Use an empty string if this is not required.
+     *
+     * \see parentConnectionTypeParameterName()
+     *
+     * \since QGIS 4.6
+     */
+    void setParentConnectionTypeParameterName( const QString &name );
+
+    /**
      * Creates a new parameter using the definition from a script code.
      */
     static std::unique_ptr<QgsProcessingParameterProviderConnection> fromScriptCode( const QString &name, const QString &description, bool isOptional, const QString &definition );
 
   private:
     QString mProviderId;
+    QString mParentConnectionTypeParameterName;
 };
 
 

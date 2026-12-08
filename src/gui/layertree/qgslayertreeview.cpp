@@ -897,7 +897,7 @@ void QgsLayerTreeView::dropEvent( QDropEvent *event )
       return;
     }
   }
-  if ( event->keyboardModifiers() & Qt::AltModifier || event->keyboardModifiers() & Qt::ControlModifier )
+  if ( event->modifiers() & Qt::AltModifier || event->modifiers() & Qt::ControlModifier )
   {
     event->accept();
   }

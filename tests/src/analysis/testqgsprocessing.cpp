@@ -767,6 +767,7 @@ class TestQgsProcessing : public QgsTest
     void parameterFile();
     void parameterMatrix();
     void parameterLayerList();
+    void parameterLayerListFiles();
     void parameterNumber();
     void parameterDistance();
     void parameterArea();
@@ -796,6 +797,7 @@ class TestQgsProcessing : public QgsTest
     void parameterCoordinateOperation();
     void parameterMapTheme();
     void parameterDateTime();
+    void parameterProviderType();
     void parameterProviderConnection();
     void parameterDatabaseSchema();
     void parameterDatabaseTable();
@@ -5263,7 +5265,7 @@ void TestQgsProcessing::parameterLayerList()
   QCOMPARE( fromCode->layerType(), Qgis::ProcessingSourceType::Raster );
 
   def = std::make_unique<QgsProcessingParameterMultipleLayers>( "type", QString(), Qgis::ProcessingSourceType::File );
-  QCOMPARE( def->createFileFilter(), u"All files (*.*)"_s );
+  QCOMPARE( def->createFileFilter(), u"All Files (*.*)"_s );
 
   pythonCode = def->asPythonString();
   QCOMPARE( pythonCode, u"QgsProcessingParameterMultipleLayers('type', '', layerType=QgsProcessing.TypeFile, defaultValue=None)"_s );
@@ -5362,6 +5364,57 @@ void TestQgsProcessing::parameterLayerList()
   QVERIFY( ok );
   QCOMPARE( def->valueAsStringList( QVariantList() << "c" << "d", context, ok ), QStringList( { "c", "d" } ) );
   QVERIFY( ok );
+}
+
+void TestQgsProcessing::parameterLayerListFiles()
+{
+  // setup a context
+  QgsProject p;
+  QgsProcessingContext context;
+  context.setProject( &p );
+
+  // not optional, no default value
+  auto def = std::make_unique<QgsProcessingParameterMultipleLayers>( "non_optional", QString(), Qgis::ProcessingSourceType::File, QVariant(), false );
+  QVERIFY( !def->checkValueIsAcceptable( false ) );
+  QVERIFY( !def->checkValueIsAcceptable( true ) );
+  QVERIFY( !def->checkValueIsAcceptable( 5 ) );
+  QVERIFY( def->checkValueIsAcceptable( "layer12312312" ) );
+  QVERIFY( !def->checkValueIsAcceptable( "" ) );
+  QVERIFY( !def->checkValueIsAcceptable( QVariant() ) );
+
+  // should be OK
+  QVERIFY( def->checkValueIsAcceptable( "c:/Users/admin/Desktop/roads_clipped_transformed_v1_reprojected_final_clipped_aAAA.shp" ) );
+  QVERIFY( def->checkValueIsAcceptable( QStringList() << "c:/Users/admin/Desktop/roads_clipped_transformed_v1_reprojected_final_clipped_aAAA.shp" ) );
+  QVERIFY( def->checkValueIsAcceptable( QVariantList() << "c:/Users/admin/Desktop/roads_clipped_transformed_v1_reprojected_final_clipped_aAAA.shp" ) );
+  QVERIFY( def->checkValueIsAcceptable( "c:/Users/admin/Desktop/roads_clipped_transformed_v1_reprojected_final_clipped_aAAA.shp", &context ) );
+  QVERIFY( def->checkValueIsAcceptable( QStringList() << "c:/Users/admin/Desktop/roads_clipped_transformed_v1_reprojected_final_clipped_aAAA.shp", &context ) );
+  QVERIFY( def->checkValueIsAcceptable( QVariantList() << "c:/Users/admin/Desktop/roads_clipped_transformed_v1_reprojected_final_clipped_aAAA.shp", &context ) );
+
+  QCOMPARE( def->createFileFilter(), u"All Files (*.*)"_s );
+
+  // with specific filter string
+  def->setFileFilter( u"PNG Files (*.png *.PNG)"_s );
+  QCOMPARE( def->fileFilter(), u"PNG Files (*.png *.PNG)"_s );
+  QCOMPARE( def->createFileFilter(), u"PNG Files (*.png *.PNG);;All Files (*.*)"_s );
+
+  QString pythonCode = def->asPythonString();
+  QCOMPARE( pythonCode, u"QgsProcessingParameterMultipleLayers('non_optional', '', layerType=QgsProcessing.TypeFile, defaultValue=None)"_s );
+
+  const QVariantMap map = def->toVariantMap();
+  QgsProcessingParameterMultipleLayers fromMap( "x" );
+  QVERIFY( fromMap.fromVariantMap( map ) );
+  QCOMPARE( fromMap.name(), def->name() );
+  QCOMPARE( fromMap.description(), def->description() );
+  QCOMPARE( fromMap.flags(), def->flags() );
+  QCOMPARE( fromMap.defaultValue(), def->defaultValue() );
+  QCOMPARE( fromMap.layerType(), def->layerType() );
+  QCOMPARE( fromMap.minimumNumberInputs(), def->minimumNumberInputs() );
+  QCOMPARE( fromMap.fileFilter(), def->fileFilter() );
+  def = qgis::unique_ptr_dynamic_cast<QgsProcessingParameterMultipleLayers>( QgsProcessingParameters::parameterFromVariantMap( map ) );
+  QVERIFY( dynamic_cast<QgsProcessingParameterMultipleLayers *>( def.get() ) );
+
+  std::unique_ptr< QgsProcessingParameterMultipleLayers > clone( static_cast< QgsProcessingParameterMultipleLayers * >( def->clone() ) );
+  QCOMPARE( clone->fileFilter(), def->fileFilter() );
 }
 
 void TestQgsProcessing::parameterDistance()
@@ -10766,6 +10819,100 @@ void TestQgsProcessing::parameterMapTheme()
   QVERIFY( def->checkValueIsAcceptable( QVariant() ) ); // should be valid, falls back to valid default
 }
 
+void TestQgsProcessing::parameterProviderType()
+{
+  QgsProcessingContext context;
+
+  // not optional!
+  auto def = std::make_unique<QgsProcessingParameterProviderConnectionType>( "non_optional", QString(), QString(), false );
+  QVERIFY( def->checkValueIsAcceptable( 1 ) );
+  QVERIFY( def->checkValueIsAcceptable( "test" ) );
+  QVERIFY( !def->checkValueIsAcceptable( "" ) );
+  QVERIFY( !def->checkValueIsAcceptable( QVariant() ) );
+
+  // string
+  QVariantMap params;
+  params.insert( "non_optional", QString( "abcdef" ) );
+  QCOMPARE( QgsProcessingParameters::parameterAsString( def.get(), params, context ), QString( "abcdef" ) );
+
+  QCOMPARE( def->valueAsPythonString( QVariant(), context ), u"None"_s );
+  QCOMPARE( def->valueAsPythonString( 5, context ), u"'5'"_s );
+  QCOMPARE( def->valueAsPythonString( u"abc"_s, context ), u"'abc'"_s );
+  QCOMPARE( def->valueAsPythonString( u"abc\ndef"_s, context ), u"'abc\\ndef'"_s );
+  QCOMPARE( def->valueAsPythonString( QVariant::fromValue( QgsProperty::fromExpression( "\"a\"=1" ) ), context ), u"QgsProperty.fromExpression('\"a\"=1')"_s );
+  QCOMPARE( def->valueAsPythonString( "uri='complex' username=\"complex\"", context ), u"'uri=\\'complex\\' username=\"complex\"'"_s );
+  QCOMPARE( def->valueAsPythonString( u"c:\\test\\new data\\test.dat"_s, context ), u"'c:\\\\test\\\\new data\\\\test.dat'"_s );
+
+  QCOMPARE( def->userFriendlyString( QVariant( "Hello" ) ), u"Hello"_s );
+
+  QCOMPARE( def->valueAsJsonObject( QVariant(), context ), QVariant() );
+  QCOMPARE( def->valueAsJsonObject( 5, context ), QVariant( 5 ) );
+  QCOMPARE( def->valueAsJsonObject( u"abc"_s, context ), QVariant( u"abc"_s ) );
+  QCOMPARE( def->valueAsJsonObject( u"abc\ndef"_s, context ), QVariant( u"abc\ndef"_s ) );
+  QCOMPARE( def->valueAsJsonObject( "uri='complex' username=\"complex\"", context ), QVariant( u"uri='complex' username=\"complex\""_s ) );
+  QCOMPARE( def->valueAsJsonObject( u"c:\\test\\new data\\test.dat"_s, context ), QVariant( u"c:\\test\\new data\\test.dat"_s ) );
+
+  QCOMPARE( def->valueAsJsonObject( QVariant::fromValue( QgsProperty::fromValue( u"test"_s ) ), context ), QVariant( u"test"_s ) );
+  QCOMPARE( def->valueAsJsonObject( QVariant::fromValue( QgsProperty::fromField( u"a field"_s ) ), context ), QVariantMap( { { u"type"_s, u"data_defined"_s }, { u"field"_s, u"a field"_s } } ) );
+  QCOMPARE( def->valueAsJsonObject( QVariant::fromValue( QgsProperty::fromExpression( u"\"a field\" * 2"_s ) ), context ), QVariantMap( { { u"type"_s, u"data_defined"_s }, { u"expression"_s, u"\"a field\" * 2"_s } } ) );
+
+  bool ok = false;
+  QCOMPARE( def->valueAsString( QVariant(), context, ok ), QString() );
+  QVERIFY( ok );
+  QCOMPARE( def->valueAsString( 5, context, ok ), u"5"_s );
+  QVERIFY( ok );
+  QCOMPARE( def->valueAsString( u"abc"_s, context, ok ), u"abc"_s );
+  QVERIFY( ok );
+  QCOMPARE( def->valueAsString( u"abc\ndef"_s, context, ok ), u"abc\ndef"_s );
+  QVERIFY( ok );
+  QCOMPARE( def->valueAsString( "uri='complex' username=\"complex\"", context, ok ), u"uri='complex' username=\"complex\""_s );
+  QVERIFY( ok );
+  QCOMPARE( def->valueAsString( u"c:\\test\\new data\\test.dat"_s, context, ok ), u"c:\\test\\new data\\test.dat"_s );
+  QVERIFY( ok );
+
+  QString pythonCode = def->asPythonString();
+  QCOMPARE( pythonCode, u"QgsProcessingParameterProviderConnectionType('non_optional', '', defaultValue='')"_s );
+
+  const QVariantMap map = def->toVariantMap();
+  QgsProcessingParameterProviderConnectionType fromMap { QString(), QString() };
+  QVERIFY( fromMap.fromVariantMap( map ) );
+  QCOMPARE( fromMap.name(), def->name() );
+  QCOMPARE( fromMap.description(), def->description() );
+  QCOMPARE( fromMap.flags(), def->flags() );
+  QCOMPARE( fromMap.defaultValue(), def->defaultValue() );
+  def = qgis::unique_ptr_dynamic_cast<QgsProcessingParameterProviderConnectionType>( QgsProcessingParameters::parameterFromVariantMap( map ) );
+  QVERIFY( dynamic_cast<QgsProcessingParameterProviderConnectionType *>( def.get() ) );
+
+  pythonCode = def->asPythonString();
+  QCOMPARE( pythonCode, u"QgsProcessingParameterProviderConnectionType('non_optional', '', defaultValue='')"_s );
+
+  def->setDefaultValue( u"it's mario"_s );
+  pythonCode = def->asPythonString();
+  QCOMPARE( pythonCode, u"QgsProcessingParameterProviderConnectionType('non_optional', '', defaultValue=\"it's mario\")"_s );
+
+  // optional
+  def = std::make_unique<QgsProcessingParameterProviderConnectionType>( "optional", QString(), QString( "default" ), true );
+  QVERIFY( def->checkValueIsAcceptable( 1 ) );
+  QVERIFY( def->checkValueIsAcceptable( "test" ) );
+  QVERIFY( def->checkValueIsAcceptable( "" ) );
+  QVERIFY( def->checkValueIsAcceptable( QVariant() ) );
+
+  params.insert( "optional", QVariant() );
+  QCOMPARE( QgsProcessingParameters::parameterAsString( def.get(), params, context ), QString( "default" ) );
+  params.insert( "optional", QString() ); //empty string should not result in default value
+  QCOMPARE( QgsProcessingParameters::parameterAsString( def.get(), params, context ), QString() );
+
+  pythonCode = def->asPythonString();
+  QCOMPARE( pythonCode, u"QgsProcessingParameterProviderConnectionType('optional', '', optional=True, defaultValue='default')"_s );
+
+  // not optional, valid default!
+  def = std::make_unique<QgsProcessingParameterProviderConnectionType>( "non_optional", QString(), QString( "def" ), false );
+  QVERIFY( def->checkValueIsAcceptable( 1 ) );
+  QVERIFY( def->checkValueIsAcceptable( "test" ) );
+  QVERIFY( !def->checkValueIsAcceptable( "" ) );
+  QVERIFY( def->checkValueIsAcceptable( QVariant() ) ); // should be valid, falls back to valid default
+}
+
 void TestQgsProcessing::parameterProviderConnection()
 {
   QgsProcessingContext context;
@@ -10922,6 +11069,20 @@ void TestQgsProcessing::parameterProviderConnection()
   QVERIFY( def->checkValueIsAcceptable( "test" ) );
   QVERIFY( !def->checkValueIsAcceptable( "" ) );
   QVERIFY( def->checkValueIsAcceptable( QVariant() ) ); // should be valid, falls back to valid default
+
+  // with parent connection type parameter
+  def = std::make_unique<QgsProcessingParameterProviderConnection>( "non_optional", QString(), u"ogr"_s );
+  def->setParentConnectionTypeParameterName( u"parent"_s );
+  QCOMPARE( def->parentConnectionTypeParameterName(), u"parent"_s );
+  QCOMPARE( def->asPythonString(), u"QgsProcessingParameterProviderConnection('non_optional', '', 'ogr', defaultValue=None, parentConnectionTypeParameterName='parent')"_s );
+
+  std::unique_ptr< QgsProcessingParameterProviderConnection > clone( static_cast< QgsProcessingParameterProviderConnection * >( def->clone() ) );
+  QCOMPARE( clone->parentConnectionTypeParameterName(), u"parent"_s );
+
+  const QVariantMap map2 = def->toVariantMap();
+  QgsProcessingParameterProviderConnection fromMap2( "x", QString(), QString() );
+  QVERIFY( fromMap2.fromVariantMap( map2 ) );
+  QCOMPARE( fromMap2.parentConnectionTypeParameterName(), u"parent"_s );
 }
 
 void TestQgsProcessing::parameterDatabaseSchema()

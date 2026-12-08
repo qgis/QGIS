@@ -509,7 +509,7 @@ tests:
         type: vector
 
   - name: Polygons to Lines
-    algorithm: qgis:polygonstolines
+    algorithm: native:polygonstolines
     params:
     - name: multipolys.gml
       type: vector

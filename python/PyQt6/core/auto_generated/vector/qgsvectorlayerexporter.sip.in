@@ -331,6 +331,19 @@ Returns the number of error messages encountered during the export.
 .. seealso:: :py:func:`errorCode`
 %End
 
+    QString layerUri() const;
+%Docstring
+Returns the URI for the layer created by the export.
+
+This can be used to load the result as a vector layer.
+
+Note that this layer URI reflects the actual URI of the created layer,
+which may differ from the uri specified in the QgsVectorLayerExporter
+constructor.
+
+.. versionadded:: 4.6
+%End
+
     Qgis::VectorDataProviderAttributeEditCapabilities attributeEditCapabilities() const;
 %Docstring
 Returns the attribute capabilities of the exporter.
