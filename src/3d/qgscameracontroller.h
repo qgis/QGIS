@@ -510,7 +510,7 @@ class _3D_EXPORT QgsCameraController : public QObject
     bool mZoomPointCalculated = false;
     QVector3D mZoomPoint;
 
-    // on double click, waiting for depth buffer ready to continue
+    // on double-click, waiting for depth buffer ready to continue
     bool mPivotClickPending = false;
     QPoint mPivotClickPoint;
 
