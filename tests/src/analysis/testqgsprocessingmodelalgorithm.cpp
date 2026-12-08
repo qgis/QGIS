@@ -186,6 +186,7 @@ class TestQgsProcessingModelAlgorithm : public QgsTest
     void modelChildOrderWithVariables();
     void flags();
     void modelWithDuplicateNames();
+    void modelRemoveMeltAlgorithm();
     void runModelWithIntermediateOutput();
 
   private:
@@ -1612,6 +1613,25 @@ void TestQgsProcessingModelAlgorithm::modelWithDuplicateNames()
 
   names.sort();
   QCOMPARE( names, QStringList() << "Tampon" << "Tampon_2" );
+}
+
+void TestQgsProcessingModelAlgorithm::modelRemoveMeltAlgorithm()
+{
+  QgsProcessingModelAlgorithm model;
+
+  // load model with melt algorithm
+  QVERIFY( model.fromFile( TEST_DATA_DIR + u"/remove_melt_algorithm.model3"_s ) );
+
+  model.removeMeltAlgorithm( u"native:buffer_2"_s );
+  QCOMPARE( model.childAlgorithms().count(), 2 );
+  QVERIFY( model.dependsOnChildAlgorithms( u"native:buffer_3"_s ).contains( u"native:buffer_1"_s ) );
+
+
+  model.removeMeltAlgorithm( u"native:buffer_1"_s );
+  QCOMPARE( model.childAlgorithms().count(), 1 );
+  QVERIFY( model.dependsOnChildAlgorithms( u"native:buffer_3"_s ).count() == 0 );
+
+  QCOMPARE( model.childAlgorithms().contains( u"native:buffer_3"_s ), true );
 }
 
 void TestQgsProcessingModelAlgorithm::runModelWithIntermediateOutput()
