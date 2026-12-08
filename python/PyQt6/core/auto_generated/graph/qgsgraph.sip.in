@@ -1,7 +1,7 @@
 /************************************************************************
  * This file has been generated automatically from                      *
  *                                                                      *
- * src/analysis/network/qgsgraph.h                                      *
+ * src/core/graph/qgsgraph.h                                            *
  *                                                                      *
  * Do not edit manually ! Edit header and run scripts/sipify.py again   *
  ************************************************************************/
@@ -10,96 +10,12 @@
 
 
 
-
-
-class QgsGraphEdge
-{
-%Docstring(signature="appended")
-Represents an edge in a graph.
-%End
-
-%TypeHeaderCode
-#include "qgsgraph.h"
-%End
-  public:
-    QgsGraphEdge();
-
-    QVariant cost( int strategyIndex ) const;
-%Docstring
-Returns edge cost calculated using specified strategy
-
-:param strategyIndex: strategy index
-%End
-
-    QVector<QVariant> strategies() const;
-%Docstring
-Returns array of available strategies
-%End
-
-    qsizetype toVertex() const;
-%Docstring
-Returns the index of the vertex at the end of this edge.
-
-.. seealso:: :py:func:`fromVertex`
-%End
-
-    qsizetype fromVertex() const;
-%Docstring
-Returns the index of the vertex at the start of this edge.
-
-.. seealso:: :py:func:`toVertex`
-%End
-
-};
-
-
-typedef QList<qsizetype> QgsGraphEdgeIds;
-
-class QgsGraphVertex
-{
-%Docstring(signature="appended")
-Represents vertex in a graph.
-%End
-
-%TypeHeaderCode
-#include "qgsgraph.h"
-%End
-  public:
-    QgsGraphVertex();
-
-
-    QgsGraphVertex( const QgsPointXY &point );
-%Docstring
-This constructor initializes QgsGraphVertex object and associates a
-vertex with a point
-%End
-
-    QgsGraphEdgeIds incomingEdges() const;
-%Docstring
-Returns the incoming edge ids, i.e. edges which end at this node.
-
-.. seealso:: :py:func:`outgoingEdges`
-%End
-
-    QgsGraphEdgeIds outgoingEdges() const;
-%Docstring
-Returns outgoing edge ids, i.e. edges which start at this node.
-
-.. seealso:: :py:func:`incomingEdges`
-%End
-
-    QgsPointXY point() const;
-%Docstring
-Returns point associated with graph vertex.
-%End
-
-};
-
-
 class QgsGraph
 {
 %Docstring(signature="appended")
 Mathematical graph representation.
+
+.. versionadded:: 4.6.
 %End
 
 %TypeHeaderCode
@@ -303,7 +219,7 @@ interpolated for the new remaining line segments.
 /************************************************************************
  * This file has been generated automatically from                      *
  *                                                                      *
- * src/analysis/network/qgsgraph.h                                      *
+ * src/core/graph/qgsgraph.h                                            *
  *                                                                      *
  * Do not edit manually ! Edit header and run scripts/sipify.py again   *
  ************************************************************************/

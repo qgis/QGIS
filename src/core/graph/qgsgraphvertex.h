@@ -1,0 +1,67 @@
+/***************************************************************************
+  qgsgraphvertex.h
+  --------------------------------------
+  Date                 : 2011-04-01
+  Copyright            : (C) 2010 by Yakushev Sergey
+  Email                : YakushevS <at> list.ru
+****************************************************************************
+*                                                                          *
+*   This program is free software; you can redistribute it and/or modify   *
+*   it under the terms of the GNU General Public License as published by   *
+*   the Free Software Foundation; either version 2 of the License, or      *
+*   (at your option) any later version.                                    *
+*                                                                          *
+***************************************************************************/
+
+#ifndef QGSGRAPHVERTEX_H
+#define QGSGRAPHVERTEX_H
+
+#include "qgis_core.h"
+#include "qgspointxy.h"
+
+#include <QVector>
+
+/**
+ * \ingroup core
+ * \class QgsGraphVertex
+ * \brief Represents vertex in a graph.
+ *
+ * \since QGIS 4.6. Prior to QGIS 4.6 this class was available in the analysis library.
+ */
+class CORE_EXPORT QgsGraphVertex
+{
+  public:
+    QgsGraphVertex() = default;
+
+    /**
+     * This constructor initializes QgsGraphVertex object and associates a vertex with a point
+     */
+
+    QgsGraphVertex( const QgsPointXY &point );
+
+    /**
+     * Returns the incoming edge ids, i.e. edges which end at this node.
+     * \see outgoingEdges()
+     */
+    QList<qsizetype> incomingEdges() const;
+
+    /**
+     * Returns outgoing edge ids, i.e. edges which start at this node.
+     * \see incomingEdges()
+     */
+    QList<qsizetype> outgoingEdges() const;
+
+    /**
+     * Returns point associated with graph vertex.
+     */
+    QgsPointXY point() const;
+
+  private:
+    QgsPointXY mCoordinate;
+    QList<qsizetype> mIncomingEdges;
+    QList<qsizetype> mOutgoingEdges;
+
+    friend class QgsGraph;
+};
+
+#endif // QGSGRAPHVERTEX_H
