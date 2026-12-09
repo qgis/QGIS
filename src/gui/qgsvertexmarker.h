@@ -77,6 +77,14 @@ class GUI_EXPORT QgsVertexMarker : public QgsMapCanvasItem
 
     void setIconType( int iconType );
 
+    /**
+     * Returns the icon type of the marker.
+     *
+     * \see setIconType()
+     * \since QGIS 4.4
+     */
+    int iconType() const { return mIconType; }
+
     void setIconSize( int iconSize );
 
     /**

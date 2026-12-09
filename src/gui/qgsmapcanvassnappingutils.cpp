@@ -54,7 +54,7 @@ void QgsMapCanvasSnappingUtils::canvasTransformContextChanged()
 
 void QgsMapCanvasSnappingUtils::canvasCurrentLayerChanged()
 {
-  setCurrentLayer( qobject_cast<QgsVectorLayer *>( mCanvas->currentLayer() ) );
+  setCurrentLayer( mCanvas->currentLayer() );
 }
 
 void QgsMapCanvasSnappingUtils::canvasMapToolChanged()

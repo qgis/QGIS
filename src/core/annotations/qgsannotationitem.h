@@ -130,6 +130,15 @@ class CORE_EXPORT QgsAnnotationItem
     }
 
     /**
+     * Returns the geometry used for snapping, in the layer's CRS, or NULLPTR if the item is not snappable.
+     *
+     * The geometry is owned by the item and only valid until the item is modified.
+     *
+     * \since QGIS 4.4
+     */
+    virtual const QgsAbstractGeometry *snapGeometry() const { return nullptr; }
+
+    /**
      * Renders the item to the specified render \a context.
      *
      * The \a feedback argument can be used to detect render cancellations during expensive

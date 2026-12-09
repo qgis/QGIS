@@ -13,12 +13,16 @@
  *                                                                         *
  ***************************************************************************/
 
+#include "qgsannotationlayer.h"
+#include "qgsannotationlineitem.h"
 #include "qgsapplication.h"
 #include "qgscategorizedsymbolrenderer.h"
 #include "qgsgeometry.h"
 #include "qgslayertree.h"
 #include "qgslayertreemodel.h"
+#include "qgslinestring.h"
 #include "qgsproject.h"
+#include "qgsrasterlayer.h"
 #include "qgssnappingconfig.h"
 #include "qgssnappingutils.h"
 #include "qgssymbol.h"
@@ -875,6 +879,173 @@ class TestQgsSnappingUtils : public QObject
       vl.reset();
 
       QCOMPARE( u.mLocators.count(), 0 );
+    }
+
+    // annotation layer with a single horizontal line (0.25,0.5) - (0.75,0.5),
+    // i.e. pixels (25,50) - (75,50) for a 100x100 output over the unit square
+    std::unique_ptr<QgsAnnotationLayer> buildAnnotationLayer()
+    {
+      auto layer = std::make_unique<QgsAnnotationLayer>( u"annotations"_s, QgsAnnotationLayer::LayerOptions( QgsCoordinateTransformContext() ) );
+      layer->addItem( new QgsAnnotationLineItem( new QgsLineString( QVector<QgsPoint>() << QgsPoint( 0.25, 0.5 ) << QgsPoint( 0.75, 0.5 ) ) ) );
+      return layer;
+    }
+
+    void testSnapModeAllAnnotation()
+    {
+      std::unique_ptr<QgsAnnotationLayer> al = buildAnnotationLayer();
+
+      QgsMapSettings mapSettings;
+      mapSettings.setOutputSize( QSize( 100, 100 ) );
+      mapSettings.setExtent( QgsRectangle( 0, 0, 1, 1 ) );
+      mapSettings.setLayers( QList<QgsMapLayer *>() << al.get() );
+      QVERIFY( mapSettings.hasValidSettings() );
+
+      QgsSnappingUtils u;
+      QgsSnappingConfig snappingConfig = u.config();
+      u.setMapSettings( mapSettings );
+      snappingConfig.setEnabled( true );
+      snappingConfig.setMode( Qgis::SnappingMode::AllLayers );
+      snappingConfig.setTypeFlag( Qgis::SnappingType::Vertex );
+      snappingConfig.setTolerance( 5 );
+      snappingConfig.setUnits( Qgis::MapToolUnit::Pixels );
+      u.setConfig( snappingConfig );
+
+      const QgsPointLocator::Match m = u.snapToMap( QPoint( 77, 50 ) );
+      QVERIFY( m.isValid() );
+      QVERIFY( m.hasVertex() );
+      QCOMPARE( m.point(), QgsPointXY( 0.75, 0.5 ) );
+      QCOMPARE( m.layer(), al.get() );
+
+      // out of tolerance
+      QVERIFY( !u.snapToMap( QPoint( 90, 50 ) ).isValid() );
+    }
+
+    void testSnapModeCurrentAnnotation()
+    {
+      std::unique_ptr<QgsAnnotationLayer> al = buildAnnotationLayer();
+
+      QgsMapSettings mapSettings;
+      mapSettings.setOutputSize( QSize( 100, 100 ) );
+      mapSettings.setExtent( QgsRectangle( 0, 0, 1, 1 ) );
+      QVERIFY( mapSettings.hasValidSettings() );
+
+      QgsSnappingUtils u;
+      u.setMapSettings( mapSettings );
+      u.setCurrentLayer( al.get() );
+      QCOMPARE( u.currentLayer(), al.get() );
+
+      QgsSnappingConfig snappingConfig = u.config();
+      snappingConfig.setEnabled( true );
+      snappingConfig.setMode( Qgis::SnappingMode::ActiveLayer );
+      snappingConfig.setTypeFlag( Qgis::SnappingType::Segment );
+      snappingConfig.setTolerance( 5 );
+      snappingConfig.setUnits( Qgis::MapToolUnit::Pixels );
+      u.setConfig( snappingConfig );
+
+      const QgsPointLocator::Match m = u.snapToMap( QPoint( 50, 52 ) );
+      QVERIFY( m.isValid() );
+      QVERIFY( m.hasEdge() );
+      QCOMPARE( m.point(), QgsPointXY( 0.5, 0.5 ) );
+      QCOMPARE( m.layer(), al.get() );
+
+      const QgsPointLocator::Match m2 = u.snapToCurrentLayer( QPoint( 26, 50 ), QgsPointLocator::Vertex );
+      QVERIFY( m2.isValid() );
+      QCOMPARE( m2.point(), QgsPointXY( 0.25, 0.5 ) );
+      QCOMPARE( m2.layer(), al.get() );
+    }
+
+    void testSnapModeAdvancedAnnotation()
+    {
+      std::unique_ptr<QgsAnnotationLayer> al = buildAnnotationLayer();
+
+      QgsMapSettings mapSettings;
+      mapSettings.setOutputSize( QSize( 100, 100 ) );
+      mapSettings.setExtent( QgsRectangle( 0, 0, 1, 1 ) );
+      QVERIFY( mapSettings.hasValidSettings() );
+
+      QgsSnappingUtils u;
+      QgsSnappingConfig snappingConfig = u.config();
+      u.setMapSettings( mapSettings );
+      snappingConfig.setEnabled( true );
+      snappingConfig.setMode( Qgis::SnappingMode::AdvancedConfiguration );
+      snappingConfig.setIndividualLayerSettings( al.get(), QgsSnappingConfig::IndividualLayerSettings( true, Qgis::SnappingType::Vertex, 5, Qgis::MapToolUnit::Pixels, -1.0, -1.0 ) );
+      u.setConfig( snappingConfig );
+
+      QCOMPARE( u.layers().count(), 1 );
+      QCOMPARE( u.layers().at( 0 ).layer, al.get() );
+
+      const QgsPointLocator::Match m = u.snapToMap( QPoint( 77, 50 ) );
+      QVERIFY( m.isValid() );
+      QCOMPARE( m.point(), QgsPointXY( 0.75, 0.5 ) );
+      QCOMPARE( m.layer(), al.get() );
+
+      // disabling the layer's individual settings disables snapping to it
+      snappingConfig.setIndividualLayerSettings( al.get(), QgsSnappingConfig::IndividualLayerSettings( false, Qgis::SnappingType::Vertex, 5, Qgis::MapToolUnit::Pixels, -1.0, -1.0 ) );
+      u.setConfig( snappingConfig );
+      QVERIFY( u.layers().isEmpty() );
+      QVERIFY( !u.snapToMap( QPoint( 77, 50 ) ).isValid() );
+    }
+
+    void testAnnotationLocatorsCleaning()
+    {
+      std::unique_ptr<QgsAnnotationLayer> al = buildAnnotationLayer();
+
+      QgsSnappingUtils u;
+      QVERIFY( u.locatorForLayer( al.get() ) );
+      QCOMPARE( u.mLocators.count(), 1 );
+
+      al.reset();
+      QCOMPARE( u.mLocators.count(), 0 );
+
+      // layers which do not support snapping get no locator
+      QgsRasterLayer rl;
+      QVERIFY( !u.locatorForLayer( &rl ) );
+      QCOMPARE( u.mLocators.count(), 0 );
+    }
+
+    void testSnappingConfigAnnotationLayer()
+    {
+      QgsProject project;
+      QgsAnnotationLayer *al = buildAnnotationLayer().release();
+      QgsVectorLayer *noGeomVl = new QgsVectorLayer( u"None?field=fld:int"_s, u"nogeom"_s, u"memory"_s );
+      QgsRasterLayer *rl = new QgsRasterLayer();
+      project.addMapLayers( QList<QgsMapLayer *>() << al << noGeomVl << rl );
+
+      // reset() picks up all snappable layers of the project, and only those
+      QgsSnappingConfig config( &project );
+      config.reset();
+      QVERIFY( config.individualLayerSettings().contains( al ) );
+      QVERIFY( !config.individualLayerSettings().contains( noGeomVl ) );
+      QVERIFY( !config.individualLayerSettings().contains( rl ) );
+
+      config.clearIndividualLayerSettings();
+      QVERIFY( config.addLayers( QList<QgsMapLayer *>() << al << noGeomVl << rl ) );
+      QCOMPARE( config.individualLayerSettings().count(), 1 );
+      QVERIFY( config.individualLayerSettings().contains( al ) );
+
+      // non snappable layers are rejected
+      const QgsSnappingConfig::IndividualLayerSettings settings( true, Qgis::SnappingType::Segment, 12, Qgis::MapToolUnit::Pixels, 0.0, 0.0 );
+      config.setIndividualLayerSettings( rl, settings );
+      config.setIndividualLayerSettings( noGeomVl, settings );
+      QCOMPARE( config.individualLayerSettings().count(), 1 );
+
+      config.setIndividualLayerSettings( al, settings );
+      QCOMPARE( config.individualLayerSettings( al ), settings );
+
+      // project write / read round trip
+      QDomDocument doc;
+      doc.appendChild( doc.createElement( u"qgis"_s ) );
+      config.writeProject( doc );
+
+      QgsSnappingConfig config2( &project );
+      config2.readProject( doc );
+      QCOMPARE( config2.individualLayerSettings().count(), 1 );
+      QCOMPARE( config2.individualLayerSettings( al ), settings );
+
+      // removing a layer which has no settings is not a change
+      QVERIFY( !config.removeLayers( QList<QgsMapLayer *>() << rl ) );
+      QVERIFY( config.removeLayers( QList<QgsMapLayer *>() << al ) );
+      QVERIFY( config.individualLayerSettings().isEmpty() );
     }
 };
 
