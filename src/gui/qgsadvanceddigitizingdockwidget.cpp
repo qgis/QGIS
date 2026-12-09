@@ -2460,14 +2460,14 @@ QString QgsAdvancedDigitizingDockWidget::CadConstraint::displayValue() const
   {
     case Qgis::CadConstraintType::Angle:
     {
-      return QLocale().toString( mValue, 'f', mPrecision ).append( tr( " °" ) );
+      return QgsUnitTypes::formatAngle( mValue, mPrecision, Qgis::AngleUnit::Degrees );
     }
     case Qgis::CadConstraintType::XCoordinate:
     case Qgis::CadConstraintType::YCoordinate:
     {
       if ( mMapCanvas->mapSettings().destinationCrs().isGeographic() )
       {
-        return QLocale().toString( mValue, 'f', mPrecision ).append( tr( " °" ) );
+        return QgsUnitTypes::formatAngle( mValue, mPrecision, Qgis::AngleUnit::Degrees );
       }
       else
       {

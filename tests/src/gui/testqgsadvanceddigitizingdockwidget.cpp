@@ -184,10 +184,10 @@ void TestQgsAdvancedDigitizingDockWidget::displayConstraintAngleValue()
   const int precision = angleConstraint->precision();
 
   widget.setAngle( u"12"_s, QgsAdvancedDigitizingDockWidget::WidgetSetMode::ReturnPressed );
-  QCOMPARE( angleConstraint->displayValue(), QLocale().toString( 12.0, 'f', precision ).append( u" °"_s ) );
+  QCOMPARE( angleConstraint->displayValue(), QgsUnitTypes::formatAngle( 12, precision, Qgis::AngleUnit::Degrees ) );
 
   widget.setAngle( u"289.34"_s, QgsAdvancedDigitizingDockWidget::WidgetSetMode::ReturnPressed );
-  QCOMPARE( angleConstraint->displayValue(), QLocale().toString( 289.34, 'f', precision ).append( u" °"_s ) );
+  QCOMPARE( angleConstraint->displayValue(), QgsUnitTypes::formatAngle( 289.34, precision, Qgis::AngleUnit::Degrees ) );
 }
 
 QGSTEST_MAIN( TestQgsAdvancedDigitizingDockWidget )
