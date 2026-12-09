@@ -18,6 +18,7 @@
 
 #include "qgsconfig.h"
 
+#include <QAbstractItemView>
 #include <QAction>
 #include <QActionGroup>
 #include <QClipboard>
@@ -27,6 +28,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFont>
+#include <QHelpEvent>
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
@@ -41,6 +43,7 @@
 #include <QStyle>
 #include <QTextDocument>
 #include <QToolButton>
+#include <QToolTip>
 #include <QTreeWidgetItem>
 #include <QTreeWidgetItemIterator>
 
@@ -423,8 +426,7 @@ QgsIdentifyResultsDialog::QgsIdentifyResultsDialog( QgsMapCanvas *canvas, QWidge
   lstResults->setColumnCount( 2 );
   lstResults->sortByColumn( -1, Qt::AscendingOrder );
   lstResults->setIndentation( QgsGuiUtils::scaleIconSize( 12 ) );
-  // draws an optional icon right after the text in the name column (e.g. rendered band marker)
-  lstResults->setItemDelegateForColumn( 0, new QgsIdentifyResultsTrailingIconDelegate( lstResults ) );
+  lstResults->setItemDelegateForColumn( 0, new QgsIdentifyResultsTreeWidgetItemDelegate( lstResults ) );
   setColumnText( 0, tr( "Feature" ) );
   setColumnText( 1, tr( "Value" ) );
 
@@ -1186,15 +1188,8 @@ void QgsIdentifyResultsDialog::addFeature(
     }
   }
 
-  // band currently rendered for the map's temporal/elevation range (if any)
-  const QString renderedBand = params.value( u"renderedBand"_s ).toString();
-  const auto markRenderedBandItem = []( QTreeWidgetItem *item ) {
-    const QString toolTip = tr( "Band currently rendered for the map's temporal/elevation range" );
-    // icon drawn by QgsIdentifyResultsTrailingIconDelegate directly after the band name
-    item->setData( 0, TRAILING_ICON_ROLE, QgsApplication::getThemeIcon( u"/mIndicatorTemporal.svg"_s ) );
-    item->setToolTip( 0, toolTip );
-    item->setToolTip( 1, toolTip );
-  };
+  // band currently rendered for the map's temporal range (if any), only reported by QgsMapToolIdentify for the Value format
+  const QString renderedBand = currentFormat == Qgis::RasterIdentifyFormat::Value ? params.value( u"renderedBand"_s ).toString() : QString();
 
   // when a rendered band is known, it is shown in the (expanded) derived attributes
   // and the values of all bands are grouped into a collapsed "Bands" item
@@ -1229,7 +1224,7 @@ void QgsIdentifyResultsDialog::addFeature(
     {
       QTreeWidgetItem *derivedAttrItem = new QTreeWidgetItem( QStringList() << it.key() << it.value() );
       if ( !renderedBand.isEmpty() && it.key() == renderedBand )
-        markRenderedBandItem( derivedAttrItem );
+        derivedAttrItem->setData( 0, IS_CURRENT_TEMPORAL_ROLE, true );
       derivedItem->addChild( derivedAttrItem );
     }
 
@@ -2946,58 +2941,54 @@ QgsExpressionContextScope QgsIdentifyResultsDialog::expressionContextScope() con
   return mExpressionContextScope;
 }
 
-void QgsIdentifyResultsTrailingIconDelegate::paint( QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index ) const
+void QgsIdentifyResultsTreeWidgetItemDelegate::paint( QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index ) const
 {
-  const QIcon trailingIcon = index.data( TRAILING_ICON_ROLE ).value<QIcon>();
-  if ( trailingIcon.isNull() )
-  {
-    QStyledItemDelegate::paint( painter, option, index );
-    return;
-  }
+  QStyledItemDelegate::paint( painter, option, index );
 
+  if ( !index.data( IS_CURRENT_TEMPORAL_ROLE ).toBool() )
+    return;
+
+  // the following currently only handles the temporal indicator for raster layers, but could be extended for other layer info in the future
+
+  // draw the indicator right aligned in the cell, same as layer tree view indicators
   QStyleOptionViewItem opt( option );
   initStyleOption( &opt, index );
   const QWidget *widget = opt.widget;
   QStyle *style = widget ? widget->style() : QApplication::style();
-
-  const int iconSize = trailingIconSize( widget );
-  const int spacing = trailingIconSpacing( widget );
-  const int textMargin = style->pixelMetric( QStyle::PM_FocusFrameHMargin, nullptr, widget ) + 1;
   const QRect textRect = style->subElementRect( QStyle::SE_ItemViewItemText, &opt, widget );
 
-  // elide the text ourselves, so that there is always room left for the icon
-  const int availableTextWidth = std::max( 0, textRect.width() - 2 * textMargin - spacing - iconSize );
-  opt.text = opt.fontMetrics.elidedText( opt.text, opt.textElideMode, availableTextWidth );
-  style->drawControl( QStyle::CE_ItemViewItem, &opt, painter, widget );
+  const int h = textRect.height();
+  const int spacing = h / 10;
+  const int x = opt.direction == Qt::RightToLeft ? opt.rect.left() : opt.rect.right() - h;
+  const QRect iconRect( x + spacing, textRect.top() + spacing, h - spacing * 2, h - spacing * 2 );
 
-  const int textWidth = opt.fontMetrics.horizontalAdvance( opt.text );
-  const int x = opt.direction == Qt::RightToLeft ? textRect.right() - textMargin - textWidth - spacing - iconSize : textRect.left() + textMargin + textWidth + spacing;
-  const QRect iconRect( x, textRect.top() + ( textRect.height() - iconSize ) / 2, iconSize, iconSize );
+  QIcon::Mode mode = QIcon::Normal;
+  if ( !( opt.state & QStyle::State_Enabled ) )
+    mode = QIcon::Disabled;
+  else if ( opt.state & QStyle::State_Selected )
+    mode = QIcon::Selected;
 
-  const QIcon::Mode mode = !( opt.state & QStyle::State_Enabled ) ? QIcon::Disabled : ( opt.state & QStyle::State_Selected ) ? QIcon::Selected : QIcon::Normal;
-  trailingIcon.paint( painter, iconRect, Qt::AlignCenter, mode );
+  // paint the temporal indicator icon
+  QgsApplication::getThemeIcon( u"/mIndicatorTemporal.svg"_s ).paint( painter, iconRect, Qt::AlignCenter, mode );
 }
 
-QSize QgsIdentifyResultsTrailingIconDelegate::sizeHint( const QStyleOptionViewItem &option, const QModelIndex &index ) const
+QSize QgsIdentifyResultsTreeWidgetItemDelegate::sizeHint( const QStyleOptionViewItem &option, const QModelIndex &index ) const
 {
   QSize size = QStyledItemDelegate::sizeHint( option, index );
-  if ( !index.data( TRAILING_ICON_ROLE ).value<QIcon>().isNull() )
+  if ( index.data( IS_CURRENT_TEMPORAL_ROLE ).toBool() )
   {
-    const int iconSize = trailingIconSize( option.widget );
-    size.setWidth( size.width() + trailingIconSpacing( option.widget ) + iconSize );
-    size.setHeight( std::max( size.height(), iconSize ) );
+    // reserve room for the right aligned indicator, so it does not overlap the text
+    size.setWidth( size.width() + size.height() );
   }
   return size;
 }
 
-int QgsIdentifyResultsTrailingIconDelegate::trailingIconSize( const QWidget *widget )
+bool QgsIdentifyResultsTreeWidgetItemDelegate::helpEvent( QHelpEvent *event, QAbstractItemView *view, const QStyleOptionViewItem &option, const QModelIndex &index )
 {
-  const QStyle *style = widget ? widget->style() : QApplication::style();
-  return style->pixelMetric( QStyle::PM_SmallIconSize, nullptr, widget );
-}
-
-int QgsIdentifyResultsTrailingIconDelegate::trailingIconSpacing( const QWidget *widget )
-{
-  const QStyle *style = widget ? widget->style() : QApplication::style();
-  return style->pixelMetric( QStyle::PM_FocusFrameHMargin, nullptr, widget ) + 2;
+  if ( event && event->type() == QEvent::ToolTip && index.data( IS_CURRENT_TEMPORAL_ROLE ).toBool() )
+  {
+    QToolTip::showText( event->globalPos(), tr( "Band currently rendered for the map's temporal range" ), view );
+    return true;
+  }
+  return QStyledItemDelegate::helpEvent( event, view, option, index );
 }
