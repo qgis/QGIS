@@ -13237,8 +13237,10 @@ QgsProcessingModelChildAlgorithmResult.setHtmlLog: src/core/processing/models/qg
 QgsProcessingModelChildAlgorithmResult.setInputs: src/core/processing/models/qgsprocessingmodelresult.h#L63
 QgsProcessingModelChildAlgorithmResult.setOutputs: src/core/processing/models/qgsprocessingmodelresult.h#L77
 QgsProcessingModelChildAlgorithmResult: src/core/processing/models/qgsprocessingmodelresult.h#L32
-QgsProcessingModelChildDependency.loadVariant: src/core/processing/models/qgsprocessingmodelchilddependency.h#L74
-QgsProcessingModelChildDependency.toVariant: src/core/processing/models/qgsprocessingmodelchilddependency.h#L63
+QgsProcessingModelChildDependency.getChildId: src/core/processing/models/qgsprocessingmodelchilddependency.h#L71
+QgsProcessingModelChildDependency.loadVariant: src/core/processing/models/qgsprocessingmodelchilddependency.h#L84
+QgsProcessingModelChildDependency.setChildId: src/core/processing/models/qgsprocessingmodelchilddependency.h#L73
+QgsProcessingModelChildDependency.toVariant: src/core/processing/models/qgsprocessingmodelchilddependency.h#L69
 QgsProcessingModelChildDependency: src/core/processing/models/qgsprocessingmodelchilddependency.h#L36
 QgsProcessingModelChildParameterSource.asPythonCode: src/core/processing/models/qgsprocessingmodelchildparametersource.h#L235
 QgsProcessingModelChildParameterSource.asPythonComment: src/core/processing/models/qgsprocessingmodelchildparametersource.h#L242
