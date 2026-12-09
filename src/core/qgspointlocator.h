@@ -21,6 +21,8 @@ class QgsFeatureRenderer;
 class QgsRenderContext;
 class QgsRectangle;
 class QgsVectorLayerFeatureSource;
+class QgsAnnotationLayer;
+class QgsPointLocatorSource;
 
 #include <memory>
 
@@ -124,12 +126,25 @@ class CORE_EXPORT QgsPointLocator : public QObject
       const QgsRectangle *extent = nullptr
     );
 
+    /**
+     * Constructs a point locator for an annotation \a layer, indexing each item's snapGeometry()
+     * \since QGIS 4.4
+     */
+    explicit QgsPointLocator(
+      QgsAnnotationLayer *layer,
+      const QgsCoordinateReferenceSystem &destinationCrs = QgsCoordinateReferenceSystem(),
+      const QgsCoordinateTransformContext &transformContext = QgsCoordinateTransformContext(),
+      const QgsRectangle *extent = nullptr
+    );
+
     ~QgsPointLocator() override;
 
     /**
-     * Gets associated layer
+     * Returns the layer this locator was built for.
+     *
+     * Since QGIS 4.4 this can also be a non-vector layer, e.g. an annotation layer.
      */
-    QgsVectorLayer *layer() const { return mLayer; }
+    QgsMapLayer *layer() const { return mLayer.data(); }
 
     /**
      * Gets destination CRS - may be an invalid QgsCoordinateReferenceSystem if not doing OTF reprojection
@@ -192,11 +207,11 @@ class CORE_EXPORT QgsPointLocator : public QObject
         //! construct invalid match
         Match() = default;
 
-        Match( QgsPointLocator::Type t, QgsVectorLayer *vl, QgsFeatureId fid, double dist, const QgsPointXY &pt, int vertexIndex = 0, QgsPointXY *edgePoints = nullptr )
+        Match( QgsPointLocator::Type t, QgsMapLayer *layer, QgsFeatureId fid, double dist, const QgsPointXY &pt, int vertexIndex = 0, QgsPointXY *edgePoints = nullptr )
           : mType( t )
           , mDist( dist )
           , mPoint( pt )
-          , mLayer( vl )
+          , mLayer( layer )
           , mFid( fid )
           , mVertexIndex( vertexIndex )
         {
@@ -244,15 +259,24 @@ class CORE_EXPORT QgsPointLocator : public QObject
         int vertexIndex() const { return mVertexIndex; }
 
         /**
-         * The vector layer where the snap occurred.
+         * The layer where the snap occurred.
          * Will be NULLPTR if the snap happened on an intersection.
+         *
+         * Since QGIS 4.4 this can also be a non-vector layer, e.g. an annotation layer.
          */
-        QgsVectorLayer *layer() const { return mLayer; }
+        QgsMapLayer *layer() const { return mLayer; }
 
         /**
          * The id of the feature to which the snapped geometry belongs.
          */
         QgsFeatureId featureId() const { return mFid; }
+
+        /**
+         * The annotation item id of the snapped geometry, or an empty string for other layers.
+         *
+         * \since QGIS 4.4
+         */
+        QString itemId() const { return mItemId; }
 
         //! Only for a valid edge match - obtain endpoints of the edge
         void edgePoints( QgsPointXY &pt1 SIP_OUT, QgsPointXY &pt2 SIP_OUT ) const
@@ -271,11 +295,11 @@ class CORE_EXPORT QgsPointLocator : public QObject
         {
           QgsPoint point;
 
-          if ( mLayer )
+          if ( QgsVectorLayer *vl = qobject_cast<QgsVectorLayer *>( mLayer ) )
           {
             QgsPointXY snappedPoint( mPoint );
-            const QgsGeometry geom = mLayer->getGeometry( mFid );
-            QgsCoordinateTransform transform( destinationCrs, mLayer->crs(), mLayer->transformContext() );
+            const QgsGeometry geom = vl->getGeometry( mFid );
+            QgsCoordinateTransform transform( destinationCrs, vl->crs(), vl->transformContext() );
             if ( transform.isValid() )
             {
               try
@@ -328,6 +352,7 @@ class CORE_EXPORT QgsPointLocator : public QObject
                  && mPoint == other.mPoint
                  && mLayer == other.mLayer
                  && mFid == other.mFid
+                 && mItemId == other.mItemId
                  && mVertexIndex == other.mVertexIndex
                  && mEdgePoints[0] == other.mEdgePoints[0]
                  && mEdgePoints[1] == other.mEdgePoints[1]
@@ -339,12 +364,15 @@ class CORE_EXPORT QgsPointLocator : public QObject
         Type mType = Invalid;
         double mDist = 0;
         QgsPointXY mPoint;
-        QgsVectorLayer *mLayer = nullptr;
+        QgsMapLayer *mLayer = nullptr;
         QgsFeatureId mFid = 0;
+        QString mItemId;
         int mVertexIndex = 0; // e.g. vertex index
         QgsPointXY mEdgePoints[2];
         QgsPointXY mCentroid;
         QgsPointXY mMiddleOfSegment;
+
+        friend class QgsPointLocator;
     };
 
 #ifndef SIP_RUN
@@ -494,6 +522,7 @@ class CORE_EXPORT QgsPointLocator : public QObject
     void destroyIndex();
   private slots:
     void onInitTaskFinished();
+    void onAnnotationItemsChanged();
     void onFeatureAdded( QgsFeatureId fid );
     void onFeatureDeleted( QgsFeatureId fid );
     void onGeometryChanged( QgsFeatureId fid, const QgsGeometry &geom );
@@ -505,6 +534,16 @@ class CORE_EXPORT QgsPointLocator : public QObject
      * \param relaxed TRUE if index build has to be non blocking
      */
     bool prepare( bool relaxed );
+
+    /**
+     * Returns the geometry type used for queries
+     */
+    Qgis::GeometryType geometryType() const;
+
+    /**
+     * Builds a match for feature \a fid, with its layer and annotation item id set.
+     */
+    Match makeMatch( Type type, QgsFeatureId fid, double dist, const QgsPointXY &pt, int vertexIndex = 0, QgsPointXY *edgePoints = nullptr ) const;
 
     //! Storage manager
     std::unique_ptr< SpatialIndex::IStorageManager > mStorage;
@@ -518,17 +557,20 @@ class CORE_EXPORT QgsPointLocator : public QObject
 
     //! R-tree containing spatial index
     QgsCoordinateTransform mTransform;
-    QgsVectorLayer *mLayer = nullptr;
+    //! Indexed layer
+    QPointer<QgsMapLayer> mLayer;
     std::unique_ptr< QgsRectangle > mExtent;
 
     std::unique_ptr<QgsRenderContext> mContext;
-    std::unique_ptr<QgsFeatureRenderer> mRenderer;
-    std::unique_ptr<QgsVectorLayerFeatureSource> mSource;
+    //! Source of the geometries to index
+    std::unique_ptr<QgsPointLocatorSource> mSource;
     int mMaxFeaturesToIndex = -1;
     bool mIsIndexing = false;
     bool mIsDestroying = false;
     QgsFeatureIds mAddedFeatures;
     QgsFeatureIds mDeletedFeatures;
+    //! Set when annotation items change during a background build
+    bool mPendingInvalidation = false;
     QPointer<QgsPointLocatorInitTask> mInitTask;
 
     friend class QgsPointLocator_VisitorNearestVertex;
@@ -543,6 +585,7 @@ class CORE_EXPORT QgsPointLocator : public QObject
     friend class QgsPointLocator_VisitorCentroidsInRect;
     friend class QgsPointLocator_VisitorMiddlesInRect;
     friend class QgsPointLocator_VisitorNearestLineEndpoint;
+    friend MatchList _geometrySegmentsInRect( QgsGeometry *geom, const QgsRectangle &rect, QgsPointLocator *locator, QgsFeatureId fid );
 };
 
 
