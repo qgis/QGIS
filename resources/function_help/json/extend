@@ -33,5 +33,5 @@
     "expression": "geom_to_wkt(extend(geom_from_wkt('LineString(0 0, 1 0, 1 1)'),1,2, start_deflection:=45, end_deflection:=-90))",
     "returns": "'LineString (-0.70710678 0.70710678, 0 0, 1 0, 1 1, -1 1)'"
   }],
-  "tags": ["start", "distances", "line", "last", "linestring", "amount", "parts", "bearing", "lines", "extends", "reference", "spatial", "extended", "first", "segment", "system", "multilinestring", "specified", "end"]
+  "tags": ["start", "distances", "line", "last", "linestring", "amount", "parts", "bearing", "lines", "extends", "reference", "spatial", "extended", "first", "segment", "system", "multilinestring", "specified", "end", "prolong"]
 }
