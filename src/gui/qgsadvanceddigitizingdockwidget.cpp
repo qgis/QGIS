@@ -2525,33 +2525,23 @@ void QgsAdvancedDigitizingDockWidget::CadConstraint::setMapCanvas( QgsMapCanvas 
 
 QString QgsAdvancedDigitizingDockWidget::CadConstraint::removeSuffix( const QString &text, Qgis::CadConstraintType constraintType )
 {
-  QString value { text.trimmed() };
+  QString value;
   switch ( constraintType )
   {
     case Qgis::CadConstraintType::Distance:
     {
-      // Remove distance unit suffix
-      const QString distanceUnit { QgsUnitTypes::toAbbreviatedString( QgsProject::instance()->distanceUnits() ) };
-      if ( value.endsWith( distanceUnit ) )
-      {
-        value.chop( distanceUnit.length() );
-      }
+      value = QgsUnitTypes::removeSuffix( text, QgsProject::instance()->distanceUnits() );
       break;
     }
     case Qgis::CadConstraintType::Angle:
     {
-      // Remove angle suffix
-      const QString angleUnit { tr( "°" ) };
-      if ( value.endsWith( angleUnit ) )
-      {
-        value.chop( angleUnit.length() );
-      }
+      value = QgsUnitTypes::removeSuffix( text, Qgis::AngleUnit::Degrees );
       break;
     }
     default:
       break;
   }
-  return value.trimmed();
+  return value;
 }
 
 QgsPoint QgsAdvancedDigitizingDockWidget::currentPointV2( bool *exist ) const

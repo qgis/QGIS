@@ -136,6 +136,18 @@ Returns the conversion factor between the specified distance units.
 :return: multiplication factor to convert between units
 %End
 
+    static QString removeSuffix( const QString &text, Qgis::DistanceUnit unit );
+%Docstring
+Returns a string without the distance unit suffix.
+
+:param text: text with both value and unit suffix
+:param unit: unit whose corresponding suffix will be removed
+
+:return: string without the distance unit suffix
+
+.. versionadded:: 4.6
+%End
+
 
     static Qgis::DistanceUnitType unitType( Qgis::AreaUnit unit );
 %Docstring
@@ -437,6 +449,15 @@ Returns a translated string representing an angular unit.
 :param unit: unit to convert to string
 %End
 
+    static QString toAbbreviatedString( Qgis::AngleUnit unit );
+%Docstring
+Returns a translated abbreviation representing an angular unit.
+
+:param unit: unit to convert to string
+
+.. versionadded:: 4.6
+%End
+
     static double fromUnitToUnitFactor( Qgis::AngleUnit fromUnit, Qgis::AngleUnit toUnit );
 %Docstring
 Returns the conversion factor between the specified angular units.
@@ -458,6 +479,18 @@ Returns an angle formatted as a friendly string.
 :param unit: unit of angle
 
 :return: formatted angle string
+%End
+
+    static QString removeSuffix( const QString &text, Qgis::AngleUnit unit );
+%Docstring
+Returns a string without the angular unit suffix.
+
+:param text: text with both value and unit suffix
+:param unit: unit whose corresponding suffix will be removed
+
+:return: string without the angular unit suffix
+
+.. versionadded:: 4.6
 %End
 
     static QgsUnitTypes::DistanceValue scaledDistance( double distance, Qgis::DistanceUnit unit, int decimals, bool keepBaseUnit = false );

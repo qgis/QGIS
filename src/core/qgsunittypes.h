@@ -153,6 +153,15 @@ class CORE_EXPORT QgsUnitTypes
      */
     Q_INVOKABLE static double fromUnitToUnitFactor( Qgis::DistanceUnit fromUnit, Qgis::DistanceUnit toUnit );
 
+    /**
+     * Returns a string without the distance unit suffix.
+     * \param text text with both value and unit suffix
+     * \param unit unit whose corresponding suffix will be removed
+     * \returns string without the distance unit suffix
+     * \since QGIS 4.6
+     */
+    static QString removeSuffix( const QString &text, Qgis::DistanceUnit unit );
+
     // AREAL UNITS
 
     /**
@@ -384,6 +393,13 @@ class CORE_EXPORT QgsUnitTypes
     static QString toString( Qgis::AngleUnit unit );
 
     /**
+     * Returns a translated abbreviation representing an angular unit.
+     * \param unit unit to convert to string
+     * \since QGIS 4.6
+     */
+    static QString toAbbreviatedString( Qgis::AngleUnit unit );
+
+    /**
      * Returns the conversion factor between the specified angular units.
      * \param fromUnit angle unit to convert from
      * \param toUnit angle unit to convert to
@@ -399,6 +415,15 @@ class CORE_EXPORT QgsUnitTypes
      * \returns formatted angle string
      */
     Q_INVOKABLE static QString formatAngle( double angle, int decimals, Qgis::AngleUnit unit );
+
+    /**
+     * Returns a string without the angular unit suffix.
+     * \param text text with both value and unit suffix
+     * \param unit unit whose corresponding suffix will be removed
+     * \returns string without the angular unit suffix
+     * \since QGIS 4.6
+     */
+    static QString removeSuffix( const QString &text, Qgis::AngleUnit unit );
 
     /**
      * Will convert a \a distance with a given \a unit to a distance value which is nice to display.
