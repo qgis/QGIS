@@ -52,6 +52,9 @@ if (WITH_GUI)
     ${CMAKE_BINARY_DIR}/src/providers/virtual
   )
 
+  target_link_libraries(provider_virtuallayer_a
+    qgis_gui
+  )
   target_link_libraries(provider_virtuallayer_gui_a
     qgis_gui
   )
