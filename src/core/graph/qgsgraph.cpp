@@ -92,8 +92,8 @@ QgsGraphVertex QgsGraph::vertex( qsizetype idx ) const
     return QgsGraphVertex();
   }
   QgsGraphVertex res = QgsGraphVertex( mVertexPoints[idx], idx );
-  res.mIncomingEdges = mIncomingEdges[idx];
-  res.mOutgoingEdges = mOutgoingEdges[idx];
+  res.mIncomingEdges = QgsGraphEdgeIds( mIncomingEdges[idx].cbegin(), mIncomingEdges[idx].cend() );
+  res.mOutgoingEdges = QgsGraphEdgeIds( mOutgoingEdges[idx].cbegin(), mOutgoingEdges[idx].cend() );
   return res;
 }
 
@@ -103,8 +103,8 @@ void QgsGraph::removeVertex( qsizetype index )
     return;
 
   // temporarily store existing edges attached to this vertex, so we can clean these up
-  const QgsGraphEdgeIds incoming = std::move( mIncomingEdges[index] );
-  const QgsGraphEdgeIds outgoing = std::move( mOutgoingEdges[index] );
+  const VertexEdgeList incoming = std::move( mIncomingEdges[index] );
+  const VertexEdgeList outgoing = std::move( mOutgoingEdges[index] );
 
   mIncomingEdges[index].clear();
   mOutgoingEdges[index].clear();
