@@ -32,7 +32,9 @@ class QgsOapifPutFeatureRequest : public QgsBaseNetworkRequest
     explicit QgsOapifPutFeatureRequest( const QgsDataSourceUri &uri );
 
     //! Issue a PUT request to overwrite the feature
-    bool putFeature( const QgsOapifSharedData *sharedData, const QString &jsonId, const QgsFeature &f, const QString &contentCrs, bool hasAxisInverted );
+    bool putFeature(
+      const QgsOapifSharedData *sharedData, const QString &jsonId, const QgsFeature &f, const QString &contentCrs, bool hasAxisInverted, const QList<QNetworkReply::RawHeaderPair> &requestHeaders
+    );
 
   protected:
     QString errorMessageWithReason( const QString &reason ) override;

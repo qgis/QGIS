@@ -266,6 +266,10 @@ void QgsOapifSchemaRequest::processReply()
                   }
                 }
               }
+              else if ( QString::fromStdString( jOgcRole.get<std::string>() ) == "etag"_L1 )
+              {
+                mSchema.mETagPropertyName = QString::fromStdString( key );
+              }
             }
           }
         }

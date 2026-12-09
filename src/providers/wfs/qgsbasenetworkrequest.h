@@ -59,7 +59,7 @@ class QgsBaseNetworkRequest : public QObject
     QStringList sendOPTIONS( const QUrl &url );
 
     //! \brief proceed to sending a synchronous DELETE request
-    bool sendDELETE( const QUrl &url );
+    bool sendDELETE( const QUrl &url, const QList<QNetworkReply::RawHeaderPair> &extraHeaders = QList<QNetworkReply::RawHeaderPair>() );
 
     //! Set whether to log error messages.
     void setLogErrors( bool enabled ) { mLogErrors = enabled; }
