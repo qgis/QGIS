@@ -4651,8 +4651,6 @@ QgsExpressionNodeUnaryOperator: src/core/expression/qgsexpressionnodeimpl.h#L33
 QgsExternalStorage.displayName: src/core/externalstorage/qgsexternalstorage.h#L50
 QgsExternalStorage.doFetch: src/core/externalstorage/qgsexternalstorage.h#L99
 QgsExternalStorage.doStore: src/core/externalstorage/qgsexternalstorage.h#L93
-QgsExternalStorage.fetch: src/core/externalstorage/qgsexternalstorage.h#L86
-QgsExternalStorage.store: src/core/externalstorage/qgsexternalstorage.h#L69
 QgsExternalStorage.type: src/core/externalstorage/qgsexternalstorage.h#L44
 QgsExternalStorage: src/core/externalstorage/qgsexternalstorage.h#L36
 QgsExternalStorageContent.cancel: src/core/externalstorage/qgsexternalstorage.h#L129
@@ -5162,7 +5160,6 @@ QgsFieldsItem.canRenameFields: src/core/browser/qgsfieldsitem.h#L113
 QgsFieldsItem.connectionUri: src/core/browser/qgsfieldsitem.h#L86
 QgsFieldsItem.fields: src/core/browser/qgsfieldsitem.h#L100
 QgsFieldsItem.icon: src/core/browser/qgsfieldsitem.h#L71
-QgsFieldsItem.layer: src/core/browser/qgsfieldsitem.h#L91
 QgsFieldsItem.schema: src/core/browser/qgsfieldsitem.h#L76
 QgsFieldsItem.tableName: src/core/browser/qgsfieldsitem.h#L81
 QgsFieldsItem.tableProperty: src/core/browser/qgsfieldsitem.h#L106
