@@ -41,6 +41,7 @@ class TestQgsAdvancedDigitizingDockWidget : public QObject
 
     void parseUserInput();
     void angleAzimuthVisibility();
+    void displayConstraintAngleValue();
 };
 
 void TestQgsAdvancedDigitizingDockWidget::initTestCase()
@@ -169,6 +170,24 @@ void TestQgsAdvancedDigitizingDockWidget::angleAzimuthVisibility()
   const QgsNumericFormatContext context;
   const QString bearingText { QgsProject::instance()->displaySettings()->bearingFormat()->formatDouble( 45, context ) };
   QCOMPARE( args.at( 0 ).toString(), bearingText );
+}
+
+void TestQgsAdvancedDigitizingDockWidget::displayConstraintAngleValue()
+{
+  QgsProject::instance()->clear();
+  QgsMapCanvas canvas;
+  QgsAdvancedDigitizingDockWidget widget { &canvas };
+
+  QLocale::setDefault( QLocale::English );
+
+  const QgsAdvancedDigitizingDockWidget::CadConstraint *angleConstraint = widget.constraintAngle();
+  const int precision = angleConstraint->precision();
+
+  widget.setAngle( u"12"_s, QgsAdvancedDigitizingDockWidget::WidgetSetMode::ReturnPressed );
+  QCOMPARE( angleConstraint->displayValue(), QLocale().toString( 12.0, 'f', precision ).append( u" °"_s ) );
+
+  widget.setAngle( u"289.34"_s, QgsAdvancedDigitizingDockWidget::WidgetSetMode::ReturnPressed );
+  QCOMPARE( angleConstraint->displayValue(), QLocale().toString( 289.34, 'f', precision ).append( u" °"_s ) );
 }
 
 QGSTEST_MAIN( TestQgsAdvancedDigitizingDockWidget )
