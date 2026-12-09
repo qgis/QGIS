@@ -1468,14 +1468,35 @@ void TestQgsIdentify::identifyRasterTemporalRenderedBand()
   results = testIdentifyRaster( tempLayer.get(), -2.5, 5.5 );
   QCOMPARE( results.length(), 1 );
   QVERIFY( !results.at( 0 ).mParams.contains( u"renderedBand"_s ) );
-  temporalProperties->setIsActive( false );
 
-  // action
+  // other temporal mode, but elevation range per band - band is selected by elevation only, so no rendered band
+  QgsRasterLayerElevationProperties *elevationProperties = qobject_cast<QgsRasterLayerElevationProperties *>( tempLayer->elevationProperties() );
+  elevationProperties->setEnabled( true );
+  elevationProperties->setMode( Qgis::RasterElevationMode::FixedRangePerBand );
+  elevationProperties->setFixedRangePerBand( { { 1, QgsDoubleRange( 0, 10 ) }, { 2, QgsDoubleRange( 10, 20 ) }, { 3, QgsDoubleRange( 20, 30 ) } } );
+
   auto action = std::make_unique<QgsMapToolIdentifyAction>( canvas );
   const QgsPointXY mapPoint = canvas->getCoordinateTransform()->transform( -2.5, 5.5 );
   QgsIdentifyContext identifyContext;
+  identifyContext.setTemporalRange( february );
   identifyContext.setZRange( QgsDoubleRange( 12, 15 ) );
-  results = action->identify( mapPoint.x(), mapPoint.y(), QList<QgsMapLayer *>() << tempLayer.get(), QgsMapToolIdentify::DefaultQgsSetting, identifyContext );
+  results = action->identify( static_cast<int>( mapPoint.x() ), static_cast<int>( mapPoint.y() ), QList<QgsMapLayer *>() << tempLayer.get(), QgsMapToolIdentify::DefaultQgsSetting, identifyContext );
+  QCOMPARE( results.length(), 1 );
+  QVERIFY( !results.at( 0 ).mParams.contains( u"renderedBand"_s ) );
+  QVERIFY( !results.at( 0 ).mDerivedAttributes.contains( u"Band 2"_s ) );
+
+  // fixed range per band in both temporal and elevation - rendered band matches both ranges
+  temporalProperties->setMode( Qgis::RasterTemporalMode::FixedRangePerBand );
+  results = action->identify( static_cast<int>( mapPoint.x() ), static_cast<int>( mapPoint.y() ), QList<QgsMapLayer *>() << tempLayer.get(), QgsMapToolIdentify::DefaultQgsSetting, identifyContext );
+  QCOMPARE( results.length(), 1 );
+  QCOMPARE( results.at( 0 ).mParams.value( u"renderedBand"_s ).toString(), u"Band 2"_s );
+
+  elevationProperties->setEnabled( false );
+  temporalProperties->setIsActive( false );
+
+  // no temporal range in the identify context - no rendered band
+  identifyContext.setTemporalRange( QgsDateTimeRange() );
+  results = action->identify( static_cast<int>( mapPoint.x() ), static_cast<int>( mapPoint.y() ), QList<QgsMapLayer *>() << tempLayer.get(), QgsMapToolIdentify::DefaultQgsSetting, identifyContext );
   for ( const QgsMapToolIdentify::IdentifyResult &result : std::as_const( results ) )
   {
     QVERIFY( !result.mParams.contains( u"renderedBand"_s ) );
