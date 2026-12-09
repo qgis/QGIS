@@ -22,6 +22,7 @@
 #include "qgsgraphvertex.h"
 #include "qgspointxy.h"
 
+#include <QVarLengthArray>
 #include <QVariant>
 #include <QVector>
 
@@ -325,6 +326,13 @@ class CORE_EXPORT QgsGraph
     bool splitEdge( qsizetype edgeIndex, double fraction, qsizetype &newVertex SIP_OUT, qsizetype &firstNewEdge SIP_OUT, qsizetype &secondNewEdge SIP_OUT, bool splitOpposite = true ) SIP_HOLDGIL;
 
 #ifndef SIP_RUN
+
+    // should be set to a reasonable maximum number of edges we'd expect per vertex, for typical
+    // GIS use cases. If set too high then the QgsGraph object will be wasteful on memory, if set too low
+    // then we lose the benefit of using QVarLengthArray and incur unwanted heap allocations
+    static constexpr int TYPICAL_MAXIMUM_EDGES_PER_VERTEX = 4;
+    using VertexEdgeList = QVarLengthArray<qsizetype, TYPICAL_MAXIMUM_EDGES_PER_VERTEX>;
+
     /**
      * Directly returns the point geometry associated with a \a vertex ID.
      *
@@ -342,7 +350,7 @@ class CORE_EXPORT QgsGraph
      * \see outgoingEdges()
      * \since QGIS 4.6
      */
-    const QgsGraphEdgeIds& incomingEdges( qsizetype vertex ) const { return mIncomingEdges[vertex]; }
+    const VertexEdgeList& incomingEdges( qsizetype vertex ) const { return mIncomingEdges[vertex]; }
 
     /**
      * Directly returns the outgoing edges associated with a \a vertex ID.
@@ -352,7 +360,7 @@ class CORE_EXPORT QgsGraph
      * \see incomingEdges()
      * \since QGIS 4.6
      */
-    const QgsGraphEdgeIds& outgoingEdges( qsizetype vertex ) const { return mOutgoingEdges[vertex]; }
+    const VertexEdgeList& outgoingEdges( qsizetype vertex ) const { return mOutgoingEdges[vertex]; }
 
     /**
      * Directly returns the "from" vertex ID for an \a edge.
@@ -400,8 +408,8 @@ class CORE_EXPORT QgsGraph
 
     // vertices
     QVector<QgsPointXY> mVertexPoints;
-    QVector<QgsGraphEdgeIds> mIncomingEdges;
-    QVector<QgsGraphEdgeIds> mOutgoingEdges;
+    QVector<VertexEdgeList> mIncomingEdges;
+    QVector<VertexEdgeList> mOutgoingEdges;
     // tracks whether a particular vertex ID is still active, or false if it's been deleted and is now a "gap" in the vectors
     QVector<bool> mVertexIsActive;
     // tracks which vertex IDs are queued for recycling
