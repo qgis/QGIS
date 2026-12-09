@@ -332,7 +332,7 @@ class CORE_EXPORT QgsGraph
      *
      * \since QGIS 4.6
      */
-    QgsPointXY vertexPoint( qsizetype vertex ) const { return mGraphVertices[vertex].point(); }
+    QgsPointXY vertexPoint( qsizetype vertex ) const { return mVertexPoints[vertex]; }
 
     /**
      * Directly returns the incoming edges associated with a \a vertex ID.
@@ -342,7 +342,7 @@ class CORE_EXPORT QgsGraph
      * \see outgoingEdges()
      * \since QGIS 4.6
      */
-    QgsGraphEdgeIds incomingEdges( qsizetype vertex ) const { return mGraphVertices[vertex].incomingEdges(); }
+    const QgsGraphEdgeIds& incomingEdges( qsizetype vertex ) const { return mIncomingEdges[vertex]; }
 
     /**
      * Directly returns the outgoing edges associated with a \a vertex ID.
@@ -352,7 +352,7 @@ class CORE_EXPORT QgsGraph
      * \see incomingEdges()
      * \since QGIS 4.6
      */
-    QgsGraphEdgeIds outgoingEdges( qsizetype vertex ) const { return mGraphVertices[vertex].outgoingEdges(); }
+    const QgsGraphEdgeIds& outgoingEdges( qsizetype vertex ) const { return mOutgoingEdges[vertex]; }
 
     /**
      * Directly returns the "from" vertex ID for an \a edge.
@@ -362,7 +362,7 @@ class CORE_EXPORT QgsGraph
      * \see edgeToVertex()
      * \since QGIS 4.6
      */
-    qsizetype edgeFromVertex( qsizetype edge ) const { return mGraphEdges[edge].fromVertex(); }
+    qsizetype edgeFromVertex( qsizetype edge ) const { return mEdgeFrom[edge]; }
 
     /**
      * Directly returns the "to" vertex ID for an \a edge.
@@ -372,7 +372,7 @@ class CORE_EXPORT QgsGraph
      * \see edgeFromVertex()
      * \since QGIS 4.6
      */
-    qsizetype edgeToVertex( qsizetype edge ) const { return mGraphEdges[edge].toVertex(); }
+    qsizetype edgeToVertex( qsizetype edge ) const { return mEdgeTo[edge]; }
 
     /**
      * Directly returns the edge strategies for an \a edge.
@@ -382,7 +382,7 @@ class CORE_EXPORT QgsGraph
      * \see edgeCost()
      * \since QGIS 4.6
      */
-    QVector<QVariant> edgeStrategies( qsizetype edge ) const { return mGraphEdges[edge].strategies(); }
+    const QVector<QVariant>& edgeStrategies( qsizetype edge ) const { return mEdgeStrategies[edge]; }
 
     /**
      * Directly returns the edge cost for a specific strategy for an \a edge.
@@ -392,27 +392,36 @@ class CORE_EXPORT QgsGraph
      * \see edgeStrategies()
      * \since QGIS 4.6
      */
-    QVariant edgeCost( qsizetype edge, int strategyIndex ) const { return mGraphEdges[edge].strategies().value( strategyIndex ); }
+    QVariant edgeCost( qsizetype edge, int strategyIndex ) const { return mEdgeStrategies[edge].value( strategyIndex ); }
 #endif
 
-  protected:
+  private:
 #ifndef SIP_RUN
 
-    //! Graph vertices
-    QHash<qsizetype, QgsGraphVertex> mGraphVertices;
+    // vertices
+    QVector<QgsPointXY> mVertexPoints;
+    QVector<QgsGraphEdgeIds> mIncomingEdges;
+    QVector<QgsGraphEdgeIds> mOutgoingEdges;
+    // tracks whether a particular vertex ID is still active, or false if it's been deleted and is now a "gap" in the vectors
+    QVector<bool> mVertexIsActive;
+    // tracks which vertex IDs are queued for recycling
+    QVector<qsizetype> mFreeVertices;
+    qsizetype mVertexCount = 0;
+
+    // edges
+    QVector<qsizetype> mEdgeFrom;
+    QVector<qsizetype> mEdgeTo;
+    QVector<QVector<QVariant>> mEdgeStrategies;
+    // tracks whether a particular edge ID is still active, or false if it's been deleted and is now a "gap" in the vectors
+    QVector<bool> mEdgeIsActive;
+    // tracks which edge IDs are queued for recycling
+    QVector<qsizetype> mFreeEdges;
+    qsizetype mEdgeCount = 0;
 
     mutable QHash<QgsPointXY, qsizetype> mPointToVertexId;
     mutable bool mPointIndexDirty = true;
 
-    //! Graph edges
-    QHash<qsizetype, QgsGraphEdge> mGraphEdges;
 #endif
-
-  private:
-    void removeVerticesFromEdge( qsizetype edgeIdx, qsizetype fromVertexIdx, qsizetype toVertexIdx );
-
-    qsizetype mNextVertexId = 0;
-    qsizetype mNextEdgeId = 0;
 };
 
 #endif // QGSGRAPH_H

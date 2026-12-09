@@ -247,8 +247,6 @@ interpolated for the new remaining line segments.
 %End
 
 
-  protected:
-
 };
 
 /************************************************************************
