@@ -1194,22 +1194,33 @@ void QgsIdentifyResultsDialog::addFeature(
   // when a rendered band is known, it is shown in the (expanded) derived attributes
   // and the values of all bands are grouped into a collapsed "Bands" item
   QTreeWidgetItem *bandsItem = nullptr;
-  if ( currentFormat != Qgis::RasterIdentifyFormat::Html && currentFormat != Qgis::RasterIdentifyFormat::Text )
+  switch ( currentFormat )
   {
-    QTreeWidgetItem *bandsParent = featItem;
-    if ( !renderedBand.isEmpty() )
-    {
-      bandsItem = new QTreeWidgetItem( QStringList() << tr( "Bands" ) );
-      bandsItem->setData( 0, Qt::UserRole, "bands" );
-      bandsParent = bandsItem;
-    }
+    case Qgis::RasterIdentifyFormat::Html:
+    case Qgis::RasterIdentifyFormat::Text:
+      // attributes are shown in the web view item
+      break;
 
-    for ( QMap<QString, QString>::const_iterator it = attributes.begin(); it != attributes.end(); ++it )
+    case Qgis::RasterIdentifyFormat::Undefined:
+    case Qgis::RasterIdentifyFormat::Value:
+    case Qgis::RasterIdentifyFormat::Feature:
     {
-      QTreeWidgetItem *attrItem = new QTreeWidgetItem( QStringList() << it.key() << it.value() );
-      if ( !renderedBand.isEmpty() && it.key() == renderedBand )
-        markRenderedBandItem( attrItem );
-      bandsParent->addChild( attrItem );
+      QTreeWidgetItem *bandsParent = featItem;
+      if ( !renderedBand.isEmpty() )
+      {
+        bandsItem = new QTreeWidgetItem( QStringList() << tr( "Bands" ) );
+        bandsItem->setData( 0, Qt::UserRole, "bands" );
+        bandsParent = bandsItem;
+      }
+
+      for ( QMap<QString, QString>::const_iterator it = attributes.begin(); it != attributes.end(); ++it )
+      {
+        QTreeWidgetItem *attrItem = new QTreeWidgetItem( QStringList() << it.key() << it.value() );
+        if ( !renderedBand.isEmpty() && it.key() == renderedBand )
+          attrItem->setData( 0, IS_CURRENT_TEMPORAL_ROLE, true );
+        bandsParent->addChild( attrItem );
+      }
+      break;
     }
   }
 
