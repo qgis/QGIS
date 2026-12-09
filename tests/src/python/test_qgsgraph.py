@@ -43,6 +43,18 @@ class TestQgsGraph(QgisTestCase):
         self.assertEqual(edge.fromVertex(), 2)
         self.assertEqual(edge.toVertex(), 3)
 
+    def test_add_edge_invalid_vertex(self):
+        graph = QgsGraph()
+
+        v0 = graph.addVertex(QgsPointXY(1, 2))
+        with self.assertRaises(IndexError) as e:
+            graph.addEdge(1, 2, [30])
+        self.assertEqual(str(e.exception), "Invalid index for from vertex: 1")
+
+        with self.assertRaises(IndexError) as e:
+            graph.addEdge(v0, 2, [30])
+        self.assertEqual(str(e.exception), "Invalid index for to vertex: 2")
+
     def test_graph_vertices(self):
         graph = QgsGraph()
 
