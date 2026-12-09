@@ -97,7 +97,7 @@ class CORE_EXPORT QgsGraph
     /**
      * Returns the vertex at the given index.
      */
-    const QgsGraphVertex &vertex( qsizetype idx ) const;
+    QgsGraphVertex vertex( qsizetype idx ) const;
 #else
 
     /**
@@ -178,10 +178,10 @@ class CORE_EXPORT QgsGraph
 
 #ifndef SIP_RUN
 
-      /**
+        /**
      * Returns the edge at the given index.
      */
-      const QgsGraphEdge &edge( qsizetype idx ) const;
+        QgsGraphEdge edge( qsizetype idx ) const;
 #else
 
     /**

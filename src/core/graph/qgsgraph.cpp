@@ -44,7 +44,7 @@ qsizetype QgsGraph::addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, con
   return edgeIdx;
 }
 
-const QgsGraphVertex &QgsGraph::vertex( qsizetype idx ) const
+QgsGraphVertex QgsGraph::vertex( qsizetype idx ) const
 {
   auto it = mGraphVertices.constFind( idx );
   if ( it != mGraphVertices.constEnd() )
@@ -52,7 +52,7 @@ const QgsGraphVertex &QgsGraph::vertex( qsizetype idx ) const
   Q_ASSERT_X( false, "QgsGraph::vertex()", "Invalid vertex ID" );
 
   // unreachable...
-  return ( *const_cast<QHash<qsizetype, QgsGraphVertex> *>( &mGraphVertices ) )[idx];
+  return QgsGraphVertex();
 }
 
 void QgsGraph::removeVerticesFromEdge( qsizetype edgeIdx, qsizetype fromVertexIdx, qsizetype toVertexIdx )
@@ -91,7 +91,7 @@ void QgsGraph::removeVertex( qsizetype index )
   }
 }
 
-const QgsGraphEdge &QgsGraph::edge( qsizetype idx ) const
+QgsGraphEdge QgsGraph::edge( qsizetype idx ) const
 {
   auto it = mGraphEdges.constFind( idx );
   if ( it != mGraphEdges.constEnd() )
@@ -99,7 +99,7 @@ const QgsGraphEdge &QgsGraph::edge( qsizetype idx ) const
   Q_ASSERT_X( false, "QgsGraph::edge()", "Invalid edge ID" );
 
   // unreachable...
-  return ( *const_cast<QHash<qsizetype, QgsGraphEdge> *>( &mGraphEdges ) )[idx];
+  return QgsGraphEdge();
 }
 
 void QgsGraph::removeEdge( qsizetype index )
