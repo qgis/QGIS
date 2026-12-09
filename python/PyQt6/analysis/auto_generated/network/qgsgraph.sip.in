@@ -36,14 +36,14 @@ Returns edge cost calculated using specified strategy
 Returns array of available strategies
 %End
 
-    int toVertex() const;
+    qsizetype toVertex() const;
 %Docstring
 Returns the index of the vertex at the end of this edge.
 
 .. seealso:: :py:func:`fromVertex`
 %End
 
-    int fromVertex() const;
+    qsizetype fromVertex() const;
 %Docstring
 Returns the index of the vertex at the start of this edge.
 
@@ -53,7 +53,7 @@ Returns the index of the vertex at the start of this edge.
 };
 
 
-typedef QList<int> QgsGraphEdgeIds;
+typedef QList<qsizetype> QgsGraphEdgeIds;
 
 class QgsGraphVertex
 {
@@ -109,14 +109,14 @@ Mathematical graph representation.
     QgsGraph();
 
 
-    int addVertex( const QgsPointXY &pt );
+    qsizetype addVertex( const QgsPointXY &pt );
 %Docstring
 Add a vertex to the graph.
 
 :return: the index of the newly added vertex.
 %End
 
-    int addEdge( int fromVertexIdx, int toVertexIdx, const QVector<QVariant> &strategies );
+    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies );
 %Docstring
 Add an edge to the graph, going from the ``fromVertexIdx`` to
 ``toVertexIdx``.
@@ -124,13 +124,13 @@ Add an edge to the graph, going from the ``fromVertexIdx`` to
 :return: the index of the newly added edge.
 %End
 
-    int vertexCount() const;
+    qsizetype vertexCount() const;
 %Docstring
 Returns number of graph vertices
 %End
 
 
-    QgsGraphVertex vertex( int idx ) const;
+    QgsGraphVertex vertex( qsizetype idx ) const;
 %Docstring
 Returns the vertex at the given index.
 
@@ -149,7 +149,7 @@ Returns the vertex at the given index.
 %End
 
 
-    void removeVertex( int index );
+    void removeVertex( qsizetype index );
 %Docstring
 Removes the vertex at specified ``index``.
 
@@ -172,13 +172,13 @@ be removed.
     }
 %End
 
-    int edgeCount() const;
+    qsizetype edgeCount() const;
 %Docstring
 Returns number of graph edges
 %End
 
 
-    QgsGraphEdge edge( int idx ) const;
+    QgsGraphEdge edge( qsizetype idx ) const;
 %Docstring
 Returns the edge at the given index.
 
@@ -198,7 +198,7 @@ Returns the edge at the given index.
 
 
 
-    void removeEdge( int index );
+    void removeEdge( qsizetype index );
 %Docstring
 Removes the edge at specified ``index``.
 
@@ -206,7 +206,7 @@ The incoming and outgoing edges for all graph vertices will be updated
 accordingly. Vertices which no longer have any incoming or outgoing
 edges as a result will be removed from the graph automatically.
 
-:raises IndexError: if the vertex is not found.
+:raises IndexError: if the edge is not found.
 
 .. versionadded:: 3.24
 %End
@@ -222,7 +222,7 @@ edges as a result will be removed from the graph automatically.
     }
 %End
 
-    int findVertex( const QgsPointXY &pt ) const;
+    qsizetype findVertex( const QgsPointXY &pt ) const;
 %Docstring
 Find vertex by associated point
 
@@ -230,7 +230,7 @@ Find vertex by associated point
 %End
 
 
-    int findOppositeEdge( int index ) const;
+    qsizetype findOppositeEdge( qsizetype index ) const;
 %Docstring
 Finds the first edge which is the opposite of the edge with the
 specified index.
@@ -259,22 +259,44 @@ Returns -1 if no opposite edge exists.
     }
 %End
 
-    bool hasEdge( int index ) const;
+    bool hasEdge( qsizetype index ) const;
 %Docstring
 Returns whether the edge of the given index exists.
 
 .. versionadded:: 3.24
 %End
 
-    bool hasVertex( int index ) const;
+    bool hasVertex( qsizetype index ) const;
 %Docstring
 Returns whether the vertex of the given index exists.
 
 .. versionadded:: 3.24
 %End
 
-  protected:
+    bool splitEdge( qsizetype edgeIndex, double fraction, qsizetype &newVertex /Out/, qsizetype &firstNewEdge /Out/, qsizetype &secondNewEdge /Out/, bool splitOpposite = true );
+%Docstring
+Splits an existing edge into two edges.
 
+A new vertex will be added to the graph, placed at ``fraction`` along
+the existing edge. The strategy costs for the edge will be linearly
+interpolated for the new remaining line segments.
+
+:param edgeIndex: index of edge to split
+:param fraction: fraction of edge to place the split point at (between 0
+                 and 1)
+:param splitOpposite: if set to ``True`` and an opposite edge exists, it
+                      is also split at the new vertex (with opposite
+                      fraction).
+
+:return: - ``True`` if the edge was successfully split
+         - newVertex: the ID of the newly created vertex
+         - firstNewEdge: the ID of the first new edge created
+         - secondNewEdge: the ID of the second new edge created
+
+.. versionadded:: 4.6
+%End
+
+  protected:
 
 };
 

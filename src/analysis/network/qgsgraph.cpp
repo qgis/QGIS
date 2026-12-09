@@ -22,13 +22,14 @@
 
 #include <QSet>
 
-int QgsGraph::addVertex( const QgsPointXY &pt )
+qsizetype QgsGraph::addVertex( const QgsPointXY &pt )
 {
   mGraphVertices[mNextVertexId] = QgsGraphVertex( pt );
+  mPointToVertexId[pt] = mNextVertexId;
   return mNextVertexId++;
 }
 
-int QgsGraph::addEdge( int fromVertexIdx, int toVertexIdx, const QVector<QVariant> &strategies )
+qsizetype QgsGraph::addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies )
 {
   QgsGraphEdge e;
 
@@ -36,16 +37,16 @@ int QgsGraph::addEdge( int fromVertexIdx, int toVertexIdx, const QVector<QVarian
   e.mToIdx = toVertexIdx;
   e.mFromIdx = fromVertexIdx;
 
-  mGraphEdges[mNextEdgeId] = e;
-  const int edgeIdx = mGraphEdges.size() - 1;
+  const qsizetype edgeIdx = mNextEdgeId++;
+  mGraphEdges[edgeIdx] = e;
 
   mGraphVertices[toVertexIdx].mIncomingEdges.push_back( edgeIdx );
   mGraphVertices[fromVertexIdx].mOutgoingEdges.push_back( edgeIdx );
 
-  return mNextEdgeId++;
+  return edgeIdx;
 }
 
-const QgsGraphVertex &QgsGraph::vertex( int idx ) const
+const QgsGraphVertex &QgsGraph::vertex( qsizetype idx ) const
 {
   auto it = mGraphVertices.constFind( idx );
   if ( it != mGraphVertices.constEnd() )
@@ -53,28 +54,46 @@ const QgsGraphVertex &QgsGraph::vertex( int idx ) const
   Q_ASSERT_X( false, "QgsGraph::vertex()", "Invalid vertex ID" );
 
   // unreachable...
-  return ( *const_cast<QHash<int, QgsGraphVertex> *>( &mGraphVertices ) )[idx];
+  return ( *const_cast<QHash<qsizetype, QgsGraphVertex> *>( &mGraphVertices ) )[idx];
 }
 
-void QgsGraph::removeVertex( int index )
+void QgsGraph::removeVerticesFromEdge( qsizetype edgeIdx, qsizetype fromVertexIdx, qsizetype toVertexIdx )
+{
+  auto fromIt = mGraphVertices.find( fromVertexIdx );
+  if ( fromIt != mGraphVertices.end() )
+    fromIt->mOutgoingEdges.removeAll( edgeIdx );
+
+  auto toIt = mGraphVertices.find( toVertexIdx );
+  if ( toIt != mGraphVertices.end() )
+    toIt->mIncomingEdges.removeAll( edgeIdx );
+}
+
+void QgsGraph::removeVertex( qsizetype index )
 {
   auto it = mGraphVertices.constFind( index );
   if ( it != mGraphVertices.constEnd() )
   {
-    QSet<int> affectedEdges = qgis::listToSet( it->incomingEdges() );
+    mPointToVertexId.remove( it->point() );
+
+    QSet<qsizetype> affectedEdges = qgis::listToSet( it->incomingEdges() );
     affectedEdges.unite( qgis::listToSet( it->outgoingEdges() ) );
 
     mGraphVertices.erase( it );
 
-    // remove affected edges
-    for ( int edgeId : std::as_const( affectedEdges ) )
+    // remove affected edges, and cleanup vertex references
+    for ( qsizetype edgeId : std::as_const( affectedEdges ) )
     {
-      mGraphEdges.remove( edgeId );
+      auto edgeIt = mGraphEdges.find( edgeId );
+      if ( edgeIt != mGraphEdges.end() )
+      {
+        removeVerticesFromEdge( edgeId, edgeIt->fromVertex(), edgeIt->toVertex() );
+        mGraphEdges.erase( edgeIt );
+      }
     }
   }
 }
 
-const QgsGraphEdge &QgsGraph::edge( int idx ) const
+const QgsGraphEdge &QgsGraph::edge( qsizetype idx ) const
 {
   auto it = mGraphEdges.constFind( idx );
   if ( it != mGraphEdges.constEnd() )
@@ -82,16 +101,16 @@ const QgsGraphEdge &QgsGraph::edge( int idx ) const
   Q_ASSERT_X( false, "QgsGraph::edge()", "Invalid edge ID" );
 
   // unreachable...
-  return ( *const_cast<QHash<int, QgsGraphEdge> *>( &mGraphEdges ) )[idx];
+  return ( *const_cast<QHash<qsizetype, QgsGraphEdge> *>( &mGraphEdges ) )[idx];
 }
 
-void QgsGraph::removeEdge( int index )
+void QgsGraph::removeEdge( qsizetype index )
 {
   auto it = mGraphEdges.constFind( index );
   if ( it != mGraphEdges.constEnd() )
   {
-    const int fromVertex = it->fromVertex();
-    const int toVertex = it->toVertex();
+    const qsizetype fromVertex = it->fromVertex();
+    const qsizetype toVertex = it->toVertex();
     mGraphEdges.erase( it );
 
     // clean up affected vertices
@@ -100,7 +119,10 @@ void QgsGraph::removeEdge( int index )
     {
       vertexIt->mOutgoingEdges.removeAll( index );
       if ( vertexIt->mOutgoingEdges.empty() && vertexIt->mIncomingEdges.empty() )
+      {
+        mPointToVertexId.remove( vertexIt->point() );
         mGraphVertices.erase( vertexIt );
+      }
     }
 
     vertexIt = mGraphVertices.find( toVertex );
@@ -108,57 +130,109 @@ void QgsGraph::removeEdge( int index )
     {
       vertexIt->mIncomingEdges.removeAll( index );
       if ( vertexIt->mOutgoingEdges.empty() && vertexIt->mIncomingEdges.empty() )
+      {
+        mPointToVertexId.remove( vertexIt->point() );
         mGraphVertices.erase( vertexIt );
+      }
     }
   }
 }
 
-int QgsGraph::vertexCount() const
+qsizetype QgsGraph::vertexCount() const
 {
   return mGraphVertices.size();
 }
 
-int QgsGraph::edgeCount() const
+qsizetype QgsGraph::edgeCount() const
 {
   return mGraphEdges.size();
 }
 
-int QgsGraph::findVertex( const QgsPointXY &pt ) const
+qsizetype QgsGraph::findVertex( const QgsPointXY &pt ) const
 {
-  int i = 0;
-  for ( i = 0; i < mGraphVertices.size(); ++i )
-  {
-    if ( mGraphVertices[i].point() == pt )
-    {
-      return i;
-    }
-  }
-  return -1;
+  return mPointToVertexId.value( pt, -1 );
 }
 
-bool QgsGraph::hasVertex( int index ) const
+bool QgsGraph::hasVertex( qsizetype index ) const
 {
   auto it = mGraphVertices.constFind( index );
   return it != mGraphVertices.constEnd();
 }
 
-bool QgsGraph::hasEdge( int index ) const
+bool QgsGraph::splitEdge( qsizetype edgeIdx, double fraction, qsizetype &newVertex, qsizetype &firstNewEdge, qsizetype &secondNewEdge, bool splitOpposite )
+{
+  auto edgeIt = mGraphEdges.constFind( edgeIdx );
+  if ( edgeIt == mGraphEdges.constEnd() )
+    return false;
+
+  const qsizetype fromIdx = edgeIt->fromVertex();
+  const qsizetype toIdx = edgeIt->toVertex();
+
+  // linearly interpolate the new vertex position
+  const double f1 = std::clamp( fraction, 0.0, 1.0 );
+  const double f2 = 1.0 - f1;
+  const QgsPointXY fromPt = mGraphVertices.value( fromIdx ).point();
+  const QgsPointXY toPt = mGraphVertices.value( toIdx ).point();
+  const QgsPointXY splitPt( fromPt.x() + f1 * ( toPt.x() - fromPt.x() ), fromPt.y() + f1 * ( toPt.y() - fromPt.y() ) );
+
+  // have to retrieve opposite edge BEFORE doing any edge removal
+  const qsizetype oppositeEdgeIdx = splitOpposite ? findOppositeEdge( edgeIdx ) : -1;
+
+  auto scaleStrategies = []( const QVector<QVariant> &strategies, double factor ) -> QVector<QVariant> {
+    QVector<QVariant> scaled;
+    scaled.reserve( strategies.size() );
+    for ( const QVariant &val : strategies )
+    {
+      if ( val.isValid() && val.canConvert<double>() )
+        scaled.push_back( val.toDouble() * factor );
+      else
+        scaled.push_back( val );
+    }
+    return scaled;
+  };
+
+  newVertex = addVertex( splitPt );
+  const QVector<QVariant> edgeStrategies = edgeIt->strategies();
+  removeVerticesFromEdge( edgeIdx, fromIdx, toIdx );
+  mGraphEdges.remove( edgeIdx );
+
+  firstNewEdge = addEdge( fromIdx, newVertex, scaleStrategies( edgeStrategies, f1 ) );
+  secondNewEdge = addEdge( newVertex, toIdx, scaleStrategies( edgeStrategies, f2 ) );
+
+  if ( oppositeEdgeIdx != -1 )
+  {
+    auto oppIt = mGraphEdges.constFind( oppositeEdgeIdx );
+    if ( oppIt != mGraphEdges.constEnd() )
+    {
+      const QVector<QVariant> oppositeEdgeStrategies = oppIt->strategies();
+      removeVerticesFromEdge( oppositeEdgeIdx, toIdx, fromIdx );
+      mGraphEdges.remove( oppositeEdgeIdx );
+
+      addEdge( toIdx, newVertex, scaleStrategies( oppositeEdgeStrategies, f2 ) );
+      addEdge( newVertex, fromIdx, scaleStrategies( oppositeEdgeStrategies, f1 ) );
+    }
+  }
+
+  return true;
+}
+
+bool QgsGraph::hasEdge( qsizetype index ) const
 {
   auto it = mGraphEdges.constFind( index );
   return it != mGraphEdges.constEnd();
 }
 
-int QgsGraph::findOppositeEdge( int index ) const
+qsizetype QgsGraph::findOppositeEdge( qsizetype index ) const
 {
   auto it = mGraphEdges.constFind( index );
   if ( it != mGraphEdges.constEnd() )
   {
-    const int fromVertex = it->fromVertex();
-    const int toVertex = it->toVertex();
+    const qsizetype fromVertex = it->fromVertex();
+    const qsizetype toVertex = it->toVertex();
 
     // look for edges which start at toVertex
     const QgsGraphEdgeIds candidates = mGraphVertices.value( toVertex ).outgoingEdges();
-    for ( int candidate : candidates )
+    for ( qsizetype candidate : candidates )
     {
       if ( mGraphEdges.value( candidate ).toVertex() == fromVertex )
         return candidate;
@@ -177,12 +251,12 @@ QVector<QVariant> QgsGraphEdge::strategies() const
   return mStrategies;
 }
 
-int QgsGraphEdge::fromVertex() const
+qsizetype QgsGraphEdge::fromVertex() const
 {
   return mFromIdx;
 }
 
-int QgsGraphEdge::toVertex() const
+qsizetype QgsGraphEdge::toVertex() const
 {
   return mToIdx;
 }

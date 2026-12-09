@@ -60,25 +60,25 @@ class ANALYSIS_EXPORT QgsGraphEdge
      * Returns the index of the vertex at the end of this edge.
      * \see fromVertex()
      */
-    int toVertex() const;
+    qsizetype toVertex() const;
 
     /**
      * Returns the index of the vertex at the start of this edge.
      * \see toVertex()
      */
-    int fromVertex() const;
+    qsizetype fromVertex() const;
 
   private:
     QVector<QVariant> mStrategies;
 
-    int mToIdx = 0;
-    int mFromIdx = 0;
+    qsizetype mToIdx = 0;
+    qsizetype mFromIdx = 0;
 
     friend class QgsGraph;
 };
 
 
-typedef QList<int> QgsGraphEdgeIds;
+typedef QList<qsizetype> QgsGraphEdgeIds;
 
 /**
  * \ingroup analysis
@@ -139,7 +139,7 @@ class ANALYSIS_EXPORT QgsGraph
      *
      * \returns the index of the newly added vertex.
      */
-    int addVertex( const QgsPointXY &pt );
+    qsizetype addVertex( const QgsPointXY &pt );
 
     /**
      * Add an edge to the graph, going from the \a fromVertexIdx
@@ -147,19 +147,19 @@ class ANALYSIS_EXPORT QgsGraph
      *
      * \returns the index of the newly added edge.
      */
-    int addEdge( int fromVertexIdx, int toVertexIdx, const QVector<QVariant> &strategies );
+    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies );
 
     /**
      * Returns number of graph vertices
      */
-    int vertexCount() const;
+    qsizetype vertexCount() const;
 
 #ifndef SIP_RUN
 
     /**
      * Returns the vertex at the given index.
      */
-    const QgsGraphVertex &vertex( int idx ) const;
+    const QgsGraphVertex &vertex( qsizetype idx ) const;
 #else
 
     /**
@@ -167,7 +167,7 @@ class ANALYSIS_EXPORT QgsGraph
      *
      * \throws IndexError if the vertex is not found.
      */
-    QgsGraphVertex vertex( int idx ) const;
+    QgsGraphVertex vertex( qsizetype idx ) const;
     //%MethodCode
     if ( sipCpp->hasVertex( a0 ) )
     {
@@ -190,7 +190,7 @@ class ANALYSIS_EXPORT QgsGraph
      *
      * \since QGIS 3.24
      */
-    void removeVertex( int index );
+    void removeVertex( qsizetype index );
 #else
 
     /**
@@ -201,7 +201,7 @@ class ANALYSIS_EXPORT QgsGraph
      * \throws IndexError if the vertex is not found.
      * \since QGIS 3.24
      */
-    void removeVertex( int index );
+    void removeVertex( qsizetype index );
     //%MethodCode
     if ( sipCpp->hasVertex( a0 ) )
     {
@@ -218,14 +218,14 @@ class ANALYSIS_EXPORT QgsGraph
     /**
       * Returns number of graph edges
       */
-    int edgeCount() const;
+    qsizetype edgeCount() const;
 
 #ifndef SIP_RUN
 
     /**
      * Returns the edge at the given index.
      */
-    const QgsGraphEdge &edge( int idx ) const;
+    const QgsGraphEdge &edge( qsizetype idx ) const;
 #else
 
     /**
@@ -233,7 +233,7 @@ class ANALYSIS_EXPORT QgsGraph
      *
      * \throws IndexError if the edge is not found.
      */
-    QgsGraphEdge edge( int idx ) const;
+    QgsGraphEdge edge( qsizetype idx ) const;
     //%MethodCode
     if ( sipCpp->hasEdge( a0 ) )
     {
@@ -258,7 +258,7 @@ class ANALYSIS_EXPORT QgsGraph
      *
      * \since QGIS 3.24
      */
-    void removeEdge( int index );
+    void removeEdge( qsizetype index );
 #else
 
     /**
@@ -267,10 +267,10 @@ class ANALYSIS_EXPORT QgsGraph
      * The incoming and outgoing edges for all graph vertices will be updated accordingly. Vertices which
      * no longer have any incoming or outgoing edges as a result will be removed from the graph automatically.
      *
-     * \throws IndexError if the vertex is not found.
+     * \throws IndexError if the edge is not found.
      * \since QGIS 3.24
      */
-    void removeEdge( int index );
+    void removeEdge( qsizetype index );
     //%MethodCode
     if ( sipCpp->hasEdge( a0 ) )
     {
@@ -288,7 +288,7 @@ class ANALYSIS_EXPORT QgsGraph
      * Find vertex by associated point
      * \returns vertex index
      */
-    int findVertex( const QgsPointXY &pt ) const;
+    qsizetype findVertex( const QgsPointXY &pt ) const;
 
 #ifndef SIP_RUN
 
@@ -303,7 +303,7 @@ class ANALYSIS_EXPORT QgsGraph
      *
      * \since QGIS 3.24
     */
-    int findOppositeEdge( int index ) const;
+    qsizetype findOppositeEdge( qsizetype index ) const;
 #else
 
     /**
@@ -319,7 +319,7 @@ class ANALYSIS_EXPORT QgsGraph
      *
      * \since QGIS 3.24
     */
-    int findOppositeEdge( int index ) const;
+    qsizetype findOppositeEdge( qsizetype index ) const;
     //%MethodCode
     if ( sipCpp->hasEdge( a0 ) )
     {
@@ -338,28 +338,52 @@ class ANALYSIS_EXPORT QgsGraph
      *
      * \since QGIS 3.24
      */
-    bool hasEdge( int index ) const;
+    bool hasEdge( qsizetype index ) const;
 
     /**
      * Returns whether the vertex of the given index exists.
      *
      * \since QGIS 3.24
      */
-    bool hasVertex( int index ) const;
+    bool hasVertex( qsizetype index ) const;
+
+    /**
+     * Splits an existing edge into two edges.
+     *
+     * A new vertex will be added to the graph, placed at \a fraction along the existing
+     * edge. The strategy costs for the edge will be linearly interpolated for the new
+     * remaining line segments.
+     *
+     * \param edgeIndex index of edge to split
+     * \param fraction fraction of edge to place the split point at (between 0 and 1)
+     * \param newVertex will be set to the ID of the newly created vertex
+     * \param firstNewEdge will be set to the ID of the first new edge created
+     * \param secondNewEdge will be set to the ID of the second new edge created
+     * \param splitOpposite if set to TRUE and an opposite edge exists, it is also split at
+     * the new vertex (with opposite fraction).
+     *
+     * \returns TRUE if the edge was successfully split
+     *
+     * \since QGIS 4.6
+     */
+    bool splitEdge( qsizetype edgeIndex, double fraction, qsizetype &newVertex SIP_OUT, qsizetype &firstNewEdge SIP_OUT, qsizetype &secondNewEdge SIP_OUT, bool splitOpposite = true );
 
   protected:
 #ifndef SIP_RUN
+
     //! Graph vertices
-    QHash<int, QgsGraphVertex> mGraphVertices;
+    QHash<qsizetype, QgsGraphVertex> mGraphVertices;
+    QHash<QgsPointXY, qsizetype> mPointToVertexId;
 
     //! Graph edges
-    QHash<int, QgsGraphEdge> mGraphEdges;
+    QHash<qsizetype, QgsGraphEdge> mGraphEdges;
 #endif
 
-
   private:
-    int mNextVertexId = 0;
-    int mNextEdgeId = 0;
+    void removeVerticesFromEdge( qsizetype edgeIdx, qsizetype fromVertexIdx, qsizetype toVertexIdx );
+
+    qsizetype mNextVertexId = 0;
+    qsizetype mNextEdgeId = 0;
 };
 
 #endif // QGSGRAPH_H
