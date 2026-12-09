@@ -17,6 +17,7 @@
 #define QGSGRAPH_H
 
 #include "qgis_core.h"
+#include "qgis_sip.h"
 #include "qgsgraphedge.h"
 #include "qgsgraphvertex.h"
 #include "qgspointxy.h"
@@ -46,7 +47,8 @@ class CORE_EXPORT QgsGraph
      *
      * \returns the index of the newly added vertex.
      */
-    qsizetype addVertex( const QgsPointXY &pt );
+    qsizetype addVertex( const QgsPointXY &pt )
+    SIP_HOLDGIL;
 
 #ifndef SIP_RUN
     /**
@@ -64,7 +66,7 @@ class CORE_EXPORT QgsGraph
      * \returns the index of the newly added edge.
      * \throws IndexError if the fromVertexIdx or toVertexIdx is not found.
      */
-    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies );
+    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies ) SIP_HOLDGIL;
     //%MethodCode
     if ( !sipCpp->hasVertex( a0 ) )
     {
@@ -88,7 +90,7 @@ class CORE_EXPORT QgsGraph
     /**
      * Returns number of graph vertices
      */
-    qsizetype vertexCount() const;
+    qsizetype vertexCount() const SIP_HOLDGIL;
 
 #ifndef SIP_RUN
 
@@ -103,7 +105,7 @@ class CORE_EXPORT QgsGraph
      *
      * \throws IndexError if the vertex is not found.
      */
-    QgsGraphVertex vertex( qsizetype idx ) const;
+    QgsGraphVertex vertex( qsizetype idx ) const SIP_HOLDGIL;
     //%MethodCode
     if ( sipCpp->hasVertex( a0 ) )
     {
@@ -137,7 +139,7 @@ class CORE_EXPORT QgsGraph
      * \throws IndexError if the vertex is not found.
      * \since QGIS 3.24
      */
-    void removeVertex( qsizetype index );
+    void removeVertex( qsizetype index ) SIP_HOLDGIL;
     //%MethodCode
     if ( sipCpp->hasVertex( a0 ) )
     {
@@ -154,11 +156,11 @@ class CORE_EXPORT QgsGraph
     /**
       * Returns number of graph edges
       */
-    qsizetype edgeCount() const;
+    qsizetype edgeCount() const SIP_HOLDGIL;
 
 #ifdef SIP_RUN
     // clang-format off
-    int __len__() const;
+    int __len__() const SIP_HOLDGIL;
     % Docstring
         Returns the number of edges in the graph.
       % End
@@ -167,7 +169,7 @@ class CORE_EXPORT QgsGraph
     % End
 
       //! Ensures that bool(obj) returns TRUE (otherwise __len__() would be used)
-      int __bool__() const;
+      int __bool__() const SIP_HOLDGIL;
     % MethodCode
         sipRes = true;
     % End
@@ -187,7 +189,7 @@ class CORE_EXPORT QgsGraph
      *
      * \throws IndexError if the edge is not found.
      */
-    QgsGraphEdge edge( qsizetype idx ) const;
+    QgsGraphEdge edge( qsizetype idx ) const SIP_HOLDGIL;
     //%MethodCode
     if ( sipCpp->hasEdge( a0 ) )
     {
@@ -224,7 +226,7 @@ class CORE_EXPORT QgsGraph
      * \throws IndexError if the edge is not found.
      * \since QGIS 3.24
      */
-    void removeEdge( qsizetype index );
+    void removeEdge( qsizetype index ) SIP_HOLDGIL;
     //%MethodCode
     if ( sipCpp->hasEdge( a0 ) )
     {
@@ -242,7 +244,7 @@ class CORE_EXPORT QgsGraph
      * Find vertex by associated point
      * \returns vertex index
      */
-    qsizetype findVertex( const QgsPointXY &pt ) const;
+    qsizetype findVertex( const QgsPointXY &pt ) const SIP_HOLDGIL;
 
 #ifndef SIP_RUN
 
@@ -273,7 +275,7 @@ class CORE_EXPORT QgsGraph
      *
      * \since QGIS 3.24
     */
-    qsizetype findOppositeEdge( qsizetype index ) const;
+    qsizetype findOppositeEdge( qsizetype index ) const SIP_HOLDGIL;
     //%MethodCode
     if ( sipCpp->hasEdge( a0 ) )
     {
@@ -292,14 +294,14 @@ class CORE_EXPORT QgsGraph
      *
      * \since QGIS 3.24
      */
-    bool hasEdge( qsizetype index ) const;
+    bool hasEdge( qsizetype index ) const SIP_HOLDGIL;
 
     /**
      * Returns whether the vertex of the given index exists.
      *
      * \since QGIS 3.24
      */
-    bool hasVertex( qsizetype index ) const;
+    bool hasVertex( qsizetype index ) const SIP_HOLDGIL;
 
     /**
      * Splits an existing edge into two edges.
@@ -320,7 +322,7 @@ class CORE_EXPORT QgsGraph
      *
      * \since QGIS 4.6
      */
-    bool splitEdge( qsizetype edgeIndex, double fraction, qsizetype &newVertex SIP_OUT, qsizetype &firstNewEdge SIP_OUT, qsizetype &secondNewEdge SIP_OUT, bool splitOpposite = true );
+    bool splitEdge( qsizetype edgeIndex, double fraction, qsizetype &newVertex SIP_OUT, qsizetype &firstNewEdge SIP_OUT, qsizetype &secondNewEdge SIP_OUT, bool splitOpposite = true ) SIP_HOLDGIL;
 
   protected:
 #ifndef SIP_RUN

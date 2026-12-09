@@ -22,14 +22,14 @@ Represents vertex in a graph.
 #include "qgsgraphvertex.h"
 %End
   public:
-    explicit QgsGraphVertex( qsizetype id = 0 );
+    explicit QgsGraphVertex( qsizetype id = 0 ) /HoldGIL/;
 %Docstring
 Constructor for QgsGraphVertex.
 
 The ``id`` argument was added in QGIS 4.6
 %End
 
-    QgsGraphVertex( const QgsPointXY &point, qsizetype id = 0 );
+    QgsGraphVertex( const QgsPointXY &point, qsizetype id = 0 ) /HoldGIL/;
 %Docstring
 This constructor initializes QgsGraphVertex object and associates a
 vertex with a point.
@@ -37,7 +37,7 @@ vertex with a point.
 The ``id`` argument was added in QGIS 4.6
 %End
 
-    SIP_PYOBJECT __repr__();
+    SIP_PYOBJECT __repr__() /HoldGIL/;
 %MethodCode
         QString str;
     if ( !sipCpp->point().isEmpty() )
@@ -52,28 +52,28 @@ The ``id`` argument was added in QGIS 4.6
     sipRes = PyUnicode_FromString( str.toUtf8().constData() );
 %End
 
-        qsizetype id() const;
+        qsizetype id() const /HoldGIL/;
 %Docstring
 Returns the vertex ID.
 
 .. versionadded:: 4.6
 %End
 
-    QList<qsizetype> incomingEdges() const;
+    QList<qsizetype> incomingEdges() const /HoldGIL/;
 %Docstring
 Returns the incoming edge ids, i.e. edges which end at this node.
 
 .. seealso:: :py:func:`outgoingEdges`
 %End
 
-    QList<qsizetype> outgoingEdges() const;
+    QList<qsizetype> outgoingEdges() const /HoldGIL/;
 %Docstring
 Returns outgoing edge ids, i.e. edges which start at this node.
 
 .. seealso:: :py:func:`incomingEdges`
 %End
 
-    QgsPointXY point() const;
+    QgsPointXY point() const /HoldGIL/;
 %Docstring
 Returns point associated with graph vertex.
 %End
