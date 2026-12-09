@@ -2954,10 +2954,11 @@ QgsExpressionContextScope QgsIdentifyResultsDialog::expressionContextScope() con
 
 void QgsIdentifyResultsTreeWidgetItemDelegate::paint( QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index ) const
 {
-  QStyledItemDelegate::paint( painter, option, index );
-
   if ( !index.data( IS_CURRENT_TEMPORAL_ROLE ).toBool() )
+  {
+    QStyledItemDelegate::paint( painter, option, index );
     return;
+  }
 
   // the following currently only handles the temporal indicator for raster layers, but could be extended for other layer info in the future
 
@@ -2969,6 +2970,13 @@ void QgsIdentifyResultsTreeWidgetItemDelegate::paint( QPainter *painter, const Q
   const QRect textRect = style->subElementRect( QStyle::SE_ItemViewItemText, &opt, widget );
 
   const int h = textRect.height();
+
+  // elide the text so that it does not run under the indicator icon, the style would otherwise
+  // elide it to the full width of the cell and the icon would be painted over the text (or its ellipsis)
+  const int availableTextWidth = std::max( 0, textRect.width() - h );
+  opt.text = opt.fontMetrics.elidedText( opt.text, opt.textElideMode, availableTextWidth );
+  style->drawControl( QStyle::CE_ItemViewItem, &opt, painter, widget );
+
   const int spacing = h / 10;
   const int x = opt.direction == Qt::RightToLeft ? opt.rect.left() : opt.rect.right() - h;
   const QRect iconRect( x + spacing, textRect.top() + spacing, h - spacing * 2, h - spacing * 2 );
