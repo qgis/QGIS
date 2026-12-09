@@ -104,11 +104,11 @@ class GUI_EXPORT QgsRasterLayerTemporalPropertiesWidget : public QWidget, privat
     void addWidget( QgsMapLayerConfigWidget *widget SIP_TRANSFER );
 
     /**
-     * Sets whether the fixed range per band mode is \a available.
-     *
-     * \since QGIS 4.4
+     * Sets whether the fixed range per band mode can be used.
+     * This mode should be disabled when a multi-band renderer is selected.
+     * \since QGIS 4.4.1
      */
-    void setFixedRangePerBandAvailable( bool available );
+    void setFixedRangePerBandEnabled( bool enabled );
 
   private slots:
     void temporalGroupBoxChecked( bool checked );
