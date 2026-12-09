@@ -41,11 +41,12 @@ class CORE_EXPORT QgsGraphEdge
      * \param fromVertex from vertex ID (since QGIS 4.6)
      * \param toVertex to vertex ID (since QGIS 4.6)
      */
-    explicit QgsGraphEdge( qsizetype id = 0, qsizetype fromVertex = 0, qsizetype toVertex = 0 );
+    explicit QgsGraphEdge( qsizetype id = 0, qsizetype fromVertex = 0, qsizetype toVertex = 0 )
+    SIP_HOLDGIL;
 
 #ifdef SIP_RUN
     // clang-format off
-    SIP_PYOBJECT __repr__();
+    SIP_PYOBJECT __repr__() SIP_HOLDGIL;
     % MethodCode
         QString str= u"<QgsGraphEdge: %1 (%2 -> %3)>"_s.arg( sipCpp->id() ).arg( sipCpp->fromVertex() ).arg( sipCpp->toVertex() );
     sipRes = PyUnicode_FromString( str.toUtf8().constData() );
@@ -58,7 +59,7 @@ class CORE_EXPORT QgsGraphEdge
      *
      * \since QGIS 4.6
      */
-        qsizetype id() const
+        qsizetype id() const SIP_HOLDGIL
     {
       return mId;
     }
@@ -67,24 +68,24 @@ class CORE_EXPORT QgsGraphEdge
      * Returns edge cost calculated using specified strategy
      * \param strategyIndex strategy index
      */
-    QVariant cost( int strategyIndex ) const;
+    QVariant cost( int strategyIndex ) const SIP_HOLDGIL;
 
     /**
      * Returns array of available strategies
      */
-    QVector<QVariant> strategies() const;
+    QVector<QVariant> strategies() const SIP_HOLDGIL;
 
     /**
      * Returns the index of the vertex at the end of this edge.
      * \see fromVertex()
      */
-    qsizetype toVertex() const;
+    qsizetype toVertex() const SIP_HOLDGIL;
 
     /**
      * Returns the index of the vertex at the start of this edge.
      * \see toVertex()
      */
-    qsizetype fromVertex() const;
+    qsizetype fromVertex() const SIP_HOLDGIL;
 
   private:
     qsizetype mId = 0;
