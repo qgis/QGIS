@@ -400,7 +400,9 @@ class CORE_EXPORT QgsGraph
 
     //! Graph vertices
     QHash<qsizetype, QgsGraphVertex> mGraphVertices;
-    QHash<QgsPointXY, qsizetype> mPointToVertexId;
+
+    mutable QHash<QgsPointXY, qsizetype> mPointToVertexId;
+    mutable bool mPointIndexDirty = true;
 
     //! Graph edges
     QHash<qsizetype, QgsGraphEdge> mGraphEdges;
