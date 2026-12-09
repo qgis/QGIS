@@ -467,7 +467,7 @@ void TestQgsSfcgal::isEqual()
 #endif
 
   // test with offset geometry
-  QgsVector3D vector( 1.0, 1.0, 0 );
+  QgsVector3D vector( 0.05, 0.05, 0 );
 #if SFCGAL_VERSION_NUM < SFCGAL_COMPUTE_VERSION( 2, 1, 0 )
   QVERIFY_EXCEPTION_THROWN( geomA.translate( vector ), QgsNotSupportedException );
 #else
@@ -478,6 +478,12 @@ void TestQgsSfcgal::isEqual()
 
   // should be accepted
   QVERIFY2( geomA.fuzzyEqual( *( geomB.get() ), 0.05 ), "Should be equals" );
+
+// previous versions contained a bug
+#if SFCGAL_VERSION_NUM >= SFCGAL_COMPUTE_VERSION( 2, 3, 1 )
+  QVERIFY2( !geomA.fuzzyEqual( *( geomB.get() ), 0.04 ), "Should not be equals" );
+#endif
+
 #endif
 
 // primitives
