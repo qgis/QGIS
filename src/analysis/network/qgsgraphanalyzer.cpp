@@ -66,20 +66,20 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
     not_begin.erase( it );
 
     // edge index list
-    const QgsGraphEdgeIds &outgoingEdges = source->vertex( curVertex ).outgoingEdges();
+    const QgsGraphEdgeIds outgoingEdges = source->outgoingEdges( curVertex );
     for ( const qsizetype edgeId : outgoingEdges )
     {
-      const QgsGraphEdge &arc = source->edge( edgeId );
-      const double cost = arc.cost( criterionNum ).toDouble() + curCost;
+      const double cost = source->edgeCost( edgeId, criterionNum ).toDouble() + curCost;
 
-      if ( cost < ( *result )[arc.toVertex()] )
+      const qsizetype edgeToVertex = source->edgeToVertex( edgeId );
+      if ( cost < ( *result )[edgeToVertex] )
       {
-        ( *result )[arc.toVertex()] = cost;
+        ( *result )[edgeToVertex] = cost;
         if ( resultTree )
         {
-          ( *resultTree )[arc.toVertex()] = edgeId;
+          ( *resultTree )[edgeToVertex] = edgeId;
         }
-        not_begin.insert( cost, arc.toVertex() );
+        not_begin.insert( cost, edgeToVertex );
       }
     }
   }
@@ -100,13 +100,13 @@ QgsGraph *QgsGraphAnalyzer::shortestTree( const QgsGraph *source, qsizetype star
   QVector<qsizetype> source2result( tree.size(), -1 );
 
   // Add reachable vertices to the result
-  source2result[startVertexIdx] = treeResult->addVertex( source->vertex( startVertexIdx ).point() );
+  source2result[startVertexIdx] = treeResult->addVertex( source->vertexPoint( startVertexIdx ) );
   qsizetype i = 0;
   for ( i = 0; i < source->vertexCount(); ++i )
   {
     if ( tree[i] != -1 )
     {
-      source2result[i] = treeResult->addVertex( source->vertex( i ).point() );
+      source2result[i] = treeResult->addVertex( source->vertexPoint( i ) );
     }
   }
 
@@ -115,9 +115,9 @@ QgsGraph *QgsGraphAnalyzer::shortestTree( const QgsGraph *source, qsizetype star
   {
     if ( tree[i] != -1 )
     {
-      const QgsGraphEdge &arc = source->edge( tree[i] );
-
-      treeResult->addEdge( source2result[arc.fromVertex()], source2result[arc.toVertex()], arc.strategies() );
+      const qsizetype fromVertex = source->edgeFromVertex( tree[i] );
+      const qsizetype toVertex = source->edgeToVertex( tree[i] );
+      treeResult->addEdge( source2result[fromVertex], source2result[toVertex], source->edgeStrategies( tree[i] ) );
     }
   }
 
