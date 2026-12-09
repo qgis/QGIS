@@ -48,11 +48,12 @@ Adds a child ``widget`` to the properties widget.
 .. versionadded:: 3.20
 %End
 
-    void setFixedRangePerBandAvailable( bool available );
+    void setFixedRangePerBandEnabled( bool enabled );
 %Docstring
-Sets whether the fixed range per band mode is ``available``.
+Sets whether the fixed range per band mode can be used. This mode should
+be disabled when a multi-band renderer is selected.
 
-.. versionadded:: 4.4
+.. versionadded:: 4.4.1
 %End
 
 };
