@@ -176,6 +176,7 @@ QgsGraph.hasEdge: src/analysis/network/qgsgraph.h#L341
 QgsGraph.hasVertex: src/analysis/network/qgsgraph.h#L348
 QgsGraph.removeEdge: src/analysis/network/qgsgraph.h#L273
 QgsGraph.removeVertex: src/analysis/network/qgsgraph.h#L204
+QgsGraph.splitEdge: src/analysis/network/qgsgraph.h#L369
 QgsGraph.vertex: src/analysis/network/qgsgraph.h#L170
 QgsGraph.vertexCount: src/analysis/network/qgsgraph.h#L155
 QgsGraph: src/analysis/network/qgsgraph.h#L130
