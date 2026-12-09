@@ -117,7 +117,7 @@ using namespace Qt::StringLiterals;
 // we store the representedValue to UserRole + 2 and read from that when copying to clipboard
 constexpr int REPRESENTED_VALUE_ROLE = Qt::UserRole + 2;
 constexpr int RAW_STRING_VALUE_ROLE = Qt::UserRole + 3;
-constexpr int TRAILING_ICON_ROLE = Qt::UserRole + 4;
+constexpr int IS_CURRENT_TEMPORAL_ROLE = Qt::UserRole + 4;
 
 const QgsSettingsEntryBool *QgsIdentifyResultsDialog::settingHideNullValues
   = new QgsSettingsEntryBool( u"hide-null-values"_s, QgsSettingsTree::sTreeIdentify, false, u"Whether to hide attributes with NULL values in the identify feature result"_s );
