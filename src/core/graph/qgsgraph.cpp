@@ -59,6 +59,17 @@ qsizetype QgsGraph::addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, con
     return -1;
   }
 
+  if ( strategies.size() > mEdgeStrategyValues.size() )
+  {
+    const qsizetype oldStrategyCount = mEdgeStrategyValues.size();
+    const qsizetype currentEdgeSlots = mEdgeFrom.size();
+    mEdgeStrategyValues.resize( strategies.size() );
+    for ( qsizetype s = oldStrategyCount; s < strategies.size(); ++s )
+    {
+      mEdgeStrategyValues[s].resize( currentEdgeSlots );
+    }
+  }
+
   qsizetype newEdgeIndex = 0;
   if ( !mFreeEdges.isEmpty() )
   {
@@ -66,7 +77,8 @@ qsizetype QgsGraph::addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, con
     newEdgeIndex = mFreeEdges.takeLast();
     mEdgeFrom[newEdgeIndex] = fromVertexIdx;
     mEdgeTo[newEdgeIndex] = toVertexIdx;
-    mEdgeStrategies[newEdgeIndex] = strategies;
+    for ( qsizetype s = 0; s < mEdgeStrategyValues.size(); ++s )
+      mEdgeStrategyValues[s][newEdgeIndex] = strategies.value( s );
     mEdgeIsActive[newEdgeIndex] = true;
   }
   else
@@ -74,7 +86,8 @@ qsizetype QgsGraph::addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, con
     newEdgeIndex = mEdgeFrom.size();
     mEdgeFrom.push_back( fromVertexIdx );
     mEdgeTo.push_back( toVertexIdx );
-    mEdgeStrategies.push_back( strategies );
+    for ( qsizetype s = 0; s < mEdgeStrategyValues.size(); ++s )
+      mEdgeStrategyValues[s].push_back( strategies.value( s ) );
     mEdgeIsActive.push_back( true );
   }
 
@@ -132,8 +145,10 @@ void QgsGraph::removeVertex( qsizetype index )
       mIncomingEdges[toV].removeOne( edgeId );
     }
 
-    mEdgeStrategies[edgeId].clear();
+    for ( qsizetype s = 0; s < mEdgeStrategyValues.size(); ++s )
+      mEdgeStrategyValues[s][edgeId] = QVariant();
     mEdgeIsActive[edgeId] = false;
+
     mFreeEdges.push_back( edgeId );
     --mEdgeCount;
   };
@@ -157,7 +172,9 @@ QgsGraphEdge QgsGraph::edge( qsizetype idx ) const
     return QgsGraphEdge();
   }
   QgsGraphEdge res( idx, mEdgeFrom[idx], mEdgeTo[idx] );
-  res.mStrategies = mEdgeStrategies[idx];
+  res.mStrategies.resize( mEdgeStrategyValues.size() );
+  for ( qsizetype s = 0; s < mEdgeStrategyValues.size(); ++s )
+    res.mStrategies[s] = mEdgeStrategyValues[s][idx];
   return res;
 }
 
@@ -169,8 +186,10 @@ void QgsGraph::removeEdge( qsizetype index )
   const qsizetype fromV = mEdgeFrom[index];
   const qsizetype toV = mEdgeTo[index];
 
-  mEdgeStrategies[index].clear();
+  for ( qsizetype s = 0; s < mEdgeStrategyValues.size(); ++s )
+    mEdgeStrategyValues[s][index] = QVariant();
   mEdgeIsActive[index] = false;
+
   mFreeEdges.push_back( index );
   --mEdgeCount;
 
@@ -259,7 +278,12 @@ bool QgsGraph::splitEdge( qsizetype edgeIdx, double fraction, qsizetype &newVert
   };
 
   newVertex = addVertex( splitPt );
-  const QVector<QVariant> edgeStrategies = std::move( mEdgeStrategies[edgeIdx] );
+  QVector<QVariant> edgeStrategies( mEdgeStrategyValues.size() );
+  for ( qsizetype s = 0; s < mEdgeStrategyValues.size(); ++s )
+  {
+    edgeStrategies[s] = std::move( mEdgeStrategyValues[s][edgeIdx] );
+    mEdgeStrategyValues[s][edgeIdx] = QVariant();
+  }
 
   mOutgoingEdges[fromIdx].removeOne( edgeIdx );
   mIncomingEdges[toIdx].removeOne( edgeIdx );
@@ -272,7 +296,12 @@ bool QgsGraph::splitEdge( qsizetype edgeIdx, double fraction, qsizetype &newVert
 
   if ( oppositeEdgeIdx != -1 && hasEdge( oppositeEdgeIdx ) )
   {
-    const QVector<QVariant> oppositeEdgeStrategies = std::move( mEdgeStrategies[oppositeEdgeIdx] );
+    QVector<QVariant> oppositeEdgeStrategies( mEdgeStrategyValues.size() );
+    for ( qsizetype s = 0; s < mEdgeStrategyValues.size(); ++s )
+    {
+      oppositeEdgeStrategies[s] = std::move( mEdgeStrategyValues[s][oppositeEdgeIdx] );
+      mEdgeStrategyValues[s][oppositeEdgeIdx] = QVariant();
+    }
     mOutgoingEdges[toIdx].removeOne( oppositeEdgeIdx );
     mIncomingEdges[fromIdx].removeOne( oppositeEdgeIdx );
     mEdgeIsActive[oppositeEdgeIdx] = false;
