@@ -66,7 +66,7 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
     not_begin.erase( it );
 
     // edge index list
-    const QgsGraphEdgeIds outgoingEdges = source->outgoingEdges( curVertex );
+    const QgsGraphEdgeIds &outgoingEdges = source->outgoingEdges( curVertex );
     for ( const qsizetype edgeId : outgoingEdges )
     {
       const double cost = source->edgeCost( edgeId, criterionNum ).toDouble() + curCost;
