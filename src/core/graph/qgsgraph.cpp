@@ -23,7 +23,10 @@
 qsizetype QgsGraph::addVertex( const QgsPointXY &pt )
 {
   mGraphVertices[mNextVertexId] = QgsGraphVertex( pt, mNextVertexId );
-  mPointToVertexId[pt] = mNextVertexId;
+  if ( !mPointIndexDirty )
+  {
+    mPointToVertexId.insert( pt, mNextVertexId );
+  }
   return mNextVertexId++;
 }
 
@@ -71,8 +74,6 @@ void QgsGraph::removeVertex( qsizetype index )
   auto it = mGraphVertices.constFind( index );
   if ( it != mGraphVertices.constEnd() )
   {
-    mPointToVertexId.remove( it->point() );
-
     QSet<qsizetype> affectedEdges = qgis::listToSet( it->incomingEdges() );
     affectedEdges.unite( qgis::listToSet( it->outgoingEdges() ) );
 
@@ -88,6 +89,7 @@ void QgsGraph::removeVertex( qsizetype index )
         mGraphEdges.erase( edgeIt );
       }
     }
+    mPointIndexDirty = true;
   }
 }
 
@@ -118,7 +120,7 @@ void QgsGraph::removeEdge( qsizetype index )
       vertexIt->mOutgoingEdges.removeAll( index );
       if ( vertexIt->mOutgoingEdges.empty() && vertexIt->mIncomingEdges.empty() )
       {
-        mPointToVertexId.remove( vertexIt->point() );
+        mPointIndexDirty = true;
         mGraphVertices.erase( vertexIt );
       }
     }
@@ -129,7 +131,7 @@ void QgsGraph::removeEdge( qsizetype index )
       vertexIt->mIncomingEdges.removeAll( index );
       if ( vertexIt->mOutgoingEdges.empty() && vertexIt->mIncomingEdges.empty() )
       {
-        mPointToVertexId.remove( vertexIt->point() );
+        mPointIndexDirty = true;
         mGraphVertices.erase( vertexIt );
       }
     }
@@ -148,6 +150,16 @@ qsizetype QgsGraph::edgeCount() const
 
 qsizetype QgsGraph::findVertex( const QgsPointXY &pt ) const
 {
+  if ( mPointIndexDirty )
+  {
+    mPointToVertexId.clear();
+    mPointToVertexId.reserve( mGraphVertices.size() );
+    for ( auto it = mGraphVertices.constBegin(); it != mGraphVertices.constEnd(); ++it )
+    {
+      mPointToVertexId.insert( it.value().point(), it.key() );
+    }
+    mPointIndexDirty = false;
+  }
   return mPointToVertexId.value( pt, -1 );
 }
 
