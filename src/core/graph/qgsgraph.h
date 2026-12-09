@@ -324,6 +324,77 @@ class CORE_EXPORT QgsGraph
      */
     bool splitEdge( qsizetype edgeIndex, double fraction, qsizetype &newVertex SIP_OUT, qsizetype &firstNewEdge SIP_OUT, qsizetype &secondNewEdge SIP_OUT, bool splitOpposite = true ) SIP_HOLDGIL;
 
+#ifndef SIP_RUN
+    /**
+     * Directly returns the point geometry associated with a \a vertex ID.
+     *
+     * \note Not available in Python bindings
+     *
+     * \since QGIS 4.6
+     */
+    QgsPointXY vertexPoint( qsizetype vertex ) const { return mGraphVertices[vertex].point(); }
+
+    /**
+     * Directly returns the incoming edges associated with a \a vertex ID.
+     *
+     * \note Not available in Python bindings
+     *
+     * \see outgoingEdges()
+     * \since QGIS 4.6
+     */
+    QgsGraphEdgeIds incomingEdges( qsizetype vertex ) const { return mGraphVertices[vertex].incomingEdges(); }
+
+    /**
+     * Directly returns the outgoing edges associated with a \a vertex ID.
+     *
+     * \note Not available in Python bindings
+     *
+     * \see incomingEdges()
+     * \since QGIS 4.6
+     */
+    QgsGraphEdgeIds outgoingEdges( qsizetype vertex ) const { return mGraphVertices[vertex].outgoingEdges(); }
+
+    /**
+     * Directly returns the "from" vertex ID for an \a edge.
+     *
+     * \note Not available in Python bindings
+     *
+     * \see edgeToVertex()
+     * \since QGIS 4.6
+     */
+    qsizetype edgeFromVertex( qsizetype edge ) const { return mGraphEdges[edge].fromVertex(); }
+
+    /**
+     * Directly returns the "to" vertex ID for an \a edge.
+     *
+     * \note Not available in Python bindings
+     *
+     * \see edgeFromVertex()
+     * \since QGIS 4.6
+     */
+    qsizetype edgeToVertex( qsizetype edge ) const { return mGraphEdges[edge].toVertex(); }
+
+    /**
+     * Directly returns the edge strategies for an \a edge.
+     *
+     * \note Not available in Python bindings
+     *
+     * \see edgeCost()
+     * \since QGIS 4.6
+     */
+    QVector<QVariant> edgeStrategies( qsizetype edge ) const { return mGraphEdges[edge].strategies(); }
+
+    /**
+     * Directly returns the edge cost for a specific strategy for an \a edge.
+     *
+     * \note Not available in Python bindings
+     *
+     * \see edgeStrategies()
+     * \since QGIS 4.6
+     */
+    QVariant edgeCost( qsizetype edge, int strategyIndex ) const { return mGraphEdges[edge].strategies().value( strategyIndex ); }
+#endif
+
   protected:
 #ifndef SIP_RUN
 
