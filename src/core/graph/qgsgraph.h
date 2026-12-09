@@ -390,7 +390,15 @@ class CORE_EXPORT QgsGraph
      * \see edgeCost()
      * \since QGIS 4.6
      */
-    const QVector<QVariant>& edgeStrategies( qsizetype edge ) const { return mEdgeStrategies[edge]; }
+    QVector<QVariant> edgeStrategies( qsizetype edge ) const
+    {
+      QVector<QVariant> res;
+      for ( const QVector<QVariant> &v : mEdgeStrategyValues )
+      {
+        res.append( v[edge] );
+      }
+      return res;
+    }
 
     /**
      * Directly returns the edge cost for a specific strategy for an \a edge.
@@ -400,7 +408,7 @@ class CORE_EXPORT QgsGraph
      * \see edgeStrategies()
      * \since QGIS 4.6
      */
-    QVariant edgeCost( qsizetype edge, int strategyIndex ) const { return mEdgeStrategies[edge].value( strategyIndex ); }
+    QVariant edgeCost( qsizetype edge, int strategyIndex ) const { return mEdgeStrategyValues[strategyIndex][edge]; }
 #endif
 
   private:
@@ -419,12 +427,15 @@ class CORE_EXPORT QgsGraph
     // edges
     QVector<qsizetype> mEdgeFrom;
     QVector<qsizetype> mEdgeTo;
-    QVector<QVector<QVariant>> mEdgeStrategies;
     // tracks whether a particular edge ID is still active, or false if it's been deleted and is now a "gap" in the vectors
     QVector<bool> mEdgeIsActive;
     // tracks which edge IDs are queued for recycling
     QVector<qsizetype> mFreeEdges;
     qsizetype mEdgeCount = 0;
+    // note: we store the strategies in the outer vector -- ie values are accessed by mEdgeStrategyValues[strategyIndex][edgeIndex]
+    // this is so we don't have a massive outer vector with a child vector for every edge, but rather just have a small size outer container
+    // (typically just one element), with a value container that grows with the number of edges.
+    QVector<QVector<QVariant>> mEdgeStrategyValues;
 
     mutable QHash<QgsPointXY, qsizetype> mPointToVertexId;
     mutable bool mPointIndexDirty = true;
