@@ -42,7 +42,7 @@ QgsRasterLayerTemporalPropertiesWidget::QgsRasterLayerTemporalPropertiesWidget( 
   Q_ASSERT( mLayer );
   setupUi( this );
 
-  setFixedRangePerBandAvailable( true );
+  setFixedRangePerBandEnabled( true );
 
   // make a useful default expression for per band ranges, just to give users some hints about how to do this...
   mFixedRangeLowerExpression = u"make_datetime(%1,1,1,0,0,0) + make_interval(days:=@band)"_s.arg( QDate::currentDate().year() );
@@ -214,10 +214,10 @@ void QgsRasterLayerTemporalPropertiesWidget::addWidget( QgsMapLayerConfigWidget 
   mExtraWidgetLayout->insertWidget( mExtraWidgetLayout->count() - 1, widget );
 }
 
-void QgsRasterLayerTemporalPropertiesWidget::setFixedRangePerBandAvailable( bool available )
+void QgsRasterLayerTemporalPropertiesWidget::setFixedRangePerBandEnabled( bool enabled )
 {
-  mWidgetFixedRangePerBand->setVisible( available );
-  if ( available )
+  mWidgetFixedRangePerBand->setVisible( enabled );
+  if ( enabled )
   {
     mFixedRangePerBandLabel->setText(
       u"<p><b>%1</b></p><p>%2</p>"_s
