@@ -48,6 +48,7 @@ class CORE_EXPORT QgsGraph
      */
     qsizetype addVertex( const QgsPointXY &pt );
 
+#ifndef SIP_RUN
     /**
      * Add an edge to the graph, going from the \a fromVertexIdx
      * to \a toVertexIdx.
@@ -55,6 +56,34 @@ class CORE_EXPORT QgsGraph
      * \returns the index of the newly added edge.
      */
     qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies );
+#else
+    /**
+     * Add an edge to the graph, going from the \a fromVertexIdx
+     * to \a toVertexIdx.
+     *
+     * \returns the index of the newly added edge.
+     * \throws IndexError if the fromVertexIdx or toVertexIdx is not found.
+     */
+    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies );
+    //%MethodCode
+    if ( !sipCpp->hasVertex( a0 ) )
+    {
+      QString msg = QString( "Invalid index for from vertex: %1" ).arg( a0 );
+      PyErr_SetString( PyExc_IndexError, msg.toLatin1().constData() );
+      sipIsErr = 1;
+    }
+    else if ( !sipCpp->hasVertex( a1 ) )
+    {
+      QString msg = QString( "Invalid index for to vertex: %1" ).arg( a1 );
+      PyErr_SetString( PyExc_IndexError, msg.toLatin1().constData() );
+      sipIsErr = 1;
+    }
+    else
+    {
+      sipRes = sipCpp->addEdge( a0, a1, *a2 );
+    }
+    //%End
+#endif
 
     /**
      * Returns number of graph vertices
