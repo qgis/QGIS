@@ -51,19 +51,16 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
     resultTree->insert( resultTree->begin(), source->vertexIdUpperBound(), -1 );
   }
 
-  // QMultiMap< cost, vertexIdx > not_begin
-  // I use it and don't create any struct or class
-  QMultiMap<double, qsizetype> not_begin;
-  QMultiMap<double, qsizetype>::iterator it;
+  // used as a priority queue where the keys are the cost and values are the vertex ID
+  QMultiMap<double, qsizetype> vertexQueue;
+  vertexQueue.insert( 0.0, startPointIdx );
 
-  not_begin.insert( 0.0, startPointIdx );
-
-  while ( !not_begin.empty() )
+  while ( !vertexQueue.empty() )
   {
-    it = not_begin.begin();
+    auto it = vertexQueue.begin();
     const double curCost = it.key();
     const qsizetype curVertex = it.value();
-    not_begin.erase( it );
+    vertexQueue.erase( it );
 
     // edge index list
     const QgsGraph::VertexEdgeList &outgoingEdges = source->outgoingEdges( curVertex );
@@ -79,7 +76,7 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
         {
           ( *resultTree )[edgeToVertex] = edgeId;
         }
-        not_begin.insert( cost, edgeToVertex );
+        vertexQueue.insert( cost, edgeToVertex );
       }
     }
   }
