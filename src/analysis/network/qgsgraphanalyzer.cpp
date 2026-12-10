@@ -33,24 +33,18 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
     return;
   }
 
-  QVector<double> *result = nullptr;
-  if ( resultCost )
-  {
-    result = resultCost;
-  }
-  else
-  {
-    result = new QVector<double>();
-  }
+  QVector<double> localCost;
+  QVector<double> &result = resultCost ? *resultCost : localCost;
 
-  result->clear();
-  result->insert( result->begin(), source->vertexIdUpperBound(), std::numeric_limits<double>::infinity() );
-  ( *result )[startPointIdx] = 0.0;
+  result.fill( std::numeric_limits<double>::infinity(), source->vertexIdUpperBound() );
+  double *resultData = result.data();
+  resultData[startPointIdx] = 0.0;
 
+  qsizetype *treeData = nullptr;
   if ( resultTree )
   {
-    resultTree->clear();
-    resultTree->insert( resultTree->begin(), source->vertexIdUpperBound(), -1 );
+    resultTree->fill( -1, source->vertexIdUpperBound() );
+    treeData = resultTree->data();
   }
 
   struct QueueItem
@@ -74,7 +68,7 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
     vertexQueue.pop();
 
     // shortcut, if cheaper path to this vertex has already been found
-    if ( curCost > ( *result )[curVertex] )
+    if ( curCost > resultData[curVertex] )
       continue;
 
     // edge index list
@@ -84,20 +78,16 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
       const double cost = source->edgeCost( edgeId, criterionNum ).toDouble() + curCost;
 
       const qsizetype edgeToVertex = source->edgeToVertex( edgeId );
-      if ( cost < ( *result )[edgeToVertex] )
+      if ( cost < resultData[edgeToVertex] )
       {
-        ( *result )[edgeToVertex] = cost;
+        resultData[edgeToVertex] = cost;
         if ( resultTree )
         {
-          ( *resultTree )[edgeToVertex] = edgeId;
+          treeData[edgeToVertex] = edgeId;
         }
         vertexQueue.push( { cost, edgeToVertex } );
       }
     }
-  }
-  if ( !resultCost )
-  {
-    delete result;
   }
 }
 
