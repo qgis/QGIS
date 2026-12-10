@@ -151,12 +151,12 @@ QVariantMap QgsShortestPathPointToPointAlgorithm::processAlgorithm( const QVaria
   }
 
   QVector<QgsPointXY> route;
-  route.push_front( graph->vertex( idxEnd ).point() );
+  route.push_front( graph->vertexPoint( idxEnd ) );
   const double cost = costs.at( idxEnd );
   while ( idxEnd != idxStart )
   {
-    idxEnd = graph->edge( tree.at( idxEnd ) ).fromVertex();
-    route.push_front( graph->vertex( idxEnd ).point() );
+    idxEnd = graph->edgeFromVertex( tree.at( idxEnd ) );
+    route.push_front( graph->vertexPoint( idxEnd ) );
   }
 
   feedback->pushInfo( QObject::tr( "Writing results…" ) );

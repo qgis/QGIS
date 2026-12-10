@@ -165,7 +165,6 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
   qsizetype inboundEdgeIndex;
   double startVertexCost, endVertexCost;
   QgsPointXY edgeStart, edgeEnd;
-  QgsGraphEdge edge;
 
   for ( qsizetype i = 0; i < costs.size(); i++ )
   {
@@ -184,19 +183,18 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
     }
 
     vertices.insert( i );
-    edgeStart = graph->vertex( i ).point();
+    edgeStart = graph->vertexPoint( i );
 
     // find all edges coming from this vertex
-    const QList<qsizetype> outgoingEdges = graph->vertex( i ).outgoingEdges();
+    const QgsGraph::VertexEdgeList &outgoingEdges = graph->outgoingEdges( i );
     for ( const qsizetype edgeId : outgoingEdges )
     {
-      edge = graph->edge( edgeId );
-      endVertexCost = startVertexCost + edge.cost( 0 ).toDouble();
-      edgeEnd = graph->vertex( edge.toVertex() ).point();
+      endVertexCost = startVertexCost + graph->edgeCost( edgeId, 0 ).toDouble();
+      edgeEnd = graph->vertexPoint( graph->edgeToVertex( edgeId ) );
       if ( endVertexCost <= travelCost )
       {
         // end vertex is cheap enough to include
-        vertices.insert( edge.toVertex() );
+        vertices.insert( graph->edgeToVertex( edgeId ) );
         lines.push_back( QgsPolylineXY() << edgeStart << edgeEnd );
       }
       else
@@ -216,7 +214,7 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
   std::sort( verticesList.begin(), verticesList.end() );
   for ( const qsizetype v : std::as_const( verticesList ) )
   {
-    points.push_back( graph->vertex( v ).point() );
+    points.push_back( graph->vertexPoint( v ) );
   }
 
   feedback->pushInfo( QObject::tr( "Writing results…" ) );
@@ -255,7 +253,7 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
       {
         if ( costs.at( i ) > travelCost && tree.at( i ) != -1 )
         {
-          vertexId = graph->edge( tree.at( i ) ).fromVertex();
+          vertexId = graph->edgeFromVertex( tree.at( i ) );
           if ( costs.at( vertexId ) <= travelCost )
           {
             nodes.push_back( i );
@@ -267,8 +265,8 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
       lowerBoundary.reserve( nodes.size() );
       for ( const qsizetype i : nodes )
       {
-        upperBoundary.push_back( graph->vertex( graph->edge( tree.at( i ) ).toVertex() ).point() );
-        lowerBoundary.push_back( graph->vertex( graph->edge( tree.at( i ) ).fromVertex() ).point() );
+        upperBoundary.push_back( graph->vertexPoint( graph->edgeToVertex( tree.at( i ) ) ) );
+        lowerBoundary.push_back( graph->vertexPoint( graph->edgeFromVertex( tree.at( i ) ) ) );
       } // nodes
 
       const QgsGeometry geomUpper = QgsGeometry::fromMultiPointXY( upperBoundary );

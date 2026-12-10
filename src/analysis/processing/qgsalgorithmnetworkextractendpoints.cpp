@@ -21,7 +21,6 @@
 #include "qgsapplication.h"
 #include "qgsgraph.h"
 #include "qgsgraphbuilder.h"
-#include "qgslinestring.h"
 #include "qgsprocessingoutputs.h"
 #include "qgsspatialindexkdbush.h"
 #include "qgsvectorlayerdirector.h"
@@ -148,14 +147,16 @@ QVariantMap QgsExtractNetworkEndpointsAlgorithm::processAlgorithm( const QVarian
     if ( !graph->hasVertex( i ) )
       continue;
 
-    QgsGraphVertex v = graph->vertex( i );
     bool isEndPoint = false;
+
+    const QgsGraph::VertexEdgeList &incomingEdges = graph->incomingEdges( i );
+    const QgsGraph::VertexEdgeList &outgoingEdges = graph->outgoingEdges( i );
 
     if ( definition == 0 )
     {
       // definition = only all incoming or only all outgoing edges
-      const bool hasIncoming = !v.incomingEdges().empty();
-      const int hasOutgoing = !v.outgoingEdges().empty();
+      const bool hasIncoming = !incomingEdges.empty();
+      const int hasOutgoing = !outgoingEdges.empty();
       if ( ( hasIncoming && !hasOutgoing ) || ( hasOutgoing && !hasIncoming ) )
       {
         isEndPoint = true;
@@ -166,13 +167,13 @@ QVariantMap QgsExtractNetworkEndpointsAlgorithm::processAlgorithm( const QVarian
       // definition = single connected edge
       // count unique neighbors to handle bidirectional segments (A->B and B->A) counting as one connection
       QSet<qsizetype> adjacentNodeIndices;
-      for ( qsizetype edgeId : v.outgoingEdges() )
+      for ( qsizetype edgeId : outgoingEdges )
       {
-        adjacentNodeIndices.insert( graph->edge( edgeId ).toVertex() );
+        adjacentNodeIndices.insert( graph->edgeToVertex( edgeId ) );
       }
-      for ( qsizetype edgeId : v.incomingEdges() )
+      for ( qsizetype edgeId : incomingEdges )
       {
-        adjacentNodeIndices.insert( graph->edge( edgeId ).fromVertex() );
+        adjacentNodeIndices.insert( graph->edgeFromVertex( edgeId ) );
       }
       if ( adjacentNodeIndices.count() == 1 )
       {
@@ -183,7 +184,7 @@ QVariantMap QgsExtractNetworkEndpointsAlgorithm::processAlgorithm( const QVarian
     if ( isEndPoint )
     {
       QgsFeature f;
-      f.setGeometry( QgsGeometry::fromPointXY( v.point() ) );
+      f.setGeometry( QgsGeometry::fromPointXY( graph->vertexPoint( i ) ) );
       f.setAttributes( QgsAttributes() << i );
       if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
       {
