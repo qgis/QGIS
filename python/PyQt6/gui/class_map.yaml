@@ -7606,9 +7606,9 @@ QgsTemplatedLineSymbolLayerWidget.setOffsetAlongLine: src/gui/symbology/qgssymbo
 QgsTemplatedLineSymbolLayerWidget.setSymbolLayer: src/gui/symbology/qgssymbollayerwidget.h#L492
 QgsTemplatedLineSymbolLayerWidget.symbolLayer: src/gui/symbology/qgssymbollayerwidget.h#L493
 QgsTemplatedLineSymbolLayerWidget: src/gui/symbology/qgssymbollayerwidget.h#L466
-QgsTemporalControllerWidget.applySizeConstraintsToStack: src/gui/qgstemporalcontrollerwidget.h#L58
-QgsTemporalControllerWidget.keyPressEvent: src/gui/qgstemporalcontrollerwidget.h#L72
-QgsTemporalControllerWidget.temporalController: src/gui/qgstemporalcontrollerwidget.h#L56
+QgsTemporalControllerWidget.applySizeConstraintsToStack: src/gui/qgstemporalcontrollerwidget.h#L55
+QgsTemporalControllerWidget.keyPressEvent: src/gui/qgstemporalcontrollerwidget.h#L69
+QgsTemporalControllerWidget.temporalController: src/gui/qgstemporalcontrollerwidget.h#L53
 QgsTemporalControllerWidget: src/gui/qgstemporalcontrollerwidget.h#L39
 QgsTextFormatDialog.buttonBox: src/gui/qgstextformatwidget.h#L391
 QgsTextFormatDialog.format: src/gui/qgstextformatwidget.h#L379
