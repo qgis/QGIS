@@ -16,14 +16,16 @@
 #include "qgsgraphanalyzer.h"
 
 #include <limits>
+#include <vector>
 
 #include "qgsgraph.h"
 
 #include <QMap>
 #include <QPair>
 #include <QVector>
+#include <queue>
 
-void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx, int criterionNum, QVector<qsizetype> *resultTree, QVector<double> *resultCost )
+void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx, int criterionNum, QVector<qsizetype> *resultTree, QVector<double> *resultCost, const QSet<qsizetype> &endVertexIndexes )
 {
   if ( !source || !source->hasVertex( startPointIdx ) )
   {
@@ -51,16 +53,25 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
     resultTree->insert( resultTree->begin(), source->vertexIdUpperBound(), -1 );
   }
 
-  // used as a priority queue where the keys are the cost and values are the vertex ID
-  QMultiMap<double, qsizetype> vertexQueue;
-  vertexQueue.insert( 0.0, startPointIdx );
+  struct QueueItem
+  {
+      double cost;
+      qsizetype vertex;
+      bool operator>( const QueueItem &other ) const { return cost > other.cost; }
+  };
+
+  std::vector<QueueItem> queueStorage;
+  queueStorage.reserve( source->vertexIdUpperBound() );
+  std::priority_queue<QueueItem, std::vector<QueueItem>, std::greater<QueueItem>> vertexQueue( std::greater<QueueItem>(), std::move( queueStorage ) );
+
+  vertexQueue.push( { 0.0, startPointIdx } );
 
   while ( !vertexQueue.empty() )
   {
-    auto it = vertexQueue.begin();
-    const double curCost = it.key();
-    const qsizetype curVertex = it.value();
-    vertexQueue.erase( it );
+    const QueueItem top = vertexQueue.top();
+    const double curCost = top.cost;
+    const qsizetype curVertex = top.vertex;
+    vertexQueue.pop();
 
     // shortcut, if cheaper path to this vertex has already been found
     if ( curCost > ( *result )[curVertex] )
@@ -80,7 +91,7 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
         {
           ( *resultTree )[edgeToVertex] = edgeId;
         }
-        vertexQueue.insert( cost, edgeToVertex );
+        vertexQueue.push( { cost, edgeToVertex } );
       }
     }
   }

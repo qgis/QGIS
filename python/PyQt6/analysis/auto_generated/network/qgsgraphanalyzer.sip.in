@@ -23,7 +23,12 @@ points using different strategies with Dijkstra's algorithm.
   public:
 
     static SIP_PYOBJECT dijkstra(
-      const QgsGraph *source, qsizetype startVertexIdx, int criterionNum, QVector<qsizetype> *resultTree  = 0, QVector<double> *resultCost  = 0
+      const QgsGraph *source,
+      qsizetype startVertexIdx,
+      int criterionNum,
+      const QSet<qsizetype> &endVertexIndexes = QSet<qsizetype>(),
+      QVector<qsizetype> *resultTree  = 0,
+      QVector<double> *resultCost  = 0
     ) /TypeHint="Tuple[List[qsizetype], List[float]]"/;
 %Docstring
 Solve shortest path problem using Dijkstra algorithm
@@ -31,6 +36,11 @@ Solve shortest path problem using Dijkstra algorithm
 :param source: source graph
 :param startVertexIdx: index of the start vertex
 :param criterionNum: index of the optimization strategy
+:param endVertexIndexes: optional set of desired end vertex indices. If
+                         specified the algorithm will be terminated as
+                         soon as the shortest path to all these vertices
+                         are found, potentially saving a lot of unwanted
+                         computation. Added in QGIS 4.6.
 
 :return: a tuple of (resultTree, resultCost) where resultTree is a list
          of vertex indices representing the shortest path tree and
@@ -39,7 +49,7 @@ Solve shortest path problem using Dijkstra algorithm
 %MethodCode
     QVector<qsizetype> treeResult;
     QVector<double> costResult;
-    QgsGraphAnalyzer::dijkstra( a0, a1, a2, &treeResult, &costResult );
+    QgsGraphAnalyzer::dijkstra( a0, a1, a2, &treeResult, &costResult, *a3 );
 
     PyObject *l1 = PyList_New( treeResult.size() );
     if ( l1 == NULL )
