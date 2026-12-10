@@ -112,6 +112,8 @@ Returns a translated abbreviation representing a distance unit.
 :param unit: unit to convert to string
 
 .. seealso:: :py:func:`stringToDistanceUnit`
+
+.. seealso:: :py:func:`removeSuffix`
 %End
 
     static Qgis::DistanceUnit stringToDistanceUnit( const QString &string, bool *ok /Out/ = 0 );
@@ -138,12 +140,15 @@ Returns the conversion factor between the specified distance units.
 
     static QString removeSuffix( const QString &text, Qgis::DistanceUnit unit );
 %Docstring
-Returns a string without the distance unit suffix.
+Returns a string without the distance unit suffix, i.e., without the
+abbreviated string for the unit.
 
 :param text: text with both value and unit suffix
 :param unit: unit whose corresponding suffix will be removed
 
 :return: string without the distance unit suffix
+
+.. seealso:: :py:func:`toAbbreviatedString`
 
 .. versionadded:: 4.6
 %End
@@ -455,6 +460,8 @@ Returns a translated abbreviation representing an angular unit.
 
 :param unit: unit to convert to string
 
+.. seealso:: :py:func:`removeSuffix`
+
 .. versionadded:: 4.6
 %End
 
@@ -483,12 +490,15 @@ Returns an angle formatted as a friendly string.
 
     static QString removeSuffix( const QString &text, Qgis::AngleUnit unit );
 %Docstring
-Returns a string without the angular unit suffix.
+Returns a string without the angular unit suffix, i.e., without the
+abbreviated string for the unit.
 
 :param text: text with both value and unit suffix
 :param unit: unit whose corresponding suffix will be removed
 
 :return: string without the angular unit suffix
+
+.. seealso:: :py:func:`toAbbreviatedString`
 
 .. versionadded:: 4.6
 %End
