@@ -91,9 +91,9 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
   }
 }
 
-QgsGraph *QgsGraphAnalyzer::shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum )
+std::unique_ptr<QgsGraph> QgsGraphAnalyzer::shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum )
 {
-  QgsGraph *treeResult = new QgsGraph();
+  auto treeResult = std::make_unique< QgsGraph >();
   if ( !source || !source->hasVertex( startVertexIdx ) )
     return treeResult;
 

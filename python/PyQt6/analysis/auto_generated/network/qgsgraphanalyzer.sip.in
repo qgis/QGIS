@@ -75,7 +75,7 @@ Solve shortest path problem using Dijkstra algorithm
     PyTuple_SET_ITEM( sipRes, 1, l2 );
 %End
 
-    static QgsGraph *shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum );
+    static std::unique_ptr< QgsGraph > shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum );
 %Docstring
 Returns shortest path tree with root-node in startVertexIdx
 
