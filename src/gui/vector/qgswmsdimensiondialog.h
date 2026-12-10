@@ -59,7 +59,7 @@ class GUI_EXPORT QgsWmsDimensionDialog : public QDialog, private Ui::QgsWmsDimen
     void fieldChanged();
     void defaultDisplayChanged( int index );
     void resolutionTypeChanged( int index );
-    void initializeIntervalControls();
+    void resetIntervalControls();
     void updateIntervalResolutionPreview();
 
   private:

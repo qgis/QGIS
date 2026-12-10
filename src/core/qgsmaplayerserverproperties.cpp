@@ -362,7 +362,9 @@ void QgsServerWmsDimensionProperties::writeXml( QDomNode &layer_node, QDomDocume
 
       dimElem.setAttribute( u"useInterval"_s, dim.useInterval ? u"1"_s : u"0"_s );
       dimElem.setAttribute( u"resolutionType"_s, qgsEnumValueToKey( dim.resolutionType ) );
-      dimElem.setAttribute( u"customResolution"_s, dim.customResolution );
+
+      if ( !dim.customResolution.isEmpty() )
+        dimElem.setAttribute( u"customResolution"_s, dim.customResolution );
 
       wmsDimsElem.appendChild( dimElem );
     }

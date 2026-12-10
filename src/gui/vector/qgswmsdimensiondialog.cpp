@@ -225,7 +225,7 @@ void QgsWmsDimensionDialog::nameChanged( const QString &name )
     mEndFieldComboBox->setFilters( QgsFieldProxyModel::AllTypes );
   }
 
-  initializeIntervalControls();
+  resetIntervalControls();
   fieldChanged();
 }
 
@@ -279,7 +279,7 @@ void QgsWmsDimensionDialog::resolutionTypeChanged( int )
   updateIntervalResolutionPreview();
 }
 
-void QgsWmsDimensionDialog::initializeIntervalControls()
+void QgsWmsDimensionDialog::resetIntervalControls()
 {
   mUseIntervalGroupBox->setChecked( false );
   mResolutionComboBox->setCurrentIndex( mResolutionComboBox->findData( QVariant::fromValue( Qgis::WmsDimensionResolutionType::Disabled ) ) );

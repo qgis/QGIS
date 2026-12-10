@@ -7206,15 +7206,15 @@ int QgisEvent = QEvent::User + 1;
      */
     enum class WmsDimensionResolutionType : int
     {
-      Disabled = 0,
-      Yearly = 1,
-      Monthly = 2,
-      Weekly = 3,
-      Daily = 4,
-      Hourly = 5,
-      EveryMinute = 6,
-      EverySecond = 7,
-      Custom = 8,
+      Disabled = 0,    //!< A resolution is not provided for the dataset
+      Yearly = 1,      //!< Data available every year
+      Monthly = 2,     //!< Data available every month
+      Weekly = 3,      //!< Data available every week
+      Daily = 4,       //!< Data available every day
+      Hourly = 5,      //!< Data available every hour
+      EveryMinute = 6, //!< Data available every minute
+      EverySecond = 7, //!< Data available every second
+      Custom = 8,      //!< A custom resolution needs to be provided, since the standard ones don't match
     };
     Q_ENUM( WmsDimensionResolutionType )
 

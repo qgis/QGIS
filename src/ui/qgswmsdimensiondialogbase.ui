@@ -135,7 +135,11 @@
        </widget>
       </item>
       <item row="1" column="1">
-       <widget class="QLineEdit" name="mCustomResolutionLineEdit"/>
+       <widget class="QLineEdit" name="mCustomResolutionLineEdit">
+        <property name="placeholderText">
+         <string>P1Y1M1W1DT1H1M1S</string>
+        </property>
+       </widget>
       </item>
       <item row="2" column="0" colspan="2">
        <widget class="QLabel" name="mResolutionPreviewLabel">
