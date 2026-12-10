@@ -40,7 +40,7 @@ class QgsPoint;
  * \brief Determine making the graph. QgsGraphBuilder and QgsGraphDirector implemented
  * using "builder" design patter.
  */
-class ANALYSIS_EXPORT QgsGraphDirector : public QObject
+class ANALYSIS_EXPORT QgsGraphDirector
 {
 #ifdef SIP_RUN
     SIP_CONVERT_TO_SUBCLASS_CODE
@@ -48,13 +48,11 @@ class ANALYSIS_EXPORT QgsGraphDirector : public QObject
       sipType = sipType_QgsVectorLayerDirector;
     else
       sipType = NULL;
-    SIP_END
+  SIP_END
 #endif
 
-    Q_OBJECT
-
   public:
-    ~QgsGraphDirector() override { qDeleteAll( mStrategies ); }
+    virtual ~QgsGraphDirector() { qDeleteAll( mStrategies ); }
 
     /**
      * Make a graph using QgsGraphBuilder

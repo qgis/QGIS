@@ -30,8 +30,6 @@ class QgsFeatureSource;
 */
 class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
 {
-    Q_OBJECT
-
   public:
     /**
      * Edge direction
