@@ -132,6 +132,7 @@ class CORE_EXPORT QgsUnitTypes
      * Returns a translated abbreviation representing a distance unit.
      * \param unit unit to convert to string
      * \see stringToDistanceUnit()
+     * \see removeSuffix()
      *
      */
     Q_INVOKABLE static QString toAbbreviatedString( Qgis::DistanceUnit unit );
@@ -154,10 +155,11 @@ class CORE_EXPORT QgsUnitTypes
     Q_INVOKABLE static double fromUnitToUnitFactor( Qgis::DistanceUnit fromUnit, Qgis::DistanceUnit toUnit );
 
     /**
-     * Returns a string without the distance unit suffix.
+     * Returns a string without the distance unit suffix, i.e., without the abbreviated string for the unit.
      * \param text text with both value and unit suffix
      * \param unit unit whose corresponding suffix will be removed
      * \returns string without the distance unit suffix
+     * \see toAbbreviatedString()
      * \since QGIS 4.6
      */
     static QString removeSuffix( const QString &text, Qgis::DistanceUnit unit );
@@ -395,6 +397,7 @@ class CORE_EXPORT QgsUnitTypes
     /**
      * Returns a translated abbreviation representing an angular unit.
      * \param unit unit to convert to string
+     * \see removeSuffix()
      * \since QGIS 4.6
      */
     static QString toAbbreviatedString( Qgis::AngleUnit unit );
@@ -417,10 +420,11 @@ class CORE_EXPORT QgsUnitTypes
     Q_INVOKABLE static QString formatAngle( double angle, int decimals, Qgis::AngleUnit unit );
 
     /**
-     * Returns a string without the angular unit suffix.
+     * Returns a string without the angular unit suffix, i.e., without the abbreviated string for the unit.
      * \param text text with both value and unit suffix
      * \param unit unit whose corresponding suffix will be removed
      * \returns string without the angular unit suffix
+     * \see toAbbreviatedString()
      * \since QGIS 4.6
      */
     static QString removeSuffix( const QString &text, Qgis::AngleUnit unit );
