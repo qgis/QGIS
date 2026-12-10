@@ -7394,6 +7394,26 @@ int QgisEvent = QEvent::User + 1;
     Q_FLAG( SaveStyleFormats )
 
     /**
+     * Network edge directions.
+     *
+     * Edges can be one-way with direct flow (one can move only from the start
+     * point to the end point), one-way with reversed flow (one can move only
+     * from the end point to the start point) and bidirectional or two-way
+     * (one can move in any direction).
+     *
+     * \note Prior to QGIS 4.6 this was available as QgsVectorLayerDirector::Direction.
+     *
+     * \since QGIS 4.6
+     */
+    enum class NetworkEdgeDirection
+    {
+      Forward,  //!< One-way forward
+      Backward, //!< One-way reversed
+      Both,     //!< Two-way
+    };
+    Q_ENUM( NetworkEdgeDirection )
+
+    /**
      * Identify search radius in mm
      */
     static const double DEFAULT_SEARCH_RADIUS_MM;

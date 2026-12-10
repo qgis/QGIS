@@ -59,7 +59,7 @@ struct TiePointInfo
 };
 
 QgsVectorLayerDirector::QgsVectorLayerDirector(
-  QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, const Direction defaultDirection
+  QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, const Qgis::NetworkEdgeDirection defaultDirection
 )
   : mSource( source )
   , mDirectionFieldId( directionFieldId )
@@ -88,7 +88,7 @@ QgsAttributeList QgsVectorLayerDirector::requiredAttributes() const
   return qgis::setToList( attrs );
 }
 
-QgsVectorLayerDirector::Direction QgsVectorLayerDirector::directionForFeature( const QgsFeature &feature ) const
+Qgis::NetworkEdgeDirection QgsVectorLayerDirector::directionForFeature( const QgsFeature &feature ) const
 {
   if ( mDirectionFieldId < 0 )
     return mDefaultDirection;
@@ -96,15 +96,15 @@ QgsVectorLayerDirector::Direction QgsVectorLayerDirector::directionForFeature( c
   QString str = feature.attribute( mDirectionFieldId ).toString();
   if ( str == mBothDirectionValue )
   {
-    return Direction::DirectionBoth;
+    return Qgis::NetworkEdgeDirection::Both;
   }
   else if ( str == mDirectDirectionValue )
   {
-    return Direction::DirectionForward;
+    return Qgis::NetworkEdgeDirection::Forward;
   }
   else if ( str == mReverseDirectionValue )
   {
-    return Direction::DirectionBackward;
+    return Qgis::NetworkEdgeDirection::Backward;
   }
   else
   {
@@ -324,7 +324,7 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
       return;
     const QgsFeatureId fid = feature.id();
 
-    Direction direction = directionForFeature( feature );
+    Qgis::NetworkEdgeDirection direction = directionForFeature( feature );
 
     // begin features segments and add arc to the Graph;
     QgsMultiPolylineXY mpl;
@@ -408,11 +408,11 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
                 prop.push_back( strategy->cost( distance, feature ) );
               }
 
-              if ( direction == Direction::DirectionForward || direction == Direction::DirectionBoth )
+              if ( direction == Qgis::NetworkEdgeDirection::Forward || direction == Qgis::NetworkEdgeDirection::Both )
               {
                 builder->addEdge( pt1idx, arcPt1, pt2idx, arcPt2, prop );
               }
-              if ( direction == Direction::DirectionBackward || direction == Direction::DirectionBoth )
+              if ( direction == Qgis::NetworkEdgeDirection::Backward || direction == Qgis::NetworkEdgeDirection::Both )
               {
                 builder->addEdge( pt2idx, arcPt2, pt1idx, arcPt1, prop );
               }
