@@ -205,6 +205,10 @@ set(QGIS_CORE_SRCS
   externalstorage/qgssimplecopyexternalstorage.cpp
   externalstorage/qgshttpexternalstorage.cpp
 
+  graph/qgsgraph.cpp
+  graph/qgsgraphedge.cpp
+  graph/qgsgraphvertex.cpp
+
   layertree/qgscolorramplegendnode.cpp
   layertree/qgscolorramplegendnodesettings.cpp
   layertree/qgslayertreefiltersettings.cpp
@@ -1689,6 +1693,10 @@ set(QGIS_CORE_HDRS
   gps/qgssatelliteinformation.h
   gps/qgsvectorlayergpslogger.h
 
+  graph/qgsgraph.h
+  graph/qgsgraphedge.h
+  graph/qgsgraphvertex.h
+
   labeling/qgscalloutposition.h
   labeling/qgslabelfeature.h
   labeling/qgslabeling.h
@@ -2793,6 +2801,7 @@ target_include_directories(qgis_core PUBLIC
   geometry
   geocoding
   gps
+  graph
   labeling
   labeling/rules
   layertree

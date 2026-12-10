@@ -39,13 +39,19 @@ class CORE_EXPORT QgsProcessingModelChildDependency
     /**
      * Constructor for QgsProcessingModelChildDependency, with the specified \a childId.
      */
-    QgsProcessingModelChildDependency( const QString &childId = QString(), const QString &conditionalBranch = QString() )
-      : childId( childId )
+    QgsProcessingModelChildDependency( const QString &fromChildId = QString(), const QString &conditionalBranch = QString() )
+      : fromChildId( fromChildId )
       , conditionalBranch( conditionalBranch )
     {}
 
     //! Child algorithm ID
-    QString childId;
+    QString fromChildId;
+
+#ifdef SIP_RUN // Deprecated, only for  API compatibility
+    // TODO QGIS 5.0 remove
+    SIP_PROPERTY( name = childId, get = getChildId, set = setChildId )
+#endif
+
 
     //! Conditional branch output name, if applicable.
     QString conditionalBranch;
@@ -57,10 +63,14 @@ class CORE_EXPORT QgsProcessingModelChildDependency
     QVariant toVariant() const
     {
       QVariantMap res;
-      res.insert( u"child_id"_s, childId );
+      res.insert( u"child_id"_s, fromChildId );
       res.insert( u"conditional_branch"_s, conditionalBranch );
       return res;
     }
+    //! Do not use, use fromChildId instead.
+    Q_DECL_DEPRECATED QString getChildId() const { return fromChildId; }
+    //! Do not use, use fromChildId instead.
+    Q_DECL_DEPRECATED void setChildId( const QString &id ) { fromChildId = id; }
 
     /**
      * Loads this dependency from a QVariantMap.
@@ -68,17 +78,17 @@ class CORE_EXPORT QgsProcessingModelChildDependency
      */
     bool loadVariant( const QVariantMap &map )
     {
-      childId = map.value( u"child_id"_s ).toString();
+      fromChildId = map.value( u"child_id"_s ).toString();
       conditionalBranch = map.value( u"conditional_branch"_s ).toString();
       return true;
     }
 
     // TODO c++20 - replace with = default
-    bool operator==( const QgsProcessingModelChildDependency &other ) const { return childId == other.childId && conditionalBranch == other.conditionalBranch; }
+    bool operator==( const QgsProcessingModelChildDependency &other ) const { return fromChildId == other.fromChildId && conditionalBranch == other.conditionalBranch; }
 
     bool operator!=( const QgsProcessingModelChildDependency &other ) const { return !( *this == other ); }
 
-    bool operator<( const QgsProcessingModelChildDependency &other ) const { return childId == other.childId ? conditionalBranch < other.conditionalBranch : childId < other.childId; }
+  private:
 };
 
 Q_DECLARE_METATYPE( QgsProcessingModelChildDependency )

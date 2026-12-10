@@ -62,6 +62,7 @@ try:
     QgsProcessingParameters.parameterAsLayout = staticmethod(QgsProcessingParameters.parameterAsLayout)
     QgsProcessingParameters.parameterAsLayoutItem = staticmethod(QgsProcessingParameters.parameterAsLayoutItem)
     QgsProcessingParameters.parameterAsColor = staticmethod(QgsProcessingParameters.parameterAsColor)
+    QgsProcessingParameters.parameterAsSymbol = staticmethod(QgsProcessingParameters.parameterAsSymbol)
     QgsProcessingParameters.parameterAsConnectionName = staticmethod(QgsProcessingParameters.parameterAsConnectionName)
     QgsProcessingParameters.parameterAsSchema = staticmethod(QgsProcessingParameters.parameterAsSchema)
     QgsProcessingParameters.parameterAsDatabaseTableName = staticmethod(QgsProcessingParameters.parameterAsDatabaseTableName)
@@ -394,6 +395,12 @@ try:
     QgsProcessingParameterVectorTileDestination.__virtual_methods__ = ['supportedOutputVectorTileLayerExtensions']
     QgsProcessingParameterVectorTileDestination.__overridden_methods__ = ['clone', 'type', 'checkValueIsAcceptable', 'valueAsPythonString', 'toOutputDefinition', 'defaultFileExtension', 'createFileFilter']
     QgsProcessingParameterVectorTileDestination.__group__ = ['processing']
+except (NameError, AttributeError):
+    pass
+try:
+    QgsProcessingParameterSymbol.typeName = staticmethod(QgsProcessingParameterSymbol.typeName)
+    QgsProcessingParameterSymbol.__overridden_methods__ = ['clone', 'type', 'checkValueIsAcceptable', 'valueAsPythonString', 'asPythonString', 'toVariantMap', 'fromVariantMap', 'userFriendlyString']
+    QgsProcessingParameterSymbol.__group__ = ['processing']
 except (NameError, AttributeError):
     pass
 try:

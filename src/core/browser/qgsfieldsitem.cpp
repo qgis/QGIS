@@ -109,7 +109,7 @@ QString QgsFieldsItem::connectionUri() const
   return mConnectionUri;
 }
 
-QgsVectorLayer *QgsFieldsItem::layer()
+std::unique_ptr<QgsVectorLayer> QgsFieldsItem::layer()
 {
   std::unique_ptr<QgsVectorLayer> vl;
   QgsProviderMetadata *md { QgsProviderRegistry::instance()->providerMetadata( providerKey() ) };
@@ -123,7 +123,7 @@ QgsVectorLayer *QgsFieldsItem::layer()
         vl = std::make_unique<QgsVectorLayer>( conn->tableUri( mSchema, mTableName ), u"temp_layer"_s, providerKey() );
         if ( vl->isValid() )
         {
-          return vl.release();
+          return vl;
         }
       }
     }

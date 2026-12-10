@@ -85,6 +85,7 @@
 #include "qgssettings.h"
 #include "qgssnapindicator.h"
 #include "qgsspinbox.h"
+#include "qgssymbolbutton.h"
 #include "qgsunittypes.h"
 #include "qgsvariantutils.h"
 
@@ -10762,6 +10763,182 @@ QgsProcessingParameterDefinition *QgsProcessingLayerParameterDefinitionWidget::c
   param->setDefaultValue( mDefaultWidget->value() );
   param->setFlags( flags );
   return param.release();
+// QgsProcessingSymbolWidgetWrapper
+//
+
+QgsProcessingSymbolParameterDefinitionWidget::QgsProcessingSymbolParameterDefinitionWidget(
+  QgsProcessingContext &context, const QgsProcessingParameterWidgetContext &widgetContext, const QgsProcessingParameterDefinition *definition, const QgsProcessingAlgorithm *algorithm, QWidget *parent
+)
+  : QgsProcessingAbstractParameterDefinitionWidget( context, widgetContext, definition, algorithm, parent )
+{
+  QVBoxLayout *vlayout = new QVBoxLayout();
+  vlayout->setContentsMargins( 0, 0, 0, 0 );
+
+  mSymbolTypeCombo = new QComboBox();
+  mSymbolTypeCombo->addItem( tr( "Fill Symbol" ), QVariant::fromValue( Qgis::SymbolType::Fill ) );
+  mSymbolTypeCombo->addItem( tr( "Line Symbol" ), QVariant::fromValue( Qgis::SymbolType::Line ) );
+  mSymbolTypeCombo->addItem( tr( "Marker Symbol" ), QVariant::fromValue( Qgis::SymbolType::Marker ) );
+  mSymbolTypeCombo->setCurrentIndex( mSymbolTypeCombo->findData( QVariant::fromValue( Qgis::SymbolType::Fill ) ) );
+
+  vlayout->addWidget( new QLabel( tr( "Symbol type" ) ) );
+  vlayout->addWidget( mSymbolTypeCombo );
+
+  vlayout->addWidget( new QLabel( tr( "Default value" ) ) );
+
+  mDefaultSymbolButton = new QgsSymbolButton();
+  mDefaultSymbolButton->setShowNull( true );
+  mDefaultSymbolButton->setSizePolicy( QSizePolicy::Preferred, QSizePolicy::Fixed );
+
+  if ( const QgsProcessingParameterSymbol *symbolParam = dynamic_cast<const QgsProcessingParameterSymbol *>( definition ) )
+  {
+    mSymbolTypeCombo->setCurrentIndex( mSymbolTypeCombo->findData( QVariant::fromValue( symbolParam->symbolType() ) ) );
+    mDefaultSymbolButton->setSymbolType( symbolParam->symbolType() );
+
+    std::unique_ptr< QgsSymbol > symbol = QgsProcessingParameters::parameterAsSymbol( symbolParam, symbolParam->defaultValueForGui(), context );
+    if ( !symbol )
+      mDefaultSymbolButton->setToNull();
+    else
+      mDefaultSymbolButton->setSymbol( symbol.release() );
+  }
+  else
+  {
+    mDefaultSymbolButton->setSymbolType( Qgis::SymbolType::Fill );
+  }
+
+  connect( mSymbolTypeCombo, qOverload<int>( &QComboBox::currentIndexChanged ), this, [this] {
+    mDefaultSymbolButton->setSymbolType( mSymbolTypeCombo->currentData().value< Qgis::SymbolType >() );
+    emit changed();
+  } );
+
+  connect( mDefaultSymbolButton, &QgsSymbolButton::changed, this, &QgsProcessingAbstractParameterDefinitionWidget::changed );
+
+  vlayout->addWidget( mDefaultSymbolButton );
+  setLayout( vlayout );
+}
+
+QgsProcessingParameterDefinition *QgsProcessingSymbolParameterDefinitionWidget::createParameter( const QString &name, const QString &description, Qgis::ProcessingParameterFlags flags ) const
+{
+  QVariant defaultValue;
+  if ( QgsSymbol *symbol = mDefaultSymbolButton->symbol() )
+  {
+    QDomDocument doc;
+    QgsReadWriteContext rwContext;
+    QDomElement symbolElem = QgsSymbolLayerUtils::saveSymbol( u"symbol"_s, symbol, doc, rwContext );
+    doc.appendChild( symbolElem );
+    defaultValue = doc.toString();
+  }
+
+  auto param = std::make_unique<QgsProcessingParameterSymbol>( name, description, mSymbolTypeCombo->currentData().value< Qgis::SymbolType >(), defaultValue );
+  param->setFlags( flags );
+  return param.release();
+}
+
+
+QgsProcessingSymbolWidgetWrapper::QgsProcessingSymbolWidgetWrapper( const QgsProcessingParameterDefinition *parameter, Qgis::ProcessingMode type, QWidget *parent )
+  : QgsAbstractProcessingParameterWidgetWrapper( parameter, type, parent )
+{}
+
+QString QgsProcessingSymbolWidgetWrapper::parameterType() const
+{
+  return QgsProcessingParameterSymbol::typeName();
+}
+
+QgsAbstractProcessingParameterWidgetWrapper *QgsProcessingSymbolWidgetWrapper::createWidgetWrapper( const QgsProcessingParameterDefinition *parameter, Qgis::ProcessingMode type )
+{
+  return new QgsProcessingSymbolWidgetWrapper( parameter, type );
+}
+
+QgsProcessingAbstractParameterDefinitionWidget *QgsProcessingSymbolWidgetWrapper::createParameterDefinitionWidget(
+  QgsProcessingContext &context, const QgsProcessingParameterWidgetContext &widgetContext, const QgsProcessingParameterDefinition *definition, const QgsProcessingAlgorithm *algorithm
+)
+{
+  return new QgsProcessingSymbolParameterDefinitionWidget( context, widgetContext, definition, algorithm );
+}
+
+QWidget *QgsProcessingSymbolWidgetWrapper::createWidget()
+{
+  switch ( type() )
+  {
+    case Qgis::ProcessingMode::Standard:
+    case Qgis::ProcessingMode::Batch:
+    case Qgis::ProcessingMode::Modeler:
+    {
+      auto param = dynamic_cast<const QgsProcessingParameterSymbol *>( parameterDefinition() );
+      mWidget = new QgsSymbolButton();
+      mWidget->setSymbolType( param->symbolType() );
+
+      if ( widgetContext().mapCanvas() )
+        mWidget->setMapCanvas( widgetContext().mapCanvas() );
+      if ( widgetContext().messageBar() )
+        mWidget->setMessageBar( widgetContext().messageBar() );
+
+      mWidget->registerExpressionContextGenerator( this );
+      mWidget->setToolTip( parameterDefinition()->toolTip() );
+      mWidget->setSizePolicy( QSizePolicy::Preferred, QSizePolicy::Fixed );
+
+      if ( param->flags() & Qgis::ProcessingParameterFlag::Optional )
+        mWidget->setShowNull( true );
+
+      mWidget->setDialogTitle( param->description() );
+
+      connect( mWidget, &QgsSymbolButton::changed, this, [this] { emit widgetValueHasChanged( this ); } );
+
+      return mWidget;
+    }
+  }
+  return nullptr;
+}
+
+void QgsProcessingSymbolWidgetWrapper::setWidgetContext( const QgsProcessingParameterWidgetContext &context )
+{
+  QgsAbstractProcessingParameterWidgetWrapper::setWidgetContext( context );
+  if ( mWidget && context.mapCanvas() && type() != Qgis::ProcessingMode::Modeler )
+    mWidget->setMapCanvas( context.mapCanvas() );
+}
+
+void QgsProcessingSymbolWidgetWrapper::setWidgetValue( const QVariant &value, QgsProcessingContext &context )
+{
+  auto param = dynamic_cast<const QgsProcessingParameterSymbol *>( parameterDefinition() );
+
+  if ( mWidget && param )
+  {
+    std::unique_ptr< QgsSymbol > s = QgsProcessingParameters::parameterAsSymbol( param, value, context );
+    if ( s )
+    {
+      mWidget->setSymbol( s.release() );
+    }
+    else if ( param->flags().testFlag( Qgis::ProcessingParameterFlag::Optional ) )
+    {
+      mWidget->setToNull();
+    }
+  }
+}
+
+QVariant QgsProcessingSymbolWidgetWrapper::widgetValue() const
+{
+  if ( mWidget )
+  {
+    QDomDocument doc;
+    QgsReadWriteContext context;
+
+    std::unique_ptr< QgsSymbol > symbol( mWidget->symbol() ? mWidget->symbol()->clone() : nullptr );
+    if ( !symbol )
+      return QVariant();
+
+    QDomElement symbolElem = QgsSymbolLayerUtils::saveSymbol( u"symbol"_s, symbol.get(), doc, context );
+
+    if ( symbolElem.isNull() )
+      return QVariant();
+
+    doc.appendChild( symbolElem );
+    return doc.toString();
+  }
+  return QVariant();
+}
+
+QString QgsProcessingSymbolWidgetWrapper::modelerExpressionFormatString() const
+{
+  return tr( "QGIS symbol encoded as XML" );
 }
 
 ///@endcond PRIVATE

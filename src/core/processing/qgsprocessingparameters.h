@@ -554,6 +554,8 @@ class CORE_EXPORT QgsProcessingParameterDefinition
       sipType = sipType_QgsProcessingParameterInterpolationPixelSize;
     else if ( sipCpp->type() == QgsProcessingParameterTileExtentMaxZoomList::typeName() )
       sipType = sipType_QgsProcessingParameterTileExtentMaxZoomList;
+    else if ( sipCpp->type() == QgsProcessingParameterSymbol::typeName() )
+      sipType = sipType_QgsProcessingParameterSymbol;
     else
       sipType = nullptr;
     SIP_END
@@ -1833,6 +1835,20 @@ class CORE_EXPORT QgsProcessingParameters
      * \since QGIS 3.10
      */
     static QColor parameterAsColor( const QgsProcessingParameterDefinition *definition, const QVariant &value, QgsProcessingContext &context );
+
+    /**
+     * Evaluates the parameter with matching \a definition and \a value to a symbol.
+     *
+     * \since QGIS 4.6
+     */
+    static std::unique_ptr< QgsSymbol > parameterAsSymbol( const QgsProcessingParameterDefinition *definition, const QVariant &value, QgsProcessingContext &context );
+
+    /**
+     * Evaluates the parameter with matching \a definition and \a value to a symbol.
+     *
+     * \since QGIS 4.6
+     */
+    static std::unique_ptr< QgsSymbol > parameterAsSymbol( const QgsProcessingParameterDefinition *definition, const QVariantMap &parameters, QgsProcessingContext &context );
 
     /**
      * Evaluates the parameter with matching \a definition to a connection name string.
@@ -5036,6 +5052,58 @@ class CORE_EXPORT QgsProcessingParameterVectorTileDestination : public QgsProces
      * Creates a new parameter using the definition from a script code.
      */
     static std::unique_ptr<QgsProcessingParameterVectorTileDestination> fromScriptCode( const QString &name, const QString &description, bool isOptional, const QString &definition );
+};
+
+/**
+ * \class QgsProcessingParameterSymbol
+ * \ingroup core
+ * \brief A symbol parameter for processing algorithms.
+ *
+ * QgsProcessingParameterSymbol should be evaluated by calling QgsProcessingAlgorithm::parameterAsSymbol().
+ *
+ * \since QGIS 4.6
+ */
+class CORE_EXPORT QgsProcessingParameterSymbol : public QgsProcessingParameterDefinition
+{
+  public:
+    /**
+   * Constructor for QgsProcessingParameterSymbol.
+   *
+   * The \a symbolType argument specifies the type of symbol allowed.
+   */
+    QgsProcessingParameterSymbol(
+      const QString &name, const QString &description = QString(), Qgis::SymbolType symbolType = Qgis::SymbolType::Fill, const QVariant &defaultValue = QVariant(), bool optional = false
+    );
+
+    /**
+   * Returns the type name for the parameter class.
+   */
+    static QString typeName() { return u"symbol"_s; }
+    QgsProcessingParameterDefinition *clone() const override SIP_FACTORY;
+    QString type() const override { return typeName(); }
+    bool checkValueIsAcceptable( const QVariant &input, QgsProcessingContext *context = nullptr ) const override;
+    QString valueAsPythonString( const QVariant &value, QgsProcessingContext &context ) const override;
+    QString asPythonString( QgsProcessing::PythonOutputType outputType = QgsProcessing::PythonOutputType::PythonQgsProcessingAlgorithmSubclass ) const override;
+    QVariantMap toVariantMap() const override;
+    bool fromVariantMap( const QVariantMap &map ) override;
+    QString userFriendlyString( const QVariant &value ) const override;
+
+    /**
+   * Returns the symbol type.
+   *
+   * \see setSymbolType()
+   */
+    Qgis::SymbolType symbolType() const;
+
+    /**
+   * Sets the symbol \a type.
+   *
+   * \see symbolType()
+   */
+    void setSymbolType( Qgis::SymbolType type );
+
+  private:
+    Qgis::SymbolType mSymbolType = Qgis::SymbolType::Fill;
 };
 
 // clazy:excludeall=qstring-allocations

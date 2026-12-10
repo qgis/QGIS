@@ -105,6 +105,7 @@ QgsProcessingRegistry::QgsProcessingRegistry( QObject *parent SIP_TRANSFERTHIS )
   addParameterType( new QgsProcessingParameterTypeInterpolationSource() );
   addParameterType( new QgsProcessingParameterTypeInterpolationPixelSize() );
   addParameterType( new QgsProcessingParameterTypeTileExtentMaxZoomList() );
+  addParameterType( new QgsProcessingParameterTypeSymbol() );
 }
 
 QgsProcessingRegistry::~QgsProcessingRegistry()

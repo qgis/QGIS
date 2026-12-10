@@ -290,6 +290,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmserviceareafromlayer.cpp
   processing/qgsalgorithmserviceareafrompoint.cpp
   processing/qgsalgorithmsetlayerencoding.cpp
+  processing/qgsalgorithmsetlayersymbol.cpp
   processing/qgsalgorithmsetmvalue.cpp
   processing/qgsalgorithmsetvariable.cpp
   processing/qgsalgorithmsetzvalue.cpp
@@ -405,7 +406,6 @@ set(QGIS_ANALYSIS_SRCS
   mesh/qgsmeshcontours.cpp
   mesh/qgsmeshtriangulation.cpp
 
-  network/qgsgraph.cpp
   network/qgsgraphbuilder.cpp
   network/qgsgraphbuilderinterface.cpp
   network/qgsnetworkspeedstrategy.cpp
@@ -478,7 +478,6 @@ set(QGIS_ANALYSIS_HDRS
   mesh/qgsmeshcontours.h
   mesh/qgsmeshtriangulation.h
 
-  network/qgsgraph.h
   network/qgsgraphanalyzer.h
   network/qgsgraphbuilder.h
   network/qgsgraphbuilderinterface.h

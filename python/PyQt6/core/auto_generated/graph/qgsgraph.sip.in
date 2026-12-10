@@ -1,7 +1,7 @@
 /************************************************************************
  * This file has been generated automatically from                      *
  *                                                                      *
- * src/analysis/network/qgsgraph.h                                      *
+ * src/core/graph/qgsgraph.h                                            *
  *                                                                      *
  * Do not edit manually ! Edit header and run scripts/sipify.py again   *
  ************************************************************************/
@@ -10,96 +10,12 @@
 
 
 
-
-
-class QgsGraphEdge
-{
-%Docstring(signature="appended")
-Represents an edge in a graph.
-%End
-
-%TypeHeaderCode
-#include "qgsgraph.h"
-%End
-  public:
-    QgsGraphEdge();
-
-    QVariant cost( int strategyIndex ) const;
-%Docstring
-Returns edge cost calculated using specified strategy
-
-:param strategyIndex: strategy index
-%End
-
-    QVector<QVariant> strategies() const;
-%Docstring
-Returns array of available strategies
-%End
-
-    int toVertex() const;
-%Docstring
-Returns the index of the vertex at the end of this edge.
-
-.. seealso:: :py:func:`fromVertex`
-%End
-
-    int fromVertex() const;
-%Docstring
-Returns the index of the vertex at the start of this edge.
-
-.. seealso:: :py:func:`toVertex`
-%End
-
-};
-
-
-typedef QList<int> QgsGraphEdgeIds;
-
-class QgsGraphVertex
-{
-%Docstring(signature="appended")
-Represents vertex in a graph.
-%End
-
-%TypeHeaderCode
-#include "qgsgraph.h"
-%End
-  public:
-    QgsGraphVertex();
-
-
-    QgsGraphVertex( const QgsPointXY &point );
-%Docstring
-This constructor initializes QgsGraphVertex object and associates a
-vertex with a point
-%End
-
-    QgsGraphEdgeIds incomingEdges() const;
-%Docstring
-Returns the incoming edge ids, i.e. edges which end at this node.
-
-.. seealso:: :py:func:`outgoingEdges`
-%End
-
-    QgsGraphEdgeIds outgoingEdges() const;
-%Docstring
-Returns outgoing edge ids, i.e. edges which start at this node.
-
-.. seealso:: :py:func:`incomingEdges`
-%End
-
-    QgsPointXY point() const;
-%Docstring
-Returns point associated with graph vertex.
-%End
-
-};
-
-
 class QgsGraph
 {
 %Docstring(signature="appended")
 Mathematical graph representation.
+
+.. versionadded:: 4.6.
 %End
 
 %TypeHeaderCode
@@ -109,28 +25,48 @@ Mathematical graph representation.
     QgsGraph();
 
 
-    int addVertex( const QgsPointXY &pt );
+    qsizetype addVertex( const QgsPointXY &pt );
 %Docstring
 Add a vertex to the graph.
 
 :return: the index of the newly added vertex.
 %End
 
-    int addEdge( int fromVertexIdx, int toVertexIdx, const QVector<QVariant> &strategies );
+    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies );
 %Docstring
 Add an edge to the graph, going from the ``fromVertexIdx`` to
 ``toVertexIdx``.
 
 :return: the index of the newly added edge.
+
+:raises IndexError: if the fromVertexIdx or toVertexIdx is not found.
+%End
+%MethodCode
+    if ( !sipCpp->hasVertex( a0 ) )
+    {
+      QString msg = QString( "Invalid index for from vertex: %1" ).arg( a0 );
+      PyErr_SetString( PyExc_IndexError, msg.toLatin1().constData() );
+      sipIsErr = 1;
+    }
+    else if ( !sipCpp->hasVertex( a1 ) )
+    {
+      QString msg = QString( "Invalid index for to vertex: %1" ).arg( a1 );
+      PyErr_SetString( PyExc_IndexError, msg.toLatin1().constData() );
+      sipIsErr = 1;
+    }
+    else
+    {
+      sipRes = sipCpp->addEdge( a0, a1, *a2 );
+    }
 %End
 
-    int vertexCount() const;
+    qsizetype vertexCount() const;
 %Docstring
 Returns number of graph vertices
 %End
 
 
-    QgsGraphVertex vertex( int idx ) const;
+    QgsGraphVertex vertex( qsizetype idx ) const;
 %Docstring
 Returns the vertex at the given index.
 
@@ -149,7 +85,7 @@ Returns the vertex at the given index.
 %End
 
 
-    void removeVertex( int index );
+    void removeVertex( qsizetype index );
 %Docstring
 Removes the vertex at specified ``index``.
 
@@ -172,13 +108,27 @@ be removed.
     }
 %End
 
-    int edgeCount() const;
+    qsizetype edgeCount() const;
 %Docstring
 Returns number of graph edges
 %End
 
+    Py_ssize_t __len__() const;
+%Docstring
+        Returns the number of edges in the graph.
+%End
+%MethodCode
+        sipRes = sipCpp->edgeCount();
+%End
 
-    QgsGraphEdge edge( int idx ) const;
+      //! Ensures that bool(obj) returns ``True`` (otherwise __len__() would be used)
+      int __bool__() const;
+%MethodCode
+        sipRes = true;
+%End
+
+
+    QgsGraphEdge edge( qsizetype idx ) const;
 %Docstring
 Returns the edge at the given index.
 
@@ -198,7 +148,7 @@ Returns the edge at the given index.
 
 
 
-    void removeEdge( int index );
+    void removeEdge( qsizetype index );
 %Docstring
 Removes the edge at specified ``index``.
 
@@ -206,7 +156,7 @@ The incoming and outgoing edges for all graph vertices will be updated
 accordingly. Vertices which no longer have any incoming or outgoing
 edges as a result will be removed from the graph automatically.
 
-:raises IndexError: if the vertex is not found.
+:raises IndexError: if the edge is not found.
 
 .. versionadded:: 3.24
 %End
@@ -222,7 +172,7 @@ edges as a result will be removed from the graph automatically.
     }
 %End
 
-    int findVertex( const QgsPointXY &pt ) const;
+    qsizetype findVertex( const QgsPointXY &pt ) const;
 %Docstring
 Find vertex by associated point
 
@@ -230,7 +180,7 @@ Find vertex by associated point
 %End
 
 
-    int findOppositeEdge( int index ) const;
+    qsizetype findOppositeEdge( qsizetype index ) const;
 %Docstring
 Finds the first edge which is the opposite of the edge with the
 specified index.
@@ -259,29 +209,51 @@ Returns -1 if no opposite edge exists.
     }
 %End
 
-    bool hasEdge( int index ) const;
+    bool hasEdge( qsizetype index ) const;
 %Docstring
 Returns whether the edge of the given index exists.
 
 .. versionadded:: 3.24
 %End
 
-    bool hasVertex( int index ) const;
+    bool hasVertex( qsizetype index ) const;
 %Docstring
 Returns whether the vertex of the given index exists.
 
 .. versionadded:: 3.24
 %End
 
-  protected:
+    bool splitEdge( qsizetype edgeIndex, double fraction, qsizetype &newVertex /Out/, qsizetype &firstNewEdge /Out/, qsizetype &secondNewEdge /Out/, bool splitOpposite = true );
+%Docstring
+Splits an existing edge into two edges.
 
+A new vertex will be added to the graph, placed at ``fraction`` along
+the existing edge. The strategy costs for the edge will be linearly
+interpolated for the new remaining line segments.
+
+:param edgeIndex: index of edge to split
+:param fraction: fraction of edge to place the split point at (between 0
+                 and 1)
+:param splitOpposite: if set to ``True`` and an opposite edge exists, it
+                      is also split at the new vertex (with opposite
+                      fraction).
+
+:return: - ``True`` if the edge was successfully split
+         - newVertex: the ID of the newly created vertex
+         - firstNewEdge: the ID of the first new edge created
+         - secondNewEdge: the ID of the second new edge created
+
+.. versionadded:: 4.6
+%End
+
+  protected:
 
 };
 
 /************************************************************************
  * This file has been generated automatically from                      *
  *                                                                      *
- * src/analysis/network/qgsgraph.h                                      *
+ * src/core/graph/qgsgraph.h                                            *
  *                                                                      *
  * Do not edit manually ! Edit header and run scripts/sipify.py again   *
  ************************************************************************/

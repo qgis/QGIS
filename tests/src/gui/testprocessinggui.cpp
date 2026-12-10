@@ -38,6 +38,7 @@
 #include "qgsfieldcombobox.h"
 #include "qgsfieldexpressionwidget.h"
 #include "qgsfilewidget.h"
+#include "qgsfillsymbol.h"
 #include "qgsgeometrywidget.h"
 #include "qgsgui.h"
 #include "qgshighlightablelineedit.h"
@@ -46,6 +47,7 @@
 #include "qgslayoutitemcombobox.h"
 #include "qgslayoutitemlabel.h"
 #include "qgslayoutmanager.h"
+#include "qgslinesymbol.h"
 #include "qgsmapcanvas.h"
 #include "qgsmapthemecollection.h"
 #include "qgsmemoryproviderutils.h"
@@ -100,9 +102,11 @@
 #include "qgsproviderregistry.h"
 #include "qgsrasterbandcombobox.h"
 #include "qgsrasterformatsaveoptionswidget.h"
+#include "qgsreadwritecontext.h"
 #include "qgsscalewidget.h"
 #include "qgssettings.h"
 #include "qgsspinbox.h"
+#include "qgssymbolbutton.h"
 #include "qgstest.h"
 #include "qgstiledscenelayer.h"
 #include "qgsxmlutils.h"
@@ -294,6 +298,7 @@ class TestProcessingGui : public QgsTest
     void testGeometryWrapper();
     void testExtentWrapper();
     void testColorWrapper();
+    void testSymbolWrapper();
     void testCoordinateOperationWrapper();
     void mapLayerComboBox();
     void testMapLayerWrapper();
@@ -6459,6 +6464,136 @@ void TestProcessingGui::testColorWrapper()
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Advanced );
   QCOMPARE( static_cast<QgsProcessingParameterColor *>( def.get() )->defaultValue().value<QColor>(), QColor( 255, 0, 0 ) ); // (no opacity!)
   QVERIFY( !static_cast<QgsProcessingParameterColor *>( def.get() )->opacityEnabled() );
+}
+
+void TestProcessingGui::testSymbolWrapper()
+{
+  auto testWrapper = []( Qgis::ProcessingMode type ) {
+    QgsProcessingParameterSymbol param( u"color"_s, u"color"_s );
+
+    QgsProcessingSymbolWidgetWrapper wrapper( &param, type );
+
+    QgsProcessingContext context;
+    QWidget *w = wrapper.createWrappedWidget( context );
+
+    std::unique_ptr< QgsSymbol > symbol = QgsFillSymbol::createSimple( {} );
+    symbol->setColor( QColor( 1, 100, 200 ) );
+    QDomDocument doc;
+    QgsReadWriteContext rwContext;
+    QDomElement symbolElem = QgsSymbolLayerUtils::saveSymbol( u"symbol"_s, symbol.get(), doc, rwContext );
+    doc.appendChild( symbolElem );
+    const QString symbolValue = doc.toString();
+
+    QSignalSpy spy( &wrapper, &QgsProcessingSymbolWidgetWrapper::widgetValueHasChanged );
+    wrapper.setWidgetValue( symbolValue, context );
+    QCOMPARE( spy.count(), 1 );
+    QCOMPARE( wrapper.widgetValue().toString().left( 8 ), u"<symbol "_s );
+    QCOMPARE( static_cast<QgsSymbolButton *>( wrapper.wrappedWidget() )->symbol()->color(), QColor( 1, 100, 200 ) );
+    QVERIFY( !static_cast<QgsSymbolButton *>( wrapper.wrappedWidget() )->showNull() );
+    // not optional, so not possible to set to a null symbol...
+    wrapper.setWidgetValue( QVariant(), context );
+    QCOMPARE( spy.count(), 1 );
+    QCOMPARE( wrapper.widgetValue().toString().left( 8 ), u"<symbol "_s );
+
+    QLabel *l = wrapper.createWrappedLabel();
+    if ( wrapper.type() != Qgis::ProcessingMode::Batch )
+    {
+      QVERIFY( l );
+      QCOMPARE( l->text(), u"color"_s );
+      QCOMPARE( l->toolTip(), param.toolTip() );
+      delete l;
+    }
+    else
+    {
+      QVERIFY( !l );
+    }
+
+    // check signal
+    static_cast<QgsSymbolButton *>( wrapper.wrappedWidget() )->setSymbol( QgsFillSymbol::createSimple( {} ).release() );
+    QCOMPARE( spy.count(), 2 );
+
+    delete w;
+
+    // optional
+    QgsProcessingParameterSymbol param2( u"c2"_s, u"c2"_s, Qgis::SymbolType::Line, QVariant(), true );
+
+    QgsProcessingSymbolWidgetWrapper wrapper2( &param2, type );
+    w = wrapper2.createWrappedWidget( context );
+    QSignalSpy spy2( &wrapper2, &QgsProcessingSymbolWidgetWrapper::widgetValueHasChanged );
+
+    QVERIFY( static_cast<QgsSymbolButton *>( wrapper2.wrappedWidget() )->showNull() );
+    QCOMPARE( static_cast<QgsSymbolButton *>( wrapper2.wrappedWidget() )->symbolType(), Qgis::SymbolType::Line );
+
+    QDomDocument doc2;
+    symbol = QgsLineSymbol::createSimple( {} );
+    symbol->setColor( QColor( 1, 100, 200 ) );
+    symbolElem = QgsSymbolLayerUtils::saveSymbol( u"symbol"_s, symbol.get(), doc2, rwContext );
+    doc2.appendChild( symbolElem );
+    const QString symbol2Value = doc2.toString();
+
+    wrapper2.setWidgetValue( symbol2Value, context );
+    QCOMPARE( spy2.count(), 1 );
+    QCOMPARE( wrapper2.widgetValue().toString().left( 8 ), u"<symbol "_s );
+
+    wrapper2.setWidgetValue( QVariant(), context );
+    QVERIFY( !wrapper2.widgetValue().isValid() );
+    QCOMPARE( spy2.count(), 2 );
+    wrapper2.setWidgetValue( symbol2Value, context );
+    QCOMPARE( wrapper2.widgetValue().toString().left( 8 ), u"<symbol "_s );
+    QCOMPARE( spy2.count(), 3 );
+  };
+
+  // standard wrapper
+  testWrapper( Qgis::ProcessingMode::Standard );
+
+  // batch wrapper
+  testWrapper( Qgis::ProcessingMode::Batch );
+
+  // modeler wrapper
+  testWrapper( Qgis::ProcessingMode::Modeler );
+
+  // config widget
+  QgsProcessingParameterWidgetContext widgetContext;
+  QgsProcessingContext context;
+  auto widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"symbol"_s, context, widgetContext );
+  std::unique_ptr<QgsProcessingParameterDefinition> def( widget->createParameter( u"param_name"_s ) );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) ); // should default to mandatory
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
+  QCOMPARE( static_cast<QgsProcessingParameterSymbol *>( def.get() )->symbolType(), Qgis::SymbolType::Fill );
+  QCOMPARE( static_cast<QgsProcessingParameterSymbol *>( def.get() )->defaultValue().toString().left( 8 ), u"<symbol "_s );
+
+  // using a parameter definition as initial values
+  QDomDocument doc;
+  QgsReadWriteContext rwContext;
+  std::unique_ptr< QgsLineSymbol > symbol = QgsLineSymbol::createSimple( {} );
+  symbol->setColor( QColor( 1, 100, 200 ) );
+  QDomElement symbolElem = QgsSymbolLayerUtils::saveSymbol( u"symbol"_s, symbol.get(), doc, rwContext );
+  doc.appendChild( symbolElem );
+  const QString defaultValue = doc.toString();
+
+  QgsProcessingParameterSymbol symbolParam( u"n"_s, u"test desc"_s, Qgis::SymbolType::Line, defaultValue, false );
+  widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"symbol"_s, context, widgetContext, &symbolParam );
+  def = widget->createParameter( u"param_name"_s );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QCOMPARE( def->description(), u"test desc"_s );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
+
+  std::unique_ptr< QgsSymbol > defaultSymbol = QgsProcessingParameters::parameterAsSymbol( &symbolParam, static_cast<QgsProcessingParameterSymbol *>( def.get() )->defaultValue(), context );
+  QCOMPARE( defaultSymbol->color().name(), u"#0164c8"_s );
+  QCOMPARE( static_cast<QgsProcessingParameterSymbol *>( def.get() )->symbolType(), Qgis::SymbolType::Line );
+  symbolParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
+  symbolParam.setSymbolType( Qgis::SymbolType::Marker );
+  widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"symbol"_s, context, widgetContext, &symbolParam );
+
+  def = widget->createParameter( u"param_name"_s );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QCOMPARE( def->description(), u"test desc"_s );
+  QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
+  QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Advanced );
+  QCOMPARE( static_cast<QgsProcessingParameterSymbol *>( def.get() )->defaultValue().toString().left( 8 ), u"<symbol "_s );
+  QCOMPARE( static_cast<QgsProcessingParameterSymbol *>( def.get() )->symbolType(), Qgis::SymbolType::Marker );
 }
 
 void TestProcessingGui::testCoordinateOperationWrapper()
