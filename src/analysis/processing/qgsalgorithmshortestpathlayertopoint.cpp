@@ -203,7 +203,7 @@ QVariantMap QgsShortestPathLayerToPointAlgorithm::processAlgorithm( const QVaria
     }
 
     idxStart = graph->findVertex( snappedPoint );
-    QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs );
+    QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs, { idxEnd } );
 
     if ( tree.at( idxEnd ) == -1 )
     {

@@ -143,7 +143,7 @@ QVariantMap QgsShortestPathPointToPointAlgorithm::processAlgorithm( const QVaria
 
   QVector<qsizetype> tree;
   QVector<double> costs;
-  QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs );
+  QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs, { idxEnd } );
 
   if ( tree.at( idxEnd ) == -1 )
   {
