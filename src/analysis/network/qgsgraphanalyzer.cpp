@@ -101,28 +101,32 @@ std::unique_ptr<QgsGraph> QgsGraphAnalyzer::shortestTree( const QgsGraph *source
 
   QgsGraphAnalyzer::dijkstra( source, startVertexIdx, criterionNum, &tree );
 
+  const qsizetype treeSize = tree.size();
+  const qsizetype *treeData = tree.constData();
+
   // sourceVertexIdx2resultVertexIdx
-  QVector<qsizetype> source2result( tree.size(), -1 );
+  QVector<qsizetype> source2result( treeSize, -1 );
+  qsizetype *source2resultData = source2result.data();
 
   // Add reachable vertices to the result
-  source2result[startVertexIdx] = treeResult->addVertex( source->vertexPoint( startVertexIdx ) );
-  qsizetype i = 0;
-  for ( i = 0; i < source->vertexIdUpperBound(); ++i )
+  source2resultData[startVertexIdx] = treeResult->addVertex( source->vertexPoint( startVertexIdx ) );
+  for ( qsizetype i = 0; i < treeSize; ++i )
   {
-    if ( tree[i] != -1 )
+    if ( treeData[i] != -1 )
     {
-      source2result[i] = treeResult->addVertex( source->vertexPoint( i ) );
+      source2resultData[i] = treeResult->addVertex( source->vertexPoint( i ) );
     }
   }
 
   // Add arcs to the result
-  for ( i = 0; i < source->vertexIdUpperBound(); ++i )
+  for ( qsizetype i = 0; i < treeSize; ++i )
   {
-    if ( tree[i] != -1 )
+    const qsizetype edgeId = treeData[i];
+    if ( edgeId != -1 )
     {
-      const qsizetype fromVertex = source->edgeFromVertex( tree[i] );
-      const qsizetype toVertex = source->edgeToVertex( tree[i] );
-      treeResult->addEdge( source2result[fromVertex], source2result[toVertex], source->edgeStrategies( tree[i] ) );
+      const qsizetype fromVertex = source->edgeFromVertex( edgeId );
+      const qsizetype toVertex = source->edgeToVertex( edgeId );
+      treeResult->addEdge( source2resultData[fromVertex], source2resultData[toVertex], source->edgeStrategies( edgeId ) );
     }
   }
 
