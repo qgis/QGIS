@@ -10,7 +10,6 @@
 %Include auto_generated/interpolation/qgstininterpolator.sip
 %Include auto_generated/mesh/qgsmeshcontours.sip
 %Include auto_generated/mesh/qgsmeshtriangulation.sip
-%Include auto_generated/network/qgsgraphanalyzer.sip
 %Include auto_generated/network/qgsgraphbuilder.sip
 %Include auto_generated/network/qgsgraphbuilderinterface.sip
 %Include auto_generated/network/qgsgraphdirector.sip

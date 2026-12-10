@@ -1,7 +1,7 @@
 /************************************************************************
  * This file has been generated automatically from                      *
  *                                                                      *
- * src/analysis/network/qgsgraphanalyzer.h                              *
+ * src/core/graph/qgsgraphanalyzer.h                                    *
  *                                                                      *
  * Do not edit manually ! Edit header and run scripts/sipify.py again   *
  ************************************************************************/
@@ -15,6 +15,8 @@ class QgsGraphAnalyzer
 %Docstring(signature="appended")
 Performs graph analysis, e.g. calculates shortest path between two
 points using different strategies with Dijkstra's algorithm.
+
+.. versionadded:: 4.6.
 %End
 
 %TypeHeaderCode
@@ -88,7 +90,7 @@ Returns shortest path tree with root-node in startVertexIdx
 /************************************************************************
  * This file has been generated automatically from                      *
  *                                                                      *
- * src/analysis/network/qgsgraphanalyzer.h                              *
+ * src/core/graph/qgsgraphanalyzer.h                                    *
  *                                                                      *
  * Do not edit manually ! Edit header and run scripts/sipify.py again   *
  ************************************************************************/
