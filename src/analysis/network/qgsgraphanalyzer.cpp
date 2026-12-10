@@ -62,6 +62,10 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
     const qsizetype curVertex = it.value();
     vertexQueue.erase( it );
 
+    // shortcut, if cheaper path to this vertex has already been found
+    if ( curCost > ( *result )[curVertex] )
+      continue;
+
     // edge index list
     const QgsGraph::VertexEdgeList &outgoingEdges = source->outgoingEdges( curVertex );
     for ( const qsizetype edgeId : outgoingEdges )
