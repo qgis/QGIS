@@ -136,16 +136,19 @@ QVariantMap QgsExtractNetworkEndpointsAlgorithm::processAlgorithm( const QVarian
   multiFeedback.pushInfo( QObject::tr( "Calculating endpoints…" ) );
   std::unique_ptr<QgsGraph> graph( mBuilder->takeGraph() );
 
-  const int vertexCount = graph->vertexCount();
-  double step = vertexCount > 0 ? 20.0 / vertexCount : 1;
+  const qsizetype vertexIdUpperBound = graph->vertexIdUpperBound();
+  double step = vertexIdUpperBound > 0 ? 20.0 / vertexIdUpperBound : 1;
   long endpointsFound = 0;
 
-  for ( int i = 0; i < vertexCount; ++i )
+  for ( int i = 0; i < vertexIdUpperBound; ++i )
   {
     if ( multiFeedback.isCanceled() )
       break;
 
-    const QgsGraphVertex &v = graph->vertex( i );
+    if ( !graph->hasVertex( i ) )
+      continue;
+
+    QgsGraphVertex v = graph->vertex( i );
     bool isEndPoint = false;
 
     if ( definition == 0 )
@@ -162,12 +165,12 @@ QVariantMap QgsExtractNetworkEndpointsAlgorithm::processAlgorithm( const QVarian
     {
       // definition = single connected edge
       // count unique neighbors to handle bidirectional segments (A->B and B->A) counting as one connection
-      QSet<int> adjacentNodeIndices;
-      for ( int edgeId : v.outgoingEdges() )
+      QSet<qsizetype> adjacentNodeIndices;
+      for ( qsizetype edgeId : v.outgoingEdges() )
       {
         adjacentNodeIndices.insert( graph->edge( edgeId ).toVertex() );
       }
-      for ( int edgeId : v.incomingEdges() )
+      for ( qsizetype edgeId : v.incomingEdges() )
       {
         adjacentNodeIndices.insert( graph->edge( edgeId ).fromVertex() );
       }

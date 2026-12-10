@@ -25,7 +25,7 @@
 
 void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx, int criterionNum, QVector<qsizetype> *resultTree, QVector<double> *resultCost )
 {
-  if ( startPointIdx < 0 || startPointIdx >= source->vertexCount() )
+  if ( !source || !source->hasVertex( startPointIdx ) )
   {
     // invalid start point
     return;
@@ -42,13 +42,13 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
   }
 
   result->clear();
-  result->insert( result->begin(), source->vertexCount(), std::numeric_limits<double>::infinity() );
+  result->insert( result->begin(), source->vertexIdUpperBound(), std::numeric_limits<double>::infinity() );
   ( *result )[startPointIdx] = 0.0;
 
   if ( resultTree )
   {
     resultTree->clear();
-    resultTree->insert( resultTree->begin(), source->vertexCount(), -1 );
+    resultTree->insert( resultTree->begin(), source->vertexIdUpperBound(), -1 );
   }
 
   // QMultiMap< cost, vertexIdx > not_begin
@@ -92,6 +92,9 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
 QgsGraph *QgsGraphAnalyzer::shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum )
 {
   QgsGraph *treeResult = new QgsGraph();
+  if ( !source || !source->hasVertex( startVertexIdx ) )
+    return treeResult;
+
   QVector<qsizetype> tree;
 
   QgsGraphAnalyzer::dijkstra( source, startVertexIdx, criterionNum, &tree );
@@ -102,7 +105,7 @@ QgsGraph *QgsGraphAnalyzer::shortestTree( const QgsGraph *source, qsizetype star
   // Add reachable vertices to the result
   source2result[startVertexIdx] = treeResult->addVertex( source->vertexPoint( startVertexIdx ) );
   qsizetype i = 0;
-  for ( i = 0; i < source->vertexCount(); ++i )
+  for ( i = 0; i < source->vertexIdUpperBound(); ++i )
   {
     if ( tree[i] != -1 )
     {
@@ -111,7 +114,7 @@ QgsGraph *QgsGraphAnalyzer::shortestTree( const QgsGraph *source, qsizetype star
   }
 
   // Add arcs to the result
-  for ( i = 0; i < source->vertexCount(); ++i )
+  for ( i = 0; i < source->vertexIdUpperBound(); ++i )
   {
     if ( tree[i] != -1 )
     {
