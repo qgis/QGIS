@@ -24,12 +24,12 @@ QgsGraphBuilder::QgsGraphBuilder( const QgsCoordinateReferenceSystem &crs, bool 
 
 QgsGraphBuilder::~QgsGraphBuilder() = default;
 
-int QgsGraphBuilder::addVertex( int, const QgsPointXY &pt )
+qsizetype QgsGraphBuilder::addVertex( qsizetype, const QgsPointXY &pt )
 {
   return mGraph->addVertex( pt );
 }
 
-void QgsGraphBuilder::addEdge( int pt1id, const QgsPointXY &, int pt2id, const QgsPointXY &, const QVector<QVariant> &prop )
+void QgsGraphBuilder::addEdge( qsizetype pt1id, const QgsPointXY &, qsizetype pt2id, const QgsPointXY &, const QVector<QVariant> &prop )
 {
   mGraph->addEdge( pt1id, pt2id, prop );
 }

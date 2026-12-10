@@ -83,7 +83,7 @@ class ANALYSIS_EXPORT QgsGraphBuilderInterface
      *
      * \returns the index of the newly added vertex
      */
-    virtual int addVertex( int id, const QgsPointXY &pt );
+    virtual qsizetype addVertex( qsizetype id, const QgsPointXY &pt );
 
     /**
      * Add edge to the graph
@@ -94,7 +94,7 @@ class ANALYSIS_EXPORT QgsGraphBuilderInterface
      * \param strategies optimization strategies
      * \note pt1id, pt1 and pt2id, pt2 is a redundant interface. You can use vertex coordinates or their identificators.
      */
-    virtual void addEdge( int pt1id, const QgsPointXY &pt1, int pt2id, const QgsPointXY &pt2, const QVector<QVariant> &strategies );
+    virtual void addEdge( qsizetype pt1id, const QgsPointXY &pt1, qsizetype pt2id, const QgsPointXY &pt2, const QVector<QVariant> &strategies );
 
   private:
     QgsCoordinateReferenceSystem mCrs;
