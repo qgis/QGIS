@@ -10721,7 +10721,6 @@ void QgsProcessingLayerDefaultValueWidget::clearWidget()
   mParameter.reset();
 }
 
-
 //
 // QgsProcessingLayerParameterDefinitionWidget
 //
@@ -10763,6 +10762,9 @@ QgsProcessingParameterDefinition *QgsProcessingLayerParameterDefinitionWidget::c
   param->setDefaultValue( mDefaultWidget->value() );
   param->setFlags( flags );
   return param.release();
+}
+
+//
 // QgsProcessingSymbolWidgetWrapper
 //
 
