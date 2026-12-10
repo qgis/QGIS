@@ -350,7 +350,7 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
       if ( !graph->hasVertex( i ) )
         continue;
 
-      nodeIndex.addFeature( i, graph->vertex( i ).point() );
+      nodeIndex.addFeature( i, graph->vertexPoint( i ) );
       elementsProcessed++;
       multiFeedback.setProgress( static_cast< double >( elementsProcessed ) * indexStep );
     }
@@ -367,9 +367,8 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
       if ( !graph->hasEdge( i ) )
         continue;
 
-      const QgsGraphEdge edge = graph->edge( i );
-      const QgsPointXY p1 = graph->vertex( edge.fromVertex() ).point();
-      const QgsPointXY p2 = graph->vertex( edge.toVertex() ).point();
+      const QgsPointXY p1 = graph->vertexPoint( graph->edgeFromVertex( i ) );
+      const QgsPointXY p2 = graph->vertexPoint( graph->edgeToVertex( i ) );
 
       edgeIndex.addFeature( i, QgsRectangle( p1, p2 ) );
       elementsProcessed++;
@@ -401,8 +400,9 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
     if ( !graph->hasVertex( i ) )
       continue;
 
-    const QgsGraphVertex v = graph->vertex( i );
-    const QgsPointXY &pt = v.point();
+    const QgsPointXY pt = graph->vertexPoint( i );
+    const QgsGraph::VertexEdgeList &incomingEdges = graph->incomingEdges( i );
+    const QgsGraph::VertexEdgeList &outgoingEdges = graph->outgoingEdges( i );
 
     // whether we need to perform validation on this node
     bool evaluateNode = true;
@@ -411,13 +411,13 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
     {
       // count unique neighbors to handle bidirectional segments (A->B and B->A) counting as one connection
       QSet<qsizetype> adjacentNodeIndices;
-      for ( qsizetype edgeId : v.outgoingEdges() )
+      for ( qsizetype edgeId : outgoingEdges )
       {
-        adjacentNodeIndices.insert( graph->edge( edgeId ).toVertex() );
+        adjacentNodeIndices.insert( graph->edgeToVertex( edgeId ) );
       }
-      for ( qsizetype edgeId : v.incomingEdges() )
+      for ( qsizetype edgeId : incomingEdges )
       {
-        adjacentNodeIndices.insert( graph->edge( edgeId ).fromVertex() );
+        adjacentNodeIndices.insert( graph->edgeFromVertex( edgeId ) );
       }
       if ( adjacentNodeIndices.count() != 1 )
       {
@@ -441,9 +441,9 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
 
         // ignore nodes which are directly connected to each other
         bool skip = false;
-        for ( const qsizetype edge : v.incomingEdges() )
+        for ( const qsizetype edge : incomingEdges )
         {
-          if ( graph->edge( edge ).fromVertex() == i )
+          if ( graph->edgeFromVertex( edge ) == i )
           {
             skip = true;
             break;
@@ -451,9 +451,9 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
         }
         if ( skip )
           continue;
-        for ( const qsizetype edge : v.outgoingEdges() )
+        for ( const qsizetype edge : outgoingEdges )
         {
-          if ( graph->edge( edge ).toVertex() == data.id )
+          if ( graph->edgeToVertex( edge ) == data.id )
           {
             skip = true;
             break;
@@ -526,13 +526,14 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
       const QList<QgsFeatureId> edgeIds = edgeIndex.intersects( QgsRectangle::fromCenterAndSize( pt, toleranceNodeToSegment * 2, toleranceNodeToSegment * 2 ) );
       for ( QgsFeatureId edgeIdx : edgeIds )
       {
-        const QgsGraphEdge &edge = graph->edge( static_cast< int >( edgeIdx ) );
+        const qsizetype edgeFromVertex = graph->edgeFromVertex( edgeIdx );
+        const qsizetype edgeToVertex = graph->edgeToVertex( edgeIdx );
         // skip edges connected to this node
-        if ( edge.fromVertex() == i || edge.toVertex() == i )
+        if ( edgeFromVertex == i || edgeToVertex == i )
           continue;
 
-        const QgsPointXY p1 = graph->vertex( edge.fromVertex() ).point();
-        const QgsPointXY p2 = graph->vertex( edge.toVertex() ).point();
+        const QgsPointXY p1 = graph->vertexPoint( edgeFromVertex );
+        const QgsPointXY p2 = graph->vertexPoint( edgeToVertex );
 
         QgsPointXY closestPt;
         const double distanceToSegment = std::sqrt( pt.sqrDistToSegment( p1.x(), p1.y(), p2.x(), p2.y(), closestPt ) );

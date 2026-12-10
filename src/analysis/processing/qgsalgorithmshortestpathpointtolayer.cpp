@@ -224,12 +224,12 @@ QVariantMap QgsShortestPathPointToLayerAlgorithm::processAlgorithm( const QVaria
     }
 
     route.clear();
-    route.push_front( graph->vertex( idxEnd ).point() );
+    route.push_front( graph->vertexPoint( idxEnd ) );
     cost = costs.at( idxEnd );
     while ( idxEnd != idxStart )
     {
-      idxEnd = graph->edge( tree.at( idxEnd ) ).fromVertex();
-      route.push_front( graph->vertex( idxEnd ).point() );
+      idxEnd = graph->edgeFromVertex( tree.at( idxEnd ) );
+      route.push_front( graph->vertexPoint( idxEnd ) );
     }
 
     const QgsGeometry geom = QgsGeometry::fromPolylineXY( route );
