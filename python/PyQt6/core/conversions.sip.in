@@ -2328,6 +2328,7 @@ template<TYPE>
 %End
 };
 
+%If (- Qt_6_12_0)
 %MappedType QMap<int, int>
 {
   %TypeHeaderCode
@@ -2405,6 +2406,7 @@ template<TYPE>
   return sipGetState(sipTransferObj);
   %End
 };
+%End
 
 template<TYPE1, TYPE2>
 %MappedType QMap<TYPE1, TYPE2*>
