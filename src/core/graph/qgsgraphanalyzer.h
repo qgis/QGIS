@@ -50,7 +50,7 @@ class CORE_EXPORT QgsGraphAnalyzer
       int criterionNum,
       QVector<qsizetype> *resultTree = nullptr,
       QVector<double> *resultCost = nullptr,
-      const QSet<qsizetype> &endVertexIndexes = QSet<qsizetype>()
+      const QVector<qsizetype> &endVertexIndexes = QVector<qsizetype>()
     );
 #else
 
@@ -66,7 +66,7 @@ class CORE_EXPORT QgsGraphAnalyzer
       const QgsGraph *source,
       qsizetype startVertexIdx,
       int criterionNum,
-      const QSet<qsizetype> &endVertexIndexes = QSet<qsizetype>(),
+      const QVector<qsizetype> &endVertexIndexes = QVector<qsizetype>(),
       QVector<qsizetype> *resultTree SIP_DOCSTRING_OUT = nullptr,
       QVector<double> *resultCost SIP_DOCSTRING_OUT = nullptr
     ) SIP_TYPEHINT( Tuple[List[qsizetype], List[float]] );

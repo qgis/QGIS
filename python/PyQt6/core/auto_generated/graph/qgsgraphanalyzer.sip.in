@@ -28,7 +28,7 @@ points using different strategies with Dijkstra's algorithm.
       const QgsGraph *source,
       qsizetype startVertexIdx,
       int criterionNum,
-      const QSet<qsizetype> &endVertexIndexes = QSet<qsizetype>(),
+      const QVector<qsizetype> &endVertexIndexes = QVector<qsizetype>(),
       QVector<qsizetype> *resultTree  = 0,
       QVector<double> *resultCost  = 0
     ) /TypeHint="Tuple[List[qsizetype], List[float]]"/;

@@ -29,13 +29,17 @@
 
 using namespace Qt::StringLiterals;
 
-void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx, int criterionNum, QVector<qsizetype> *resultTree, QVector<double> *resultCost, const QSet<qsizetype> &endVertexIndexes )
+void QgsGraphAnalyzer::dijkstra(
+  const QgsGraph *source, qsizetype startPointIdx, int criterionNum, QVector<qsizetype> *resultTree, QVector<double> *resultCost, const QVector<qsizetype> &endVertexIndexesVector
+)
 {
   if ( !source || !source->hasVertex( startPointIdx ) )
   {
     // invalid start point
     return;
   }
+
+  const QSet<qsizetype> endVertexIndexes = qgis::listToSet( endVertexIndexesVector );
 
   const bool usingEndVertexShortcut = !endVertexIndexes.isEmpty();
   std::vector<bool> isTarget;
