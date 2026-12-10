@@ -159,7 +159,7 @@ QVariantMap QgsShortestPathPointToLayerAlgorithm::processAlgorithm( const QVaria
   // collect all the end points upfront, so we can optimize the dijkstra calculation with knowledge of these endpoints
   QVector<qsizetype> endVertexIds( points.size(), -1 );
   QVector<bool> isUnreachable( points.size(), false );
-  QSet<qsizetype> endVertexIndexes;
+  QVector<qsizetype> endVertexIndexes;
   for ( qsizetype i = 1; i < points.size(); i++ )
   {
     if ( feedback->isCanceled() )
@@ -204,7 +204,7 @@ QVariantMap QgsShortestPathPointToLayerAlgorithm::processAlgorithm( const QVaria
     endVertexIds[i] = idxEnd;
     if ( idxEnd >= 0 )
     {
-      endVertexIndexes.insert( idxEnd );
+      endVertexIndexes.append( idxEnd );
     }
   }
 
