@@ -20,7 +20,13 @@ Determines creating a graph from a vector line layer.
 %End
   public:
     QgsVectorLayerDirector(
-      QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, Qgis::NetworkEdgeDirection defaultDirection
+      QgsFeatureSource *source,
+      int directionFieldId,
+      const QString &directDirectionValue,
+      const QString &reverseDirectionValue,
+      const QString &bothDirectionValue,
+      Qgis::NetworkEdgeDirection defaultDirection,
+      Qgis::GraphDirectorFlags flags = Qgis::GraphDirectorFlag::UseSegmentsAsEdges
     );
 %Docstring
 Default constructor
@@ -33,6 +39,10 @@ Default constructor
 :param defaultDirection: default direction. Will be used if
                          corresponding attribute value is not set or
                          does not equal to the given values
+:param flags: flags which control how the graph is built from thee layer
+              (added in QGIS 4.6). If non-default flags are specified
+              then the graph builder must implement all non-deprecated
+              methods.
 %End
 
     virtual void makeGraph( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints /Out/, QgsFeedback *feedback = 0 ) const;
