@@ -89,9 +89,21 @@ class CORE_EXPORT QgsGraph
 #endif
 
     /**
-     * Returns number of graph vertices
+     * Returns the actual number of graph vertices.
+     *
+     * \see vertexIdUpperBound()
      */
     qsizetype vertexCount() const SIP_HOLDGIL;
+
+    /**
+     * Returns the upper bound for vertex IDs.
+     *
+     * This method should be used when iterating over all vertices in the graph, along with
+     * checking whether the vertex ID is valid by calling hasVertex().
+     *
+     * \since QGIS 4.6
+     */
+    qsizetype vertexIdUpperBound() const SIP_HOLDGIL { return mVertexPoints.size(); }
 
 #ifndef SIP_RUN
 
@@ -155,9 +167,21 @@ class CORE_EXPORT QgsGraph
 #endif
 
     /**
-      * Returns number of graph edges
+      * Returns the actual number of graph edges.
+      *
+      * \see edgeIdUpperBound()
       */
     qsizetype edgeCount() const SIP_HOLDGIL;
+
+    /**
+     * Returns the upper bound for edge IDs.
+     *
+     * This method should be used when iterating over all edges in the graph, along with
+     * checking whether the edge ID is valid by calling hasEdge().
+     *
+     * \since QGIS 4.6
+     */
+    qsizetype edgeIdUpperBound() const SIP_HOLDGIL { return mEdgeFrom.size(); }
 
 #ifdef SIP_RUN
     // clang-format off

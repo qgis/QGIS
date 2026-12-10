@@ -334,18 +334,22 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
   // standard QgsSpatialIndex for edges -- we can't use the faster KDBush index for these, as that is point only
   QgsSpatialIndex edgeIndex( QgsSpatialIndex::FlagStoreFeatureGeometries );
 
-  const int vertexCount = graph->vertexCount();
+  const qsizetype vertexIdUpperBound = graph->vertexIdUpperBound();
 
-  const long long totalGraphElements = ( checkNodeToNodeDistance ? vertexCount : 0 ) + ( checkNodeToSegmentDistance ? graph->edgeCount() : 0 );
+  const qsizetype totalGraphElements = ( checkNodeToNodeDistance ? graph->vertexCount() : 0 ) + ( checkNodeToSegmentDistance ? graph->edgeCount() : 0 );
   const double indexStep = totalGraphElements > 0 ? 100.0 / static_cast< double >( totalGraphElements ) : 1;
   long long elementsProcessed = 0;
 
   if ( checkNodeToNodeDistance )
   {
-    for ( int i = 0; i < vertexCount; ++i )
+    for ( qsizetype i = 0; i < vertexIdUpperBound; ++i )
     {
       if ( multiFeedback.isCanceled() )
         break;
+
+      if ( !graph->hasVertex( i ) )
+        continue;
+
       nodeIndex.addFeature( i, graph->vertex( i ).point() );
       elementsProcessed++;
       multiFeedback.setProgress( static_cast< double >( elementsProcessed ) * indexStep );
@@ -355,12 +359,15 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
 
   if ( checkNodeToSegmentDistance )
   {
-    for ( int i = 0; i < graph->edgeCount(); ++i )
+    for ( qsizetype i = 0; i < graph->edgeIdUpperBound(); ++i )
     {
       if ( multiFeedback.isCanceled() )
         break;
 
-      const QgsGraphEdge &edge = graph->edge( i );
+      if ( !graph->hasEdge( i ) )
+        continue;
+
+      const QgsGraphEdge edge = graph->edge( i );
       const QgsPointXY p1 = graph->vertex( edge.fromVertex() ).point();
       const QgsPointXY p2 = graph->vertex( edge.toVertex() ).point();
 
@@ -374,7 +381,7 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
   multiFeedback.pushInfo( QObject::tr( "Validating graph topology…" ) );
   multiFeedback.setCurrentStep( 2 );
 
-  const double topoStep = vertexCount > 0 ? 100.0 / vertexCount : 1;
+  const double topoStep = vertexIdUpperBound > 0 ? 100.0 / vertexIdUpperBound : 1;
 
   struct NodeError
   {
@@ -386,12 +393,15 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
   QSet< QPair< long long, long long > > alreadyReportedNodes;
   long long countInvalidNodes = 0;
 
-  for ( long long i = 0; i < vertexCount; ++i )
+  for ( qsizetype i = 0; i < vertexIdUpperBound; ++i )
   {
     if ( multiFeedback.isCanceled() )
       break;
 
-    const QgsGraphVertex &v = graph->vertex( i );
+    if ( !graph->hasVertex( i ) )
+      continue;
+
+    const QgsGraphVertex v = graph->vertex( i );
     const QgsPointXY &pt = v.point();
 
     // whether we need to perform validation on this node
@@ -400,12 +410,12 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
     if ( checkEndpointsOnly )
     {
       // count unique neighbors to handle bidirectional segments (A->B and B->A) counting as one connection
-      QSet<int> adjacentNodeIndices;
-      for ( int edgeId : v.outgoingEdges() )
+      QSet<qsizetype> adjacentNodeIndices;
+      for ( qsizetype edgeId : v.outgoingEdges() )
       {
         adjacentNodeIndices.insert( graph->edge( edgeId ).toVertex() );
       }
-      for ( int edgeId : v.incomingEdges() )
+      for ( qsizetype edgeId : v.incomingEdges() )
       {
         adjacentNodeIndices.insert( graph->edge( edgeId ).fromVertex() );
       }
@@ -431,7 +441,7 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
 
         // ignore nodes which are directly connected to each other
         bool skip = false;
-        for ( const int edge : v.incomingEdges() )
+        for ( const qsizetype edge : v.incomingEdges() )
         {
           if ( graph->edge( edge ).fromVertex() == i )
           {
@@ -441,7 +451,7 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
         }
         if ( skip )
           continue;
-        for ( const int edge : v.outgoingEdges() )
+        for ( const qsizetype edge : v.outgoingEdges() )
         {
           if ( graph->edge( edge ).toVertex() == data.id )
           {
