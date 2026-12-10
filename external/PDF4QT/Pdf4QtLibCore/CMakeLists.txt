@@ -212,7 +212,7 @@ endif()
 
 if(APPLE)
   target_compile_options(Pdf4QtLibCore PRIVATE -fexperimental-library)
-  target_link_options(Pdf4QtLibCore PRIVATE -fexperimental-library)
+  target_link_options(Pdf4QtLibCore PUBLIC -fexperimental-library)
 endif()
 
 if(MINGW)
