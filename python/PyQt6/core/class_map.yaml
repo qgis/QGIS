@@ -7053,7 +7053,6 @@ QgsLayerTreeCustomNode.dump: src/core/layertree/qgslayertreecustomnode.h#L98
 QgsLayerTreeCustomNode.id: src/core/layertree/qgslayertreecustomnode.h#L69
 QgsLayerTreeCustomNode.name: src/core/layertree/qgslayertreecustomnode.h#L81
 QgsLayerTreeCustomNode.nodeId: src/core/layertree/qgslayertreecustomnode.h#L76
-QgsLayerTreeCustomNode.readXml: src/core/layertree/qgslayertreecustomnode.h#L91
 QgsLayerTreeCustomNode.resolveReferences: src/core/layertree/qgslayertreecustomnode.h#L102
 QgsLayerTreeCustomNode.setName: src/core/layertree/qgslayertreecustomnode.h#L86
 QgsLayerTreeCustomNode.writeXml: src/core/layertree/qgslayertreecustomnode.h#L96
@@ -7095,7 +7094,6 @@ QgsLayerTreeGroup.addCustomNode: src/core/layertree/qgslayertreegroup.h#L118
 QgsLayerTreeGroup.addGroup: src/core/layertree/qgslayertreegroup.h#L87
 QgsLayerTreeGroup.addLayer: src/core/layertree/qgslayertreegroup.h#L97
 QgsLayerTreeGroup.clone: src/core/layertree/qgslayertreegroup.h#L304
-QgsLayerTreeGroup.convertToGroupLayer: src/core/layertree/qgslayertreegroup.h#L365
 QgsLayerTreeGroup.dump: src/core/layertree/qgslayertreegroup.h#L299
 QgsLayerTreeGroup.findCustomNode: src/core/layertree/qgslayertreegroup.h#L189
 QgsLayerTreeGroup.findCustomNodeIds: src/core/layertree/qgslayertreegroup.h#L261
@@ -7116,8 +7114,6 @@ QgsLayerTreeGroup.isMutuallyExclusive: src/core/layertree/qgslayertreegroup.h#L3
 QgsLayerTreeGroup.name: src/core/layertree/qgslayertreegroup.h#L70
 QgsLayerTreeGroup.nodeVisibilityChanged: src/core/layertree/qgslayertreegroup.h#L427
 QgsLayerTreeGroup.readChildrenFromXml: src/core/layertree/qgslayertreegroup.h#L294
-QgsLayerTreeGroup.readXml: src/core/layertree/qgslayertreegroup.h#L277
-QgsLayerTreeGroup.readXml: src/core/layertree/qgslayertreegroup.h#L283
 QgsLayerTreeGroup.removeAllChildren: src/core/layertree/qgslayertreegroup.h#L165
 QgsLayerTreeGroup.removeChildNode: src/core/layertree/qgslayertreegroup.h#L138
 QgsLayerTreeGroup.removeChildren: src/core/layertree/qgslayertreegroup.h#L155
@@ -7154,8 +7150,6 @@ QgsLayerTreeLayer.legendSplitBehavior: src/core/layertree/qgslayertreelayer.h#L2
 QgsLayerTreeLayer.name: src/core/layertree/qgslayertreelayer.h#L100
 QgsLayerTreeLayer.patchShape: src/core/layertree/qgslayertreelayer.h#L166
 QgsLayerTreeLayer.patchSize: src/core/layertree/qgslayertreelayer.h#L185
-QgsLayerTreeLayer.readXml: src/core/layertree/qgslayertreelayer.h#L127
-QgsLayerTreeLayer.readXml: src/core/layertree/qgslayertreelayer.h#L133
 QgsLayerTreeLayer.resolveReferences: src/core/layertree/qgslayertreelayer.h#L144
 QgsLayerTreeLayer.setLabelExpression: src/core/layertree/qgslayertreelayer.h#L151
 QgsLayerTreeLayer.setLegendSplitBehavior: src/core/layertree/qgslayertreelayer.h#L228
@@ -7310,8 +7304,6 @@ QgsLayerTreeNode.nameChanged: src/core/layertree/qgslayertreenode.h#L324
 QgsLayerTreeNode.nodeType: src/core/layertree/qgslayertreenode.h#L168
 QgsLayerTreeNode.parent: src/core/layertree/qgslayertreenode.h#L170
 QgsLayerTreeNode.readCommonXml: src/core/layertree/qgslayertreenode.h#L334
-QgsLayerTreeNode.readXml: src/core/layertree/qgslayertreenode.h#L211
-QgsLayerTreeNode.readXml: src/core/layertree/qgslayertreenode.h#L217
 QgsLayerTreeNode.removeChildrenPrivate: src/core/layertree/qgslayertreenode.h#L341
 QgsLayerTreeNode.removeCustomProperty: src/core/layertree/qgslayertreenode.h#L298
 QgsLayerTreeNode.removedChildren: src/core/layertree/qgslayertreenode.h#L313
