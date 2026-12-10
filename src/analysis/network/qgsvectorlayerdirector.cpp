@@ -410,11 +410,15 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
 
               if ( direction == Qgis::NetworkEdgeDirection::Forward || direction == Qgis::NetworkEdgeDirection::Both )
               {
+                Q_NOWARN_DEPRECATED_PUSH
                 builder->addEdge( pt1idx, arcPt1, pt2idx, arcPt2, prop );
+                Q_NOWARN_DEPRECATED_POP
               }
               if ( direction == Qgis::NetworkEdgeDirection::Backward || direction == Qgis::NetworkEdgeDirection::Both )
               {
+                Q_NOWARN_DEPRECATED_PUSH
                 builder->addEdge( pt2idx, arcPt2, pt1idx, arcPt1, prop );
+                Q_NOWARN_DEPRECATED_POP
               }
             }
             pt1idx = pt2idx;

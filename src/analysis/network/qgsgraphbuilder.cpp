@@ -29,6 +29,11 @@ qsizetype QgsGraphBuilder::addVertex( qsizetype, const QgsPointXY &pt )
   return mGraph->addVertex( pt );
 }
 
+void QgsGraphBuilder::addEdge( qsizetype fromVertexId, qsizetype toVertexId, const QVector<QVariant> &strategies, const QgsGeometry &geometry )
+{
+  mGraph->addEdge( fromVertexId, toVertexId, strategies, geometry );
+}
+
 void QgsGraphBuilder::addEdge( qsizetype pt1id, const QgsPointXY &, qsizetype pt2id, const QgsPointXY &, const QVector<QVariant> &prop )
 {
   mGraph->addEdge( pt1id, pt2id, prop );
