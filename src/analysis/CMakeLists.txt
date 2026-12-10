@@ -411,7 +411,6 @@ set(QGIS_ANALYSIS_SRCS
   network/qgsnetworkspeedstrategy.cpp
   network/qgsnetworkdistancestrategy.cpp
   network/qgsvectorlayerdirector.cpp
-  network/qgsgraphanalyzer.cpp
 
   vector/geometry_checker/qgsfeaturepool.cpp
   vector/geometry_checker/qgsgeometryanglecheck.cpp
@@ -478,7 +477,6 @@ set(QGIS_ANALYSIS_HDRS
   mesh/qgsmeshcontours.h
   mesh/qgsmeshtriangulation.h
 
-  network/qgsgraphanalyzer.h
   network/qgsgraphbuilder.h
   network/qgsgraphbuilderinterface.h
   network/qgsgraphdirector.h

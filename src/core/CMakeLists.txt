@@ -206,6 +206,7 @@ set(QGIS_CORE_SRCS
   externalstorage/qgshttpexternalstorage.cpp
 
   graph/qgsgraph.cpp
+  graph/qgsgraphanalyzer.cpp
   graph/qgsgraphedge.cpp
   graph/qgsgraphvertex.cpp
 
@@ -1694,6 +1695,7 @@ set(QGIS_CORE_HDRS
   gps/qgsvectorlayergpslogger.h
 
   graph/qgsgraph.h
+  graph/qgsgraphanalyzer.h
   graph/qgsgraphedge.h
   graph/qgsgraphvertex.h
 

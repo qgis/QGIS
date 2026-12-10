@@ -16,7 +16,7 @@
 #ifndef QGSGRAPHANALYZER_H
 #define QGSGRAPHANALYZER_H
 
-#include "qgis_analysis.h"
+#include "qgis_core.h"
 #include "qgis_sip.h"
 
 #include <QVector>
@@ -24,11 +24,13 @@
 class QgsGraph;
 
 /**
- * \ingroup analysis
+ * \ingroup core
  * \brief Performs graph analysis, e.g. calculates shortest path between two
  * points using different strategies with Dijkstra's algorithm.
+ *
+ * \since QGIS 4.6. Prior to QGIS 4.6 this class was available in the analysis library.
  */
-class ANALYSIS_EXPORT QgsGraphAnalyzer
+class CORE_EXPORT QgsGraphAnalyzer
 {
   public:
     /**
