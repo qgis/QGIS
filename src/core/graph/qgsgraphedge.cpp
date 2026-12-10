@@ -15,10 +15,11 @@
 
 #include "qgsgraphedge.h"
 
-QgsGraphEdge::QgsGraphEdge( qsizetype id, qsizetype fromVertex, qsizetype toVertex )
+QgsGraphEdge::QgsGraphEdge( qsizetype id, qsizetype fromVertex, qsizetype toVertex, const QgsGeometry &geometry )
   : mId( id )
   , mFromIdx( fromVertex )
   , mToIdx( toVertex )
+  , mGeometry( geometry )
 {}
 
 QVariant QgsGraphEdge::cost( int i ) const
