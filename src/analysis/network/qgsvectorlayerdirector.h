@@ -40,9 +40,16 @@ class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
      * \param bothDirectionValue value for two-way (bidirectional) road
      * \param defaultDirection default direction. Will be used if corresponding
      * attribute value is not set or does not equal to the given values
+     * \param flags flags which control how the graph is built from thee layer (added in QGIS 4.6). If non-default flags are specified then the graph builder must implement all non-deprecated methods.
      */
     QgsVectorLayerDirector(
-      QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, Qgis::NetworkEdgeDirection defaultDirection
+      QgsFeatureSource *source,
+      int directionFieldId,
+      const QString &directDirectionValue,
+      const QString &reverseDirectionValue,
+      const QString &bothDirectionValue,
+      Qgis::NetworkEdgeDirection defaultDirection,
+      Qgis::GraphDirectorFlags flags = Qgis::GraphDirectorFlag::UseSegmentsAsEdges
     );
 
     /*
@@ -93,6 +100,7 @@ class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
     QString mReverseDirectionValue;
     QString mBothDirectionValue;
     Qgis::NetworkEdgeDirection mDefaultDirection = Qgis::NetworkEdgeDirection::Both;
+    Qgis::GraphDirectorFlags mFlags = Qgis::GraphDirectorFlags();
 
     mutable std::vector<std::vector<VertexSourceInfo>> mVertexSources;
 

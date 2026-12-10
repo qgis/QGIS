@@ -59,7 +59,13 @@ struct TiePointInfo
 };
 
 QgsVectorLayerDirector::QgsVectorLayerDirector(
-  QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, const Qgis::NetworkEdgeDirection defaultDirection
+  QgsFeatureSource *source,
+  int directionFieldId,
+  const QString &directDirectionValue,
+  const QString &reverseDirectionValue,
+  const QString &bothDirectionValue,
+  const Qgis::NetworkEdgeDirection defaultDirection,
+  Qgis::GraphDirectorFlags flags
 )
   : mSource( source )
   , mDirectionFieldId( directionFieldId )
@@ -67,6 +73,7 @@ QgsVectorLayerDirector::QgsVectorLayerDirector(
   , mReverseDirectionValue( reverseDirectionValue )
   , mBothDirectionValue( bothDirectionValue )
   , mDefaultDirection( defaultDirection )
+  , mFlags( flags )
 {}
 
 QString QgsVectorLayerDirector::name() const
