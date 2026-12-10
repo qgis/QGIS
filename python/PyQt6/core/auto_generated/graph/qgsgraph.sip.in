@@ -35,10 +35,14 @@ used to attach costs and metadata to the vertex.
 :return: the index of the newly added vertex.
 %End
 
-    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies ) /HoldGIL/;
+    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies, const QgsGeometry& geometry = QgsGeometry() ) /HoldGIL/;
 %Docstring
 Add an edge to the graph, going from the ``fromVertexIdx`` to
 ``toVertexIdx``.
+
+Since QGIS 4.6, a ``geometry`` can optionally be associated with the
+edge, allowing for retaining a full linestring or curved geometry
+representation of the edge.
 
 :return: the index of the newly added edge.
 
@@ -59,7 +63,7 @@ Add an edge to the graph, going from the ``fromVertexIdx`` to
     }
     else
     {
-      sipRes = sipCpp->addEdge( a0, a1, *a2 );
+      sipRes = sipCpp->addEdge( a0, a1, *a2, *a3 );
     }
 %End
 
