@@ -148,7 +148,7 @@ std::unique_ptr<QgsVectorLayer> TestQgsNetworkAnalysis::buildNetwork()
 void TestQgsNetworkAnalysis::testBuild()
 {
   std::unique_ptr<QgsVectorLayer> network = buildNetwork();
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
   auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -226,7 +226,7 @@ void TestQgsNetworkAnalysis::testBuildTolerance()
   flist << ff;
   network->dataProvider()->addFeatures( flist );
 
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
   auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -367,7 +367,7 @@ void TestQgsNetworkAnalysis::dijkkjkjkskkjsktra()
   */
 
   // build graph
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
   std::unique_ptr<QgsNetworkStrategy> strategy = std::make_unique<TestNetworkStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -420,7 +420,7 @@ void TestQgsNetworkAnalysis::dijkkjkjkskkjsktra()
   QCOMPARE( graph->edge( resultTree.at( point_0_0_idx ) ).toVertex(), point_0_0_idx );
 
   // forward direction
-  director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionForward );
+  director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Forward );
   strategy = std::make_unique<TestNetworkStrategy>();
   director->addStrategy( strategy.release() );
   builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -462,7 +462,7 @@ void TestQgsNetworkAnalysis::dijkkjkjkskkjsktra()
   QCOMPARE( resultTree.at( point_20_n10_idx ), -1 ); // unreachable
 
   // backward direction
-  director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBackward );
+  director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Backward );
   strategy = std::make_unique<TestNetworkStrategy>();
   director->addStrategy( strategy.release() );
   builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -525,7 +525,7 @@ void TestQgsNetworkAnalysis::testRouteFail()
   network->dataProvider()->addFeatures( flist );
 
   // build graph
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
   std::unique_ptr<QgsNetworkStrategy> strategy = std::make_unique<TestNetworkStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 1 );
@@ -583,7 +583,7 @@ void TestQgsNetworkAnalysis::testRouteFail2()
   network->dataProvider()->addFeatures( flist );
 
   // build graph
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
   std::unique_ptr<QgsNetworkStrategy> strategy = std::make_unique<TestNetworkStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -669,7 +669,7 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   ff.setAttributes( QgsAttributes() << 1 );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
 
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
   auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -720,7 +720,7 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
 
-  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth ) );
+  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both ) );
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
@@ -752,7 +752,7 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   refGeom = QgsGeometry::fromWkt( u"CircularString(0 0, 5 5, 10 0)"_s );
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
-  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth ) );
+  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both ) );
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
@@ -807,7 +807,7 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   refGeom = QgsGeometry::fromWkt( u"MultiCurve(CircularString(0 0, 2.5 2.5, 5 0), CircularString(5 0, 7.5 -2.5, 10 0))"_s );
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
-  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth ) );
+  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both ) );
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
@@ -853,7 +853,7 @@ void TestQgsNetworkAnalysis::testDjikstraShortcutEndPointVertices()
   flist << ff;
   network->dataProvider()->addFeatures( flist );
 
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
   std::unique_ptr<QgsNetworkStrategy> strategy = std::make_unique<TestNetworkStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );

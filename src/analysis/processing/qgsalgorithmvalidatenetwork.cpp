@@ -314,7 +314,7 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
   multiFeedback.pushInfo( QObject::tr( "Building graph for topology validation…" ) );
   multiFeedback.setCurrentStep( 1 );
 
-  QgsVectorLayerDirector director( networkSource.get(), directionFieldIdx, forwardValue, backwardValue, bothValue, QgsVectorLayerDirector::DirectionBoth );
+  QgsVectorLayerDirector director( networkSource.get(), directionFieldIdx, forwardValue, backwardValue, bothValue, Qgis::NetworkEdgeDirection::Both );
   QgsGraphBuilder builder( networkSource->sourceCrs(), true, tolerance, context.ellipsoid() );
 
   QVector<QgsPointXY> snappedPoints;
