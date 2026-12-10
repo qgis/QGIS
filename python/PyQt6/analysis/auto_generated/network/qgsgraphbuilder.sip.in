@@ -33,7 +33,9 @@ Default constructor
 MANDATORY BUILDER PROPERTY DECLARATION
 %End
 
-    virtual void addEdge( qsizetype pt1id, const QgsPointXY &pt1, qsizetype pt2id, const QgsPointXY &pt2, const QVector<QVariant> &prop );
+ virtual void addEdge( qsizetype pt1id, const QgsPointXY &pt1, qsizetype pt2id, const QgsPointXY &pt2, const QVector<QVariant> &prop ) /Deprecated/;
+
+    virtual void addEdge( qsizetype fromVertexId, qsizetype toVertexId, const QVector<QVariant> &strategies, const QgsGeometry &geometry = QgsGeometry() );
 
 
     QgsGraph graph() const;

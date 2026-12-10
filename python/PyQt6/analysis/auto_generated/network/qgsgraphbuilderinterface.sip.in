@@ -83,7 +83,7 @@ Add vertex to the graph
 :return: the index of the newly added vertex
 %End
 
-    virtual void addEdge( qsizetype pt1id, const QgsPointXY &pt1, qsizetype pt2id, const QgsPointXY &pt2, const QVector<QVariant> &strategies );
+ virtual void addEdge( qsizetype pt1id, const QgsPointXY &pt1, qsizetype pt2id, const QgsPointXY &pt2, const QVector<QVariant> &strategies ) /Deprecated="Since 4.6. Use the version without the pt1, pt2 arguments instead."/;
 %Docstring
 Add edge to the graph
 
@@ -96,6 +96,24 @@ Add edge to the graph
 .. note::
 
    pt1id, pt1 and pt2id, pt2 is a redundant interface. You can use vertex coordinates or their identificators.
+
+.. deprecated:: 4.6
+
+   Use the version without the pt1, pt2 arguments instead.
+%End
+
+    virtual void addEdge( qsizetype fromVertexId, qsizetype toVertexId, const QVector<QVariant> &strategies, const QgsGeometry &geometry = QgsGeometry() );
+%Docstring
+Add edge to the graph
+
+:param fromVertexId: origin vertex identificator
+:param toVertexId: destination vertex identificator
+:param strategies: optimization strategies
+:param geometry: a geometry can optionally be associated with the edge,
+                 allowing for retaining a full linestring or curved
+                 geometry representation of the edge
+
+.. versionadded:: 4.6
 %End
 
 };
