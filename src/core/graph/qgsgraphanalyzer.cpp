@@ -19,11 +19,15 @@
 #include <vector>
 
 #include "qgsgraph.h"
+#include "qgslogger.h"
 
 #include <QMap>
 #include <QPair>
+#include <QString>
 #include <QVector>
 #include <queue>
+
+using namespace Qt::StringLiterals;
 
 void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx, int criterionNum, QVector<qsizetype> *resultTree, QVector<double> *resultCost, const QSet<qsizetype> &endVertexIndexes )
 {
@@ -31,6 +35,30 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
   {
     // invalid start point
     return;
+  }
+
+  const bool usingEndVertexShortcut = !endVertexIndexes.isEmpty();
+  std::vector<bool> isTarget;
+  qsizetype remainingTargets = 0;
+  if ( usingEndVertexShortcut )
+  {
+    isTarget.assign( source->vertexIdUpperBound(), false );
+    for ( const qsizetype targetVertex : endVertexIndexes )
+    {
+      if ( source->hasVertex( targetVertex ) )
+      {
+        isTarget[targetVertex] = 1;
+        ++remainingTargets;
+      }
+    }
+
+    if ( remainingTargets == 0 )
+    {
+      // silly corner case: a list of end vertices was supplied, but none of them exist in the graph.
+      // just abort early.
+      QgsDebugError( u"Invalid endVertexIndexes set was supplied"_s );
+      return;
+    }
   }
 
   QVector<double> localCost;
@@ -70,6 +98,16 @@ void QgsGraphAnalyzer::dijkstra( const QgsGraph *source, qsizetype startPointIdx
     // shortcut, if cheaper path to this vertex has already been found
     if ( curCost > resultData[curVertex] )
       continue;
+
+    if ( usingEndVertexShortcut && isTarget[curVertex] )
+    {
+      isTarget[curVertex] = false;
+      if ( --remainingTargets == 0 )
+      {
+        // we've traversed to all required end vertices, so no point in traversing further
+        break;
+      }
+    }
 
     // edge index list
     const QgsGraph::VertexEdgeList &outgoingEdges = source->outgoingEdges( curVertex );
