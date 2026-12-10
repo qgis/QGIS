@@ -393,14 +393,18 @@ bool QgsVectorLayerEditBuffer::commitChanges( QStringList &commitErrors )
     transaction.reset( QgsTransaction::create( QgsTransaction::connectionString( L->source() ), L->providerType() ) );
     QString err;
     if ( transaction && transaction->begin( err ) )
+    {
       if ( transaction->addLayer( L, true ) )
       {
         transaction->rollback( err );
         transaction.reset();
       }
       else
+      {
         // if it fail to enable the transaction it will fallback to make multiple transactions
         transaction.reset();
+      }
+    }
   }
 
   // geometry updates   attribute updates
