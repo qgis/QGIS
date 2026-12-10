@@ -104,7 +104,7 @@ class ANALYSIS_EXPORT QgsGraphAnalyzer
      * \param startVertexIdx index of the start vertex
      * \param criterionNum index of the optimization strategy
      */
-    static QgsGraph *shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum );
+    static std::unique_ptr< QgsGraph > shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum );
 };
 
 #endif // QGSGRAPHANALYZER_H
