@@ -170,26 +170,86 @@ Returns the dimension resolution (periodicity) of the available values.
 .. versionadded:: 4.6
 %End
 
+
+        QString resolutionDisplayString( bool &ok /Out/ ) const;
+%Docstring
+Returns a display string corresponding to the dimension resolution
+(periodicity) of the available values.
+
+The returned display string is human readable.
+
+
+
+:return: - ok: Whether the resolution set internally is valid or not.
+
+.. versionadded:: 4.6
+%End
+
+        static QString resolutionDisplayString( Qgis::WmsDimensionResolutionType dimResolutionType, const QString &dimCustomResolution, bool &ok /Out/ );
+%Docstring
+Returns a display string corresponding to the dimension resolution
+(periodicity) of the available values.
+
+The returned display string is human readable.
+
+:param dimResolutionType: Base resolution type.
+:param dimCustomResolution: Text with the custom resolution, if any.
+
+:return: - ok: Whether the resolution is valid or not.
+
+.. versionadded:: 4.6
+%End
+
+        static QString intervalDisplayString( const QVariant &minimumValue, const QVariant &maximumValue );
+%Docstring
+Returns a display string corresponding to the dimension interval.
+
+The returned display string is human readable.
+
+:param minimumValue: Minimum value of the interval.
+:param maximumValue: Maximum value of the interval.
+
+.. versionadded:: 4.6
+%End
+
         QString intervalResolutionString( const QVariant &minimumValue, const QVariant &maximumValue ) const;
 %Docstring
-Returns a display string corresponding to the dimension interval and
-resolution.
+Returns a string corresponding to the dimension interval and resolution.
 
-The display string is ready to be used in the capabilities document. The
-interval is defined based on the ``minimumValue``, the ``maximumValue``,
-and the resolution set internally.
+The returned string is ready to be used in the capabilities document.
+The interval is defined based on the ``minimumValue``, the
+``maximumValue``, and the resolution set internally.
 
 .. versionadded:: 4.6
 %End
 
         static QString intervalResolutionString( const QVariant &minimumValue, const QVariant &maximumValue, Qgis::WmsDimensionResolutionType dimResolutionType, const QString &dimCustomResolution );
 %Docstring
+Returns a string corresponding to the dimension interval and resolution.
+
+The returned string is ready to be used in the capabilities document.
+The interval is defined based on the ``minimumValue``, the
+``maximumValue``, the ``dimResolutionType``, and the
+``dimCustomResolution``, if any.
+
+.. versionadded:: 4.6
+%End
+
+        static QString intervalResolutionDisplayString(
+          const QVariant &minimumValue, const QVariant &maximumValue, Qgis::WmsDimensionResolutionType dimResolutionType, const QString &dimCustomResolution, bool &resolutionOk /Out/
+        );
+%Docstring
 Returns a display string corresponding to the dimension interval and
 resolution.
 
-The display string is ready to be used in the capabilities document. The
-interval is defined based on the ``minimumValue``, the ``maximumValue``,
-the ``dimResolutionType``, and the ``dimCustomResolution``, if any.
+The returned display string is human readable.
+
+:param minimumValue: Minimum value of the interval.
+:param maximumValue: Maximum value of the interval.
+:param dimResolutionType: Base resolution type.
+:param dimCustomResolution: Text with the custom resolution, if any.
+
+:return: - resolutionOk: Whether the given resolution is valid or not.
 
 .. versionadded:: 4.6
 %End

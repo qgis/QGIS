@@ -18,6 +18,7 @@
 #include "qgsmaplayerserverproperties.h"
 
 #include "qgsmaplayer.h"
+#include "qgstemporalutils.h"
 #include "vector/qgsvectorlayer.h"
 
 #include <QDomNode>
@@ -141,6 +142,23 @@ QString QgsMapLayerServerProperties::WmsDimensionInfo::resolutionString( Qgis::W
   BUILTIN_UNREACHABLE
 }
 
+QString QgsMapLayerServerProperties::WmsDimensionInfo::resolutionDisplayString( bool &ok ) const
+{
+  const QgsTimeDuration resolution = QgsTimeDuration::fromString( resolutionString( resolutionType, customResolution ), ok );
+  return ok ? resolution.toDisplayString() : QObject::tr( "Invalid resolution." );
+}
+
+QString QgsMapLayerServerProperties::WmsDimensionInfo::resolutionDisplayString( Qgis::WmsDimensionResolutionType dimResolutionType, const QString &dimCustomResolution, bool &ok )
+{
+  const QgsTimeDuration resolution = QgsTimeDuration::fromString( resolutionString( dimResolutionType, dimCustomResolution ), ok );
+  return ok ? resolution.toDisplayString() : QObject::tr( "Invalid resolution." );
+}
+
+QString QgsMapLayerServerProperties::WmsDimensionInfo::intervalDisplayString( const QVariant &minimumValue, const QVariant &maximumValue )
+{
+  return QObject::tr( "Between %1 and %2." ).arg( minimumValue.toString(), maximumValue.toString() );
+}
+
 QString QgsMapLayerServerProperties::WmsDimensionInfo::intervalResolutionString( const QVariant &minimumValue, const QVariant &maximumValue ) const
 {
   return intervalResolutionString( minimumValue, maximumValue, resolutionType, customResolution );
@@ -188,6 +206,23 @@ QString QgsMapLayerServerProperties::WmsDimensionInfo::intervalResolutionString(
   const QString formattedInterval = u"%1/%2"_s.arg( minimumValue.toString(), maximumValue.toString() );
   const QString formattedResolution = resolutionString( dimResolutionType, dimCustomResolution );
   return formattedResolution.isEmpty() ? formattedInterval : u"%1/%2"_s.arg( formattedInterval, formattedResolution );
+}
+
+QString QgsMapLayerServerProperties::WmsDimensionInfo::intervalResolutionDisplayString(
+  const QVariant &minimumValue, const QVariant &maximumValue, Qgis::WmsDimensionResolutionType dimResolutionType, const QString &dimCustomResolution, bool &resolutionOk
+)
+{
+  const QString resolutionText = resolutionDisplayString( dimResolutionType, dimCustomResolution, resolutionOk );
+  if ( resolutionOk )
+  {
+    QString intervalText = intervalDisplayString( minimumValue, maximumValue );
+    intervalText.append( "\n" );
+    return intervalText.append( resolutionText );
+  }
+  else
+  {
+    return resolutionText; // Contains 'invalid' message.
+  }
 }
 
 // QgsServerWmsDimensionProperties

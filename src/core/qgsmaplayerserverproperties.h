@@ -228,10 +228,44 @@ class CORE_EXPORT QgsServerWmsDimensionProperties
      */
         static QString resolutionString( Qgis::WmsDimensionResolutionType dimResolutionType, const QString &dimCustomResolution );
 
+
         /**
-     * Returns a display string corresponding to the dimension interval and resolution.
+     * Returns a display string corresponding to the dimension resolution (periodicity) of the available values.
      *
-     * The display string is ready to be used in the capabilities document.
+     * The returned display string is human readable.
+     *
+     * \param ok Whether the resolution set internally is valid or not.
+     * \since QGIS 4.6
+     */
+        QString resolutionDisplayString( bool &ok SIP_OUT ) const;
+
+        /**
+     * Returns a display string corresponding to the dimension resolution (periodicity) of the available values.
+     *
+     * The returned display string is human readable.
+     *
+     * \param dimResolutionType Base resolution type.
+     * \param dimCustomResolution Text with the custom resolution, if any.
+     * \param ok Whether the resolution is valid or not.
+     * \since QGIS 4.6
+     */
+        static QString resolutionDisplayString( Qgis::WmsDimensionResolutionType dimResolutionType, const QString &dimCustomResolution, bool &ok SIP_OUT );
+
+        /**
+     * Returns a display string corresponding to the dimension interval.
+     *
+     * The returned display string is human readable.
+     *
+     * \param minimumValue Minimum value of the interval.
+     * \param maximumValue Maximum value of the interval.
+     * \since QGIS 4.6
+     */
+        static QString intervalDisplayString( const QVariant &minimumValue, const QVariant &maximumValue );
+
+        /**
+     * Returns a string corresponding to the dimension interval and resolution.
+     *
+     * The returned string is ready to be used in the capabilities document.
      * The interval is defined based on the \a minimumValue, the \a maximumValue, and the resolution set internally.
      *
      * \since QGIS 4.6
@@ -239,14 +273,31 @@ class CORE_EXPORT QgsServerWmsDimensionProperties
         QString intervalResolutionString( const QVariant &minimumValue, const QVariant &maximumValue ) const;
 
         /**
-       * Returns a display string corresponding to the dimension interval and resolution.
-       *
-       * The display string is ready to be used in the capabilities document.
-       * The interval is defined based on the \a minimumValue, the \a maximumValue, the \a dimResolutionType, and the \a dimCustomResolution, if any.
-       *
-       * \since QGIS 4.6
-       */
+     * Returns a string corresponding to the dimension interval and resolution.
+     *
+     * The returned string is ready to be used in the capabilities document.
+     * The interval is defined based on the \a minimumValue, the \a maximumValue, the \a dimResolutionType, and the \a dimCustomResolution, if any.
+     *
+     * \since QGIS 4.6
+     */
         static QString intervalResolutionString( const QVariant &minimumValue, const QVariant &maximumValue, Qgis::WmsDimensionResolutionType dimResolutionType, const QString &dimCustomResolution );
+
+        /**
+     * Returns a display string corresponding to the dimension interval and resolution.
+     *
+     * The returned display string is human readable.
+     *
+     * \param minimumValue Minimum value of the interval.
+     * \param maximumValue Maximum value of the interval.
+     * \param dimResolutionType Base resolution type.
+     * \param dimCustomResolution Text with the custom resolution, if any.
+     * \param resolutionOk Whether the given resolution is valid or not.
+     *
+     * \since QGIS 4.6
+     */
+        static QString intervalResolutionDisplayString(
+          const QVariant &minimumValue, const QVariant &maximumValue, Qgis::WmsDimensionResolutionType dimResolutionType, const QString &dimCustomResolution, bool &resolutionOk SIP_OUT
+        );
 
         /**
      * Returns a display string corresponding to the dimension resolution (periodicity) type of the available values.
