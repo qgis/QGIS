@@ -25,12 +25,13 @@ from collections import defaultdict
 
 from qgis.core import (
     NULL,
+    Qgis,
     QgsFeatureSink,
     QgsField,
     QgsFields,
     QgsGeometry,
-    QgsProcessing,
     QgsProcessingException,
+    QgsProcessingFeedback,
     QgsProcessingParameterDistance,
     QgsProcessingParameterEnum,
     QgsProcessingParameterFeatureSink,
@@ -69,7 +70,7 @@ class TopoColor(QgisAlgorithm):
             QgsProcessingParameterFeatureSource(
                 self.INPUT,
                 self.tr("Input layer"),
-                [QgsProcessing.SourceType.TypeVectorPolygon],
+                [Qgis.ProcessingSourceType.VectorPolygon],
             )
         )
         self.addParameter(
@@ -108,7 +109,7 @@ class TopoColor(QgisAlgorithm):
             QgsProcessingParameterFeatureSink(
                 self.OUTPUT,
                 self.tr("Colored"),
-                QgsProcessing.SourceType.TypeVectorPolygon,
+                Qgis.ProcessingSourceType.VectorPolygon,
             )
         )
 
@@ -140,7 +141,7 @@ class TopoColor(QgisAlgorithm):
             "A minimum number of colors can be specified if desired. The color index is saved to a new attribute named color_id."
         )
 
-    def processAlgorithm(self, parameters, context, feedback):
+    def processAlgorithm(self, parameters, context, feedback: QgsProcessingFeedback):
         source = self.parameterAsSource(parameters, self.INPUT, context)
         if source is None:
             raise QgsProcessingException(
@@ -151,9 +152,9 @@ class TopoColor(QgisAlgorithm):
         balance_by = self.parameterAsEnum(parameters, self.BALANCE, context)
         min_distance = self.parameterAsDouble(parameters, self.MIN_DISTANCE, context)
 
-        newFields = QgsFields()
-        newFields.append(QgsField("color_id", QMetaType.Type.Int))
-        fields = QgsProcessingUtils.combineFields(source.fields(), newFields)
+        new_fields = QgsFields()
+        new_fields.append(QgsField("color_id", QMetaType.Type.Int))
+        fields = QgsProcessingUtils.combineFields(source.fields(), new_fields)
 
         (sink, dest_id) = self.parameterAsSink(
             parameters,
@@ -168,9 +169,7 @@ class TopoColor(QgisAlgorithm):
 
         features = {f.id(): f for f in source.getFeatures()}
 
-        topology, id_graph = self.compute_graph(
-            features, feedback, min_distance=min_distance
-        )
+        topology = self.compute_graph(features, feedback, min_distance=min_distance)
         feature_colors = ColoringAlgorithm.balanced(
             features,
             balance=balance_by,
@@ -209,12 +208,11 @@ class TopoColor(QgisAlgorithm):
         return {self.OUTPUT: dest_id}
 
     @staticmethod
-    def compute_graph(features, feedback, create_id_graph=False, min_distance=0):
+    def compute_graph(
+        features, feedback: QgsProcessingFeedback, min_distance: float = 0.0
+    ) -> Graph:
         """compute topology from a layer/field"""
-        s = Graph(sort_graph=False)
-        id_graph = None
-        if create_id_graph:
-            id_graph = Graph(sort_graph=True)
+        s = Graph()
 
         # skip features without geometry
         features_with_geometry = {
@@ -245,8 +243,6 @@ class TopoColor(QgisAlgorithm):
                 if engine.intersects(f2.geometry().constGet()):
                     s.add_edge(f.id(), f2.id())
                     s.add_edge(f2.id(), f.id())
-                    if id_graph:
-                        id_graph.add_edge(f.id(), f2.id())
 
             index.addFeature(f)
             i += 1
@@ -259,22 +255,28 @@ class TopoColor(QgisAlgorithm):
             if feature_id not in s.node_edge:
                 s.add_edge(feature_id, None)
 
-        return s, id_graph
+        return s
 
 
 class ColoringAlgorithm:
     @staticmethod
-    def balanced(features, graph, feedback, balance=0, min_colors=4):
+    def balanced(
+        features,
+        graph: Graph,
+        feedback: QgsProcessingFeedback,
+        balance: int = 0,
+        min_colors: int = 4,
+    ):
         feature_colors = {}
         # start with minimum number of colors in pool
         color_pool = set(range(1, min_colors + 1))
 
-        # calculate count of neighbours
+        # calculate count of neighbors
         neighbour_count = defaultdict(int)
         for feature_id, neighbours in graph.node_edge.items():
             neighbour_count[feature_id] += len(neighbours)
 
-        # sort features by neighbour count - we want to handle those with more neighbours first
+        # sort features by neighbor count - we want to handle those with more neighbors first
         sorted_by_count = [
             feature_id
             for feature_id in sorted(
@@ -352,7 +354,7 @@ class ColoringAlgorithm:
                         if distance < min_distances[c]:
                             min_distances[c] = distance
 
-                    # choose color such that minimum distance is maximised! ie we want MAXIMAL separation between
+                    # choose color such that minimum distance is maximized! ie we want MAXIMAL separation between
                     # features with the same color
                     feature_color = sorted(
                         min_distances, key=min_distances.__getitem__, reverse=True
@@ -367,24 +369,13 @@ class ColoringAlgorithm:
 
 
 class Graph:
-    def __init__(self, sort_graph=True):
-        self.sort_graph = sort_graph
+    def __init__(self):
         self.node_edge = {}
 
     def add_edge(self, i, j):
         ij = [i, j]
-        if self.sort_graph:
-            ij.sort()
         (i, j) = ij
         if i in self.node_edge:
             self.node_edge[i].add(j)
         else:
             self.node_edge[i] = {j}
-
-    def make_full(self):
-        g = Graph(sort_graph=False)
-        for k in self.node_edge.keys():
-            for v in self.node_edge[k]:
-                g.add_edge(v, k)
-                g.add_edge(k, v)
-        return g
