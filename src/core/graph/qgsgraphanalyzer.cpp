@@ -20,6 +20,7 @@
 
 #include "qgsfeedback.h"
 #include "qgsgraph.h"
+#include "qgslinestring.h"
 #include "qgslogger.h"
 
 #include <QMap>
@@ -132,6 +133,93 @@ void QgsGraphAnalyzer::dijkstra(
       }
     }
   }
+}
+
+std::unique_ptr<QgsAbstractGeometry> QgsGraphAnalyzer::constructPathGeometry( const QgsGraph &graph, const QVector<qsizetype> &tree, qsizetype startVertexIdx, qsizetype endVertexIdx, bool preserveCurves )
+{
+  if ( !graph.hasVertex( startVertexIdx ) || !graph.hasVertex( endVertexIdx ) )
+    return nullptr;
+
+  if ( startVertexIdx == endVertexIdx )
+  {
+    const QgsPointXY pt = graph.vertexPoint( startVertexIdx );
+    return std::make_unique<QgsLineString>( QVector<QgsPointXY> { pt, pt } );
+  }
+
+  if ( endVertexIdx >= tree.size() || tree.at( endVertexIdx ) == -1 )
+    return nullptr;
+
+  // path is collected backwards from the end to the start
+  QVector<QgsGeometry> paths;
+  qsizetype currentVertex = endVertexIdx;
+  while ( currentVertex != startVertexIdx )
+  {
+    if ( currentVertex < 0 || currentVertex >= tree.size() )
+      return nullptr;
+
+    const qsizetype edgeId = tree.at( currentVertex );
+    if ( edgeId < 0 || !graph.hasEdge( edgeId ) )
+      return nullptr;
+
+    const qsizetype fromVertex = graph.edgeFromVertex( edgeId );
+    QgsGeometry edgeGeom = graph.edgeGeometry( edgeId );
+    if ( edgeGeom.isNull() )
+    {
+      // be tolerant if graph was created with edge geometries
+      edgeGeom = QgsGeometry( new QgsLineString( QgsPoint( graph.vertexPoint( fromVertex ) ), QgsPoint( graph.vertexPoint( currentVertex ) ) ) );
+    }
+    paths.append( edgeGeom );
+    currentVertex = fromVertex;
+  }
+
+  // reverse path components, so we build the path from START to END
+  std::reverse( paths.begin(), paths.end() );
+
+  std::unique_ptr<QgsCurve> pathGeometry;
+  if ( preserveCurves )
+  {
+    pathGeometry = std::make_unique<QgsCompoundCurve>();
+  }
+  else
+  {
+    pathGeometry = std::make_unique<QgsLineString>();
+  }
+
+  for ( const QgsGeometry &edgeGeom : std::as_const( paths ) )
+  {
+    const QgsCurve *curve = qgsgeometry_cast<const QgsCurve *>( edgeGeom.constGet() );
+    if ( !curve ) // should not happen
+      continue;
+
+    if ( auto simpleCurve = qgsgeometry_cast<QgsSimpleCurve *>( pathGeometry.get() ) )
+    {
+      if ( const QgsSimpleCurve *partSimple = qgsgeometry_cast<const QgsSimpleCurve *>( curve ) )
+      {
+        simpleCurve->append( partSimple );
+      }
+      else
+      {
+        std::unique_ptr<QgsLineString> segmentized( curve->curveToLine() );
+        simpleCurve->append( segmentized.get() );
+      }
+    }
+    else if ( auto compoundCurve = qgsgeometry_cast<QgsCompoundCurve *>( pathGeometry.get() ) )
+    {
+      if ( const QgsCompoundCurve *subPart = qgsgeometry_cast<const QgsCompoundCurve *>( curve ) )
+      {
+        for ( int i = 0; i < subPart->nCurves(); ++i )
+        {
+          compoundCurve->addCurve( subPart->curveAt( i )->clone() );
+        }
+      }
+      else
+      {
+        compoundCurve->addCurve( curve->clone() );
+      }
+    }
+  }
+
+  return pathGeometry;
 }
 
 std::unique_ptr<QgsGraph> QgsGraphAnalyzer::shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum )

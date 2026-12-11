@@ -110,7 +110,9 @@ QVariantMap QgsShortestPathPointToLayerAlgorithm::processAlgorithm( const QVaria
   QgsFields fields = QgsProcessingUtils::combineFields( endPoints->fields(), newFields );
 
   QString dest;
-  std::unique_ptr<QgsFeatureSink> sink( parameterAsSink( parameters, u"OUTPUT"_s, context, dest, fields, Qgis::WkbType::LineString, mNetwork->sourceCrs(), QgsFeatureSink::RegeneratePrimaryKey ) );
+  std::unique_ptr<QgsFeatureSink> sink(
+    parameterAsSink( parameters, u"OUTPUT"_s, context, dest, fields, QgsWkbTypes::singleType( mNetwork->wkbType() ), mNetwork->sourceCrs(), QgsFeatureSink::RegeneratePrimaryKey )
+  );
   if ( !sink )
     throw QgsProcessingException( invalidSinkError( parameters, u"OUTPUT"_s ) );
 
@@ -250,16 +252,10 @@ QVariantMap QgsShortestPathPointToLayerAlgorithm::processAlgorithm( const QVaria
       continue;
     }
 
-    route.clear();
-    route.push_front( graph->vertexPoint( idxEnd ) );
-    const double cost = costs.at( idxEnd );
-    while ( idxEnd != idxStart )
-    {
-      idxEnd = graph->edgeFromVertex( tree.at( idxEnd ) );
-      route.push_front( graph->vertexPoint( idxEnd ) );
-    }
+    const QgsGeometry path( QgsGraphAnalyzer::constructPathGeometry( *graph.get(), tree, idxStart, idxEnd, QgsWkbTypes::isCurvedType( mNetwork->wkbType() ) ) );
 
-    const QgsGeometry geom = QgsGeometry::fromPolylineXY( route );
+    const double cost = costs.at( idxEnd );
+
     QgsFeature feat;
     feat.setFields( fields );
     attributes = sourceAttributes.value( i );
@@ -267,7 +263,7 @@ QVariantMap QgsShortestPathPointToLayerAlgorithm::processAlgorithm( const QVaria
     attributes.append( originalPoint.toString() );
     attributes.append( cost / mMultiplier );
     feat.setAttributes( attributes );
-    feat.setGeometry( geom );
+    feat.setGeometry( path );
     if ( !sink->addFeature( feat, QgsFeatureSink::FastInsert ) )
       throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
     else
