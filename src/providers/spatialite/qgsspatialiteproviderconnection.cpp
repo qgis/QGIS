@@ -297,18 +297,19 @@ bool QgsSpatiaLiteProviderConnection::spatialIndexExists( const QString &schema,
   return !res.isEmpty() && !res.at( 0 ).isEmpty() && res.at( 0 ).at( 0 ).toInt() == 1;
 }
 
-void QgsSpatiaLiteProviderConnection::createIndex( const QString &schema, const QString &table, const QString &column, const QString &name ) const
+void QgsSpatiaLiteProviderConnection::createIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const
 {
-  Q_UNUSED( schema )
   checkCapability( Qgis::DatabaseProviderConnectionCapability2::CreateIndex );
 
-  if ( name.isEmpty() || column.isEmpty() || table.isEmpty() )
+  if ( index.name.isEmpty() || index.columns.isEmpty() || index.columns[0].isEmpty() || index.table.isEmpty() )
   {
     throw QgsProviderConnectionException( QObject::tr( "Column name, table or index name not specified while creating index" ) );
   }
 
+  const QString column = index.columns[0];
+
   bool columnExists = false;
-  const QList<QVariantList> columnRows = executeSqlPrivate( u"PRAGMA table_info(%1)"_s.arg( QgsSqliteUtils::quotedString( table ) ) ).rows();
+  const QList<QVariantList> columnRows = executeSqlPrivate( u"PRAGMA table_info(%1)"_s.arg( QgsSqliteUtils::quotedString( index.table ) ) ).rows();
   for ( const QVariantList &row : columnRows )
   {
     if ( row.at( 1 ).toString().compare( column, Qt::CaseInsensitive ) == 0 )
@@ -320,13 +321,13 @@ void QgsSpatiaLiteProviderConnection::createIndex( const QString &schema, const 
 
   if ( !columnExists )
   {
-    throw QgsProviderConnectionException( QObject::tr( "Column '%1' does not exist in table '%2'" ).arg( column, table ) );
+    throw QgsProviderConnectionException( QObject::tr( "Column '%1' does not exist in table '%2'" ).arg( column, index.table ) );
   }
 
-  executeSqlPrivate( u"CREATE INDEX %1 ON %2 (%3)"_s.arg( QgsSqliteUtils::quotedIdentifier( name ), QgsSqliteUtils::quotedIdentifier( table ), QgsSqliteUtils::quotedIdentifier( column ) ) );
+  executeSqlPrivate( u"CREATE INDEX %1 ON %2 (%3)"_s.arg( QgsSqliteUtils::quotedIdentifier( index.name ), QgsSqliteUtils::quotedIdentifier( index.table ), QgsSqliteUtils::quotedIdentifier( column ) ) );
 }
 
-QMap<QString, QStringList> QgsSpatiaLiteProviderConnection::tableIndexes( const QString &schema, const QString &table ) const
+QList<QgsAbstractDatabaseProviderConnection::Index> QgsSpatiaLiteProviderConnection::tableIndexes( const QString &schema, const QString &table ) const
 {
   Q_UNUSED( schema )
   checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes );
@@ -337,35 +338,47 @@ QMap<QString, QStringList> QgsSpatiaLiteProviderConnection::tableIndexes( const 
   }
 
   // we only care about the user created indexes, pk and uniques not, as those are created automatically
-  const QList<QVariantList> rows = executeSqlPrivate(
-                                     u"SELECT il.name AS index_name, ii.name AS column_name FROM pragma_index_list(%1) il LEFT JOIN pragma_index_info(il.name) ii WHERE il.origin = 'c'"_s.arg(
-                                       QgsSqliteUtils::quotedString( table )
-                                     )
-  )
-                                     .rows();
+  const QList<QVariantList> rows
+    = executeSqlPrivate(
+        u"SELECT il.name AS index_name, ii.name AS column_name FROM pragma_index_list(%1) il LEFT JOIN pragma_index_info(il.name) ii WHERE il.origin = 'c' ORDER BY il.name ASC, ii.seqno ASC"_s.arg(
+          QgsSqliteUtils::quotedString( table )
+        )
+    )
+        .rows();
 
-  QMap<QString, QStringList> result;
+  QList<QgsAbstractDatabaseProviderConnection::Index> indexes;
+  indexes.reserve( rows.size() );
   for ( const QVariantList &row : rows )
   {
-    QStringList &columns = result[row.at( 0 ).toString()];
+    const QString indexName = row.at( 0 ).toString();
+
+    // indexes should be sorted by name from the query
+    // create one if it is new, otherwise if we got the same, but new column, just add the column to the list
+    if ( indexes.isEmpty() || indexes.last().name != indexName )
+    {
+      Index index;
+      index.name = indexName;
+      index.table = table;
+      index.schema = schema;
+      indexes.append( index );
+    }
+
     if ( !row.at( 1 ).isNull() )
-      columns.append( row.at( 1 ).toString() );
+      indexes.last().columns.append( row.at( 1 ).toString() );
   }
-  return result;
+  return indexes;
 }
 
-void QgsSpatiaLiteProviderConnection::deleteIndex( const QString &schema, const QString &table, const QString &name ) const
+void QgsSpatiaLiteProviderConnection::deleteIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const
 {
-  Q_UNUSED( schema )
-  Q_UNUSED( table )
   checkCapability( Qgis::DatabaseProviderConnectionCapability2::DeleteIndex );
 
-  if ( name.isEmpty() )
+  if ( index.name.isEmpty() )
   {
     throw QgsProviderConnectionException( QObject::tr( "Index name not specified while deleting index" ) );
   }
 
-  executeSqlPrivate( u"DROP INDEX %1"_s.arg( QgsSqliteUtils::quotedIdentifier( name ) ) );
+  executeSqlPrivate( u"DROP INDEX %1"_s.arg( QgsSqliteUtils::quotedIdentifier( index.name ) ) );
 }
 
 QList<QgsSpatiaLiteProviderConnection::TableProperty> QgsSpatiaLiteProviderConnection::tables( const QString &schema, const TableFlags &flags, QgsFeedback *feedback ) const

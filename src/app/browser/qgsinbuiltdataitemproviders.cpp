@@ -1549,13 +1549,13 @@ void QgsFieldItemGuiProvider::populateContextMenu( QgsDataItem *item, QMenu *men
         {
           try
           {
-            const QMap<QString, QStringList> tableIndexes = conn->tableIndexes( fieldsItem->schema(), fieldsItem->tableName() );
-            for ( auto it = tableIndexes.constBegin(); it != tableIndexes.constEnd(); ++it )
+            const QList<QgsAbstractDatabaseProviderConnection::Index> tableIndexes = conn->tableIndexes( fieldsItem->schema(), fieldsItem->tableName() );
+            for ( QgsAbstractDatabaseProviderConnection::Index index : tableIndexes )
             {
-              if ( it.value().contains( item->name(), Qt::CaseInsensitive ) )
+              if ( index.columns.contains( item->name(), Qt::CaseInsensitive ) )
               {
-                fieldIndexes.insert( it.key(), it.value() );
-                if ( it.value().size() == 1 )
+                fieldIndexes.insert( index.name, index.columns );
+                if ( index.columns.size() == 1 )
                   hasIndex = true;
               }
             }
@@ -1582,7 +1582,8 @@ void QgsFieldItemGuiProvider::populateContextMenu( QgsDataItem *item, QMenu *men
             std::unique_ptr<QgsAbstractDatabaseProviderConnection> conn2 { static_cast<QgsAbstractDatabaseProviderConnection *>( md->createConnection( fieldsItem->connectionUri(), {} ) ) };
             try
             {
-              conn2->createIndex( fieldsItem->schema(), fieldsItem->tableName(), itemName, indexName );
+              const QgsAbstractDatabaseProviderConnection::Index index( indexName, QStringList( itemName ), fieldsItem->schema(), fieldsItem->tableName() );
+              conn2->createIndex( index );
               if ( context.messageBar() )
                 context.messageBar()->pushMessage( tr( "Index '%1' created on %2" ).arg( indexName, itemName ), Qgis::MessageLevel::Success );
             }
@@ -1610,8 +1611,8 @@ void QgsFieldItemGuiProvider::populateContextMenu( QgsDataItem *item, QMenu *men
 
               // from this simple menu action, there is no way to drop one specific index, so we drop all
               // in the future: consider an index manager to work around this issue, or a menu for the user to select by name which index to delete
-              const QString message = tr( "Delete all indexes on field '%1' permanently?\n\n%2" ).arg( itemName, labels.join( '\n'_L1 ) );
-              if ( QMessageBox::question( QgisApp::instance(), tr( "Delete Index" ), message, QMessageBox::Yes | QMessageBox::No, QMessageBox::No ) != QMessageBox::Yes )
+              const QString message = tr( "Permanently delete all indexes on field '%1' permanently?\n\n%2" ).arg( itemName, labels.join( '\n'_L1 ) );
+              if ( QMessageBox::question( QgisApp::instance(), tr( "Delete Indexes" ), message, QMessageBox::Yes | QMessageBox::No, QMessageBox::No ) != QMessageBox::Yes )
                 return;
 
               std::unique_ptr<QgsAbstractDatabaseProviderConnection> conn2 { static_cast<QgsAbstractDatabaseProviderConnection *>( md->createConnection( fieldsItem->connectionUri(), {} ) ) };
@@ -1623,7 +1624,8 @@ void QgsFieldItemGuiProvider::populateContextMenu( QgsDataItem *item, QMenu *men
               {
                 try
                 {
-                  conn2->deleteIndex( fieldsItem->schema(), fieldsItem->tableName(), it.key() );
+                  const QgsAbstractDatabaseProviderConnection::Index index( it.key(), QStringList(), fieldsItem->schema(), fieldsItem->tableName() );
+                  conn2->deleteIndex( index );
                   deleted.append( it.key() );
                 }
                 catch ( const QgsProviderConnectionException &ex )
@@ -1633,9 +1635,9 @@ void QgsFieldItemGuiProvider::populateContextMenu( QgsDataItem *item, QMenu *men
               }
 
               if ( !errors.isEmpty() )
-                notify( tr( "Delete Index" ), tr( "Failed to delete indexes on field '%1':\n%2" ).arg( itemName, errors.join( '\n'_L1 ) ), context, Qgis::MessageLevel::Critical );
-              if ( !deleted.isEmpty() && context.messageBar() )
-                context.messageBar()->pushMessage( tr( "Deleted indexes on %1: %2" ).arg( itemName, deleted.join( ", "_L1 ) ), Qgis::MessageLevel::Success );
+                notify( tr( "Delete Indexes" ), tr( "Failed to delete indexes on field '%1':\n%2" ).arg( itemName, errors.join( '\n'_L1 ) ), context, Qgis::MessageLevel::Critical );
+              else if ( !deleted.isEmpty() && context.messageBar() )
+                context.messageBar()->pushMessage( tr( "Deleted Indexes on %1: %2" ).arg( itemName, deleted.join( ", "_L1 ) ), Qgis::MessageLevel::Success );
             } );
 
             menu->addAction( deleteIndexAction );

@@ -485,6 +485,31 @@ class CORE_EXPORT QgsAbstractDatabaseProviderConnection : public QgsAbstractProv
     };
 
     /**
+     * \brief Contains index properties.
+     *
+     * \since QGIS 4.6
+     */
+    struct CORE_EXPORT Index
+    {
+        Index( const QString &name = QString(), const QStringList &columns = QStringList(), const QString &schema = QString(), const QString &table = QString() )
+          : name( name )
+          , columns( columns )
+          , schema( schema )
+          , table( table )
+        {}
+        //! Name of the index
+        QString name;
+        //! List of columns index is bind to
+        QStringList columns;
+        //! Schema this index belongs to
+        QString schema;
+        //! Table this index belongs to
+        QString table;
+
+        bool operator==( const Index &other ) const { return schema == other.schema && table == other.table && name == other.name && columns == other.columns; }
+    };
+
+    /**
      * The Capability enum represents the operations supported by the connection.
      *
      * \see Qgis::DatabaseProviderConnectionCapability2
@@ -876,7 +901,7 @@ class CORE_EXPORT QgsAbstractDatabaseProviderConnection : public QgsAbstractProv
      * \throws QgsProviderConnectionException if any errors are encountered.
      * \since QGIS 4.6
      */
-    virtual void createIndex( const QString &schema, const QString &table, const QString &column, const QString &name ) const SIP_THROW( QgsProviderConnectionException );
+    virtual void createIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const SIP_THROW( QgsProviderConnectionException );
 
     /**
      * Returns a map of the indexes defined on the table \a schema.\a table, keyed by
@@ -889,7 +914,7 @@ class CORE_EXPORT QgsAbstractDatabaseProviderConnection : public QgsAbstractProv
      * \throws QgsProviderConnectionException if any errors are encountered.
      * \since QGIS 4.6
      */
-    virtual QMap<QString, QStringList> tableIndexes( const QString &schema, const QString &table ) const SIP_THROW( QgsProviderConnectionException );
+    virtual QList<QgsAbstractDatabaseProviderConnection::Index> tableIndexes( const QString &schema, const QString &table ) const SIP_THROW( QgsProviderConnectionException );
 
     /**
      * Deletes the index named \a name on the table \a schema.\a table
@@ -898,7 +923,7 @@ class CORE_EXPORT QgsAbstractDatabaseProviderConnection : public QgsAbstractProv
      * \throws QgsProviderConnectionException if any errors are encountered.
      * \since QGIS 4.6
      */
-    virtual void deleteIndex( const QString &schema, const QString &table, const QString &name ) const SIP_THROW( QgsProviderConnectionException );
+    virtual void deleteIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const SIP_THROW( QgsProviderConnectionException );
 
     /**
      * Returns information on the tables in the given schema.

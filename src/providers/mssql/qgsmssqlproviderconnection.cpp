@@ -913,21 +913,24 @@ QgsAbstractDatabaseProviderConnection::SqlVectorLayerOptions QgsMssqlProviderCon
   return options;
 }
 
-void QgsMssqlProviderConnection::createIndex( const QString &schema, const QString &table, const QString &column, const QString &name ) const
+void QgsMssqlProviderConnection::createIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const
 {
   checkCapability( Qgis::DatabaseProviderConnectionCapability2::CreateIndex );
 
-  if ( name.isEmpty() || column.isEmpty() || table.isEmpty() )
+  if ( index.name.isEmpty() || index.columns.isEmpty() || index.columns[0].isEmpty() || index.table.isEmpty() )
   {
     throw QgsProviderConnectionException( QObject::tr( "Column name, table or index name not specified while creating index" ) );
   }
 
-  const QString schemaTable = schema.isEmpty() ? QgsMssqlUtils::quotedIdentifier( table ) : u"%1.%2"_s.arg( QgsMssqlUtils::quotedIdentifier( schema ), QgsMssqlUtils::quotedIdentifier( table ) );
+  const QString column = index.columns[0];
 
-  executeSqlPrivate( u"CREATE INDEX %1 ON %2 (%3)"_s.arg( QgsMssqlUtils::quotedIdentifier( name ), schemaTable, QgsMssqlUtils::quotedIdentifier( column ) ) );
+  const QString schemaTable = index.schema.isEmpty() ? QgsMssqlUtils::quotedIdentifier( index.table )
+                                                     : u"%1.%2"_s.arg( QgsMssqlUtils::quotedIdentifier( index.schema ), QgsMssqlUtils::quotedIdentifier( index.table ) );
+
+  executeSqlPrivate( u"CREATE INDEX %1 ON %2 (%3)"_s.arg( QgsMssqlUtils::quotedIdentifier( index.name ), schemaTable, QgsMssqlUtils::quotedIdentifier( column ) ) );
 }
 
-QMap<QString, QStringList> QgsMssqlProviderConnection::tableIndexes( const QString &schema, const QString &table ) const
+QList<QgsAbstractDatabaseProviderConnection::Index> QgsMssqlProviderConnection::tableIndexes( const QString &schema, const QString &table ) const
 {
   checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes );
 
@@ -943,28 +946,44 @@ QMap<QString, QStringList> QgsMssqlProviderConnection::tableIndexes( const QStri
                                      u"SELECT i.name, COL_NAME(ic.object_id, ic.column_id) FROM sys.indexes i "
                                      "JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id "
                                      "WHERE i.object_id = OBJECT_ID(%1) "
-                                     "AND i.is_primary_key = 0 AND i.is_unique_constraint = 0 AND ic.is_included_column = 0"_s.arg( QgsMssqlUtils::quotedValue( qualifiedTable ) )
+                                     "AND i.is_primary_key = 0 AND i.is_unique_constraint = 0 AND ic.is_included_column = 0 "
+                                     "ORDER BY i.name ASC, ic.key_ordinal ASC"_s.arg( QgsMssqlUtils::quotedValue( qualifiedTable ) )
   )
                                      .rows();
 
-  QMap<QString, QStringList> result;
+  QList<QgsAbstractDatabaseProviderConnection::Index> indexes;
+  indexes.reserve( rows.size() );
   for ( const QVariantList &row : rows )
   {
-    result[row.at( 0 ).toString()].append( row.at( 1 ).toString() );
+    const QString indexName = row.at( 0 ).toString();
+
+    // indexes should be sorted by name from the query
+    // create one if it is new, otherwise if we got the same, but new column, just add the column to the list
+    if ( indexes.isEmpty() || indexes.last().name != indexName )
+    {
+      Index index;
+      index.name = indexName;
+      index.table = table;
+      index.schema = schema;
+      indexes.append( index );
+    }
+
+    indexes.last().columns.append( row.at( 1 ).toString() );
   }
-  return result;
+  return indexes;
 }
 
-void QgsMssqlProviderConnection::deleteIndex( const QString &schema, const QString &table, const QString &name ) const
+void QgsMssqlProviderConnection::deleteIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const
 {
   checkCapability( Qgis::DatabaseProviderConnectionCapability2::DeleteIndex );
 
-  if ( table.isEmpty() || name.isEmpty() )
+  if ( index.table.isEmpty() || index.name.isEmpty() )
   {
     throw QgsProviderConnectionException( QObject::tr( "Table or index name not specified while deleting index" ) );
   }
 
-  const QString schemaTable = schema.isEmpty() ? QgsMssqlUtils::quotedIdentifier( table ) : u"%1.%2"_s.arg( QgsMssqlUtils::quotedIdentifier( schema ), QgsMssqlUtils::quotedIdentifier( table ) );
+  const QString schemaTable = index.schema.isEmpty() ? QgsMssqlUtils::quotedIdentifier( index.table )
+                                                     : u"%1.%2"_s.arg( QgsMssqlUtils::quotedIdentifier( index.schema ), QgsMssqlUtils::quotedIdentifier( index.table ) );
 
-  executeSqlPrivate( u"DROP INDEX %1 ON %2"_s.arg( QgsMssqlUtils::quotedIdentifier( name ), schemaTable ) );
+  executeSqlPrivate( u"DROP INDEX %1 ON %2"_s.arg( QgsMssqlUtils::quotedIdentifier( index.name ), schemaTable ) );
 }
