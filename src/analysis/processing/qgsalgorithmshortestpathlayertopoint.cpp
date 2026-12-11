@@ -106,7 +106,7 @@ QVariantMap QgsShortestPathLayerToPointAlgorithm::processAlgorithm( const QVaria
   QgsFields fields = QgsProcessingUtils::combineFields( startPoints->fields(), newFields );
 
   QString dest;
-  std::unique_ptr<QgsFeatureSink> sink( parameterAsSink( parameters, u"OUTPUT"_s, context, dest, fields, Qgis::WkbType::LineString, mNetwork->sourceCrs() ) );
+  std::unique_ptr<QgsFeatureSink> sink( parameterAsSink( parameters, u"OUTPUT"_s, context, dest, fields, QgsWkbTypes::singleType( mNetwork->wkbType() ), mNetwork->sourceCrs() ) );
   if ( !sink )
     throw QgsProcessingException( invalidSinkError( parameters, u"OUTPUT"_s ) );
 
@@ -148,13 +148,9 @@ QVariantMap QgsShortestPathLayerToPointAlgorithm::processAlgorithm( const QVaria
   std::unique_ptr<QgsGraph> graph( mBuilder->takeGraph() );
   const qsizetype idxEnd = graph->findVertex( snappedEndPoint );
   qsizetype idxStart;
-  qsizetype currentIdx;
 
   QVector<qsizetype> tree;
   QVector<double> costs;
-
-  QVector<QgsPointXY> route;
-  double cost;
 
   QgsFeature feat;
   feat.setFields( fields );
@@ -219,17 +215,9 @@ QVariantMap QgsShortestPathLayerToPointAlgorithm::processAlgorithm( const QVaria
       continue;
     }
 
-    route.clear();
-    route.push_front( graph->vertexPoint( idxEnd ) );
-    cost = costs.at( idxEnd );
-    currentIdx = idxEnd;
-    while ( currentIdx != idxStart )
-    {
-      currentIdx = graph->edgeFromVertex( tree.at( currentIdx ) );
-      route.push_front( graph->vertexPoint( currentIdx ) );
-    }
+    const double cost = costs.at( idxEnd );
+    const QgsGeometry path( QgsGraphAnalyzer::constructPathGeometry( *graph.get(), tree, idxStart, idxEnd, QgsWkbTypes::isCurvedType( mNetwork->wkbType() ) ) );
 
-    const QgsGeometry geom = QgsGeometry::fromPolylineXY( route );
     QgsFeature feat;
     feat.setFields( fields );
     attributes = sourceAttributes.value( i );
@@ -237,7 +225,7 @@ QVariantMap QgsShortestPathLayerToPointAlgorithm::processAlgorithm( const QVaria
     attributes.append( endPoint.toString() );
     attributes.append( cost / mMultiplier );
     feat.setAttributes( attributes );
-    feat.setGeometry( geom );
+    feat.setGeometry( path );
     if ( !sink->addFeature( feat, QgsFeatureSink::FastInsert ) )
       throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
     else

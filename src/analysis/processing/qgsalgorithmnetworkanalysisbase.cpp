@@ -127,7 +127,7 @@ void QgsNetworkAnalysisAlgorithmBase::loadCommonParams( const QVariantMap &param
     speedField = mNetwork->fields().lookupField( speedFieldName );
   }
 
-  mDirector = new QgsVectorLayerDirector( mNetwork.get(), directionField, forwardValue, backwardValue, bothValue, defaultDirection );
+  mDirector = new QgsVectorLayerDirector( mNetwork.get(), directionField, forwardValue, backwardValue, bothValue, defaultDirection, Qgis::GraphDirectorFlags() );
 
   const Qgis::DistanceUnit distanceUnits = context.distanceUnit();
   mMultiplier = QgsUnitTypes::fromUnitToUnitFactor( distanceUnits, Qgis::DistanceUnit::Meters );

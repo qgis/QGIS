@@ -15,6 +15,7 @@ QgsGraphAnalyzer.BalanceMode.__doc__ = """Methods for balancing vertex color ass
 # --
 try:
     QgsGraphAnalyzer.dijkstra = staticmethod(QgsGraphAnalyzer.dijkstra)
+    QgsGraphAnalyzer.constructPathGeometry = staticmethod(QgsGraphAnalyzer.constructPathGeometry)
     QgsGraphAnalyzer.shortestTree = staticmethod(QgsGraphAnalyzer.shortestTree)
     QgsGraphAnalyzer.assignVertexColors = staticmethod(QgsGraphAnalyzer.assignVertexColors)
     QgsGraphAnalyzer.__group__ = ['graph']

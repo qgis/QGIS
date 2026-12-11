@@ -18,6 +18,7 @@
 
 #include "qgis_core.h"
 #include "qgis_sip.h"
+#include "qgsabstractgeometry.h"
 
 #include <QVector>
 
@@ -104,6 +105,20 @@ class CORE_EXPORT QgsGraphAnalyzer
     PyTuple_SET_ITEM( sipRes, 1, l2 );
     //%End
 #endif
+
+    /**
+     * Reconstructs the path geometry from a start to end vertex, using a shortest path tree.
+     *
+     * If \a preserveCurves is TRUE, circular components are retained in a QgsCompoundCurve
+     * when present, otherwise a QgsLineString is returned.
+     *
+     * Returns NULLPTR if no path exists between \a startVertexIdx and \a endVertexIdx.
+     *
+     * \since QGIS 4.6
+     */
+    static std::unique_ptr< QgsAbstractGeometry > constructPathGeometry(
+      const QgsGraph &graph, const QVector<qsizetype> &tree, qsizetype startVertexIdx, qsizetype endVertexIdx, bool preserveCurves = false
+    );
 
     /**
      * Returns shortest path tree with root-node in startVertexIdx
