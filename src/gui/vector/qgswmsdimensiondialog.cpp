@@ -288,6 +288,8 @@ void QgsWmsDimensionDialog::resetIntervalControls()
 
 void QgsWmsDimensionDialog::updateIntervalResolutionPreview()
 {
+  bool resolutionOk = true; // Only obtaining false we will change the text color
+
   if ( mUseIntervalGroupBox->isChecked() )
   {
     mResolutionPreviewLabel->setText( u"%1: '%2'"_s.arg(
@@ -295,11 +297,37 @@ void QgsWmsDimensionDialog::updateIntervalResolutionPreview()
       QgsMapLayerServerProperties::WmsDimensionInfo::
         intervalResolutionString( mCurrentMinimumValue, mCurrentMaximumValue, static_cast<Qgis::WmsDimensionResolutionType>( mResolutionComboBox->currentData().toInt() ), mCustomResolutionLineEdit->text() )
     ) );
+
+    if ( mResolutionComboBox->currentData() == QVariant::fromValue( Qgis::WmsDimensionResolutionType::Disabled ) )
+    {
+      // Just the interval will be shown as human readable, and resolution won't be validated
+      mResolutionPreviewLabel->setToolTip( QgsMapLayerServerProperties::WmsDimensionInfo::intervalDisplayString( mCurrentMinimumValue, mCurrentMaximumValue ) );
+    }
+    else
+    {
+      // Validate resolution and show human readable version of the interval/resolution
+      mResolutionPreviewLabel->setToolTip(
+        QgsMapLayerServerProperties::WmsDimensionInfo::intervalResolutionDisplayString(
+          mCurrentMinimumValue, mCurrentMaximumValue, static_cast<Qgis::WmsDimensionResolutionType>( mResolutionComboBox->currentData().toInt() ), mCustomResolutionLineEdit->text(), resolutionOk
+        )
+      );
+    }
+
     mResolutionPreviewLabel->setEnabled( true );
   }
   else
   {
     mResolutionPreviewLabel->setText( QObject::tr( "No preview" ) );
+    mResolutionPreviewLabel->setToolTip( QString() );
     mResolutionPreviewLabel->setEnabled( false );
+  }
+
+  if ( resolutionOk )
+  {
+    mResolutionPreviewLabel->setStyleSheet( QString() );
+  }
+  else
+  {
+    mResolutionPreviewLabel->setStyleSheet( u"color: rgba(255, 6, 10, 255);"_s );
   }
 }

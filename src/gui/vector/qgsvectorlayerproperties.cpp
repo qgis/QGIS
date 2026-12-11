@@ -1527,6 +1527,8 @@ void QgsVectorLayerProperties::addWmsDimensionInfoToTreeWidget( const QgsMapLaye
   QTreeWidgetItem *childWmsDimensionCustomResolution = new QTreeWidgetItem();
   childWmsDimensionCustomResolution->setText( 0, tr( "Custom resolution" ) );
   childWmsDimensionCustomResolution->setText( 1, wmsDim.customResolution );
+  bool resolutionOk = false;
+  childWmsDimensionCustomResolution->setToolTip( 1, wmsDim.resolutionDisplayString( resolutionOk ) );
   childWmsDimensionCustomResolution->setFlags( Qt::ItemIsEnabled );
   wmsDimensionItem->addChild( childWmsDimensionCustomResolution );
 
