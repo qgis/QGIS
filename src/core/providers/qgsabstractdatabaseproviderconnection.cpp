@@ -1200,6 +1200,22 @@ void QgsAbstractDatabaseProviderConnection::createSpatialIndex( const QString &,
   checkCapability( Capability::CreateSpatialIndex );
 }
 
+void QgsAbstractDatabaseProviderConnection::createIndex( const QgsAbstractDatabaseProviderConnection::Index & ) const
+{
+  checkCapability( Qgis::DatabaseProviderConnectionCapability2::CreateIndex );
+}
+
+QList<QgsAbstractDatabaseProviderConnection::Index> QgsAbstractDatabaseProviderConnection::tableIndexes( const QString &, const QString & ) const
+{
+  checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes );
+  return {};
+}
+
+void QgsAbstractDatabaseProviderConnection::deleteIndex( const QgsAbstractDatabaseProviderConnection::Index & ) const
+{
+  checkCapability( Qgis::DatabaseProviderConnectionCapability2::DeleteIndex );
+}
+
 QgsVectorLayer *QgsAbstractDatabaseProviderConnection::createSqlVectorLayer( const SqlVectorLayerOptions & ) const
 {
   checkCapability( Capability::SqlLayers );

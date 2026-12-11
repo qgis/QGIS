@@ -133,11 +133,13 @@ void QgsPostgresProviderConnection::setDefaultCapabilities()
     Qgis::SqlLayerDefinitionCapability::GeometryColumn,
     Qgis::SqlLayerDefinitionCapability::UnstableFeatureIds,
   };
-
   mCapabilities2 = {
     Qgis::DatabaseProviderConnectionCapability2::SetFieldComment,
     Qgis::DatabaseProviderConnectionCapability2::SetTableComment,
     Qgis::DatabaseProviderConnectionCapability2::StyleStorage,
+    Qgis::DatabaseProviderConnectionCapability2::CreateIndex,
+    Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes,
+    Qgis::DatabaseProviderConnectionCapability2::DeleteIndex,
   };
 
   // see https://www.postgresql.org/docs/current/ddl-system-columns.html
@@ -741,6 +743,83 @@ void QgsPostgresProviderConnection::createSpatialIndex( const QString &schema, c
       .arg( QgsPostgresConn::quotedIdentifier( indexName ), QgsPostgresConn::quotedIdentifier( schema ), QgsPostgresConn::quotedIdentifier( name ), QgsPostgresConn::quotedIdentifier( geometryColumnName ) ),
     false
   );
+}
+
+void QgsPostgresProviderConnection::createIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const
+{
+  checkCapability( Qgis::DatabaseProviderConnectionCapability2::CreateIndex );
+
+  if ( index.name.isEmpty() || index.columns.isEmpty() || index.columns[0].isEmpty() || index.table.isEmpty() )
+  {
+    throw QgsProviderConnectionException( QObject::tr( "Column name, table or index name not specified while creating index" ) );
+  }
+
+  const QString column = index.columns[0];
+
+  const QString qualifiedTable = index.schema.isEmpty() ? QgsPostgresConn::quotedIdentifier( index.table )
+                                                        : u"%1.%2"_s.arg( QgsPostgresConn::quotedIdentifier( index.schema ), QgsPostgresConn::quotedIdentifier( index.table ) );
+
+  executeSqlPrivate( u"CREATE INDEX %1 ON %2 (%3)"_s.arg( QgsPostgresConn::quotedIdentifier( index.name ), qualifiedTable, QgsPostgresConn::quotedIdentifier( column ) ), false );
+}
+
+QList<QgsAbstractDatabaseProviderConnection::Index> QgsPostgresProviderConnection::tableIndexes( const QString &schema, const QString &table ) const
+{
+  checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes );
+
+  if ( table.isEmpty() )
+  {
+    throw QgsProviderConnectionException( QObject::tr( "Table not specified while listing indexes" ) );
+  }
+
+  const QString schemaTable = schema.isEmpty() ? QgsPostgresConn::quotedIdentifier( table ) : u"%1.%2"_s.arg( QgsPostgresConn::quotedIdentifier( schema ), QgsPostgresConn::quotedIdentifier( table ) );
+
+  // skip indexes (pk, unique, exclusion), which cannot be dropped (those are handled by postgres)
+  const QList<QVariantList> rows = executeSqlPrivate(
+    u"SELECT i.relname, a.attname FROM pg_index ix "
+    "JOIN pg_class i ON i.oid = ix.indexrelid "
+    "JOIN pg_attribute a ON a.attrelid = ix.indexrelid "
+    "LEFT JOIN pg_constraint c ON c.conindid = ix.indexrelid "
+    "WHERE ix.indrelid = %1::regclass "
+    "AND c.conindid IS NULL "
+    "ORDER BY i.relname ASC, a.attnum ASC"_s.arg( QgsPostgresConn::quotedValue( schemaTable ) ),
+    false
+  );
+
+  QList<QgsAbstractDatabaseProviderConnection::Index> indexes;
+  indexes.reserve( rows.size() );
+  for ( const QVariantList &row : rows )
+  {
+    const QString indexName = row.at( 0 ).toString();
+
+    // indexes should be sorted by name from the query
+    // create one if it is new, otherwise if we got the same, but new column, just add the column to the list
+    if ( indexes.isEmpty() || indexes.last().name != indexName )
+    {
+      Index index;
+      index.name = indexName;
+      index.table = table;
+      index.schema = schema;
+      indexes.append( index );
+    }
+
+    indexes.last().columns.append( row.at( 1 ).toString() );
+  }
+  return indexes;
+}
+
+void QgsPostgresProviderConnection::deleteIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const
+{
+  checkCapability( Qgis::DatabaseProviderConnectionCapability2::DeleteIndex );
+
+  if ( index.name.isEmpty() )
+  {
+    throw QgsProviderConnectionException( QObject::tr( "Index name not specified while deleting index" ) );
+  }
+
+  const QString indexToDelete = index.schema.isEmpty() ? QgsPostgresConn::quotedIdentifier( index.name )
+                                                       : u"%1.%2"_s.arg( QgsPostgresConn::quotedIdentifier( index.schema ), QgsPostgresConn::quotedIdentifier( index.name ) );
+
+  executeSqlPrivate( u"DROP INDEX %1"_s.arg( indexToDelete ), false );
 }
 
 bool QgsPostgresProviderConnection::spatialIndexExists( const QString &schema, const QString &name, const QString &geometryColumn ) const

@@ -691,6 +691,109 @@ class TestPyQgsProviderConnectionBase:
             names,
         )
 
+    def test_create_delete_index(self):
+        """Test index creation, listing and deletion"""
+
+        md = QgsProviderRegistry.instance().providerMetadata(self.providerKey)
+        conn = md.createConnection(self.uri, {})
+        if not (
+            conn.capabilities2()
+            & Qgis.DatabaseProviderConnectionCapability2.CreateIndex
+        ):
+            self.skipTest("Provider does not support index operations")
+
+        capabilities = conn.capabilities()
+        schema = None
+        if capabilities & QgsAbstractDatabaseProviderConnection.Capability.CreateSchema:
+            schema = self.getUniqueSchemaName("myNewSchema")
+            if schema in conn.schemas():
+                conn.dropSchema(schema, True)
+            conn.createSchema(schema)
+        elif capabilities & QgsAbstractDatabaseProviderConnection.Capability.Schemas:
+            schema = self.getUniqueSchemaName(self.defaultSchema)
+
+        table = "myIndexTable"
+        if table in self._table_names(conn.tables(schema)):
+            conn.dropVectorTable(schema, table)
+
+        fields = QgsFields()
+        fields.append(QgsField("a", QVariant.Int))
+        fields.append(QgsField("b", QVariant.String, "", 10))
+        fields.append(QgsField("c", QVariant.Int))
+        conn.createVectorTable(
+            schema,
+            table,
+            fields,
+            QgsWkbTypes.Type.NoGeometry,
+            QgsCoordinateReferenceSystem(),
+            True,
+            {},
+        )
+
+        qualified_table = f'"{schema}"."{table}"' if schema else f'"{table}"'
+
+        Index = QgsAbstractDatabaseProviderConnection.Index
+
+        self.assertEqual(
+            Index("idx_a", ["a"], schema, table), Index("idx_a", ["a"], schema, table)
+        )
+        self.assertNotEqual(
+            Index("idx_a", ["a"], schema, table), Index("idx_a", ["b"], schema, table)
+        )
+
+        self.assertEqual(conn.tableIndexes(schema, table), [])
+
+        idx_a = Index("idx_a", ["a"], schema, table)
+        idx_b = Index("idx_b", ["b"], schema, table)
+        idx_c = Index("idx_c", ["c"], schema, table)
+        for index in (idx_a, idx_b, idx_c):
+            conn.createIndex(index)
+        self.assertEqual(conn.tableIndexes(schema, table), [idx_a, idx_b, idx_c])
+
+        idx_c_a = Index("idx_c_a", ["c", "a"], schema, table)
+        conn.executeSql(f'CREATE INDEX "idx_c_a" ON {qualified_table} ("c", "a")')
+        self.assertEqual(
+            conn.tableIndexes(schema, table), [idx_a, idx_b, idx_c, idx_c_a]
+        )
+
+        with self.assertRaises(QgsProviderConnectionException):
+            conn.createIndex(Index("idx_a", ["a"], schema, table))
+
+        with self.assertRaises(QgsProviderConnectionException):
+            conn.createIndex(Index("idx_not_exists", ["notExists"], schema, table))
+
+        with self.assertRaises(QgsProviderConnectionException):
+            conn.createIndex(Index("", ["a"], schema, table))
+        with self.assertRaises(QgsProviderConnectionException):
+            conn.createIndex(Index("idx_no_column", [], schema, table))
+        with self.assertRaises(QgsProviderConnectionException):
+            conn.createIndex(Index("idx_no_table", ["a"], schema, ""))
+
+        with self.assertRaises(QgsProviderConnectionException):
+            conn.deleteIndex(Index("notExists", [], schema, table))
+
+        with self.assertRaises(QgsProviderConnectionException):
+            conn.deleteIndex(Index("", [], schema, table))
+
+        self.assertEqual(
+            conn.tableIndexes(schema, table), [idx_a, idx_b, idx_c, idx_c_a]
+        )
+
+        conn.deleteIndex(Index("idx_b", [], schema, table))
+        self.assertEqual(conn.tableIndexes(schema, table), [idx_a, idx_c, idx_c_a])
+
+        for index in conn.tableIndexes(schema, table):
+            if "a" in index.columns:
+                conn.deleteIndex(index)
+        self.assertEqual(conn.tableIndexes(schema, table), [idx_c])
+
+        conn.deleteIndex(Index("idx_c", [], schema, table))
+        self.assertEqual(conn.tableIndexes(schema, table), [])
+
+        conn.dropVectorTable(schema, table)
+        if capabilities & QgsAbstractDatabaseProviderConnection.Capability.CreateSchema:
+            conn.dropSchema(schema, True)
+
     def testExecuteSqlCancel(self):
         """Test that feedback can cancel an executeSql query"""
 

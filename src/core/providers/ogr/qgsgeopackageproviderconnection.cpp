@@ -191,6 +191,92 @@ void QgsGeoPackageProviderConnection::deleteSpatialIndex( const QString &schema,
   executeGdalSqlPrivate( u"SELECT DisableSpatialIndex(%1, %2)"_s.arg( QgsSqliteUtils::quotedString( name ), QgsSqliteUtils::quotedString( geometryColumn ) ) );
 }
 
+void QgsGeoPackageProviderConnection::createIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const
+{
+  checkCapability( Qgis::DatabaseProviderConnectionCapability2::CreateIndex );
+
+  if ( index.name.isEmpty() || index.columns.isEmpty() || index.columns[0].isEmpty() || index.table.isEmpty() )
+  {
+    throw QgsProviderConnectionException( QObject::tr( "Column name, table or index name not specified while creating index" ) );
+  }
+
+  const QString column = index.columns[0];
+
+  bool columnExists = false;
+  const QList<QVariantList> columnRows = executeGdalSqlPrivate( u"PRAGMA table_info(%1)"_s.arg( QgsSqliteUtils::quotedString( index.table ) ) ).rows();
+  for ( const QVariantList &row : columnRows )
+  {
+    if ( row.at( 1 ).toString().compare( column, Qt::CaseInsensitive ) == 0 )
+    {
+      columnExists = true;
+      break;
+    }
+  }
+
+  if ( !columnExists )
+  {
+    throw QgsProviderConnectionException( QObject::tr( "Column '%1' does not exist in table '%2'" ).arg( column, index.table ) );
+  }
+
+  executeGdalSqlPrivate(
+    u"CREATE INDEX %1 ON %2 (%3)"_s.arg( QgsSqliteUtils::quotedIdentifier( index.name ), QgsSqliteUtils::quotedIdentifier( index.table ), QgsSqliteUtils::quotedIdentifier( column ) )
+  );
+}
+
+QList<QgsAbstractDatabaseProviderConnection::Index> QgsGeoPackageProviderConnection::tableIndexes( const QString &schema, const QString &table ) const
+{
+  Q_UNUSED( schema )
+  checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes );
+
+  if ( table.isEmpty() )
+  {
+    throw QgsProviderConnectionException( QObject::tr( "Table not specified when listing indexes" ) );
+  }
+
+  // we only care about the user created indexes, pk and uniques not, as those are created automatically
+  const QList<QVariantList> rows
+    = executeGdalSqlPrivate(
+        u"SELECT il.name AS index_name, ii.name AS column_name FROM pragma_index_list(%1) il LEFT JOIN pragma_index_info(il.name) ii WHERE il.origin = 'c' ORDER BY il.name ASC, ii.seqno ASC"_s.arg(
+          QgsSqliteUtils::quotedString( table )
+        )
+    )
+        .rows();
+
+  QList<QgsAbstractDatabaseProviderConnection::Index> indexes;
+  indexes.reserve( rows.size() );
+  for ( const QVariantList &row : rows )
+  {
+    const QString indexName = row.at( 0 ).toString();
+
+    // indexes should be sorted by name from the query
+    // create one if it is new, otherwise if we got the same, but new column, just add the column to the list
+    if ( indexes.isEmpty() || indexes.last().name != indexName )
+    {
+      Index index;
+      index.name = indexName;
+      index.table = table;
+      index.schema = schema;
+      indexes.append( index );
+    }
+
+    if ( !row.at( 1 ).isNull() )
+      indexes.last().columns.append( row.at( 1 ).toString() );
+  }
+  return indexes;
+}
+
+void QgsGeoPackageProviderConnection::deleteIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const
+{
+  checkCapability( Qgis::DatabaseProviderConnectionCapability2::DeleteIndex );
+
+  if ( index.name.isEmpty() )
+  {
+    throw QgsProviderConnectionException( QObject::tr( "Index name not specified while deleting index" ) );
+  }
+
+  executeGdalSqlPrivate( u"DROP INDEX %1"_s.arg( QgsSqliteUtils::quotedIdentifier( index.name ) ) );
+}
+
 QList<QgsGeoPackageProviderConnection::TableProperty> QgsGeoPackageProviderConnection::tables( const QString &schema, const TableFlags &flags, QgsFeedback *feedback ) const
 {
   // List of GPKG quoted system and dummy tables names to be excluded from the tables listing
@@ -343,6 +429,8 @@ void QgsGeoPackageProviderConnection::setDefaultCapabilities()
   mCapabilities |= Capability::UpdateRelationship;
   mCapabilities |= Capability::DeleteRelationship;
 #endif
+
+  mCapabilities2 |= Qgis::DatabaseProviderConnectionCapability2::CreateIndex | Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes | Qgis::DatabaseProviderConnectionCapability2::DeleteIndex;
 }
 
 QString QgsGeoPackageProviderConnection::primaryKeyColumnName( const QString &table ) const

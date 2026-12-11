@@ -330,6 +330,17 @@ This information is calculated from the geometry columns types.
         QString geometryColumnName;
     };
 
+    struct Index
+    {
+        Index( const QString &name = QString(), const QStringList &columns = QStringList(), const QString &schema = QString(), const QString &table = QString() );
+        QString name;
+        QStringList columns;
+        QString schema;
+        QString table;
+
+        bool operator==( const Index &other ) const;
+    };
+
     enum Capability /BaseType=IntEnum/
     {
       CreateVectorTable,
@@ -773,6 +784,42 @@ Deletes the existing spatial index for the database table with given
 :raises QgsProviderConnectionException: if any errors are encountered.
 
 .. versionadded:: 3.14
+%End
+
+    virtual void createIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const;
+%Docstring
+Creates an index named ``name`` on ``column`` of the table
+``schema``.``table`` (``schema`` is ignored if not supported by the
+backend).
+
+:raises QgsProviderConnectionException: if any errors are encountered.
+
+.. versionadded:: 4.6
+%End
+
+    virtual QList<QgsAbstractDatabaseProviderConnection::Index> tableIndexes( const QString &schema, const QString &table ) const;
+%Docstring
+Returns a map of the indexes defined on the table ``schema``.``table``,
+keyed by index name and the columns as values. (``schema`` is ignored if
+not supported by the backend).
+
+Indexes backing a primary key or unique constraint are not reported, as
+they cannot be removed with
+:py:func:`~QgsAbstractDatabaseProviderConnection.deleteIndex`.
+
+:raises QgsProviderConnectionException: if any errors are encountered.
+
+.. versionadded:: 4.6
+%End
+
+    virtual void deleteIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const;
+%Docstring
+Deletes the index named ``name`` on the table ``schema``.``table``
+(``schema`` and ``table`` are ignored if not supported by the backend).
+
+:raises QgsProviderConnectionException: if any errors are encountered.
+
+.. versionadded:: 4.6
 %End
 
 
