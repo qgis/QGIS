@@ -70,6 +70,7 @@ from gdalprovider.slope import slope
 from gdalprovider.translate import translate
 from gdalprovider.viewshed import viewshed
 from gdalprovider.warp import warp
+from osgeo import gdal
 from qgis.core import (
     QgsCoordinateReferenceSystem,
     QgsPointXY,
@@ -6627,6 +6628,39 @@ class TestGdalRasterAlgorithms(QgisTestCase, AlgorithmsTestBase.AlgorithmsTest):
 
             self.assertTrue(os.path.exists(os.path.join(outdir, "dem.tif")))
             self.assertTrue(os.path.exists(os.path.join(outdir, "raster.tif")))
+
+        # creation options widget must list and validate options against the COG driver
+        self.assertEqual(
+            alg.parameterDefinition("CREATION_OPTIONS").metadata()["widget_wrapper"][
+                "format"
+            ],
+            "COG",
+        )
+
+        with tempfile.TemporaryDirectory() as outdir:
+            rlayer = QgsRasterLayer(source_dem, "Input dem")
+            self.assertTrue(rlayer.isValid())
+
+            res = alg.run(
+                {
+                    "LAYERS": [rlayer],
+                    "CREATION_OPTIONS": "COMPRESS=DEFLATE|LEVEL=7",
+                    "OUTPUT": outdir,
+                },
+                context,
+                feedback,
+            )
+            output_file = os.path.join(outdir, "dem.tif")
+            self.assertTrue(os.path.exists(output_file))
+            self.assertEqual(res[0]["OUTPUT_LAYERS"], [output_file])
+
+            # check directly through GDAL that the settings were applied
+            ds = gdal.Open(output_file)
+            self.assertIsNotNone(ds)
+            image_structure = ds.GetMetadata("IMAGE_STRUCTURE")
+            self.assertEqual(image_structure.get("LAYOUT"), "COG")
+            self.assertEqual(image_structure.get("COMPRESSION"), "DEFLATE")
+            ds = None
 
     def testDatasetIdentify(self):
         context = QgsProcessingContext()
