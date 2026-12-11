@@ -94,6 +94,9 @@ class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
 #endif
 
   private:
+    void makeGraphSegmentsAsEdges( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints, QgsFeedback *feedback = nullptr ) const;
+    void makeGraphRetainGeometry( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints, QgsFeedback *feedback = nullptr ) const;
+
     QgsFeatureSource *mSource = nullptr;
     int mDirectionFieldId = -1;
     QString mDirectDirectionValue;
