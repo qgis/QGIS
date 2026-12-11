@@ -113,7 +113,6 @@ typedef SInt32 SRefCon;
 #include "qgsuserprofile.h"
 #include "layers/qgsapplayerhandling.h"
 #include "options/qgsuserprofileselectiondialog.h"
-#include "qgsgdalutils.h"
 
 #ifdef HAVE_OPENCL
 #include "qgsopenclutils.h"

@@ -96,8 +96,7 @@ void TestQgsOgrProvider::cleanupTestCase()
 
 void TestQgsOgrProvider::setupProxy()
 {
-  // Since version 4.6 GDAL proxy settings are set as variables. This has no effect on behavior here.
-  // The GDAL proxy settings are simply called in setupDefaultProxyAndCache instead of in the provider's constructor.
+  // The GDAL proxy settings are called in setupDefaultProxyAndCache instead of in the provider's constructor as in earlier versions.
   QgsSettings settings;
   {
     QgsNetworkAccessManager::settingsProxyEnabled->setValue( true );
