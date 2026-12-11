@@ -22,10 +22,12 @@
 
 #include <spatialindex/SpatialIndex.h>
 
+#include "qgscurve.h"
 #include "qgsdistancearea.h"
 #include "qgsfeatureiterator.h"
 #include "qgsfeaturesource.h"
 #include "qgsgeometry.h"
+#include "qgsgeos.h"
 #include "qgsgraphbuilderinterface.h"
 #include "qgslogger.h"
 #include "qgsvectordataprovider.h"
@@ -56,6 +58,16 @@ struct TiePointInfo
     QgsFeatureId mNetworkFeatureId = -1;
     QgsPointXY mFirstPoint;
     QgsPointXY mLastPoint;
+};
+
+struct CurveTiePointInfo
+{
+    qsizetype additionalPointId = -1;
+    QgsPointXY tiedPoint;
+    double sqrDist = std::numeric_limits<double>::max();
+    QgsFeatureId networkFeatureId = -1;
+    int partId = -1;
+    double distanceAlongCurve = 0.0;
 };
 
 QgsVectorLayerDirector::QgsVectorLayerDirector(
@@ -169,7 +181,19 @@ qsizetype findClosestVertex( const QgsPointXY &point, SpatialIndex::ISpatialInde
 
 void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints, QgsFeedback *feedback ) const
 {
-  long featureCount = mSource->featureCount() * 2;
+  if ( mFlags.testFlag( Qgis::GraphDirectorFlag::UseSegmentsAsEdges ) )
+  {
+    makeGraphSegmentsAsEdges( builder, additionalPoints, snappedPoints, feedback );
+  }
+  else
+  {
+    makeGraphRetainGeometry( builder, additionalPoints, snappedPoints, feedback );
+  }
+}
+
+void QgsVectorLayerDirector::makeGraphSegmentsAsEdges( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints, QgsFeedback *feedback ) const
+{
+  long long featureCount = mSource->featureCount() * 2;
   qsizetype step = 0;
 
   QgsCoordinateTransform ct;
@@ -437,6 +461,362 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
         isFirstPoint = false;
       }
     }
+    if ( feedback )
+    {
+      feedback->setProgress( 100.0 * static_cast<double>( ++step ) / static_cast<double>( featureCount ) );
+    }
+  }
+}
+
+void QgsVectorLayerDirector::makeGraphRetainGeometry( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints, QgsFeedback *feedback ) const
+{
+  long long featureCount = mSource->featureCount() * 2;
+  qsizetype step = 0;
+
+  // clear existing snapped points list, and resize to length of provided additional points
+  snappedPoints = QVector<QgsPointXY>( additionalPoints.size(), QgsPointXY( 0.0, 0.0 ) );
+  // tie points = snapped location of specified additional points to network lines
+  QVector<CurveTiePointInfo> additionalTiePoints( additionalPoints.size() );
+  for ( qsizetype i = 0; i < additionalPoints.size(); ++i )
+  {
+    additionalTiePoints[i].additionalPointId = i;
+  }
+
+  // candidate graph vertices from incoming curve features
+  // the actual graph vertices will be curve start / end points, OR places where interior
+  // vertices are exactly coincident (touching) for multiple features
+  QVector<QgsPointXY> candidateVertices;
+  QVector<int> candidateTouchCount;
+  QVector<bool> candidateIsEndpoint;
+
+  // spatial index for candidate vertices
+  std::unique_ptr<SpatialIndex::IStorageManager> candidateStorage( StorageManager::createNewMemoryStorageManager() );
+  std::unique_ptr<SpatialIndex::ISpatialIndex> candidateRTree = createVertexSpatialIndex( *candidateStorage );
+
+  const double tolerance = std::max( builder->topologyTolerance(), 1e-10 );
+  auto findCandidateWithinTolerance = [&candidateRTree, tolerance]( const QgsPointXY &point ) -> qsizetype { return findClosestVertex( point, candidateRTree.get(), tolerance ); };
+  auto addVertexCandidate = [&findCandidateWithinTolerance, &candidateVertices, &candidateRTree, &candidateTouchCount, &candidateIsEndpoint]( const QgsPointXY &pt, bool isEndpoint ) -> qsizetype {
+    qsizetype candidateId = findCandidateWithinTolerance( pt );
+    if ( candidateId == -1 )
+    {
+      // no existing candidate at this point, so register a new candidate
+      candidateId = candidateVertices.size();
+      double coords[] = { pt.x(), pt.y() };
+      candidateRTree->insertData( 0, nullptr, SpatialIndex::Point( coords, 2 ), candidateId );
+      candidateVertices.push_back( pt );
+      candidateTouchCount.push_back( 1 );
+      candidateIsEndpoint.push_back( isEndpoint );
+    }
+    else
+    {
+      // we have already encountered a candidate vertex at this same point, so increase the number
+      // of touches for that candidate
+      candidateTouchCount[candidateId] += 1;
+      if ( isEndpoint )
+      {
+        // upgrade existing candidate to an endpoint
+        candidateIsEndpoint[candidateId] = true;
+      }
+    }
+    return candidateId;
+  };
+
+  auto extractParts = []( const QgsGeometry &geom ) -> std::vector<std::pair<int, const QgsCurve *>> {
+    std::vector<std::pair< int, const QgsCurve *>> parts;
+    if ( geom.isNull() || QgsWkbTypes::geometryType( geom.wkbType() ) != Qgis::GeometryType::Line )
+      return parts;
+
+    for ( auto it = geom.constGet()->const_parts_begin(); it != geom.constGet()->const_parts_end(); ++it )
+    {
+      if ( const QgsCurve *curve = qgsgeometry_cast<const QgsCurve *>( *it ) )
+      {
+        parts.push_back( { it.partNumber(), curve } );
+      }
+    }
+    return parts;
+  };
+
+  // first iteration - get all nodes from network, and snap additional points to network
+
+  QgsFeatureRequest request;
+  request.setNoAttributes();
+  if ( builder->coordinateTransformationEnabled() )
+  {
+    // TODO FIX!!
+    request.setDestinationCrs( builder->destinationCrs(), QgsProject::instance()->transformContext() );
+  }
+
+  QgsFeatureIterator fit = mSource->getFeatures( request );
+  QgsFeature feature;
+  while ( fit.nextFeature( feature ) )
+  {
+    if ( feedback && feedback->isCanceled() )
+      return;
+
+    const QgsGeometry featureGeometry = feature.geometry();
+    const std::vector<std::pair< int, const QgsCurve *> > parts = extractParts( featureGeometry );
+    for ( const std::pair< int, const QgsCurve *> &curveWithId : parts )
+    {
+      const QgsCurve *curve = curveWithId.second;
+      const int curveSize = curve->numPoints();
+      if ( curveSize < 2 )
+        continue;
+
+      QgsVertexId vid;
+      QgsPoint pt;
+      while ( curve->nextVertex( vid, pt ) )
+      {
+        const bool isEndpoint = ( vid.vertex == 0 || vid.vertex == curveSize - 1 );
+        addVertexCandidate( QgsPointXY( pt ), isEndpoint );
+      }
+
+      if ( !additionalPoints.isEmpty() )
+      {
+        // try to snap additional points to this curve
+        QgsGeos geos( curve );
+        geos.prepareGeometry();
+
+        // geos calculates curve lengths slightly differently to QGIS, which means lineLocatePoint results have
+        // tiny differences. We scale the whole lineLocatePoint as a result to get the points precisely snapped
+        // to the QGIS curve
+        const double totalLength = curve->length();
+        const double geosLength = geos.length();
+        const double scaleToArc = geosLength > 0.0 ? ( totalLength / geosLength ) : 0.0;
+
+        for ( qsizetype i = 0; i < additionalPoints.size(); ++i )
+        {
+          const QgsPointXY &additionalPoint = additionalPoints.at( i );
+          // a bit annoying, there's no GEOS method to directly find closest point using x/y, so we have to construct
+          // a geometry just for this...
+          const QgsGeometry additionalPointGeom = QgsGeometry::fromPointXY( additionalPoint );
+          const std::unique_ptr<QgsAbstractGeometry> closestPoint = geos.closestPoint( additionalPointGeom );
+          if ( const QgsPoint *point = qgsgeometry_cast< const QgsPoint * >( closestPoint.get() ) )
+          {
+            if ( !point->isEmpty() )
+            {
+              const QgsPointXY snappedPoint = QgsPointXY( *point );
+              const double sqrDist = additionalPoint.sqrDist( snappedPoint );
+              if ( sqrDist < additionalTiePoints[i].sqrDist )
+              {
+                // this curve is a closer match for the tie point then we've found so far
+                additionalTiePoints[i].sqrDist = sqrDist;
+                additionalTiePoints[i].tiedPoint = snappedPoint;
+                additionalTiePoints[i].networkFeatureId = feature.id();
+                additionalTiePoints[i].partId = curveWithId.first;
+                additionalTiePoints[i].distanceAlongCurve = std::clamp( geos.lineLocatePoint( *point ) * scaleToArc, 0.0, totalLength );
+              }
+            }
+          }
+        }
+      }
+    }
+    if ( feedback )
+      feedback->setProgress( 100.0 * static_cast<double>( ++step ) / static_cast<double>( featureCount ) );
+  }
+
+  // ok, so now we have a complete collection of all unique vertices (within desired tolerance) from the source, along with their properties
+  // (if they are an endpoint and the number of touches we found)
+  // next step is to filter these to only those we want as actual graph vertices, ie endpoints, those with multiple touches, or snapped tie points
+  QVector<QgsPointXY> graphVertices;
+  std::unique_ptr<SpatialIndex::IStorageManager> graphVertexStorage( StorageManager::createNewMemoryStorageManager() );
+  std::unique_ptr<SpatialIndex::ISpatialIndex> graphVertexRTree = createVertexSpatialIndex( *graphVertexStorage );
+
+  auto findGraphVertex = [&graphVertexRTree, tolerance]( const QgsPointXY &pt ) -> qsizetype { return findClosestVertex( pt, graphVertexRTree.get(), tolerance ); };
+  auto addGraphVertex = [&findGraphVertex, &graphVertices, &graphVertexRTree]( const QgsPointXY &pt ) -> qsizetype {
+    qsizetype vertexIndex = findGraphVertex( pt );
+    if ( vertexIndex == -1 )
+    {
+      // expected, the vertices should be unique at this stage
+      vertexIndex = graphVertices.size();
+      double coords[] = { pt.x(), pt.y() };
+      graphVertexRTree->insertData( 0, nullptr, SpatialIndex::Point( coords, 2 ), vertexIndex );
+      graphVertices.push_back( pt );
+    }
+    return vertexIndex;
+  };
+
+  for ( qsizetype c = 0; c < candidateVertices.size(); ++c )
+  {
+    // filter to only endpoints and multiple touches
+    if ( candidateIsEndpoint[c] || candidateTouchCount[c] > 1 )
+    {
+      addGraphVertex( candidateVertices[c] );
+    }
+  }
+  // now add tie points as graph vertices
+  QHash<std::pair<QgsFeatureId, int>, QVector<CurveTiePointInfo>> tiePointsByPart;
+  for ( qsizetype i = 0; i < additionalTiePoints.size(); ++i )
+  {
+    CurveTiePointInfo &info = additionalTiePoints[i];
+    if ( info.networkFeatureId < 0 ) // we could not snap this tie point to a feature, ignore it
+      continue;
+
+    const qsizetype graphVertexIndex = addGraphVertex( info.tiedPoint );
+    info.tiedPoint = graphVertices.at( graphVertexIndex );
+    snappedPoints[i] = info.tiedPoint;
+    tiePointsByPart[{ info.networkFeatureId, info.partId }].push_back( info );
+  }
+
+  // start building the graph by populating with the vertices
+  for ( qsizetype v = 0; v < graphVertices.size(); ++v )
+  {
+    builder->addVertex( v, graphVertices.at( v ) );
+  }
+
+  mVertexSources.clear();
+  mVertexSources.resize( graphVertices.size() );
+
+  // second iteration to build graph edges
+  request.setSubsetOfAttributes( requiredAttributes() );
+  fit = mSource->getFeatures( request );
+  while ( fit.nextFeature( feature ) )
+  {
+    if ( feedback && feedback->isCanceled() )
+      return;
+
+    const QgsFeatureId fid = feature.id();
+    const Qgis::NetworkEdgeDirection direction = directionForFeature( feature );
+    const QgsGeometry featureGeometry = feature.geometry();
+    const std::vector<std::pair<int, const QgsCurve *>> parts = extractParts( featureGeometry );
+
+    for ( const std::pair<int, const QgsCurve *> &curveWithPartId : parts )
+    {
+      const QgsCurve *curve = curveWithPartId.second;
+      const int partId = curveWithPartId.first;
+      const double totalLength = curve->length();
+      if ( curve->numPoints() < 2 )
+        continue;
+
+      // work out if we need to split up this curve, and what distances we should do that at (sorted!)
+      QVector<double> splitDistances;
+      splitDistances.push_back( 0.0 );
+      splitDistances.push_back( totalLength );
+
+      const QgsPointXY curveStartPt( curve->startPoint() );
+      const QgsPointXY curveEndPt( curve->endPoint() );
+
+      // we have to split this curve up if any graph vertex is found that is within the desired tolerance of the edge
+      QgsGeos curveGeos( curve ); // no need to prepare, lineLocatePoint does not benefit from this
+
+      // geos calculates curve lengths slightly differently to QGIS, which means lineLocatePoint results have
+      // tiny differences. We scale the whole lineLocatePoint as a result to get the points precisely snapped
+      // to the QGIS curve
+      const double geosLength = curveGeos.length();
+      const double scaleToArc = geosLength > 0.0 ? ( totalLength / geosLength ) : 0.0;
+      QgsVertexId vid;
+      QgsPoint pt;
+      const int numPts = curve->numPoints();
+      while ( curve->nextVertex( vid, pt ) )
+      {
+        // skip first/last vertex
+        if ( vid.vertex > 0 && vid.vertex < numPts - 1 )
+        {
+          const QgsPointXY ptXY( pt );
+          if ( findGraphVertex( ptXY ) != -1 )
+          {
+            if ( ptXY.compare( curveStartPt, tolerance ) )
+              splitDistances.push_back( 0.0 );
+            else if ( ptXY.compare( curveEndPt, tolerance ) )
+              splitDistances.push_back( totalLength );
+            else
+              splitDistances.push_back( std::clamp( curveGeos.lineLocatePoint( pt.x(), pt.y() ) * scaleToArc, 0.0, totalLength ) );
+          }
+        }
+      }
+
+      // there may also be additionalPoints snapped onto this feature, at locations which do not coincide with its vertices.
+      // these also must result in a split of the curve
+      const QVector<CurveTiePointInfo> partTiePoints = tiePointsByPart.value( { fid, partId } );
+      for ( const CurveTiePointInfo &tie : partTiePoints )
+      {
+        if ( tie.tiedPoint.compare( curveStartPt, tolerance ) )
+          splitDistances.push_back( 0.0 );
+        else if ( tie.tiedPoint.compare( curveEndPt, tolerance ) )
+          splitDistances.push_back( totalLength );
+        else
+          splitDistances.push_back( std::clamp( tie.distanceAlongCurve, 0.0, totalLength ) );
+      }
+
+      // sort, then remove any split distances which are too close to each other
+      std::sort( splitDistances.begin(), splitDistances.end() );
+      QVector<double> uniqueDistances;
+      uniqueDistances.reserve( splitDistances.size() );
+      double previousDistance = 0;
+      for ( double d : splitDistances )
+      {
+        if ( uniqueDistances.isEmpty() || ( d - previousDistance ) > tolerance )
+        {
+          uniqueDistances.push_back( d );
+        }
+        else if ( qgsDoubleNear( d, totalLength, tolerance ) )
+        {
+          // if the final split is within tolerance of the curve end, snap the last split point to exact totalLength
+          uniqueDistances.last() = totalLength;
+        }
+        previousDistance = d;
+      }
+      if ( uniqueDistances.size() < 2 ) // skip lines too small compared to tolerance
+        continue;
+
+      // do the actual splits
+      for ( qsizetype s = 0; s < uniqueDistances.size() - 1; ++s )
+      {
+        const double d1 = uniqueDistances[s];
+        const double d2 = uniqueDistances[s + 1];
+
+        std::unique_ptr<QgsCurve> subCurve( curve->curveSubstring( d1, d2 ) );
+        if ( !subCurve || subCurve->isEmpty() )
+          continue;
+
+        const qsizetype fromVertexIndex = findGraphVertex( subCurve->startPoint() );
+        const qsizetype toVertexIndex = findGraphVertex( subCurve->endPoint() );
+        if ( fromVertexIndex < 0 || toVertexIndex < 0 )
+        {
+          // this can happen -- geos linelocatepoint might return slightly different lengths along the line
+          // compared to the total line length, just ignore these as we'll be snapping to the end of the line anyway
+          continue;
+        }
+
+        const VertexSourceInfo sourceInfo { fid, partId };
+        for ( qsizetype vertexIndex : { fromVertexIndex, toVertexIndex } )
+        {
+          std::vector<VertexSourceInfo> &sourceList = mVertexSources[vertexIndex];
+          if ( std::find( sourceList.begin(), sourceList.end(), sourceInfo ) == sourceList.end() )
+          {
+            sourceList.push_back( sourceInfo );
+          }
+        }
+
+        const QgsGeometry forwardEdgeGeom( subCurve->clone() );
+        double distance = 0;
+        try
+        {
+          distance = builder->distanceArea()->measureLength( forwardEdgeGeom );
+        }
+        catch ( QgsCsException & )
+        {
+          QgsDebugError( u"An error occurred while calculating length"_s );
+        }
+
+        QVector<QVariant> prop;
+        prop.reserve( mStrategies.size() );
+        for ( QgsNetworkStrategy *strategy : mStrategies )
+        {
+          prop.push_back( strategy->cost( distance, feature ) );
+        }
+
+        if ( direction == Qgis::NetworkEdgeDirection::Forward || direction == Qgis::NetworkEdgeDirection::Both )
+        {
+          builder->addEdge( fromVertexIndex, toVertexIndex, prop, forwardEdgeGeom );
+        }
+        if ( direction == Qgis::NetworkEdgeDirection::Backward || direction == Qgis::NetworkEdgeDirection::Both )
+        {
+          const QgsGeometry backwardGeom( subCurve->reversed() );
+          builder->addEdge( toVertexIndex, fromVertexIndex, prop, backwardGeom );
+        }
+      }
+    }
+
     if ( feedback )
     {
       feedback->setProgress( 100.0 * static_cast<double>( ++step ) / static_cast<double>( featureCount ) );
