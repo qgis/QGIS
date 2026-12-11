@@ -247,15 +247,28 @@ void QgsCameraController::zoomCameraAroundPivot( double zoomFactor, const QVecto
     }
     case Qgis::Map3DProjectionType::Orthographic:
     {
-      // Move view centre along line connecting it to the pivot point in the plane of terrain
-      QVector3D newViewCenter = pivotPoint + ( mCameraPoseBefore.centerPoint().toVector3D() - pivotPoint ) * zoomFactor;
-      newViewCenter.setZ( mCameraPoseBefore.centerPoint().z() );
-      mCameraPose.setCenterPoint( newViewCenter );
+      // step 1: check where the pivot point is on-screen before the zoom
+      QVector3D origProjPivot = mCameraBefore->projectionMatrix() * mCameraBefore->viewMatrix() * pivotPoint;
 
-      // change width to "zoom in"
+      // step 2: change width to "zoom in"
       float newWidth = mCameraPoseBefore.orthographicWidth() * zoomFactor;
       mCameraPose.setOrthographicWidth( newWidth );
 
+      // step 3: construct matrices to show zoomed-in view
+      const QSize viewportRect = mScene->engine()->size();
+      const float width = cameraPose().orthographicWidth();
+      const float height = cameraPose().orthographicWidth() * static_cast<float>( viewportRect.height() ) / static_cast<float>( viewportRect.width() );
+      QMatrix4x4 probeProjMatrix;
+      probeProjMatrix.ortho( -width / 2, width / 2, -height / 2, height / 2, mCameraBefore->nearPlane(), mCameraBefore->farPlane() );
+      QMatrix4x4 probeViewMatrix = mCameraBefore->viewMatrix();
+
+      // step 4: calculate new position of pivot point and its difference to original position
+      QVector3D newProjPivot = probeProjMatrix * probeViewMatrix * pivotPoint;
+      QVector3D projPivotDiff = newProjPivot - origProjPivot;
+
+      // step 5: unproject difference vector and shift camera center
+      QVector4D positionDiff = ( probeProjMatrix * probeViewMatrix ).inverted() * QVector4D( projPivotDiff, 0 );
+      mCameraPose.setCenterPoint( mCameraPose.centerPoint() + positionDiff.toVector3D() );
       updateCameraFromPose();
       break;
     }
