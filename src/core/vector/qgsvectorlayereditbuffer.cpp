@@ -394,16 +394,15 @@ bool QgsVectorLayerEditBuffer::commitChanges( QStringList &commitErrors )
     QString err;
     if ( transaction && transaction->begin( err ) )
     {
-      if ( transaction->addLayer( L, true ) )
+      if ( !transaction->addLayer( L, true ) )
       {
         transaction->rollback( err );
         transaction.reset();
       }
-      else
-      {
-        // if it fail to enable the transaction it will fallback to make multiple transactions
-        transaction.reset();
-      }
+    }
+    else
+    {
+      transaction.reset();
     }
   }
 
