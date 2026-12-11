@@ -716,7 +716,7 @@ void QgsGdalUtils::setupProxy()
   if ( QgsNetworkAccessManager::settingsProxyEnabled->value() )
   {
     // Get the first configured proxy
-    QList<QNetworkProxy> proxies( QgsNetworkAccessManager::instance()->proxyFactory()->queryProxy() );
+    QList<QNetworkProxy> proxies( QgsNetworkAccessManager::instance()->proxyFactory()->queryProxy( QNetworkProxyQuery( QUrl( "http://qgis.org" ) ) ) );
     if ( !proxies.isEmpty() )
     {
       const QNetworkProxy proxy( proxies.first() );
