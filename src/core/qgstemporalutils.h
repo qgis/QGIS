@@ -79,6 +79,12 @@ class CORE_EXPORT QgsTimeDuration
     QString toString() const;
 
     /**
+     * Converts the duration to a human readable duration string.
+     * \since QGIS 4.6
+     */
+    QString toDisplayString() const;
+
+    /**
      * Returns the total duration in seconds.
      *
      * \warning If the duration contains year or month intervals then the returned
