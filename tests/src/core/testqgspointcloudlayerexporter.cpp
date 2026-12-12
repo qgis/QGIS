@@ -92,7 +92,7 @@ void TestQgsPointCloudLayerExporter::testScratchLayer()
   QgsPointCloudLayerExporter exp( mLayer );
   exp.setFormat( QgsPointCloudLayerExporter::ExportFormat::Memory );
   exp.doExport();
-  QgsVectorLayer *result = qgis::down_cast<QgsVectorLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
   QCOMPARE( result->wkbType(), Qgis::WkbType::PointZ );
@@ -116,9 +116,6 @@ void TestQgsPointCloudLayerExporter::testScratchLayer()
   QVERIFY( fieldNames.contains( u"Red"_s ) );
   QVERIFY( fieldNames.contains( u"Green"_s ) );
   QVERIFY( fieldNames.contains( u"Blue"_s ) );
-
-
-  delete result;
 }
 
 void TestQgsPointCloudLayerExporter::testScratchLayerFiltered()
@@ -127,13 +124,11 @@ void TestQgsPointCloudLayerExporter::testScratchLayerFiltered()
   QgsPointCloudLayerExporter exp( mLayer );
   exp.setFormat( QgsPointCloudLayerExporter::ExportFormat::Memory );
   exp.doExport();
-  QgsVectorLayer *result = qgis::down_cast<QgsVectorLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
   QCOMPARE( result->featureCount(), 45 );
   QCOMPARE( result->crs(), mLayer->crs() );
-
-  delete result;
 }
 
 void TestQgsPointCloudLayerExporter::testScratchLayerExtent()
@@ -142,12 +137,10 @@ void TestQgsPointCloudLayerExporter::testScratchLayerExtent()
   exp.setFilterExtent( QgsRectangle( 497754, 7050888, 497755, 7050889 ) );
   exp.setFormat( QgsPointCloudLayerExporter::ExportFormat::Memory );
   exp.doExport();
-  QgsVectorLayer *result = qgis::down_cast<QgsVectorLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
   QCOMPARE( result->featureCount(), 46 );
-
-  delete result;
 }
 
 void TestQgsPointCloudLayerExporter::testScratchLayerZRange()
@@ -156,12 +149,10 @@ void TestQgsPointCloudLayerExporter::testScratchLayerZRange()
   exp.setZRange( QgsDoubleRange( 1, 1.1 ) );
   exp.setFormat( QgsPointCloudLayerExporter::ExportFormat::Memory );
   exp.doExport();
-  QgsVectorLayer *result = qgis::down_cast<QgsVectorLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
   QCOMPARE( result->featureCount(), 74 );
-
-  delete result;
 }
 
 void TestQgsPointCloudLayerExporter::testScratchLayerFilteredByGeometry()
@@ -174,13 +165,12 @@ void TestQgsPointCloudLayerExporter::testScratchLayerFilteredByGeometry()
   exp.setFilterGeometry( geom );
   exp.setFormat( QgsPointCloudLayerExporter::ExportFormat::Memory );
   exp.doExport();
-  QgsVectorLayer *result = qgis::down_cast<QgsVectorLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
   QCOMPARE( result->featureCount(), 56 );
 
   delete geom;
-  delete result;
 }
 
 void TestQgsPointCloudLayerExporter::testScratchLayerFilteredByLayer()
@@ -213,13 +203,12 @@ void TestQgsPointCloudLayerExporter::testScratchLayerFilteredByLayer()
   exp.setFilterGeometry( polygonLayer );
   exp.setFormat( QgsPointCloudLayerExporter::ExportFormat::Memory );
   exp.doExport();
-  QgsVectorLayer *result = qgis::down_cast<QgsVectorLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
   QCOMPARE( result->featureCount(), 56 );
 
   delete polygonLayer;
-  delete result;
 }
 
 void TestQgsPointCloudLayerExporter::testScratchLayerFilteredByLayerSelected()
@@ -255,13 +244,12 @@ void TestQgsPointCloudLayerExporter::testScratchLayerFilteredByLayerSelected()
   exp.setFilterGeometry( polygonLayer, true );
   exp.setFormat( QgsPointCloudLayerExporter::ExportFormat::Memory );
   exp.doExport();
-  QgsVectorLayer *result = qgis::down_cast<QgsVectorLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
   QCOMPARE( result->featureCount(), 46 );
 
   delete polygonLayer;
-  delete result;
 }
 
 void TestQgsPointCloudLayerExporter::testScratchLayerFilteredByLayerDifferentCrs()
@@ -294,13 +282,12 @@ void TestQgsPointCloudLayerExporter::testScratchLayerFilteredByLayerDifferentCrs
   exp.setFilterGeometry( polygonLayer );
   exp.setFormat( QgsPointCloudLayerExporter::ExportFormat::Memory );
   exp.doExport();
-  QgsVectorLayer *result = qgis::down_cast<QgsVectorLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
   QCOMPARE( result->featureCount(), 56 );
 
   delete polygonLayer;
-  delete result;
 }
 
 void TestQgsPointCloudLayerExporter::testScratchLayerAttributes()
@@ -310,7 +297,7 @@ void TestQgsPointCloudLayerExporter::testScratchLayerAttributes()
   exp.setAttributes( attrs );
   exp.setFormat( QgsPointCloudLayerExporter::ExportFormat::Memory );
   exp.doExport();
-  QgsVectorLayer *result = qgis::down_cast<QgsVectorLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
   QCOMPARE( result->featureCount(), 134 );
@@ -321,8 +308,6 @@ void TestQgsPointCloudLayerExporter::testScratchLayerAttributes()
   QVERIFY( fieldNames.contains( u"Red"_s ) );
   QVERIFY( fieldNames.contains( u"Green"_s ) );
   QVERIFY( fieldNames.contains( u"Blue"_s ) );
-
-  delete result;
 }
 
 void TestQgsPointCloudLayerExporter::testScratchLayerBadAttributes()
@@ -332,7 +317,7 @@ void TestQgsPointCloudLayerExporter::testScratchLayerBadAttributes()
   exp.setAttributes( attrs );
   exp.setFormat( QgsPointCloudLayerExporter::ExportFormat::Memory );
   exp.doExport();
-  QgsVectorLayer *result = qgis::down_cast<QgsVectorLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
   QCOMPARE( result->featureCount(), 134 );
@@ -340,8 +325,6 @@ void TestQgsPointCloudLayerExporter::testScratchLayerBadAttributes()
   const auto fieldNames = result->fields().names();
   QCOMPARE( fieldNames.length(), 1 );
   QVERIFY( fieldNames.contains( u"Red"_s ) );
-
-  delete result;
 }
 
 void TestQgsPointCloudLayerExporter::testScratchLayerSkipAttributes()
@@ -351,15 +334,13 @@ void TestQgsPointCloudLayerExporter::testScratchLayerSkipAttributes()
   exp.setAttributes( attrs );
   exp.setFormat( QgsPointCloudLayerExporter::ExportFormat::Memory );
   exp.doExport();
-  QgsVectorLayer *result = qgis::down_cast<QgsVectorLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
   QCOMPARE( result->featureCount(), 134 );
 
   const auto fieldNames = result->fields().names();
   QCOMPARE( fieldNames.length(), 0 );
-
-  delete result;
 }
 
 void TestQgsPointCloudLayerExporter::testScratchLayerCrs()
@@ -370,15 +351,13 @@ void TestQgsPointCloudLayerExporter::testScratchLayerCrs()
   exp.setCrs( differentCrs );
   exp.setFormat( QgsPointCloudLayerExporter::ExportFormat::Memory );
   exp.doExport();
-  QgsVectorLayer *result = qgis::down_cast<QgsVectorLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
   QCOMPARE( result->wkbType(), Qgis::WkbType::PointZ );
   QCOMPARE( result->featureCount(), 134 );
   QCOMPARE( result->dataProvider()->featureCount(), 134 );
   QCOMPARE( result->crs(), differentCrs );
-
-  delete result;
 }
 
 void TestQgsPointCloudLayerExporter::testScratchLayerSynthetic()
@@ -392,7 +371,7 @@ void TestQgsPointCloudLayerExporter::testScratchLayerSynthetic()
   exp.setZRange( QgsDoubleRange( 1, 1.1 ) );
   exp.setFormat( QgsPointCloudLayerExporter::ExportFormat::Memory );
   exp.doExport();
-  QgsVectorLayer *result = qgis::down_cast<QgsVectorLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
   QCOMPARE( result->featureCount(), 9 );
@@ -400,8 +379,6 @@ void TestQgsPointCloudLayerExporter::testScratchLayerSynthetic()
   const auto fieldNames = result->fields().names();
   QCOMPARE( fieldNames.length(), 1 );
   QVERIFY( fieldNames.contains( u"Red"_s ) );
-
-  delete result;
 }
 
 void TestQgsPointCloudLayerExporter::testOgrFile()
@@ -412,12 +389,11 @@ void TestQgsPointCloudLayerExporter::testOgrFile()
   exp.setFileName( file );
   exp.doExport();
 
-  QgsVectorLayer *result = qgis::down_cast<QgsVectorLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
   QCOMPARE( result->wkbType(), Qgis::WkbType::PointZ );
   QCOMPARE( result->featureCount(), 134 );
-  delete result;
 }
 
 #ifdef HAVE_PDAL_QGIS
@@ -429,12 +405,11 @@ void TestQgsPointCloudLayerExporter::testPdalFile()
   exp.setFileName( file );
   exp.doExport();
 
-  QgsPointCloudLayer *result = qgis::down_cast<QgsPointCloudLayer *>( exp.takeExportedLayer() );
+  auto result = qgis::unique_ptr_static_cast<QgsVectorLayer>( exp.takeExportedLayer() );
 
   QVERIFY( result->isValid() );
 
   QCOMPARE( result->pointCount(), 134 );
-  delete result;
 }
 #endif
 
