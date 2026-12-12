@@ -31,6 +31,7 @@ using namespace Qt::StringLiterals;
 #include "qgsnetworkaccessmanager.h"
 #include "qgsprovidermetadata.h"
 #include "qgsprovidersublayerdetails.h"
+#include "qgsgdalutils.h"
 
 #include <QObject>
 #include <QThread>
@@ -95,6 +96,7 @@ void TestQgsOgrProvider::cleanupTestCase()
 
 void TestQgsOgrProvider::setupProxy()
 {
+  // The GDAL proxy settings are called in setupDefaultProxyAndCache instead of in the provider's constructor as in earlier versions.
   QgsSettings settings;
   {
     QgsNetworkAccessManager::settingsProxyEnabled->setValue( true );
@@ -106,8 +108,11 @@ void TestQgsOgrProvider::setupProxy()
     QgsNetworkAccessManager::instance()->setupDefaultProxyAndCache();
     const QgsVectorLayer vl( mTestDataDir + '/' + u"lines.shp"_s, u"proxy_test"_s, "ogr"_L1 );
     QVERIFY( vl.isValid() );
+    // Variables are set and with this the CPL options
+    QCOMPARE( qgetenv( "GDAL_HTTP_PROXY" ), "myproxyhostname.com:38124" );
     const char *proxyConfig = CPLGetConfigOption( "GDAL_HTTP_PROXY", nullptr );
     QCOMPARE( proxyConfig, "myproxyhostname.com:38124" );
+    QCOMPARE( qgetenv( "GDAL_HTTP_PROXYUSERPWD" ), "username:password" );
     const char *proxyCredentials = CPLGetConfigOption( "GDAL_HTTP_PROXYUSERPWD", nullptr );
     QCOMPARE( proxyCredentials, "username:password" );
   }
@@ -122,14 +127,43 @@ void TestQgsOgrProvider::setupProxy()
     QgsNetworkAccessManager::instance()->setupDefaultProxyAndCache();
     const QgsVectorLayer vl( mTestDataDir + '/' + u"lines.shp"_s, u"proxy_test"_s, "ogr"_L1 );
     QVERIFY( vl.isValid() );
+    // Variables are set and with this the CPL options
+    QCOMPARE( qgetenv( "GDAL_HTTP_PROXY" ), "myproxyhostname.com" );
     const char *proxyConfig = CPLGetConfigOption( "GDAL_HTTP_PROXY", nullptr );
     QCOMPARE( proxyConfig, "myproxyhostname.com" );
+    QCOMPARE( qgetenv( "GDAL_HTTP_PROXYUSERPWD" ), "username" );
     const char *proxyCredentials = CPLGetConfigOption( "GDAL_HTTP_PROXYUSERPWD", nullptr );
     QCOMPARE( proxyCredentials, "username" );
   }
 
+#ifdef Q_OS_LINUX
+  // In Linux we can test the default system proxy
+  {
+    qputenv( "http_proxy", "http://theUser:thePassword@theurl.com:1337" );
+    QgsNetworkAccessManager::settingsProxyEnabled->setValue( true );
+    QgsNetworkAccessManager::settingsProxyPort->remove();
+    QgsNetworkAccessManager::settingsProxyHost->remove();
+    QgsNetworkAccessManager::settingsProxyUser->remove();
+    QgsNetworkAccessManager::settingsProxyPassword->remove();
+    QgsNetworkAccessManager::settingsProxyType->setValue( u"DefaultProxy"_s );
+    QgsNetworkAccessManager::instance()->setupDefaultProxyAndCache();
+    const QgsVectorLayer vl( mTestDataDir + '/' + u"lines.shp"_s, u"proxy_test"_s, "ogr"_L1 );
+    QVERIFY( vl.isValid() );
+    // Variables are set and with this the CPL options
+    QCOMPARE( qgetenv( "GDAL_HTTP_PROXY" ), "theurl.com:1337" );
+    const char *proxyConfig = CPLGetConfigOption( "GDAL_HTTP_PROXY", nullptr );
+    QCOMPARE( proxyConfig, "theurl.com:1337" );
+    QCOMPARE( qgetenv( "GDAL_HTTP_PROXYUSERPWD" ), "theUser:thePassword" );
+    const char *proxyCredentials = CPLGetConfigOption( "GDAL_HTTP_PROXYUSERPWD", nullptr );
+    QCOMPARE( proxyCredentials, "theUser:thePassword" );
+  }
+  qunsetenv( "http_proxy" );
+#endif
+
   // cleanup
   QgsSettings().clear();
+  qunsetenv( "GDAL_HTTP_PROXY" );
+  qunsetenv( "GDAL_HTTP_PROXYUSERPWD" );
   CPLSetConfigOption( "GDAL_HTTP_PROXY", nullptr );
   CPLSetConfigOption( "GDAL_HTTP_PROXYUSERPWD", nullptr );
 }
