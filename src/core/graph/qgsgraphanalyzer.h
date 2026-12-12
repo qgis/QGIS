@@ -42,6 +42,8 @@ class CORE_EXPORT QgsGraphAnalyzer
      * Note that the startVertexIdx will also have a value of -1 and may need special handling by callers.
      * \param resultCost array of the path's costs
      * \param endVertexIndexes optional set of desired end vertex indices. If specified the algorithm will be terminated as soon as the shortest path to all these vertices are found, potentially saving a lot of unwanted computation. Added in QGIS 4.6.
+     *
+     * \warning Currently, vertex costs are not considered by this method
      */
 #ifndef SIP_RUN
     static void dijkstra(
@@ -61,6 +63,8 @@ class CORE_EXPORT QgsGraphAnalyzer
      * \param criterionNum index of the optimization strategy
      * \param endVertexIndexes optional set of desired end vertex indices. If specified the algorithm will be terminated as soon as the shortest path to all these vertices are found, potentially saving a lot of unwanted computation. Added in QGIS 4.6.
      * \returns a tuple of (resultTree, resultCost) where resultTree is a list of vertex indices representing the shortest path tree and resultCost is a list of path costs
+     *
+     * \warning Currently, vertex costs are not considered by this method
      */
     static SIP_PYOBJECT dijkstra(
       const QgsGraph *source,
@@ -105,6 +109,8 @@ class CORE_EXPORT QgsGraphAnalyzer
      * \param source source graph
      * \param startVertexIdx index of the start vertex
      * \param criterionNum index of the optimization strategy
+     *
+     * \warning Currently, vertex costs are not considered by this method
      */
     static std::unique_ptr< QgsGraph > shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum );
 };

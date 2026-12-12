@@ -46,9 +46,11 @@ class CORE_EXPORT QgsGraph
     /**
      * Add a vertex to the graph.
      *
+     * Since QGIS 4.6 the optional \a costs and \a metadata arguments can be used to attach costs and metadata to the vertex.
+     *
      * \returns the index of the newly added vertex.
      */
-    qsizetype addVertex( const QgsPointXY &pt )
+    qsizetype addVertex( const QgsPointXY &pt, const QVector< double > &costs = QVector<double>(), const QVariantMap &metadata = QVariantMap() )
     SIP_HOLDGIL;
 
 #ifndef SIP_RUN
@@ -366,6 +368,44 @@ class CORE_EXPORT QgsGraph
      */
     QgsPointXY vertexPoint( qsizetype vertex ) const { return mVertexPoints[vertex]; }
 
+
+    /**
+     * Directly returns the costs for a \a vertex.
+     *
+     * \note Not available in Python bindings
+     *
+     * \see vertexCost()
+     * \since QGIS 4.6
+     */
+    QVector<double> vertexCosts( qsizetype vertex ) const
+    {
+      QVector<double> res;
+      for ( const QVector<double> &v : mVertexCostValues )
+      {
+        res.append( v[vertex] );
+      }
+      return res;
+    }
+
+    /**
+     * Directly returns the vertex cost for a specific cost index for a \a vertex.
+     *
+     * \note Not available in Python bindings
+     *
+     * \see vertexCosts()
+     * \since QGIS 4.6
+     */
+    double vertexCost( qsizetype vertex, int costIndex ) const { return mVertexCostValues[costIndex][vertex]; }
+
+    /**
+     * Returns the metadata for a \a vertex.
+     *
+     * \note Not available in Python bindings
+     *
+     * \since QGIS 4.6
+     */
+    QVariantMap vertexMetadata( qsizetype vertex ) const { return mVertexMetadata.value( vertex ); }
+
     /**
      * Directly returns the incoming edges associated with a \a vertex ID.
      *
@@ -440,6 +480,7 @@ class CORE_EXPORT QgsGraph
 
     // vertices
     QVector<QgsPointXY> mVertexPoints;
+    QVector<QVariantMap> mVertexMetadata;
     QVector<VertexEdgeList> mIncomingEdges;
     QVector<VertexEdgeList> mOutgoingEdges;
     // tracks whether a particular vertex ID is still active, or false if it's been deleted and is now a "gap" in the vectors
@@ -447,6 +488,11 @@ class CORE_EXPORT QgsGraph
     // tracks which vertex IDs are queued for recycling
     QVector<qsizetype> mFreeVertices;
     qsizetype mVertexCount = 0;
+
+    // note: we store the costs in the outer vector -- ie values are accessed by mVertexCostValues[costIndex][vertexIndex]
+    // this is so we don't have a massive outer vector with a child vector for every vertex, but rather just have a small size outer container
+    // (typically just one element), with a value container that grows with the number of vertices.
+    QVector<QVector<double>> mVertexCostValues;
 
     // edges
     QVector<qsizetype> mEdgeFrom;

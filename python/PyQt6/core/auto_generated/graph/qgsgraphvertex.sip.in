@@ -29,12 +29,12 @@ Constructor for QgsGraphVertex.
 The ``id`` argument was added in QGIS 4.6
 %End
 
-    QgsGraphVertex( const QgsPointXY &point, qsizetype id = 0 ) /HoldGIL/;
+    QgsGraphVertex( const QgsPointXY &point, qsizetype id = 0, const QVector<double>& costs = QVector<double>(), const QVariantMap& metadata = QVariantMap() ) /HoldGIL/;
 %Docstring
 This constructor initializes QgsGraphVertex object and associates a
 vertex with a point.
 
-The ``id`` argument was added in QGIS 4.6
+The ``id``, ``costs`` and ``metadata`` arguments were added in QGIS 4.6
 %End
 
     SIP_PYOBJECT __repr__() /HoldGIL/;
@@ -76,6 +76,20 @@ Returns outgoing edge ids, i.e. edges which start at this node.
     QgsPointXY point() const /HoldGIL/;
 %Docstring
 Returns point associated with graph vertex.
+%End
+
+    QVariantMap metadata() const /HoldGIL/;
+%Docstring
+Returns the metadata attached to the vertex.
+
+.. versionadded:: 4.6
+%End
+
+    QVector<double> costs() const /HoldGIL/;
+%Docstring
+Returns the costs attached to the vertex.
+
+.. versionadded:: 4.6
 %End
 
 };

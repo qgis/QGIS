@@ -20,8 +20,24 @@
 
 #include <QSet>
 
-qsizetype QgsGraph::addVertex( const QgsPointXY &pt )
+qsizetype QgsGraph::addVertex( const QgsPointXY &pt, const QVector<double> &costs, const QVariantMap &metadata )
 {
+  if ( costs.size() > mVertexCostValues.size() )
+  {
+    const qsizetype oldCostCount = mVertexCostValues.size();
+    const qsizetype currentVertexSlots = mVertexPoints.size();
+    mVertexCostValues.resize( costs.size() );
+    for ( qsizetype s = oldCostCount; s < costs.size(); ++s )
+    {
+      mVertexCostValues[s].resize( currentVertexSlots );
+    }
+  }
+
+  if ( !metadata.isEmpty() && mVertexMetadata.isEmpty() )
+  {
+    mVertexMetadata.resize( mVertexPoints.size() );
+  }
+
   qsizetype newVertexIndex = 0;
   if ( !mFreeVertices.isEmpty() )
   {
@@ -31,6 +47,14 @@ qsizetype QgsGraph::addVertex( const QgsPointXY &pt )
     mIncomingEdges[newVertexIndex].clear();
     mOutgoingEdges[newVertexIndex].clear();
     mVertexIsActive[newVertexIndex] = true;
+    for ( qsizetype s = 0; s < mVertexCostValues.size(); ++s )
+    {
+      mVertexCostValues[s][newVertexIndex] = costs.value( s );
+    }
+    if ( !mVertexMetadata.isEmpty() )
+    {
+      mVertexMetadata[newVertexIndex] = metadata;
+    }
   }
   else
   {
@@ -39,6 +63,14 @@ qsizetype QgsGraph::addVertex( const QgsPointXY &pt )
     mIncomingEdges.push_back( {} );
     mOutgoingEdges.push_back( {} );
     mVertexIsActive.push_back( true );
+    for ( qsizetype s = 0; s < mVertexCostValues.size(); ++s )
+    {
+      mVertexCostValues[s].push_back( costs.value( s ) );
+    }
+    if ( !mVertexMetadata.isEmpty() || !metadata.isEmpty() )
+    {
+      mVertexMetadata.push_back( metadata );
+    }
   }
 
   ++mVertexCount;
@@ -107,6 +139,10 @@ QgsGraphVertex QgsGraph::vertex( qsizetype idx ) const
   QgsGraphVertex res = QgsGraphVertex( mVertexPoints[idx], idx );
   res.mIncomingEdges = QgsGraphEdgeIds( mIncomingEdges[idx].cbegin(), mIncomingEdges[idx].cend() );
   res.mOutgoingEdges = QgsGraphEdgeIds( mOutgoingEdges[idx].cbegin(), mOutgoingEdges[idx].cend() );
+  res.mMetadata = mVertexMetadata.value( idx );
+  res.mCosts.resize( mVertexCostValues.size() );
+  for ( qsizetype s = 0; s < mVertexCostValues.size(); ++s )
+    res.mCosts[s] = mVertexCostValues[s][idx];
   return res;
 }
 
@@ -123,6 +159,14 @@ void QgsGraph::removeVertex( qsizetype index )
   mOutgoingEdges[index].clear();
 
   mVertexIsActive[index] = false;
+  if ( !mVertexMetadata.isEmpty() )
+  {
+    mVertexMetadata[index] = QVariantMap();
+  }
+  for ( qsizetype s = 0; s < mVertexCostValues.size(); ++s )
+  {
+    mVertexCostValues[s][index] = 0;
+  }
   mFreeVertices.push_back( index );
   --mVertexCount;
 
@@ -197,6 +241,14 @@ void QgsGraph::removeEdge( qsizetype index )
     if ( hasVertex( v ) && mOutgoingEdges[v].isEmpty() && mIncomingEdges[v].isEmpty() )
     {
       mVertexIsActive[v] = false;
+      if ( !mVertexMetadata.isEmpty() )
+      {
+        mVertexMetadata[v] = QVariantMap();
+      }
+      for ( qsizetype s = 0; s < mVertexCostValues.size(); ++s )
+      {
+        mVertexCostValues[s][v] = 0;
+      }
       mFreeVertices.push_back( v );
       --mVertexCount;
       mPointIndexDirty = true;
