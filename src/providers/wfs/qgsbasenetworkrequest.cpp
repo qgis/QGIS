@@ -538,7 +538,7 @@ QStringList QgsBaseNetworkRequest::sendOPTIONS( const QUrl &url )
   return res;
 }
 
-bool QgsBaseNetworkRequest::sendDELETE( const QUrl &url )
+bool QgsBaseNetworkRequest::sendDELETE( const QUrl &url, const QList<QNetworkReply::RawHeaderPair> &extraHeaders )
 {
   abort(); // cancel previous
   mIsAborted = false;
@@ -561,7 +561,7 @@ bool QgsBaseNetworkRequest::sendDELETE( const QUrl &url )
     QUrlQuery query( modifiedUrl );
     query.addQueryItem( u"VERB"_s, QString::fromUtf8( "DELETE" ) );
     modifiedUrl.setQuery( query );
-    return sendGET( modifiedUrl, QString(), true, true, false );
+    return sendGET( modifiedUrl, QString(), true, true, false, extraHeaders );
   }
 
   QNetworkRequest request( url );
@@ -573,6 +573,9 @@ bool QgsBaseNetworkRequest::sendDELETE( const QUrl &url )
     logMessageIfEnabled();
     return false;
   }
+
+  for ( const QNetworkReply::RawHeaderPair &headerPair : extraHeaders )
+    request.setRawHeader( headerPair.first, headerPair.second );
 
   if ( !issueRequest( request, QByteArray( "DELETE" ), nullptr, /*synchronous=*/true ) )
   {

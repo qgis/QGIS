@@ -32,10 +32,12 @@ class QgsOapifPatchFeatureRequest : public QgsBaseNetworkRequest
     explicit QgsOapifPatchFeatureRequest( const QgsDataSourceUri &uri );
 
     //! Issue a PATCH request to overwrite the feature by changing its geometry
-    bool patchFeature( const QgsOapifSharedData *sharedData, const QString &jsonId, const QgsGeometry &geom, const QString &contentCrs, bool hasAxisInverted );
+    bool patchFeature(
+      const QgsOapifSharedData *sharedData, const QString &jsonId, const QgsGeometry &geom, const QString &contentCrs, bool hasAxisInverted, const QList<QNetworkReply::RawHeaderPair> &requestHeaders
+    );
 
     //! Issue a PATCH request to overwrite the feature by changing some attributes
-    bool patchFeature( const QgsOapifSharedData *sharedData, const QString &jsonId, const QgsAttributeMap &attrMap );
+    bool patchFeature( const QgsOapifSharedData *sharedData, const QString &jsonId, const QgsAttributeMap &attrMap, const QList<QNetworkReply::RawHeaderPair> &requestHeaders );
 
   protected:
     QString errorMessageWithReason( const QString &reason ) override;
