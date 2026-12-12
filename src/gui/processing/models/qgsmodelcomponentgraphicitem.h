@@ -714,6 +714,7 @@ class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGra
   private slots:
     void deactivateAlgorithm();
     void activateAlgorithm();
+    void removeMeltAlgorithm();
 
   private:
     /**
