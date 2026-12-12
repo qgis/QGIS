@@ -99,6 +99,7 @@ class TestQgs3DUtils : public QgsTest
     void testCalculateViewSpaceOrthographicBounds();
     void testDetermineTextureFormat_data();
     void testDetermineTextureFormat();
+    void testScreenSpaceError();
 
   private:
     QgsRasterLayer *mLayerRgb;
@@ -777,6 +778,39 @@ void TestQgs3DUtils::testDetermineTextureFormat()
 
   QCOMPARE( actualFormat, expectedFormat );
   QCOMPARE( requiresConversionToRgb, expectedRequiresConversion );
+}
+
+void TestQgs3DUtils::testScreenSpaceError()
+{
+  QSize screenSize( 800, 600 );
+  float fov = 90;
+  QMatrix4x4 projMatrix;
+
+  // Perspective projection tests with both deprecated perspective-only
+  // approximation and current matrix-based method.
+  projMatrix.perspective( fov, static_cast<float>( screenSize.width() ) / screenSize.height(), 100, 1000 );
+
+  QGSCOMPARENEAR( Qgs3DUtils::screenSpaceError( 1, 200, screenSize.width(), fov ), 2, 0.01f );
+  QGSCOMPARENEAR( Qgs3DUtils::screenSpaceError( 1, 200, screenSize.width(), projMatrix ), 1.5, 0.01f );
+
+  QGSCOMPARENEAR( Qgs3DUtils::screenSpaceError( 10, 200, screenSize.width(), fov ), 20, 0.01f );
+  QGSCOMPARENEAR( Qgs3DUtils::screenSpaceError( 10, 200, screenSize.width(), projMatrix ), 15, 0.01f );
+
+  QGSCOMPARENEAR( Qgs3DUtils::screenSpaceError( 1, 800, screenSize.width(), fov ), 0.5, 0.01f );
+  QGSCOMPARENEAR( Qgs3DUtils::screenSpaceError( 1, 800, screenSize.width(), projMatrix ), 0.375, 0.01f );
+
+  QGSCOMPARENEAR( Qgs3DUtils::screenSpaceError( 10, 800, screenSize.width(), fov ), 5, 0.01f );
+  QGSCOMPARENEAR( Qgs3DUtils::screenSpaceError( 10, 800, screenSize.width(), projMatrix ), 3.75, 0.01f );
+
+  // Orthographic projection tests
+  float w = screenSize.width();
+  float h = screenSize.height();
+  projMatrix.setToIdentity();
+  projMatrix.ortho( -w / 2, w / 2, -h / 2, h / 2, 100, 1000 );
+  QGSCOMPARENEAR( Qgs3DUtils::screenSpaceError( 1, 200, screenSize.width(), projMatrix ), 1, 0.01f );
+  QGSCOMPARENEAR( Qgs3DUtils::screenSpaceError( 10, 200, screenSize.width(), projMatrix ), 10, 0.01f );
+  QGSCOMPARENEAR( Qgs3DUtils::screenSpaceError( 1, 800, screenSize.width(), projMatrix ), 1, 0.01f );
+  QGSCOMPARENEAR( Qgs3DUtils::screenSpaceError( 10, 800, screenSize.width(), projMatrix ), 10, 0.01f );
 }
 
 QGSTEST_MAIN( TestQgs3DUtils )

@@ -982,6 +982,25 @@ float Qgs3DUtils::screenSpaceError( float epsilon, float distance, int screenSiz
   return phi;
 }
 
+float Qgs3DUtils::screenSpaceError( float epsilon, float distance, int screenSize, QMatrix4x4 projectionMatrix )
+{
+  /* This routine approximately calculates how an error (epsilon) of an object in world coordinates
+   * at given distance (between camera and the object) will look like in screen coordinates.
+   *
+   * It does this by taking the difference between projecting (0, 0, distance)
+   * and (epsilon, 0, distance) and assuming that this distance will be the
+   * same or smaller for any other point epsilon away from (0, 0, distance)
+   */
+
+  // Guard against zero distance returning NaN.
+  if ( distance < 1e-6f )
+    return 1e16;
+
+  QVector3D point1 = projectionMatrix * QVector3D( 0, 0, distance );
+  QVector3D point2 = projectionMatrix * QVector3D( epsilon, 0, distance );
+  return point1.distanceToPoint( point2 ) / 2 * screenSize;
+}
+
 void Qgs3DUtils::computeBoundingBoxNearFarPlanes( const QgsAABB &bbox, const QMatrix4x4 &viewMatrix, float &fnear, float &ffar )
 {
   fnear = 1e9;
