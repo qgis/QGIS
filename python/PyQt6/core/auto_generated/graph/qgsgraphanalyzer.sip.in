@@ -93,6 +93,32 @@ Returns shortest path tree with root-node in startVertexIdx
 
    Currently, vertex costs are not considered by this method
 %End
+
+    enum class BalanceMode
+    {
+      Count,
+      Cost,
+      Distance,
+    };
+
+    static QVector<int> assignVertexColors( const QgsGraph *graph, BalanceMode mode, int minColors = 4, int vertexCostIndex = 0, int *colorCount /Out/ = 0, QgsFeedback *feedback = 0 );
+%Docstring
+Assigns colors to vertices in the graph.
+
+:param graph: source graph
+:param mode: color balancing mode
+:param minColors: minimum number of colors to assign
+:param vertexCostIndex: cost index to source vertex cost from, when Cost
+                        balance mode is used
+:param feedback: optional feedback for cancellation and progress reports
+
+:return: - vector of assigned colors (from 0 to colorCount - 1),
+           retrieved by vertex indices, with -1 for invalid vertex ID
+           elements
+         - colorCount: the total number of colors assigned
+
+.. versionadded:: 4.6
+%End
 };
 
 /************************************************************************

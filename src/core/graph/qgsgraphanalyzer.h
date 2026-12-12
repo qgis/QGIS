@@ -22,6 +22,7 @@
 #include <QVector>
 
 class QgsGraph;
+class QgsFeedback;
 
 /**
  * \ingroup core
@@ -113,6 +114,33 @@ class CORE_EXPORT QgsGraphAnalyzer
      * \warning Currently, vertex costs are not considered by this method
      */
     static std::unique_ptr< QgsGraph > shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum );
+
+    /**
+     * Methods for balancing vertex color assignment.
+     *
+     * \since QGIS 4.6
+     */
+    enum class BalanceMode
+    {
+      Count = 0,    //!< Balance the number of vertices assigned to each color
+      Cost = 1,     //!< Balance the sum of vertex costs assigned to each color
+      Distance = 2, //!< Maximize distance between vertex points with the same color
+    };
+
+    /**
+     * Assigns colors to vertices in the graph.
+     *
+     * \param graph source graph
+     * \param mode color balancing mode
+     * \param minColors minimum number of colors to assign
+     * \param vertexCostIndex cost index to source vertex cost from, when Cost balance mode is used
+     * \param colorCount will be set to the total number of colors assigned
+     * \param feedback optional feedback for cancellation and progress reports
+     * \returns vector of assigned colors (from 0 to colorCount - 1), retrieved by vertex indices, with -1 for invalid vertex ID elements
+     *
+     * \since QGIS 4.6
+     */
+    static QVector<int> assignVertexColors( const QgsGraph *graph, BalanceMode mode, int minColors = 4, int vertexCostIndex = 0, int *colorCount SIP_OUT = nullptr, QgsFeedback *feedback = nullptr );
 };
 
 #endif // QGSGRAPHANALYZER_H

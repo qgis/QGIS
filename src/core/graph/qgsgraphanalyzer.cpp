@@ -18,6 +18,7 @@
 #include <limits>
 #include <vector>
 
+#include "qgsfeedback.h"
 #include "qgsgraph.h"
 #include "qgslogger.h"
 
@@ -173,4 +174,207 @@ std::unique_ptr<QgsGraph> QgsGraphAnalyzer::shortestTree( const QgsGraph *source
   }
 
   return treeResult;
+}
+
+QVector<int> QgsGraphAnalyzer::assignVertexColors( const QgsGraph *graph, BalanceMode mode, int minColors, int vertexCostIndex, int *colorCount, QgsFeedback *feedback )
+{
+  if ( colorCount )
+    *colorCount = 0;
+
+  if ( !graph )
+    return {};
+
+  QVector<int> vertexColors( graph->vertexIdUpperBound(), -1 );
+
+  // calculate degree of vertices
+  struct VertexDegree
+  {
+      qsizetype vertexId;
+      qsizetype degree;
+  };
+  std::vector<VertexDegree> vertices;
+  vertices.reserve( graph->vertexCount() );
+  for ( qsizetype vertexId = 0; vertexId < graph->vertexIdUpperBound(); ++vertexId )
+  {
+    if ( feedback && feedback->isCanceled() )
+      return {};
+
+    if ( !graph->hasVertex( vertexId ) )
+      continue;
+
+    vertices.emplace_back( VertexDegree { vertexId, graph->outgoingEdges( vertexId ).length() + graph->incomingEdges( vertexId ).length() } );
+  }
+
+  if ( vertices.empty() )
+  {
+    return vertexColors;
+  }
+
+  // sort by descending neighbor count, we want to handle those with more neighbors first
+  std::sort( vertices.begin(), vertices.end(), []( const VertexDegree &a, const VertexDegree &b ) {
+    if ( a.degree != b.degree )
+      return a.degree > b.degree;
+    return a.vertexId < b.vertexId;
+  } );
+
+  // counts and costs for each color already assigned
+  QVector< qsizetype > colorCounts;
+  QVector< double > colorCosts;
+  QVector<QVector<qsizetype>> verticesByColor;
+  QVector< bool > colorUsedByNeighbor;
+  int currentColorCount = std::max( 1, minColors );
+
+  while ( true )
+  {
+    if ( feedback && feedback->isCanceled() )
+    {
+      return {};
+    }
+
+    std::fill( vertexColors.begin(), vertexColors.end(), -1 );
+
+    colorCounts.assign( currentColorCount + 1, 0 );
+    colorCosts.assign( currentColorCount + 1, 0.0 );
+
+    colorUsedByNeighbor.assign( currentColorCount + 1, false );
+    if ( mode == BalanceMode::Distance )
+    {
+      verticesByColor.assign( currentColorCount + 1, {} );
+    }
+
+    bool needMoreColors = false;
+    int maxUsedColor = 0;
+
+    const double step = 100.0 / static_cast<double>( vertices.size() );
+    qsizetype i = 0;
+
+    for ( const VertexDegree &vertex : std::as_const( vertices ) )
+    {
+      if ( feedback )
+      {
+        if ( feedback->isCanceled() )
+        {
+          return {};
+        }
+        feedback->setProgress( i * step );
+      }
+      i++;
+
+      std::fill( colorUsedByNeighbor.begin(), colorUsedByNeighbor.end(), false );
+
+      // first work out which already assigned colors are adjacent to this vertex
+      for ( const qsizetype edgeId : graph->outgoingEdges( vertex.vertexId ) )
+      {
+        const int neighborColor = vertexColors[graph->edgeToVertex( edgeId )];
+        if ( neighborColor >= 0 )
+          colorUsedByNeighbor[neighborColor] = true;
+      }
+      for ( const qsizetype edgeId : graph->incomingEdges( vertex.vertexId ) )
+      {
+        const int neighborColor = vertexColors[graph->edgeFromVertex( edgeId )];
+        if ( neighborColor >= 0 )
+          colorUsedByNeighbor[neighborColor] = true;
+      }
+
+      int assignedColor = -1;
+
+      switch ( mode )
+      {
+        case BalanceMode::Count:
+        {
+          // choose least used available color
+          qsizetype bestCount = std::numeric_limits<qsizetype>::max();
+          for ( int c = 1; c <= currentColorCount; ++c )
+          {
+            if ( !colorUsedByNeighbor[c] && colorCounts[c] < bestCount )
+            {
+              bestCount = colorCounts[c];
+              assignedColor = c;
+            }
+          }
+          break;
+        }
+
+        case BalanceMode::Cost:
+        {
+          double bestCost = std::numeric_limits<double>::max();
+          for ( int c = 1; c <= currentColorCount; ++c )
+          {
+            if ( !colorUsedByNeighbor[c] && colorCosts[c] < bestCost )
+            {
+              bestCost = colorCosts[c];
+              assignedColor = c;
+            }
+          }
+          break;
+        }
+
+        case BalanceMode::Distance:
+        {
+          const QgsPointXY vertexPoint = graph->vertexPoint( vertex.vertexId );
+          double bestDist = -1.0;
+
+          // find vertices for all available colors, loop through these, and calculate the minimum
+          // distance from this vertex to the nearest vertex with each assigned color
+          for ( int c = 1; c <= currentColorCount; ++c )
+          {
+            if ( colorUsedByNeighbor[c] )
+              continue;
+
+            double minSqrDistForColor = std::numeric_limits<double>::max();
+            for ( const qsizetype otherVertex : verticesByColor[c] )
+            {
+              const double d2 = vertexPoint.sqrDist( graph->vertexPoint( otherVertex ) );
+              if ( d2 < minSqrDistForColor )
+                minSqrDistForColor = d2;
+            }
+
+            // choose color such that minimum distance is maximized! ie we want MAXIMAL separation between
+            // vertices with the same color
+            if ( minSqrDistForColor > bestDist )
+            {
+              bestDist = minSqrDistForColor;
+              assignedColor = c;
+            }
+          }
+          break;
+        }
+      }
+
+      if ( assignedColor == -1 )
+      {
+        // no existing colors available for this feature, so add new color to pool and repeat
+        ++currentColorCount;
+        needMoreColors = true;
+        break;
+      }
+
+      vertexColors[vertex.vertexId] = assignedColor;
+      maxUsedColor = std::max( maxUsedColor, assignedColor );
+
+      switch ( mode )
+      {
+        case BalanceMode::Count:
+          colorCounts[assignedColor] += 1;
+          break;
+        case BalanceMode::Cost:
+          colorCosts[assignedColor] += graph->vertexCost( vertex.vertexId, vertexCostIndex );
+          break;
+        case BalanceMode::Distance:
+          verticesByColor[assignedColor].push_back( vertex.vertexId );
+          break;
+      }
+    }
+
+    if ( !needMoreColors )
+    {
+      if ( feedback )
+      {
+        feedback->setProgress( 100.0 );
+      }
+      if ( colorCount )
+        *colorCount = maxUsedColor;
+      return vertexColors;
+    }
+  }
 }
