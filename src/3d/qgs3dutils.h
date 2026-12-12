@@ -366,6 +366,20 @@ class _3D_EXPORT Qgs3DUtils
     static float screenSpaceError( float epsilon, float distance, int screenSize, float fov );
 
     /**
+     * This routine approximately calculates how an error (\a epsilon) of an
+     * object in world coordinates at given \a distance (between camera and the
+     * object) will look like in screen coordinates (in pixels).
+     *
+     * \param epsilon error in world coordinates
+     * \param distance distance between camera and object
+     * \param screenSize screen width or height in pixels
+     * \param projectionMatrix camera's projection matrix
+     *
+     * \since QGIS 4.6
+     */
+    static float screenSpaceError( float epsilon, float distance, int screenSize, QMatrix4x4 projectionMatrix );
+
+    /**
      * This routine computes \a nearPlane \a farPlane from the closest and farthest corners point
      * of bounding box \a bbox.
      * In case of error, fnear will equal 1e9 and ffar 0.

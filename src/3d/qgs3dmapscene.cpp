@@ -360,15 +360,23 @@ int Qgs3DMapScene::totalPendingJobsCount() const
 double Qgs3DMapScene::worldSpaceError( double epsilon, double distance ) const
 {
   Qt3DRender::QCamera *camera = mCameraController->camera();
-  const double fov = camera->fieldOfView();
   const QSize size = mEngine->size();
-  const int screenSizePx = std::max( size.width(), size.height() ); // TODO: is this correct?
+  // Imagine the screen is a square to make calculations easier.
+  const int screenSizePx = std::max( size.width(), size.height() );
 
-  // see Qgs3DUtils::screenSpaceError() for the inverse calculation (world space error to screen space error)
-  // with explanation of the math.
-  const double frustumWidthAtDistance = 2 * distance * tan( fov / 2 );
-  const double err = frustumWidthAtDistance * epsilon / screenSizePx;
-  return err;
+  // Like Qgs3DUtils::screenPointToWorldPos(), but without the view matrix.
+  float depth = ( distance - camera->nearPlane() ) / ( camera->farPlane() - camera->nearPlane() );
+  QVector3D point1Ndc { 0.0f, 0.0f, static_cast<float>( depth * 2 - 1 ) };
+  QVector3D point2Ndc {
+    ( static_cast<float>( epsilon ) / ( static_cast<float>( screenSizePx ) / 2.0f ) - 1.0f ),
+    0.0f,
+    static_cast<float>( depth * 2 - 1 ),
+  };
+
+  QMatrix4x4 invProjMat = camera->projectionMatrix().inverted();
+  QVector3D point1Deproj = invProjMat * point1Ndc;
+  QVector3D point2Deproj = invProjMat * point2Ndc;
+  return point1Deproj.distanceToPoint( point2Deproj );
 }
 
 void Qgs3DMapScene::onCameraChanged()
@@ -441,8 +449,6 @@ bool Qgs3DMapScene::updateScene( bool forceUpdate )
   {
     case Qgis::Map3DProjectionType::Perspective:
     {
-      sceneContext.cameraFov = camera->fieldOfView();
-
       float fovRadians = ( camera->fieldOfView() / 2.0f ) * static_cast<float>( M_PI ) / 180.0f;
       float fovCotan = std::cos( fovRadians ) / std::sin( fovRadians );
       // clang-format off
@@ -457,11 +463,6 @@ bool Qgs3DMapScene::updateScene( bool forceUpdate )
     }
     case Qgis::Map3DProjectionType::Orthographic:
     {
-      // No such thing as FOV with orthographic projection.
-      // But Qgs3DUtils::screenSpaceError needs some for now, so use 10
-      // ("zoomed in" low FOV to not miss details in typical scenes).
-      sceneContext.cameraFov = 30;
-
       Qt3DRender::QCameraLens *lens = camera->lens();
       // clang-format off
       projMatrix = {
@@ -477,6 +478,7 @@ bool Qgs3DMapScene::updateScene( bool forceUpdate )
       QgsDebugError( "Unhandled 3D projection type" );
       projMatrix = camera->projectionMatrix(); // Give up and use the current matrix
   }
+  sceneContext.projectionMatrix = projMatrix;
   sceneContext.viewProjectionMatrix = projMatrix * camera->viewMatrix();
 
 

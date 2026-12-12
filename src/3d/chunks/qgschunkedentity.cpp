@@ -46,7 +46,7 @@ static float screenSpaceError( const QgsAABB &nodeBbox, float nodeError, const Q
 
   // TODO: what to do when distance == 0 ?
 
-  float sse = Qgs3DUtils::screenSpaceError( nodeError, dist, sceneContext.screenSizePx, sceneContext.cameraFov );
+  float sse = Qgs3DUtils::screenSpaceError( nodeError, dist, sceneContext.screenSizePx, sceneContext.projectionMatrix );
   return sse;
 }
 
