@@ -90,10 +90,16 @@ Returns ``True`` if a string represents a field reference, or ``False``
 if it is an expression consisting of more than direct field reference.
 %End
 
-    void setExpression( const QString &expression );
+    QModelIndex expressionIndex( const QString &expression ) const;
+%Docstring
+Returns the index of an expression in the fields combobox
+%End
+
+    void setExpression( const QString &expression, bool forceExpression = false );
 %Docstring
 Sets a single expression to be added after the fields at the end of the
-model.
+model. The option forceExpression, forces the input value to be
+considered as an expression even if a field with the same name is found.
 
 .. seealso:: :py:func:`setAllowExpression`
 

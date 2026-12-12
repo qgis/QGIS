@@ -110,12 +110,20 @@ class CORE_EXPORT QgsFieldModel : public QAbstractItemModel
     bool isField( const QString &expression ) const;
 
     /**
+     * Returns the index of an expression in the fields combobox
+     */
+    QModelIndex expressionIndex( const QString &expression ) const;
+
+    /**
      * Sets a single expression to be added after the fields at the end of the model.
+     * The option forceExpression, forces the input value to be considered as
+     * an expression even if a field with the same name is found.
+     *
      * \see setAllowExpression()
      * \see allowExpression()
      * \see removeExpression()
      */
-    void setExpression( const QString &expression );
+    void setExpression( const QString &expression, bool forceExpression = false );
 
     /**
      * Removes any custom expression from the model.

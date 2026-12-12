@@ -130,7 +130,7 @@ void TestQgsFieldExpressionWidget::testRemoveJoin()
 
 void TestQgsFieldExpressionWidget::asExpression()
 {
-  QgsVectorLayer *layer = new QgsVectorLayer( u"point?field=fld:int&field=fld2:int&field=fld3:int"_s, u"x"_s, u"memory"_s );
+  QgsVectorLayer *layer = new QgsVectorLayer( u"point?field=fld:int&field=fld2:int&field=fld3:int&field=13:int"_s, u"x"_s, u"memory"_s );
   layer->dataProvider()->addAttributes( QList<QgsField>() << QgsField( u"a space"_s, QMetaType::Type::QString ) );
   layer->updateFields();
   QgsProject::instance()->addMapLayer( layer );
@@ -216,6 +216,15 @@ void TestQgsFieldExpressionWidget::asExpression()
   QCOMPARE( spy.constLast().at( 0 ).toString(), u"a space"_s );
   QCOMPARE( spy2.count(), 9 );
   QCOMPARE( spy2.constLast().at( 0 ).toString(), u"a space"_s );
+  QVERIFY( spy2.constLast().at( 1 ).toBool() );
+
+  // the numeric name of a field is equal to the entered value
+  widget->setExpression( u"13"_s );
+  QCOMPARE( widget->asExpression(), u"13"_s );
+  QCOMPARE( spy.count(), 10 );
+  QCOMPARE( spy.constLast().at( 0 ).toString(), u"13"_s );
+  QCOMPARE( spy2.count(), 10 );
+  QCOMPARE( spy2.constLast().at( 0 ).toString(), u"13"_s );
   QVERIFY( spy2.constLast().at( 1 ).toBool() );
 
   QgsProject::instance()->removeMapLayer( layer );
