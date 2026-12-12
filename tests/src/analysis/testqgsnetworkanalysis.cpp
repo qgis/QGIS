@@ -53,6 +53,7 @@ class TestQgsNetworkAnalysis : public QgsTest
     void testRouteFail2();
     void testSpeedStrategy();
     void testCurvedGeometries();
+    void testDjikstraShortcutEndPointVertices();
 
   private:
     std::unique_ptr<QgsVectorLayer> buildNetwork();
@@ -147,7 +148,7 @@ std::unique_ptr<QgsVectorLayer> TestQgsNetworkAnalysis::buildNetwork()
 void TestQgsNetworkAnalysis::testBuild()
 {
   std::unique_ptr<QgsVectorLayer> network = buildNetwork();
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
   auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -225,7 +226,7 @@ void TestQgsNetworkAnalysis::testBuildTolerance()
   flist << ff;
   network->dataProvider()->addFeatures( flist );
 
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
   auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -366,7 +367,7 @@ void TestQgsNetworkAnalysis::dijkkjkjkskkjsktra()
   */
 
   // build graph
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
   std::unique_ptr<QgsNetworkStrategy> strategy = std::make_unique<TestNetworkStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -419,7 +420,7 @@ void TestQgsNetworkAnalysis::dijkkjkjkskkjsktra()
   QCOMPARE( graph->edge( resultTree.at( point_0_0_idx ) ).toVertex(), point_0_0_idx );
 
   // forward direction
-  director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionForward );
+  director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Forward );
   strategy = std::make_unique<TestNetworkStrategy>();
   director->addStrategy( strategy.release() );
   builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -461,7 +462,7 @@ void TestQgsNetworkAnalysis::dijkkjkjkskkjsktra()
   QCOMPARE( resultTree.at( point_20_n10_idx ), -1 ); // unreachable
 
   // backward direction
-  director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBackward );
+  director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Backward );
   strategy = std::make_unique<TestNetworkStrategy>();
   director->addStrategy( strategy.release() );
   builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -524,7 +525,7 @@ void TestQgsNetworkAnalysis::testRouteFail()
   network->dataProvider()->addFeatures( flist );
 
   // build graph
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
   std::unique_ptr<QgsNetworkStrategy> strategy = std::make_unique<TestNetworkStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 1 );
@@ -582,7 +583,7 @@ void TestQgsNetworkAnalysis::testRouteFail2()
   network->dataProvider()->addFeatures( flist );
 
   // build graph
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
   std::unique_ptr<QgsNetworkStrategy> strategy = std::make_unique<TestNetworkStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -668,7 +669,7 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   ff.setAttributes( QgsAttributes() << 1 );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
 
-  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
   auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -719,7 +720,7 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
 
-  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth ) );
+  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both ) );
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
@@ -751,7 +752,7 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   refGeom = QgsGeometry::fromWkt( u"CircularString(0 0, 5 5, 10 0)"_s );
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
-  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth ) );
+  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both ) );
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
@@ -806,7 +807,7 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   refGeom = QgsGeometry::fromWkt( u"MultiCurve(CircularString(0 0, 2.5 2.5, 5 0), CircularString(5 0, 7.5 -2.5, 10 0))"_s );
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
-  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), QgsVectorLayerDirector::DirectionBoth ) );
+  director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both ) );
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
@@ -832,6 +833,161 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
     }
   }
   QVERIFY( junctionFound );
+}
+
+void TestQgsNetworkAnalysis::testDjikstraShortcutEndPointVertices()
+{
+  std::unique_ptr<QgsVectorLayer> network = buildNetwork();
+
+  QgsFeature ff( 0 );
+  QgsFeatureList flist;
+
+  ff.setGeometry( QgsGeometry::fromWkt( u"LineString(10 10, 20 10)"_s ) );
+  ff.setAttributes( QgsAttributes() << 2 );
+  flist << ff;
+  ff.setGeometry( QgsGeometry::fromWkt( u"LineString(10 20, 10 10)"_s ) );
+  ff.setAttributes( QgsAttributes() << 3 );
+  flist << ff;
+  ff.setGeometry( QgsGeometry::fromWkt( u"LineString(20 -10, 20 10)"_s ) );
+  ff.setAttributes( QgsAttributes() << 4 );
+  flist << ff;
+  network->dataProvider()->addFeatures( flist );
+
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
+  std::unique_ptr<QgsNetworkStrategy> strategy = std::make_unique<TestNetworkStrategy>();
+  director->addStrategy( strategy.release() );
+  auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
+
+  QVector<QgsPointXY> snapped;
+  director->makeGraph( builder.get(), QVector<QgsPointXY>(), snapped );
+  std::unique_ptr<QgsGraph> graph( builder->takeGraph() );
+
+  /*
+    network looks like this: (edge costs are in square brackets)
+
+                E (10,20)
+                |
+               [3]
+                |
+        (10,10) B ---[2]-- A (20,10)
+                |          |
+               [1]         |
+                |         [4]
+        D--[1]--C          |
+      (0,0)   (10,0)       |
+                           |
+                           o (20,-10) we start here
+  */
+
+  const qsizetype startVertexIdx = graph->findVertex( QgsPointXY( 20, -10 ) );
+  const qsizetype pointAidx = graph->findVertex( QgsPointXY( 20, 10 ) );
+  const qsizetype pointBidx = graph->findVertex( QgsPointXY( 10, 10 ) );
+  const qsizetype pointCidx = graph->findVertex( QgsPointXY( 10, 0 ) );
+  const qsizetype pointDidx = graph->findVertex( QgsPointXY( 0, 0 ) );
+  const qsizetype pointEidx = graph->findVertex( QgsPointXY( 10, 20 ) );
+
+  QVERIFY( startVertexIdx != -1 );
+  QVERIFY( pointAidx != -1 );
+  QVERIFY( pointBidx != -1 );
+  QVERIFY( pointCidx != -1 );
+  QVERIFY( pointDidx != -1 );
+  QVERIFY( pointEidx != -1 );
+
+  // test one end point vertex that is close to the start
+  QVector<qsizetype> resultTree;
+  QVector<double> resultCost;
+  QgsGraphAnalyzer::dijkstra( graph.get(), startVertexIdx, 0, &resultTree, &resultCost, { pointAidx } );
+
+  QCOMPARE( resultTree.at( startVertexIdx ), -1 );
+  QCOMPARE( resultCost.at( startVertexIdx ), 0.0 );
+  QVERIFY( resultTree.at( pointAidx ) != -1 );
+  QCOMPARE( resultCost.at( pointAidx ), 4.0 );
+  // all these vertices should NOT have been traveled to
+  QCOMPARE( resultTree.at( pointBidx ), -1 );
+  QCOMPARE( resultCost.at( pointBidx ), std::numeric_limits<double>::infinity() );
+  QCOMPARE( resultTree.at( pointCidx ), -1 );
+  QCOMPARE( resultCost.at( pointCidx ), std::numeric_limits<double>::infinity() );
+  QCOMPARE( resultTree.at( pointDidx ), -1 );
+  QCOMPARE( resultCost.at( pointDidx ), std::numeric_limits<double>::infinity() );
+  QCOMPARE( resultTree.at( pointEidx ), -1 );
+  QCOMPARE( resultCost.at( pointEidx ), std::numeric_limits<double>::infinity() );
+
+  // with two end points
+  resultTree.clear();
+  resultCost.clear();
+  QgsGraphAnalyzer::dijkstra( graph.get(), startVertexIdx, 0, &resultTree, &resultCost, { pointAidx, pointCidx } );
+  QVERIFY( resultTree.at( pointAidx ) != -1 );
+  QCOMPARE( resultCost.at( pointAidx ), 4.0 );
+  QVERIFY( resultTree.at( pointBidx ) != -1 );
+  QCOMPARE( resultCost.at( pointBidx ), 6.0 );
+  QVERIFY( resultTree.at( pointCidx ) != -1 );
+  QCOMPARE( resultCost.at( pointCidx ), 7.0 );
+  // vertex D should NOT have been traveled to
+  QCOMPARE( resultTree.at( pointDidx ), -1 );
+  QCOMPARE( resultCost.at( pointDidx ), std::numeric_limits<double>::infinity() );
+  // (point E might be hit, even though we didn't need it, as it depends what order the edges were stored coming from vertex B)
+
+  // try end vertex same as start
+  resultTree.clear();
+  resultCost.clear();
+  QgsGraphAnalyzer::dijkstra( graph.get(), startVertexIdx, 0, &resultTree, &resultCost, { startVertexIdx } );
+
+  QCOMPARE( resultTree.at( startVertexIdx ), -1 );
+  QCOMPARE( resultCost.at( startVertexIdx ), 0.0 );
+  // should not have hit any other vertices
+  QCOMPARE( resultTree.at( pointAidx ), -1 );
+  QCOMPARE( resultCost.at( pointAidx ), std::numeric_limits<double>::infinity() );
+  QCOMPARE( resultTree.at( pointBidx ), -1 );
+  QCOMPARE( resultCost.at( pointBidx ), std::numeric_limits<double>::infinity() );
+  QCOMPARE( resultTree.at( pointCidx ), -1 );
+  QCOMPARE( resultCost.at( pointCidx ), std::numeric_limits<double>::infinity() );
+  QCOMPARE( resultTree.at( pointDidx ), -1 );
+  QCOMPARE( resultCost.at( pointDidx ), std::numeric_limits<double>::infinity() );
+  QCOMPARE( resultTree.at( pointEidx ), -1 );
+  QCOMPARE( resultCost.at( pointEidx ), std::numeric_limits<double>::infinity() );
+
+  // try invalid target IDs, should be no work done and more importantly no crash
+  resultTree.clear();
+  resultCost.clear();
+  QgsGraphAnalyzer::dijkstra( graph.get(), startVertexIdx, 0, &resultTree, &resultCost, { -1, 9999 } );
+  QVERIFY( resultTree.empty() );
+  QVERIFY( resultCost.empty() );
+  return;
+
+  // some invalid IDs, some valid
+  QgsGraphAnalyzer::dijkstra( graph.get(), startVertexIdx, 0, &resultTree, &resultCost, { pointAidx, 9999 } );
+  QCOMPARE( resultTree.at( startVertexIdx ), -1 );
+  QCOMPARE( resultCost.at( startVertexIdx ), 0.0 );
+  QVERIFY( resultTree.at( pointAidx ) != -1 );
+  // A should be hit, none others
+  QCOMPARE( resultCost.at( pointAidx ), 4.0 );
+  QCOMPARE( resultTree.at( pointBidx ), -1 );
+  QCOMPARE( resultCost.at( pointBidx ), std::numeric_limits<double>::infinity() );
+  QCOMPARE( resultTree.at( pointCidx ), -1 );
+  QCOMPARE( resultCost.at( pointCidx ), std::numeric_limits<double>::infinity() );
+  QCOMPARE( resultTree.at( pointDidx ), -1 );
+  QCOMPARE( resultCost.at( pointDidx ), std::numeric_limits<double>::infinity() );
+  QCOMPARE( resultTree.at( pointEidx ), -1 );
+  QCOMPARE( resultCost.at( pointEidx ), std::numeric_limits<double>::infinity() );
+
+  // check with an end vertex that can't be reached (isn't connected to the start)
+  const qsizetype disconnectedIdx = graph->addVertex( QgsPointXY( 100, 100 ) );
+  resultTree.clear();
+  resultCost.clear();
+  QgsGraphAnalyzer::dijkstra( graph.get(), startVertexIdx, 0, &resultTree, &resultCost, { disconnectedIdx } );
+  QCOMPARE( resultTree.at( disconnectedIdx ), -1 );
+  QCOMPARE( resultCost.at( disconnectedIdx ), std::numeric_limits<double>::infinity() );
+  // all the other vertices should have been hit while we tried to get to the disconnected one
+  QVERIFY( resultTree.at( pointAidx ) != -1 );
+  QCOMPARE( resultCost.at( pointAidx ), 4.0 );
+  QVERIFY( resultTree.at( pointBidx ) != -1 );
+  QCOMPARE( resultCost.at( pointBidx ), 6.0 );
+  QVERIFY( resultTree.at( pointCidx ) != -1 );
+  QCOMPARE( resultCost.at( pointCidx ), 7.0 );
+  QVERIFY( resultTree.at( pointDidx ) != -1 );
+  QCOMPARE( resultCost.at( pointDidx ), 8.0 );
+  QVERIFY( resultTree.at( pointEidx ) != -1 );
+  QCOMPARE( resultCost.at( pointEidx ), 9.0 );
 }
 
 QGSTEST_MAIN( TestQgsNetworkAnalysis )

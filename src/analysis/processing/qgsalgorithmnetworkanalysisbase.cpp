@@ -110,7 +110,7 @@ void QgsNetworkAnalysisAlgorithmBase::loadCommonParams( const QVariantMap &param
   const QString forwardValue = parameterAsString( parameters, u"VALUE_FORWARD"_s, context );
   const QString backwardValue = parameterAsString( parameters, u"VALUE_BACKWARD"_s, context );
   const QString bothValue = parameterAsString( parameters, u"VALUE_BOTH"_s, context );
-  const QgsVectorLayerDirector::Direction defaultDirection = static_cast<QgsVectorLayerDirector::Direction>( parameterAsInt( parameters, u"DEFAULT_DIRECTION"_s, context ) );
+  const Qgis::NetworkEdgeDirection defaultDirection = static_cast<Qgis::NetworkEdgeDirection>( parameterAsInt( parameters, u"DEFAULT_DIRECTION"_s, context ) );
   const QString speedFieldName = parameterAsString( parameters, u"SPEED_FIELD"_s, context );
   const double defaultSpeed = parameterAsDouble( parameters, u"DEFAULT_SPEED"_s, context );
   const double tolerance = parameterAsDouble( parameters, u"TOLERANCE"_s, context );

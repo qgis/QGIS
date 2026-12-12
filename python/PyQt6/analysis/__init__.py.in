@@ -27,7 +27,7 @@ from qgis._analysis import *
 from qgis.core import Qgis as _Qgis
 
 # preserve API compatibility following classes moved to core
-from qgis.core import QgsExifTools, QgsGraph, QgsGraphEdge, QgsGraphVertex
+from qgis.core import QgsExifTools, QgsGraph, QgsGraphEdge, QgsGraphVertex, QgsGraphAnalyzer
 
 
 # preserve API compatibility as QgsAlignRaster.Item moved to QgsAlignRasterData.RasterItem
@@ -187,5 +187,13 @@ QgsInterpolator.ValueSource.ValueM = QgsInterpolator.ValueSource.M
 QgsInterpolator.ValueM.is_monkey_patched = True
 QgsInterpolator.ValueM.__doc__ = "Use feature's geometry M values for interpolation"
 
+QgsVectorLayerDirector.Direction = _Qgis.NetworkEdgeDirection
+# monkey patching scoped based enum
+QgsVectorLayerDirector.DirectionForward = _Qgis.NetworkEdgeDirection.Forward
+QgsVectorLayerDirector.DirectionForward.is_monkey_patched = True
+QgsVectorLayerDirector.DirectionBackward = _Qgis.NetworkEdgeDirection.Backward
+QgsVectorLayerDirector.DirectionBackward.is_monkey_patched = True
+QgsVectorLayerDirector.DirectionBoth = _Qgis.NetworkEdgeDirection.Both
+QgsVectorLayerDirector.DirectionBoth.is_monkey_patched = True
 
 @MONKEYPATCH_INJECTIONS@

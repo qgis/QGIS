@@ -17,6 +17,7 @@
 #define QGSGRAPHVERTEX_H
 
 #include "qgis_core.h"
+#include "qgis_sip.h"
 #include "qgspointxy.h"
 
 #include <QString>
@@ -39,18 +40,19 @@ class CORE_EXPORT QgsGraphVertex
      *
      * The \a id argument was added in QGIS 4.6
      */
-    explicit QgsGraphVertex( qsizetype id = 0 );
+    explicit QgsGraphVertex( qsizetype id = 0 )
+    SIP_HOLDGIL;
 
     /**
      * This constructor initializes QgsGraphVertex object and associates a vertex with a point.
      *
      * The \a id argument was added in QGIS 4.6
      */
-    QgsGraphVertex( const QgsPointXY &point, qsizetype id = 0 );
+    QgsGraphVertex( const QgsPointXY &point, qsizetype id = 0 ) SIP_HOLDGIL;
 
 #ifdef SIP_RUN
     // clang-format off
-    SIP_PYOBJECT __repr__();
+    SIP_PYOBJECT __repr__() SIP_HOLDGIL;
     %MethodCode
         QString str;
     if ( !sipCpp->point().isEmpty() )
@@ -72,7 +74,7 @@ class CORE_EXPORT QgsGraphVertex
      *
      * \since QGIS 4.6
      */
-        qsizetype id() const
+        qsizetype id() const SIP_HOLDGIL
     {
       return mId;
     }
@@ -81,18 +83,18 @@ class CORE_EXPORT QgsGraphVertex
      * Returns the incoming edge ids, i.e. edges which end at this node.
      * \see outgoingEdges()
      */
-    QList<qsizetype> incomingEdges() const;
+    QList<qsizetype> incomingEdges() const SIP_HOLDGIL;
 
     /**
      * Returns outgoing edge ids, i.e. edges which start at this node.
      * \see incomingEdges()
      */
-    QList<qsizetype> outgoingEdges() const;
+    QList<qsizetype> outgoingEdges() const SIP_HOLDGIL;
 
     /**
      * Returns point associated with graph vertex.
      */
-    QgsPointXY point() const;
+    QgsPointXY point() const SIP_HOLDGIL;
 
   private:
     qsizetype mId = 0;

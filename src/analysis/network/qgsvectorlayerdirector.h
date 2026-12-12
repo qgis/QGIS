@@ -30,23 +30,7 @@ class QgsFeatureSource;
 */
 class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
 {
-    Q_OBJECT
-
   public:
-    /**
-     * Edge direction
-     * Edge can be one-way with direct flow (one can move only from the start
-     * point to the end point), one-way with reversed flow (one can move only
-     * from the end point to the start point) and bidirectional or two-way
-     * (one can move in any direction)
-     */
-    enum Direction
-    {
-      DirectionForward,  //!< One-way direct
-      DirectionBackward, //!< One-way reversed
-      DirectionBoth,     //!< Two-way
-    };
-
     /**
      * Default constructor
      * \param source feature source representing network
@@ -58,7 +42,7 @@ class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
      * attribute value is not set or does not equal to the given values
      */
     QgsVectorLayerDirector(
-      QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, Direction defaultDirection
+      QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, Qgis::NetworkEdgeDirection defaultDirection
     );
 
     /*
@@ -108,12 +92,12 @@ class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
     QString mDirectDirectionValue;
     QString mReverseDirectionValue;
     QString mBothDirectionValue;
-    Direction mDefaultDirection = DirectionBoth;
+    Qgis::NetworkEdgeDirection mDefaultDirection = Qgis::NetworkEdgeDirection::Both;
 
     mutable std::vector<std::vector<VertexSourceInfo>> mVertexSources;
 
     QgsAttributeList requiredAttributes() const;
-    Direction directionForFeature( const QgsFeature &feature ) const;
+    Qgis::NetworkEdgeDirection directionForFeature( const QgsFeature &feature ) const;
 };
 
 #endif // QGSVECTORLAYERDIRECTOR_H

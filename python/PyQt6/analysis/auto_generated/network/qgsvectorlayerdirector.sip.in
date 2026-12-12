@@ -19,15 +19,8 @@ Determines creating a graph from a vector line layer.
 #include "qgsvectorlayerdirector.h"
 %End
   public:
-    enum Direction /BaseType=IntEnum/
-    {
-      DirectionForward,
-      DirectionBackward,
-      DirectionBoth,
-    };
-
     QgsVectorLayerDirector(
-      QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, Direction defaultDirection
+      QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, Qgis::NetworkEdgeDirection defaultDirection
     );
 %Docstring
 Default constructor

@@ -22,7 +22,7 @@ Represents an edge in a graph.
 #include "qgsgraphedge.h"
 %End
   public:
-    explicit QgsGraphEdge( qsizetype id = 0, qsizetype fromVertex = 0, qsizetype toVertex = 0 );
+    explicit QgsGraphEdge( qsizetype id = 0, qsizetype fromVertex = 0, qsizetype toVertex = 0 ) /HoldGIL/;
 %Docstring
 Constructor for QgsGraphEdge.
 
@@ -31,39 +31,39 @@ Constructor for QgsGraphEdge.
 :param toVertex: to vertex ID (since QGIS 4.6)
 %End
 
-    SIP_PYOBJECT __repr__();
+    SIP_PYOBJECT __repr__() /HoldGIL/;
 %MethodCode
         QString str= QStringLiteral( "<QgsGraphEdge: %1 (%2 -> %3)>" ).arg( sipCpp->id() ).arg( sipCpp->fromVertex() ).arg( sipCpp->toVertex() );
     sipRes = PyUnicode_FromString( str.toUtf8().constData() );
 %End
 
-        qsizetype id() const;
+        qsizetype id() const /HoldGIL/;
 %Docstring
 Returns the edge ID.
 
 .. versionadded:: 4.6
 %End
 
-    QVariant cost( int strategyIndex ) const;
+    QVariant cost( int strategyIndex ) const /HoldGIL/;
 %Docstring
 Returns edge cost calculated using specified strategy
 
 :param strategyIndex: strategy index
 %End
 
-    QVector<QVariant> strategies() const;
+    QVector<QVariant> strategies() const /HoldGIL/;
 %Docstring
 Returns array of available strategies
 %End
 
-    qsizetype toVertex() const;
+    qsizetype toVertex() const /HoldGIL/;
 %Docstring
 Returns the index of the vertex at the end of this edge.
 
 .. seealso:: :py:func:`fromVertex`
 %End
 
-    qsizetype fromVertex() const;
+    qsizetype fromVertex() const /HoldGIL/;
 %Docstring
 Returns the index of the vertex at the start of this edge.
 

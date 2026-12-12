@@ -25,14 +25,14 @@ Mathematical graph representation.
     QgsGraph();
 
 
-    qsizetype addVertex( const QgsPointXY &pt );
+    qsizetype addVertex( const QgsPointXY &pt ) /HoldGIL/;
 %Docstring
 Add a vertex to the graph.
 
 :return: the index of the newly added vertex.
 %End
 
-    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies );
+    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies ) /HoldGIL/;
 %Docstring
 Add an edge to the graph, going from the ``fromVertexIdx`` to
 ``toVertexIdx``.
@@ -60,13 +60,26 @@ Add an edge to the graph, going from the ``fromVertexIdx`` to
     }
 %End
 
-    qsizetype vertexCount() const;
+    qsizetype vertexCount() const /HoldGIL/;
 %Docstring
-Returns number of graph vertices
+Returns the actual number of graph vertices.
+
+.. seealso:: :py:func:`vertexIdUpperBound`
+%End
+
+    qsizetype vertexIdUpperBound() const /HoldGIL/;
+%Docstring
+Returns the upper bound for vertex IDs.
+
+This method should be used when iterating over all vertices in the
+graph, along with checking whether the vertex ID is valid by calling
+:py:func:`~QgsGraph.hasVertex`.
+
+.. versionadded:: 4.6
 %End
 
 
-    QgsGraphVertex vertex( qsizetype idx ) const;
+    QgsGraphVertex vertex( qsizetype idx ) const /HoldGIL/;
 %Docstring
 Returns the vertex at the given index.
 
@@ -85,7 +98,7 @@ Returns the vertex at the given index.
 %End
 
 
-    void removeVertex( qsizetype index );
+    void removeVertex( qsizetype index ) /HoldGIL/;
 %Docstring
 Removes the vertex at specified ``index``.
 
@@ -108,12 +121,25 @@ be removed.
     }
 %End
 
-    qsizetype edgeCount() const;
+    qsizetype edgeCount() const /HoldGIL/;
 %Docstring
-Returns number of graph edges
+Returns the actual number of graph edges.
+
+.. seealso:: :py:func:`edgeIdUpperBound`
 %End
 
-    Py_ssize_t __len__() const;
+    qsizetype edgeIdUpperBound() const /HoldGIL/;
+%Docstring
+Returns the upper bound for edge IDs.
+
+This method should be used when iterating over all edges in the graph,
+along with checking whether the edge ID is valid by calling
+:py:func:`~QgsGraph.hasEdge`.
+
+.. versionadded:: 4.6
+%End
+
+    Py_ssize_t __len__() const /HoldGIL/;
 %Docstring
         Returns the number of edges in the graph.
 %End
@@ -122,13 +148,13 @@ Returns number of graph edges
 %End
 
       //! Ensures that bool(obj) returns ``True`` (otherwise __len__() would be used)
-      int __bool__() const;
+      int __bool__() const /HoldGIL/;
 %MethodCode
         sipRes = true;
 %End
 
 
-    QgsGraphEdge edge( qsizetype idx ) const;
+    QgsGraphEdge edge( qsizetype idx ) const /HoldGIL/;
 %Docstring
 Returns the edge at the given index.
 
@@ -148,7 +174,7 @@ Returns the edge at the given index.
 
 
 
-    void removeEdge( qsizetype index );
+    void removeEdge( qsizetype index ) /HoldGIL/;
 %Docstring
 Removes the edge at specified ``index``.
 
@@ -172,7 +198,7 @@ edges as a result will be removed from the graph automatically.
     }
 %End
 
-    qsizetype findVertex( const QgsPointXY &pt ) const;
+    qsizetype findVertex( const QgsPointXY &pt ) const /HoldGIL/;
 %Docstring
 Find vertex by associated point
 
@@ -180,7 +206,7 @@ Find vertex by associated point
 %End
 
 
-    qsizetype findOppositeEdge( qsizetype index ) const;
+    qsizetype findOppositeEdge( qsizetype index ) const /HoldGIL/;
 %Docstring
 Finds the first edge which is the opposite of the edge with the
 specified index.
@@ -209,21 +235,21 @@ Returns -1 if no opposite edge exists.
     }
 %End
 
-    bool hasEdge( qsizetype index ) const;
+    bool hasEdge( qsizetype index ) const /HoldGIL/;
 %Docstring
 Returns whether the edge of the given index exists.
 
 .. versionadded:: 3.24
 %End
 
-    bool hasVertex( qsizetype index ) const;
+    bool hasVertex( qsizetype index ) const /HoldGIL/;
 %Docstring
 Returns whether the vertex of the given index exists.
 
 .. versionadded:: 3.24
 %End
 
-    bool splitEdge( qsizetype edgeIndex, double fraction, qsizetype &newVertex /Out/, qsizetype &firstNewEdge /Out/, qsizetype &secondNewEdge /Out/, bool splitOpposite = true );
+    bool splitEdge( qsizetype edgeIndex, double fraction, qsizetype &newVertex /Out/, qsizetype &firstNewEdge /Out/, qsizetype &secondNewEdge /Out/, bool splitOpposite = true ) /HoldGIL/;
 %Docstring
 Splits an existing edge into two edges.
 
@@ -246,7 +272,6 @@ interpolated for the new remaining line segments.
 .. versionadded:: 4.6
 %End
 
-  protected:
 
 };
 

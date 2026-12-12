@@ -44,9 +44,9 @@ class ANALYSIS_EXPORT QgsGraphBuilder : public QgsGraphBuilderInterface SIP_NODE
     /*
      * MANDATORY BUILDER PROPERTY DECLARATION
      */
-    int addVertex( int id, const QgsPointXY &pt ) override;
+    qsizetype addVertex( qsizetype id, const QgsPointXY &pt ) override;
 
-    void addEdge( int pt1id, const QgsPointXY &pt1, int pt2id, const QgsPointXY &pt2, const QVector<QVariant> &prop ) override;
+    void addEdge( qsizetype pt1id, const QgsPointXY &pt1, qsizetype pt2id, const QgsPointXY &pt2, const QVector<QVariant> &prop ) override;
 
     /**
      * Returns the generated QgsGraph.

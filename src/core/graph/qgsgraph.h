@@ -17,10 +17,12 @@
 #define QGSGRAPH_H
 
 #include "qgis_core.h"
+#include "qgis_sip.h"
 #include "qgsgraphedge.h"
 #include "qgsgraphvertex.h"
 #include "qgspointxy.h"
 
+#include <QVarLengthArray>
 #include <QVariant>
 #include <QVector>
 
@@ -46,7 +48,8 @@ class CORE_EXPORT QgsGraph
      *
      * \returns the index of the newly added vertex.
      */
-    qsizetype addVertex( const QgsPointXY &pt );
+    qsizetype addVertex( const QgsPointXY &pt )
+    SIP_HOLDGIL;
 
 #ifndef SIP_RUN
     /**
@@ -64,7 +67,7 @@ class CORE_EXPORT QgsGraph
      * \returns the index of the newly added edge.
      * \throws IndexError if the fromVertexIdx or toVertexIdx is not found.
      */
-    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies );
+    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies ) SIP_HOLDGIL;
     //%MethodCode
     if ( !sipCpp->hasVertex( a0 ) )
     {
@@ -86,16 +89,28 @@ class CORE_EXPORT QgsGraph
 #endif
 
     /**
-     * Returns number of graph vertices
+     * Returns the actual number of graph vertices.
+     *
+     * \see vertexIdUpperBound()
      */
-    qsizetype vertexCount() const;
+    qsizetype vertexCount() const SIP_HOLDGIL;
+
+    /**
+     * Returns the upper bound for vertex IDs.
+     *
+     * This method should be used when iterating over all vertices in the graph, along with
+     * checking whether the vertex ID is valid by calling hasVertex().
+     *
+     * \since QGIS 4.6
+     */
+    qsizetype vertexIdUpperBound() const SIP_HOLDGIL { return mVertexPoints.size(); }
 
 #ifndef SIP_RUN
 
     /**
      * Returns the vertex at the given index.
      */
-    const QgsGraphVertex &vertex( qsizetype idx ) const;
+    QgsGraphVertex vertex( qsizetype idx ) const;
 #else
 
     /**
@@ -103,7 +118,7 @@ class CORE_EXPORT QgsGraph
      *
      * \throws IndexError if the vertex is not found.
      */
-    QgsGraphVertex vertex( qsizetype idx ) const;
+    QgsGraphVertex vertex( qsizetype idx ) const SIP_HOLDGIL;
     //%MethodCode
     if ( sipCpp->hasVertex( a0 ) )
     {
@@ -137,7 +152,7 @@ class CORE_EXPORT QgsGraph
      * \throws IndexError if the vertex is not found.
      * \since QGIS 3.24
      */
-    void removeVertex( qsizetype index );
+    void removeVertex( qsizetype index ) SIP_HOLDGIL;
     //%MethodCode
     if ( sipCpp->hasVertex( a0 ) )
     {
@@ -152,13 +167,25 @@ class CORE_EXPORT QgsGraph
 #endif
 
     /**
-      * Returns number of graph edges
+      * Returns the actual number of graph edges.
+      *
+      * \see edgeIdUpperBound()
       */
-    qsizetype edgeCount() const;
+    qsizetype edgeCount() const SIP_HOLDGIL;
+
+    /**
+     * Returns the upper bound for edge IDs.
+     *
+     * This method should be used when iterating over all edges in the graph, along with
+     * checking whether the edge ID is valid by calling hasEdge().
+     *
+     * \since QGIS 4.6
+     */
+    qsizetype edgeIdUpperBound() const SIP_HOLDGIL { return mEdgeFrom.size(); }
 
 #ifdef SIP_RUN
     // clang-format off
-    int __len__() const;
+    int __len__() const SIP_HOLDGIL;
     % Docstring
         Returns the number of edges in the graph.
       % End
@@ -167,7 +194,7 @@ class CORE_EXPORT QgsGraph
     % End
 
       //! Ensures that bool(obj) returns TRUE (otherwise __len__() would be used)
-      int __bool__() const;
+      int __bool__() const SIP_HOLDGIL;
     % MethodCode
         sipRes = true;
     % End
@@ -176,10 +203,10 @@ class CORE_EXPORT QgsGraph
 
 #ifndef SIP_RUN
 
-      /**
+        /**
      * Returns the edge at the given index.
      */
-      const QgsGraphEdge &edge( qsizetype idx ) const;
+        QgsGraphEdge edge( qsizetype idx ) const;
 #else
 
     /**
@@ -187,7 +214,7 @@ class CORE_EXPORT QgsGraph
      *
      * \throws IndexError if the edge is not found.
      */
-    QgsGraphEdge edge( qsizetype idx ) const;
+    QgsGraphEdge edge( qsizetype idx ) const SIP_HOLDGIL;
     //%MethodCode
     if ( sipCpp->hasEdge( a0 ) )
     {
@@ -224,7 +251,7 @@ class CORE_EXPORT QgsGraph
      * \throws IndexError if the edge is not found.
      * \since QGIS 3.24
      */
-    void removeEdge( qsizetype index );
+    void removeEdge( qsizetype index ) SIP_HOLDGIL;
     //%MethodCode
     if ( sipCpp->hasEdge( a0 ) )
     {
@@ -242,7 +269,7 @@ class CORE_EXPORT QgsGraph
      * Find vertex by associated point
      * \returns vertex index
      */
-    qsizetype findVertex( const QgsPointXY &pt ) const;
+    qsizetype findVertex( const QgsPointXY &pt ) const SIP_HOLDGIL;
 
 #ifndef SIP_RUN
 
@@ -273,7 +300,7 @@ class CORE_EXPORT QgsGraph
      *
      * \since QGIS 3.24
     */
-    qsizetype findOppositeEdge( qsizetype index ) const;
+    qsizetype findOppositeEdge( qsizetype index ) const SIP_HOLDGIL;
     //%MethodCode
     if ( sipCpp->hasEdge( a0 ) )
     {
@@ -292,14 +319,14 @@ class CORE_EXPORT QgsGraph
      *
      * \since QGIS 3.24
      */
-    bool hasEdge( qsizetype index ) const;
+    bool hasEdge( qsizetype index ) const SIP_HOLDGIL;
 
     /**
      * Returns whether the vertex of the given index exists.
      *
      * \since QGIS 3.24
      */
-    bool hasVertex( qsizetype index ) const;
+    bool hasVertex( qsizetype index ) const SIP_HOLDGIL;
 
     /**
      * Splits an existing edge into two edges.
@@ -320,24 +347,124 @@ class CORE_EXPORT QgsGraph
      *
      * \since QGIS 4.6
      */
-    bool splitEdge( qsizetype edgeIndex, double fraction, qsizetype &newVertex SIP_OUT, qsizetype &firstNewEdge SIP_OUT, qsizetype &secondNewEdge SIP_OUT, bool splitOpposite = true );
+    bool splitEdge( qsizetype edgeIndex, double fraction, qsizetype &newVertex SIP_OUT, qsizetype &firstNewEdge SIP_OUT, qsizetype &secondNewEdge SIP_OUT, bool splitOpposite = true ) SIP_HOLDGIL;
 
-  protected:
 #ifndef SIP_RUN
 
-    //! Graph vertices
-    QHash<qsizetype, QgsGraphVertex> mGraphVertices;
-    QHash<QgsPointXY, qsizetype> mPointToVertexId;
+    // should be set to a reasonable maximum number of edges we'd expect per vertex, for typical
+    // GIS use cases. If set too high then the QgsGraph object will be wasteful on memory, if set too low
+    // then we lose the benefit of using QVarLengthArray and incur unwanted heap allocations
+    static constexpr int TYPICAL_MAXIMUM_EDGES_PER_VERTEX = 4;
+    using VertexEdgeList = QVarLengthArray<qsizetype, TYPICAL_MAXIMUM_EDGES_PER_VERTEX>;
 
-    //! Graph edges
-    QHash<qsizetype, QgsGraphEdge> mGraphEdges;
+    /**
+     * Directly returns the point geometry associated with a \a vertex ID.
+     *
+     * \note Not available in Python bindings
+     *
+     * \since QGIS 4.6
+     */
+    QgsPointXY vertexPoint( qsizetype vertex ) const { return mVertexPoints[vertex]; }
+
+    /**
+     * Directly returns the incoming edges associated with a \a vertex ID.
+     *
+     * \note Not available in Python bindings
+     *
+     * \see outgoingEdges()
+     * \since QGIS 4.6
+     */
+    const VertexEdgeList& incomingEdges( qsizetype vertex ) const { return mIncomingEdges[vertex]; }
+
+    /**
+     * Directly returns the outgoing edges associated with a \a vertex ID.
+     *
+     * \note Not available in Python bindings
+     *
+     * \see incomingEdges()
+     * \since QGIS 4.6
+     */
+    const VertexEdgeList& outgoingEdges( qsizetype vertex ) const { return mOutgoingEdges[vertex]; }
+
+    /**
+     * Directly returns the "from" vertex ID for an \a edge.
+     *
+     * \note Not available in Python bindings
+     *
+     * \see edgeToVertex()
+     * \since QGIS 4.6
+     */
+    qsizetype edgeFromVertex( qsizetype edge ) const { return mEdgeFrom[edge]; }
+
+    /**
+     * Directly returns the "to" vertex ID for an \a edge.
+     *
+     * \note Not available in Python bindings
+     *
+     * \see edgeFromVertex()
+     * \since QGIS 4.6
+     */
+    qsizetype edgeToVertex( qsizetype edge ) const { return mEdgeTo[edge]; }
+
+    /**
+     * Directly returns the edge strategies for an \a edge.
+     *
+     * \note Not available in Python bindings
+     *
+     * \see edgeCost()
+     * \since QGIS 4.6
+     */
+    QVector<QVariant> edgeStrategies( qsizetype edge ) const
+    {
+      QVector<QVariant> res;
+      for ( const QVector<QVariant> &v : mEdgeStrategyValues )
+      {
+        res.append( v[edge] );
+      }
+      return res;
+    }
+
+    /**
+     * Directly returns the edge cost for a specific strategy for an \a edge.
+     *
+     * \note Not available in Python bindings
+     *
+     * \see edgeStrategies()
+     * \since QGIS 4.6
+     */
+    QVariant edgeCost( qsizetype edge, int strategyIndex ) const { return mEdgeStrategyValues[strategyIndex][edge]; }
 #endif
 
   private:
-    void removeVerticesFromEdge( qsizetype edgeIdx, qsizetype fromVertexIdx, qsizetype toVertexIdx );
+#ifndef SIP_RUN
 
-    qsizetype mNextVertexId = 0;
-    qsizetype mNextEdgeId = 0;
+    // vertices
+    QVector<QgsPointXY> mVertexPoints;
+    QVector<VertexEdgeList> mIncomingEdges;
+    QVector<VertexEdgeList> mOutgoingEdges;
+    // tracks whether a particular vertex ID is still active, or false if it's been deleted and is now a "gap" in the vectors
+    QVector<bool> mVertexIsActive;
+    // tracks which vertex IDs are queued for recycling
+    QVector<qsizetype> mFreeVertices;
+    qsizetype mVertexCount = 0;
+
+    // edges
+    QVector<qsizetype> mEdgeFrom;
+    QVector<qsizetype> mEdgeTo;
+    // tracks whether a particular edge ID is still active, or false if it's been deleted and is now a "gap" in the vectors
+    QVector<bool> mEdgeIsActive;
+    // tracks which edge IDs are queued for recycling
+    QVector<qsizetype> mFreeEdges;
+    qsizetype mEdgeCount = 0;
+    // note: we store the strategies in the outer vector -- ie values are accessed by mEdgeStrategyValues[strategyIndex][edgeIndex]
+    // this is so we don't have a massive outer vector with a child vector for every edge, but rather just have a small size outer container
+    // (typically just one element), with a value container that grows with the number of edges.
+    QVector<QVector<QVariant>> mEdgeStrategyValues;
+
+    mutable QHash<QgsPointXY, qsizetype> mPointToVertexId;
+    mutable bool mPointIndexDirty = true;
+
+#endif
 };
 
 #endif // QGSGRAPH_H

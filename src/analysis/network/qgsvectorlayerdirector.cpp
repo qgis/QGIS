@@ -43,14 +43,14 @@ using namespace SpatialIndex;
 struct TiePointInfo
 {
     TiePointInfo() = default;
-    TiePointInfo( int additionalPointId, QgsFeatureId featureId, const QgsPointXY &start, const QgsPointXY &end )
+    TiePointInfo( qsizetype additionalPointId, QgsFeatureId featureId, const QgsPointXY &start, const QgsPointXY &end )
       : additionalPointId( additionalPointId )
       , mNetworkFeatureId( featureId )
       , mFirstPoint( start )
       , mLastPoint( end )
     {}
 
-    int additionalPointId = -1;
+    qsizetype additionalPointId = -1;
     QgsPointXY mTiedPoint;
     double mLength = std::numeric_limits<double>::max();
     QgsFeatureId mNetworkFeatureId = -1;
@@ -59,7 +59,7 @@ struct TiePointInfo
 };
 
 QgsVectorLayerDirector::QgsVectorLayerDirector(
-  QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, const Direction defaultDirection
+  QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, const Qgis::NetworkEdgeDirection defaultDirection
 )
   : mSource( source )
   , mDirectionFieldId( directionFieldId )
@@ -88,7 +88,7 @@ QgsAttributeList QgsVectorLayerDirector::requiredAttributes() const
   return qgis::setToList( attrs );
 }
 
-QgsVectorLayerDirector::Direction QgsVectorLayerDirector::directionForFeature( const QgsFeature &feature ) const
+Qgis::NetworkEdgeDirection QgsVectorLayerDirector::directionForFeature( const QgsFeature &feature ) const
 {
   if ( mDirectionFieldId < 0 )
     return mDefaultDirection;
@@ -96,15 +96,15 @@ QgsVectorLayerDirector::Direction QgsVectorLayerDirector::directionForFeature( c
   QString str = feature.attribute( mDirectionFieldId ).toString();
   if ( str == mBothDirectionValue )
   {
-    return Direction::DirectionBoth;
+    return Qgis::NetworkEdgeDirection::Both;
   }
   else if ( str == mDirectDirectionValue )
   {
-    return Direction::DirectionForward;
+    return Qgis::NetworkEdgeDirection::Forward;
   }
   else if ( str == mReverseDirectionValue )
   {
-    return Direction::DirectionBackward;
+    return Qgis::NetworkEdgeDirection::Backward;
   }
   else
   {
@@ -116,18 +116,18 @@ QgsVectorLayerDirector::Direction QgsVectorLayerDirector::directionForFeature( c
 class QgsNetworkVisitor : public SpatialIndex::IVisitor
 {
   public:
-    explicit QgsNetworkVisitor( QVector<int> &pointIndexes )
+    explicit QgsNetworkVisitor( QVector<qsizetype> &pointIndexes )
       : mPoints( pointIndexes )
     {}
 
     void visitNode( const INode &n ) override { Q_UNUSED( n ) }
 
-    void visitData( const IData &d ) override { mPoints.append( static_cast<int>( d.getIdentifier() ) ); }
+    void visitData( const IData &d ) override { mPoints.append( static_cast<qsizetype>( d.getIdentifier() ) ); }
 
     void visitData( std::vector<const IData *> &v ) override { Q_UNUSED( v ) }
 
   private:
-    QVector<int> &mPoints;
+    QVector<qsizetype> &mPoints;
 };
 
 ///@endcond
@@ -147,9 +147,9 @@ std::unique_ptr<SpatialIndex::ISpatialIndex> createVertexSpatialIndex( SpatialIn
   return iRTree;
 }
 
-int findClosestVertex( const QgsPointXY &point, SpatialIndex::ISpatialIndex *index, double tolerance )
+qsizetype findClosestVertex( const QgsPointXY &point, SpatialIndex::ISpatialIndex *index, double tolerance )
 {
-  QVector<int> matching;
+  QVector<qsizetype> matching;
   QgsNetworkVisitor visitor( matching );
 
   double pt1[2] = { point.x() - tolerance, point.y() - tolerance }, pt2[2] = { point.x() + tolerance, point.y() + tolerance };
@@ -163,7 +163,7 @@ int findClosestVertex( const QgsPointXY &point, SpatialIndex::ISpatialIndex *ind
 void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints, QgsFeedback *feedback ) const
 {
   long featureCount = mSource->featureCount() * 2;
-  int step = 0;
+  qsizetype step = 0;
 
   QgsCoordinateTransform ct;
   ct.setSourceCrs( mSource->sourceCrs() );
@@ -185,8 +185,8 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
   std::unique_ptr<SpatialIndex::ISpatialIndex> iRTree = createVertexSpatialIndex( *iStorage );
 
   double tolerance = std::max( builder->topologyTolerance(), 1e-10 );
-  auto findPointWithinTolerance = [&iRTree, tolerance]( const QgsPointXY &point ) -> int { return findClosestVertex( point, iRTree.get(), tolerance ); };
-  auto addPointToIndex = [&iRTree]( const QgsPointXY &point, int index ) {
+  auto findPointWithinTolerance = [&iRTree, tolerance]( const QgsPointXY &point ) -> qsizetype { return findClosestVertex( point, iRTree.get(), tolerance ); };
+  auto addPointToIndex = [&iRTree]( const QgsPointXY &point, qsizetype index ) {
     double coords[] = { point.x(), point.y() };
     iRTree->insertData( 0, nullptr, SpatialIndex::Point( coords, 2 ), index );
   };
@@ -218,7 +218,7 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
       {
         pt2 = ct.transform( point );
 
-        int pt2Idx = findPointWithinTolerance( pt2 );
+        qsizetype pt2Idx = findPointWithinTolerance( pt2 );
         if ( pt2Idx == -1 )
         {
           // no vertex already exists within tolerance - add to points, and index
@@ -234,7 +234,7 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
         if ( !isFirstPoint )
         {
           // check if this line segment is a candidate for being closest to each additional point
-          int i = 0;
+          qsizetype i = 0;
           for ( const QgsPointXY &additionalPoint : additionalPoints )
           {
             QgsPointXY snappedPoint;
@@ -271,8 +271,8 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
   }
 
   // build a hash of feature ids to tie points which depend on this feature
-  QHash<QgsFeatureId, QList<int>> tiePointNetworkFeatures;
-  int i = 0;
+  QHash<QgsFeatureId, QList<qsizetype>> tiePointNetworkFeatures;
+  qsizetype i = 0;
   for ( TiePointInfo &info : additionalTiePoints )
   {
     tiePointNetworkFeatures[info.mNetworkFeatureId] << i;
@@ -280,15 +280,15 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
   }
 
   // add tied point to graph
-  for ( int i = 0; i < snappedPoints.size(); ++i )
+  for ( qsizetype i = 0; i < snappedPoints.size(); ++i )
   {
     // check index to see if vertex exists within tolerance of tie point
     const QgsPointXY point = snappedPoints.at( i );
-    int ptIdx = findPointWithinTolerance( point );
+    qsizetype ptIdx = findPointWithinTolerance( point );
     if ( ptIdx == -1 )
     {
       // no vertex already within tolerance, add to index and network vertices
-      addPointToIndex( point, static_cast<int>( graphVertices.count() ) );
+      addPointToIndex( point, static_cast<qsizetype>( graphVertices.count() ) );
       graphVertices.push_back( point );
     }
     else
@@ -298,7 +298,7 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
     }
   }
   // also need to update tie points - they need to be matched for snapped points
-  for ( int i = 0; i < additionalTiePoints.count(); ++i )
+  for ( qsizetype i = 0; i < additionalTiePoints.count(); ++i )
   {
     additionalTiePoints[i].mTiedPoint = snappedPoints.at( additionalTiePoints.at( i ).additionalPointId );
   }
@@ -307,7 +307,7 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
 
   // add vertices to graph
   {
-    int i = 0;
+    qsizetype i = 0;
     for ( const QgsPointXY &point : graphVertices )
     {
       builder->addVertex( i, point );
@@ -324,7 +324,7 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
       return;
     const QgsFeatureId fid = feature.id();
 
-    Direction direction = directionForFeature( feature );
+    Qgis::NetworkEdgeDirection direction = directionForFeature( feature );
 
     // begin features segments and add arc to the Graph;
     QgsMultiPolylineXY mpl;
@@ -348,7 +348,7 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
       for ( const QgsPointXY &point : line )
       {
         pt2 = ct.transform( point );
-        int pPt2idx = findPointWithinTolerance( pt2 );
+        qsizetype pPt2idx = findPointWithinTolerance( pt2 );
         Q_ASSERT_X( pPt2idx >= 0, "QgsVectorLayerDirector::makeGraph", "encountered a vertex which was not present in graph" );
         pt2 = graphVertices.at( pPt2idx );
 
@@ -365,8 +365,8 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
           pointsOnArc[0.0] = pt1;
           pointsOnArc[pt1.sqrDist( pt2 )] = pt2;
 
-          const QList<int> tiePointsForCurrentFeature = tiePointNetworkFeatures.value( feature.id() );
-          for ( int tiePointIdx : tiePointsForCurrentFeature )
+          const QList<qsizetype> tiePointsForCurrentFeature = tiePointNetworkFeatures.value( feature.id() );
+          for ( qsizetype tiePointIdx : tiePointsForCurrentFeature )
           {
             const TiePointInfo &t = additionalTiePoints.at( tiePointIdx );
             if ( t.mFirstPoint == pt1 && t.mLastPoint == pt2 )
@@ -377,8 +377,8 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
 
           QgsPointXY arcPt1;
           QgsPointXY arcPt2;
-          int pt1idx = -1;
-          int pt2idx = -1;
+          qsizetype pt1idx = -1;
+          qsizetype pt2idx = -1;
           bool isFirstPoint = true;
           for ( auto arcPointIt = pointsOnArc.constBegin(); arcPointIt != pointsOnArc.constEnd(); ++arcPointIt )
           {
@@ -408,11 +408,11 @@ void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const
                 prop.push_back( strategy->cost( distance, feature ) );
               }
 
-              if ( direction == Direction::DirectionForward || direction == Direction::DirectionBoth )
+              if ( direction == Qgis::NetworkEdgeDirection::Forward || direction == Qgis::NetworkEdgeDirection::Both )
               {
                 builder->addEdge( pt1idx, arcPt1, pt2idx, arcPt2, prop );
               }
-              if ( direction == Direction::DirectionBackward || direction == Direction::DirectionBoth )
+              if ( direction == Qgis::NetworkEdgeDirection::Backward || direction == Qgis::NetworkEdgeDirection::Both )
               {
                 builder->addEdge( pt2idx, arcPt2, pt1idx, arcPt1, prop );
               }

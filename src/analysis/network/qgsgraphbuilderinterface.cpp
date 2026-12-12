@@ -26,14 +26,14 @@ QgsGraphBuilderInterface::QgsGraphBuilderInterface( const QgsCoordinateReference
   mDa.setEllipsoid( ellipsoidID );
 }
 
-int QgsGraphBuilderInterface::addVertex( int id, const QgsPointXY &pt )
+qsizetype QgsGraphBuilderInterface::addVertex( qsizetype id, const QgsPointXY &pt )
 {
   Q_UNUSED( id )
   Q_UNUSED( pt )
   return 0;
 }
 
-void QgsGraphBuilderInterface::addEdge( int pt1id, const QgsPointXY &pt1, int pt2id, const QgsPointXY &pt2, const QVector<QVariant> &strategies )
+void QgsGraphBuilderInterface::addEdge( qsizetype pt1id, const QgsPointXY &pt1, qsizetype pt2id, const QgsPointXY &pt2, const QVector<QVariant> &strategies )
 {
   Q_UNUSED( pt1id )
   Q_UNUSED( pt1 )

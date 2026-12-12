@@ -14,7 +14,7 @@
 #include <qgsvectorlayerdirector.h>
 %End
 
-class QgsGraphDirector : QObject
+class QgsGraphDirector
 {
 %Docstring(signature="appended")
 Determine making the graph. :py:class:`QgsGraphBuilder` and
@@ -31,7 +31,7 @@ Determine making the graph. :py:class:`QgsGraphBuilder` and
       sipType = NULL;
 %End
   public:
-    ~QgsGraphDirector();
+    virtual ~QgsGraphDirector();
 
     virtual void makeGraph( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints /Out/, QgsFeedback *feedback = 0 ) const;
 %Docstring
