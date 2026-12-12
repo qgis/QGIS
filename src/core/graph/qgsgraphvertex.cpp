@@ -21,9 +21,11 @@ QgsGraphVertex::QgsGraphVertex( qsizetype id )
   : mId( id )
 {}
 
-QgsGraphVertex::QgsGraphVertex( const QgsPointXY &point, qsizetype id )
+QgsGraphVertex::QgsGraphVertex( const QgsPointXY &point, qsizetype id, const QVector<double> &costs, const QVariantMap &metadata )
   : mId( id )
   , mCoordinate( point )
+  , mCosts( costs )
+  , mMetadata( metadata )
 {}
 
 QList<qsizetype> QgsGraphVertex::incomingEdges() const

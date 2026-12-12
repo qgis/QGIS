@@ -25,9 +25,12 @@ Mathematical graph representation.
     QgsGraph();
 
 
-    qsizetype addVertex( const QgsPointXY &pt ) /HoldGIL/;
+    qsizetype addVertex( const QgsPointXY &pt, const QVector< double > &costs = QVector<double>(), const QVariantMap &metadata = QVariantMap() ) /HoldGIL/;
 %Docstring
 Add a vertex to the graph.
+
+Since QGIS 4.6 the optional ``costs`` and ``metadata`` arguments can be
+used to attach costs and metadata to the vertex.
 
 :return: the index of the newly added vertex.
 %End

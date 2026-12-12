@@ -47,6 +47,10 @@ Solve shortest path problem using Dijkstra algorithm
 :return: a tuple of (resultTree, resultCost) where resultTree is a list
          of vertex indices representing the shortest path tree and
          resultCost is a list of path costs
+
+.. warning::
+
+   Currently, vertex costs are not considered by this method
 %End
 %MethodCode
     QVector<qsizetype> treeResult;
@@ -84,6 +88,10 @@ Returns shortest path tree with root-node in startVertexIdx
 :param source: source graph
 :param startVertexIdx: index of the start vertex
 :param criterionNum: index of the optimization strategy
+
+.. warning::
+
+   Currently, vertex costs are not considered by this method
 %End
 };
 

@@ -31,8 +31,15 @@ class TestQgsGraph(QgisTestCase):
         vertex = QgsGraphVertex(123)
         self.assertEqual(vertex.id(), 123)
         self.assertEqual(repr(vertex), "<QgsGraphVertex: 123>")
-        vertex = QgsGraphVertex(QgsPointXY(345.5, 678.5), 123)
+        vertex = QgsGraphVertex(
+            QgsPointXY(345.5, 678.5),
+            123,
+            [100, 200],
+            {"name": "abc", "feature_id": 111},
+        )
         self.assertEqual(repr(vertex), "<QgsGraphVertex: 123 (345.5, 678.5)>")
+        self.assertEqual(vertex.costs(), [100.0, 200.0])
+        self.assertEqual(vertex.metadata(), {"feature_id": 111, "name": "abc"})
 
     def test_graph_edge(self):
         edge = QgsGraphEdge()
@@ -99,6 +106,41 @@ class TestQgsGraph(QgisTestCase):
         self.assertEqual(graph.findVertex(QgsPointXY(10, 11)), -1)
         self.assertEqual(graph.findVertex(QgsPointXY(1, 2)), vertex_1)
         self.assertEqual(graph.findVertex(QgsPointXY(3, 4)), vertex_2)
+
+    def test_graph_vertex_costs(self):
+        graph = QgsGraph()
+
+        vertex_1 = graph.addVertex(QgsPointXY(1, 2), costs=[10, 20])
+        self.assertEqual(graph.vertexCount(), 1)
+        self.assertEqual(graph.vertex(vertex_1).id(), vertex_1)
+        self.assertEqual(graph.vertex(vertex_1).costs(), [10, 20])
+
+        vertex_2 = graph.addVertex(QgsPointXY(1, 2), costs=[30])
+        self.assertEqual(graph.vertexCount(), 2)
+        self.assertEqual(graph.vertex(vertex_2).id(), vertex_2)
+        self.assertEqual(graph.vertex(vertex_1).costs(), [10, 20])
+        self.assertEqual(graph.vertex(vertex_2).costs(), [30, 0])
+
+        vertex_3 = graph.addVertex(QgsPointXY(1, 2), costs=[40, 50, 65])
+        self.assertEqual(graph.vertexCount(), 3)
+        self.assertEqual(graph.vertex(vertex_3).id(), vertex_3)
+        self.assertEqual(graph.vertex(vertex_1).costs(), [10, 20, 0])
+        self.assertEqual(graph.vertex(vertex_2).costs(), [30, 0, 0])
+        self.assertEqual(graph.vertex(vertex_3).costs(), [40.0, 50.0, 65.0])
+
+    def test_graph_vertex_metadata(self):
+        graph = QgsGraph()
+
+        vertex_1 = graph.addVertex(QgsPointXY(1, 2), metadata={"feature_id": 111})
+        self.assertEqual(graph.vertexCount(), 1)
+        self.assertEqual(graph.vertex(vertex_1).id(), vertex_1)
+        self.assertEqual(graph.vertex(vertex_1).metadata(), {"feature_id": 111})
+
+        graph = QgsGraph()
+        vertex_2 = graph.addVertex(QgsPointXY(1, 2))
+        vertex_3 = graph.addVertex(QgsPointXY(1, 2), metadata={"feature_id": 111})
+        self.assertEqual(graph.vertex(vertex_2).metadata(), {})
+        self.assertEqual(graph.vertex(vertex_3).metadata(), {"feature_id": 111})
 
     def test_graph_edges(self):
         graph = QgsGraph()

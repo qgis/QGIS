@@ -21,6 +21,7 @@
 #include "qgspointxy.h"
 
 #include <QString>
+#include <QVariantMap>
 #include <QVector>
 
 using namespace Qt::StringLiterals;
@@ -46,9 +47,9 @@ class CORE_EXPORT QgsGraphVertex
     /**
      * This constructor initializes QgsGraphVertex object and associates a vertex with a point.
      *
-     * The \a id argument was added in QGIS 4.6
+     * The \a id, \a costs and \a metadata arguments were added in QGIS 4.6
      */
-    QgsGraphVertex( const QgsPointXY &point, qsizetype id = 0 ) SIP_HOLDGIL;
+    QgsGraphVertex( const QgsPointXY &point, qsizetype id = 0, const QVector<double>& costs = QVector<double>(), const QVariantMap& metadata = QVariantMap() ) SIP_HOLDGIL;
 
 #ifdef SIP_RUN
     // clang-format off
@@ -96,11 +97,27 @@ class CORE_EXPORT QgsGraphVertex
      */
     QgsPointXY point() const SIP_HOLDGIL;
 
+    /**
+     * Returns the metadata attached to the vertex.
+     *
+     * \since QGIS 4.6
+     */
+    QVariantMap metadata() const SIP_HOLDGIL { return mMetadata; }
+
+    /**
+     * Returns the costs attached to the vertex.
+     *
+     * \since QGIS 4.6
+     */
+    QVector<double> costs() const SIP_HOLDGIL { return mCosts; }
+
   private:
     qsizetype mId = 0;
     QgsPointXY mCoordinate;
     QList<qsizetype> mIncomingEdges;
     QList<qsizetype> mOutgoingEdges;
+    QVector<double> mCosts;
+    QVariantMap mMetadata;
 
     friend class QgsGraph;
 };
