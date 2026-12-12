@@ -30,6 +30,7 @@ from qgis.core import (
     QgsField,
     QgsFields,
     QgsGeometry,
+    QgsGraph,
     QgsProcessingException,
     QgsProcessingFeedback,
     QgsProcessingParameterDistance,
@@ -169,19 +170,20 @@ class TopoColor(QgisAlgorithm):
 
         features = {f.id(): f for f in source.getFeatures()}
 
-        topology = self.compute_graph(features, feedback, min_distance=min_distance)
-        feature_colors = ColoringAlgorithm.balanced(
-            features,
+        graph, feature_to_vertex_id = self.compute_graph(
+            features, feedback, min_distance=min_distance
+        )
+        vertex_colors = ColoringAlgorithm.balanced(
             balance=balance_by,
-            graph=topology,
+            graph=graph,
             feedback=feedback,
             min_colors=min_colors,
         )
 
-        if len(feature_colors) == 0:
+        if len(vertex_colors) == 0:
             return {self.OUTPUT: dest_id}
 
-        max_colors = max(feature_colors.values())
+        max_colors = max(vertex_colors.values())
         feedback.pushInfo(self.tr("{} colors required").format(max_colors))
 
         total = 20.0 / len(features)
@@ -190,10 +192,12 @@ class TopoColor(QgisAlgorithm):
             if feedback.isCanceled():
                 break
 
+            vertex_id = feature_to_vertex_id[feature_id]
+
             output_feature = input_feature
             attributes = input_feature.attributes()
-            if feature_id in feature_colors:
-                attributes.append(feature_colors[feature_id])
+            if vertex_id in vertex_colors:
+                attributes.append(vertex_colors[vertex_id])
             else:
                 attributes.append(NULL)
             output_feature.setAttributes(attributes)
@@ -210,9 +214,9 @@ class TopoColor(QgisAlgorithm):
     @staticmethod
     def compute_graph(
         features, feedback: QgsProcessingFeedback, min_distance: float = 0.0
-    ) -> Graph:
+    ) -> tuple[QgsGraph, dict]:
         """compute topology from a layer/field"""
-        s = Graph()
+        graph = QgsGraph()
 
         # skip features without geometry
         features_with_geometry = {
@@ -222,6 +226,17 @@ class TopoColor(QgisAlgorithm):
         total = 70.0 / len(features_with_geometry) if features_with_geometry else 1
         index = QgsSpatialIndex()
 
+        # add graph vertices, build spatial index
+        feature_to_vertex_id = {}
+        for feature_id, f in features_with_geometry.items():
+            if feedback.isCanceled():
+                break
+
+            centroid = f.geometry().centroid().asPoint()
+            vertex_id = graph.addVertex(centroid, costs=[f.geometry().area()])
+            feature_to_vertex_id[feature_id] = vertex_id
+
+        # add graph edges
         i = 0
         for feature_id, f in features_with_geometry.items():
             if feedback.isCanceled():
@@ -234,148 +249,131 @@ class TopoColor(QgisAlgorithm):
             engine = QgsGeometry.createGeometryEngine(g.constGet())
             engine.prepareGeometry()
 
+            vertex_id = feature_to_vertex_id[feature_id]
+
             feature_bounds = g.boundingBox()
             # grow bounds a little so we get touching features
             feature_bounds.grow(feature_bounds.width() * 0.01)
             intersections = index.intersects(feature_bounds)
-            for l2 in intersections:
-                f2 = features_with_geometry[l2]
-                if engine.intersects(f2.geometry().constGet()):
-                    s.add_edge(f.id(), f2.id())
-                    s.add_edge(f2.id(), f.id())
+            for other_fid in intersections:
+                other_feature = features_with_geometry[other_fid]
+                other_geometry = other_feature.geometry()
+                if engine.intersects(other_geometry.constGet()):
+                    other_vertex_id = feature_to_vertex_id[other_fid]
+                    graph.addEdge(vertex_id, other_vertex_id, [])
+                    graph.addEdge(other_vertex_id, vertex_id, [])
 
             index.addFeature(f)
+
             i += 1
             feedback.setProgress(int(i * total))
 
-        for feature_id, f in features_with_geometry.items():
-            if feedback.isCanceled():
-                break
-
-            if feature_id not in s.node_edge:
-                s.add_edge(feature_id, None)
-
-        return s
+        return graph, feature_to_vertex_id
 
 
 class ColoringAlgorithm:
     @staticmethod
     def balanced(
-        features,
-        graph: Graph,
+        graph: QgsGraph,
         feedback: QgsProcessingFeedback,
         balance: int = 0,
         min_colors: int = 4,
     ):
-        feature_colors = {}
+        vertex_colors = {}
         # start with minimum number of colors in pool
         color_pool = set(range(1, min_colors + 1))
 
         # calculate count of neighbors
-        neighbour_count = defaultdict(int)
-        for feature_id, neighbours in graph.node_edge.items():
-            neighbour_count[feature_id] += len(neighbours)
+        vertex_neighbor_count = {}
+        for vertex_id in range(graph.vertexIdUpperBound()):
+            if not graph.hasVertex(vertex_id):
+                continue
 
-        # sort features by neighbor count - we want to handle those with more neighbors first
+            vertex = graph.vertex(vertex_id)
+            vertex_neighbor_count[vertex_id] = len(vertex.outgoingEdges())
+
+        # sort vertices by neighbor count - we want to handle those with more neighbors first
         sorted_by_count = [
-            feature_id
-            for feature_id in sorted(
-                neighbour_count.items(), key=operator.itemgetter(1), reverse=True
+            vertex_id
+            for vertex_id in sorted(
+                vertex_neighbor_count.items(), key=operator.itemgetter(1), reverse=True
             )
         ]
         # counts for each color already assigned
         color_counts = defaultdict(int)
-        color_areas = defaultdict(float)
+        color_costs = defaultdict(float)
         for c in color_pool:
             color_counts[c] = 0
-            color_areas[c] = 0
+            color_costs[c] = 0
 
         total = 10.0 / len(sorted_by_count) if sorted_by_count else 1
         i = 0
 
-        for feature_id, n in sorted_by_count:
+        for vertex_id, n in sorted_by_count:
             if feedback.isCanceled():
                 break
 
-            # first work out which already assigned colors are adjacent to this feature
+            # first work out which already assigned colors are adjacent to this vertex
             adjacent_colors = {
-                feature_colors[neighbour]
-                for neighbour in graph.node_edge[feature_id]
-                if neighbour in feature_colors
+                vertex_colors[graph.edge(outgoing_edge).toVertex()]
+                for outgoing_edge in graph.vertex(vertex_id).outgoingEdges()
+                if graph.edge(outgoing_edge).toVertex() in vertex_colors
             }
 
             # from the existing colors, work out which are available (ie non-adjacent)
             available_colors = color_pool.difference(adjacent_colors)
 
-            feature_color = -1
+            vertex_color = -1
             if len(available_colors) == 0:
                 # no existing colors available for this feature, so add new color to pool and repeat
                 min_colors += 1
-                return ColoringAlgorithm.balanced(
-                    features, graph, feedback, balance, min_colors
-                )
+                return ColoringAlgorithm.balanced(graph, feedback, balance, min_colors)
             else:
                 if balance == 0:
                     # choose least used available color
                     counts = [
                         (c, v) for c, v in color_counts.items() if c in available_colors
                     ]
-                    feature_color = sorted(counts, key=operator.itemgetter(1))[0][0]
-                    color_counts[feature_color] += 1
+                    vertex_color = sorted(counts, key=operator.itemgetter(1))[0][0]
+                    color_counts[vertex_color] += 1
                 elif balance == 1:
-                    areas = [
-                        (c, v) for c, v in color_areas.items() if c in available_colors
+                    costs = [
+                        (c, v) for c, v in color_costs.items() if c in available_colors
                     ]
-                    feature_color = sorted(areas, key=operator.itemgetter(1))[0][0]
-                    color_areas[feature_color] += features[feature_id].geometry().area()
+                    vertex_color = sorted(costs, key=operator.itemgetter(1))[0][0]
+                    color_costs[vertex_color] += graph.vertex(vertex_id).costs()[0]
                 elif balance == 2:
                     min_distances = {c: sys.float_info.max for c in available_colors}
-                    this_feature_centroid = (
-                        features[feature_id].geometry().centroid().constGet()
-                    )
+                    this_vertex_point = graph.vertex(vertex_id).point()
 
-                    # find features for all available colors
-                    other_features = {
-                        f_id: c
-                        for (f_id, c) in feature_colors.items()
+                    # find vertices for all available colors
+                    other_vertices = {
+                        v_id: c
+                        for (v_id, c) in vertex_colors.items()
                         if c in available_colors
                     }
 
-                    # loop through these, and calculate the minimum distance from this feature to the nearest
-                    # feature with each assigned color
-                    for other_feature_id, c in other_features.items():
+                    # loop through these, and calculate the minimum distance from this vertex to the nearest
+                    # vertex with each assigned color
+                    for other_vertex_id, c in other_vertices.items():
                         if feedback.isCanceled():
                             break
 
-                        other_geometry = features[other_feature_id].geometry()
-                        other_centroid = other_geometry.centroid().constGet()
+                        other_vertex_point = graph.vertex(other_vertex_id).point()
 
-                        distance = this_feature_centroid.distanceSquared(other_centroid)
+                        distance = this_vertex_point.sqrDist(other_vertex_point)
                         if distance < min_distances[c]:
                             min_distances[c] = distance
 
                     # choose color such that minimum distance is maximized! ie we want MAXIMAL separation between
-                    # features with the same color
-                    feature_color = sorted(
+                    # vertices with the same color
+                    vertex_color = sorted(
                         min_distances, key=min_distances.__getitem__, reverse=True
                     )[0]
 
-            feature_colors[feature_id] = feature_color
+            vertex_colors[vertex_id] = vertex_color
 
             i += 1
             feedback.setProgress(70 + int(i * total))
 
-        return feature_colors
-
-
-class Graph:
-    def __init__(self):
-        self.node_edge = {}
-
-    def add_edge(self, i, j):
-        ij = [i, j]
-        (i, j) = ij
-        if i in self.node_edge:
-            self.node_edge[i].add(j)
-        else:
-            self.node_edge[i] = {j}
+        return vertex_colors
