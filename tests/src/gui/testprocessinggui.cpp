@@ -11239,6 +11239,21 @@ void TestProcessingGui::testRasterOptionsWrapper()
   QCOMPARE( wrapper.widgetValue().toString(), u"TFW=YES|TILED=YES"_s );
   wrapper.setWidgetValue( u"TFW=YES|TILED=NO"_s, context );
   QCOMPARE( wrapper.widgetValue().toString(), u"TFW=YES|TILED=NO"_s );
+
+  // default format is GTiff, LEVEL is a COG only option
+  wrapper.setWidgetValue( u"COMPRESS=ZSTD|LEVEL=7"_s, context );
+  QVERIFY( !wrapper.mOptionsWidget->validateOptions( false, false ).isEmpty() );
+
+  // format specified in metadata
+  QgsProcessingParameterString paramCog( u"string"_s, u"string"_s );
+  paramCog.setMetadata( { { u"widget_wrapper"_s, QVariantMap( { { u"widget_type"_s, u"rasteroptions"_s }, { u"format"_s, u"COG"_s } } ) } } );
+  QgsProcessingRasterOptionsWidgetWrapper wrapperCog( &paramCog );
+  std::unique_ptr<QWidget> wCog( wrapperCog.createWidget() );
+  QVERIFY( wCog );
+  // LEVEL is a COG specific option, so it should work
+  wrapperCog.setWidgetValue( u"COMPRESS=ZSTD|LEVEL=7"_s, context );
+  QCOMPARE( wrapperCog.widgetValue().toString(), u"COMPRESS=ZSTD|LEVEL=7"_s );
+  QVERIFY( wrapperCog.mOptionsWidget->validateOptions( false, false ).isEmpty() );
 }
 
 void TestProcessingGui::testMeshDatasetWrapperLayerInProject()
