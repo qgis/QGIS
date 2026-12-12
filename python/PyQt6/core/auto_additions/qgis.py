@@ -13405,6 +13405,33 @@ Qgis.WmsDimensionDefaultDisplay.__doc__ = """QGIS Server WMS Dimension default d
 # --
 Qgis.WmsDimensionDefaultDisplay.baseClass = Qgis
 # monkey patching scoped based enum
+Qgis.WmsDimensionResolutionType.Disabled.__doc__ = "A resolution is not provided for the dataset"
+Qgis.WmsDimensionResolutionType.Yearly.__doc__ = "Data available every year"
+Qgis.WmsDimensionResolutionType.Monthly.__doc__ = "Data available every month"
+Qgis.WmsDimensionResolutionType.Weekly.__doc__ = "Data available every week"
+Qgis.WmsDimensionResolutionType.Daily.__doc__ = "Data available every day"
+Qgis.WmsDimensionResolutionType.Hourly.__doc__ = "Data available every hour"
+Qgis.WmsDimensionResolutionType.EveryMinute.__doc__ = "Data available every minute"
+Qgis.WmsDimensionResolutionType.EverySecond.__doc__ = "Data available every second"
+Qgis.WmsDimensionResolutionType.Custom.__doc__ = "A custom resolution needs to be provided, since the standard ones don't match"
+Qgis.WmsDimensionResolutionType.__doc__ = """QGIS Server WMS time dimension resolution type
+
+.. versionadded:: 4.6
+
+* ``Disabled``: A resolution is not provided for the dataset
+* ``Yearly``: Data available every year
+* ``Monthly``: Data available every month
+* ``Weekly``: Data available every week
+* ``Daily``: Data available every day
+* ``Hourly``: Data available every hour
+* ``EveryMinute``: Data available every minute
+* ``EverySecond``: Data available every second
+* ``Custom``: A custom resolution needs to be provided, since the standard ones don't match
+
+"""
+# --
+Qgis.WmsDimensionResolutionType.baseClass = Qgis
+# monkey patching scoped based enum
 Qgis.RubberBandIconType.NoIcon.__doc__ = "No icon is used"
 Qgis.RubberBandIconType.CrossPlus.__doc__ = "A cross is used to highlight points (+)"
 Qgis.RubberBandIconType.CrossX.__doc__ = "A cross is used to highlight points (x)"

@@ -170,7 +170,10 @@ class CORE_EXPORT QgsServerWmsDimensionProperties
           const QString &dimUnits = QString(),
           const QString &dimUnitSymbol = QString(),
           Qgis::WmsDimensionDefaultDisplay dimDefaultDisplayType = Qgis::WmsDimensionDefaultDisplay::AllValues,
-          const QVariant &dimReferenceValue = QVariant()
+          const QVariant &dimReferenceValue = QVariant(),
+          const bool dimUseInterval = false,
+          Qgis::WmsDimensionResolutionType dimResolutionType = Qgis::WmsDimensionResolutionType::Disabled,
+          const QString &dimCustomResolution = QString()
         )
           : name( dimName )
           , fieldName( dimFieldName )
@@ -178,6 +181,9 @@ class CORE_EXPORT QgsServerWmsDimensionProperties
           , units( dimUnits )
           , unitSymbol( dimUnitSymbol )
           , defaultDisplayType( dimDefaultDisplayType )
+          , useInterval( dimUseInterval )
+          , resolutionType( dimResolutionType )
+          , customResolution( dimCustomResolution )
           , mReferenceValue( dimReferenceValue )
         {}
 
@@ -212,6 +218,93 @@ class CORE_EXPORT QgsServerWmsDimensionProperties
      */
         void setReferenceValue( const QVariant &referenceValue ) { mReferenceValue = referenceValue; }
 
+        /**
+     * Returns the dimension resolution (periodicity) of the available values.
+     *
+     * \param dimResolutionType Base resolution type.
+     * \param dimCustomResolution Text with the custom resolution, if any.
+     *
+     * \since QGIS 4.6
+     */
+        static QString resolutionString( Qgis::WmsDimensionResolutionType dimResolutionType, const QString &dimCustomResolution );
+
+
+        /**
+     * Returns a display string corresponding to the dimension resolution (periodicity) of the available values.
+     *
+     * The returned display string is human readable.
+     *
+     * \param ok Whether the resolution set internally is valid or not.
+     * \since QGIS 4.6
+     */
+        QString resolutionDisplayString( bool &ok SIP_OUT ) const;
+
+        /**
+     * Returns a display string corresponding to the dimension resolution (periodicity) of the available values.
+     *
+     * The returned display string is human readable.
+     *
+     * \param dimResolutionType Base resolution type.
+     * \param dimCustomResolution Text with the custom resolution, if any.
+     * \param ok Whether the resolution is valid or not.
+     * \since QGIS 4.6
+     */
+        static QString resolutionDisplayString( Qgis::WmsDimensionResolutionType dimResolutionType, const QString &dimCustomResolution, bool &ok SIP_OUT );
+
+        /**
+     * Returns a display string corresponding to the dimension interval.
+     *
+     * The returned display string is human readable.
+     *
+     * \param minimumValue Minimum value of the interval.
+     * \param maximumValue Maximum value of the interval.
+     * \since QGIS 4.6
+     */
+        static QString intervalDisplayString( const QVariant &minimumValue, const QVariant &maximumValue );
+
+        /**
+     * Returns a string corresponding to the dimension interval and resolution.
+     *
+     * The returned string is ready to be used in the capabilities document.
+     * The interval is defined based on the \a minimumValue, the \a maximumValue, and the resolution set internally.
+     *
+     * \since QGIS 4.6
+     */
+        QString intervalResolutionString( const QVariant &minimumValue, const QVariant &maximumValue ) const;
+
+        /**
+     * Returns a string corresponding to the dimension interval and resolution.
+     *
+     * The returned string is ready to be used in the capabilities document.
+     * The interval is defined based on the \a minimumValue, the \a maximumValue, the \a dimResolutionType, and the \a dimCustomResolution, if any.
+     *
+     * \since QGIS 4.6
+     */
+        static QString intervalResolutionString( const QVariant &minimumValue, const QVariant &maximumValue, Qgis::WmsDimensionResolutionType dimResolutionType, const QString &dimCustomResolution );
+
+        /**
+     * Returns a display string corresponding to the dimension interval and resolution.
+     *
+     * The returned display string is human readable.
+     *
+     * \param minimumValue Minimum value of the interval.
+     * \param maximumValue Maximum value of the interval.
+     * \param dimResolutionType Base resolution type.
+     * \param dimCustomResolution Text with the custom resolution, if any.
+     * \param resolutionOk Whether the given resolution is valid or not.
+     *
+     * \since QGIS 4.6
+     */
+        static QString intervalResolutionDisplayString(
+          const QVariant &minimumValue, const QVariant &maximumValue, Qgis::WmsDimensionResolutionType dimResolutionType, const QString &dimCustomResolution, bool &resolutionOk SIP_OUT
+        );
+
+        /**
+     * Returns a display string corresponding to the dimension resolution (periodicity) type of the available values.
+     *
+     * \since QGIS 4.6
+     */
+        static QString resolutionTypeToString( Qgis::WmsDimensionResolutionType resolutionType );
 
         QString name;
         QString fieldName;
@@ -219,6 +312,9 @@ class CORE_EXPORT QgsServerWmsDimensionProperties
         QString units;
         QString unitSymbol;
         Qgis::WmsDimensionDefaultDisplay defaultDisplayType;
+        bool useInterval = false;
+        Qgis::WmsDimensionResolutionType resolutionType = Qgis::WmsDimensionResolutionType::Disabled;
+        QString customResolution;
 
       private:
         QVariant mReferenceValue;

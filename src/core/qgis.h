@@ -7213,6 +7213,25 @@ int QgisEvent = QEvent::User + 1;
     Q_ENUM( WmsDimensionDefaultDisplay )
 
     /**
+     * QGIS Server WMS time dimension resolution type
+     *
+     * \since QGIS 4.6
+     */
+    enum class WmsDimensionResolutionType : int
+    {
+      Disabled = 0,    //!< A resolution is not provided for the dataset
+      Yearly = 1,      //!< Data available every year
+      Monthly = 2,     //!< Data available every month
+      Weekly = 3,      //!< Data available every week
+      Daily = 4,       //!< Data available every day
+      Hourly = 5,      //!< Data available every hour
+      EveryMinute = 6, //!< Data available every minute
+      EverySecond = 7, //!< Data available every second
+      Custom = 8,      //!< A custom resolution needs to be provided, since the standard ones don't match
+    };
+    Q_ENUM( WmsDimensionResolutionType )
+
+    /**
      * Rubber band icon type.
      *
      * \since QGIS 4.4. Prior to QGIS 4.4 this was available as QgsRubberBand::IconType
