@@ -291,11 +291,8 @@ class GUI_EXPORT QgsFieldExpressionWidget : public QWidget
     //! open the expression dialog to edit the current or add a new expression
     void editExpression();
 
-    //! when expression is edited by the user in the line edit, it will be checked for validity
-    void expressionEdited( const QString &expression );
-
-    //! when expression has been edited (finished) it will be added to the model
-    void expressionEditingFinished();
+    //! when expression has been edited it will be added to the model
+    void expressionEdited( const QString &expression = QString() );
 
     void currentFieldChanged();
 
@@ -310,8 +307,6 @@ class GUI_EXPORT QgsFieldExpressionWidget : public QWidget
 
   protected:
     void changeEvent( QEvent *event ) override;
-
-    bool eventFilter( QObject *watched, QEvent *event ) override;
 
   private slots:
     void reloadLayer();

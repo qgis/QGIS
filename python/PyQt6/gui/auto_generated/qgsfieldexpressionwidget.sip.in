@@ -299,15 +299,9 @@ for setField.
 open the expression dialog to edit the current or add a new expression
 %End
 
-    void expressionEdited( const QString &expression );
+    void expressionEdited( const QString &expression = QString() );
 %Docstring
-when expression is edited by the user in the line edit, it will be
-checked for validity
-%End
-
-    void expressionEditingFinished();
-%Docstring
-when expression has been edited (finished) it will be added to the model
+when expression has been edited it will be added to the model
 %End
 
     void currentFieldChanged();
@@ -326,9 +320,6 @@ on content and status
 
   protected:
     virtual void changeEvent( QEvent *event );
-
-
-    virtual bool eventFilter( QObject *watched, QEvent *event );
 
 
 };
