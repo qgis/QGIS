@@ -19,10 +19,6 @@ __author__ = "Nyall Dawson"
 __date__ = "February 2017"
 __copyright__ = "(C) 2017, Nyall Dawson"
 
-import operator
-import sys
-from collections import defaultdict
-
 from qgis.core import (
     NULL,
     Qgis,
@@ -31,6 +27,7 @@ from qgis.core import (
     QgsFields,
     QgsGeometry,
     QgsGraph,
+    QgsGraphAnalyzer,
     QgsProcessingException,
     QgsProcessingFeedback,
     QgsProcessingParameterDistance,
@@ -173,17 +170,21 @@ class TopoColor(QgisAlgorithm):
         graph, feature_to_vertex_id = self.compute_graph(
             features, feedback, min_distance=min_distance
         )
-        vertex_colors = ColoringAlgorithm.balanced(
-            balance=balance_by,
-            graph=graph,
-            feedback=feedback,
-            min_colors=min_colors,
+
+        balance_mode = {
+            0: QgsGraphAnalyzer.BalanceMode.Count,
+            1: QgsGraphAnalyzer.BalanceMode.Cost,
+            2: QgsGraphAnalyzer.BalanceMode.Distance,
+        }.get(balance_by, QgsGraphAnalyzer.BalanceMode.Count)
+
+        vertex_colors, max_colors = QgsGraphAnalyzer.assignVertexColors(
+            graph, balance_mode, min_colors, 0, feedback
         )
 
         if len(vertex_colors) == 0:
+            # canceled
             return {self.OUTPUT: dest_id}
 
-        max_colors = max(vertex_colors.values())
         feedback.pushInfo(self.tr("{} colors required").format(max_colors))
 
         total = 20.0 / len(features)
@@ -196,8 +197,12 @@ class TopoColor(QgisAlgorithm):
 
             output_feature = input_feature
             attributes = input_feature.attributes()
-            if vertex_id in vertex_colors:
-                attributes.append(vertex_colors[vertex_id])
+            if feature_id in feature_to_vertex_id:
+                color_index = vertex_colors[vertex_id]
+                if color_index >= 0:
+                    attributes.append(color_index + 1)
+                else:
+                    attributes.append(NULL)
             else:
                 attributes.append(NULL)
             output_feature.setAttributes(attributes)
@@ -269,111 +274,3 @@ class TopoColor(QgisAlgorithm):
             feedback.setProgress(int(i * total))
 
         return graph, feature_to_vertex_id
-
-
-class ColoringAlgorithm:
-    @staticmethod
-    def balanced(
-        graph: QgsGraph,
-        feedback: QgsProcessingFeedback,
-        balance: int = 0,
-        min_colors: int = 4,
-    ):
-        vertex_colors = {}
-        # start with minimum number of colors in pool
-        color_pool = set(range(1, min_colors + 1))
-
-        # calculate count of neighbors
-        vertex_neighbor_count = {}
-        for vertex_id in range(graph.vertexIdUpperBound()):
-            if not graph.hasVertex(vertex_id):
-                continue
-
-            vertex = graph.vertex(vertex_id)
-            vertex_neighbor_count[vertex_id] = len(vertex.outgoingEdges())
-
-        # sort vertices by neighbor count - we want to handle those with more neighbors first
-        sorted_by_count = [
-            vertex_id
-            for vertex_id in sorted(
-                vertex_neighbor_count.items(), key=operator.itemgetter(1), reverse=True
-            )
-        ]
-        # counts for each color already assigned
-        color_counts = defaultdict(int)
-        color_costs = defaultdict(float)
-        for c in color_pool:
-            color_counts[c] = 0
-            color_costs[c] = 0
-
-        total = 10.0 / len(sorted_by_count) if sorted_by_count else 1
-        i = 0
-
-        for vertex_id, n in sorted_by_count:
-            if feedback.isCanceled():
-                break
-
-            # first work out which already assigned colors are adjacent to this vertex
-            adjacent_colors = {
-                vertex_colors[graph.edge(outgoing_edge).toVertex()]
-                for outgoing_edge in graph.vertex(vertex_id).outgoingEdges()
-                if graph.edge(outgoing_edge).toVertex() in vertex_colors
-            }
-
-            # from the existing colors, work out which are available (ie non-adjacent)
-            available_colors = color_pool.difference(adjacent_colors)
-
-            vertex_color = -1
-            if len(available_colors) == 0:
-                # no existing colors available for this feature, so add new color to pool and repeat
-                min_colors += 1
-                return ColoringAlgorithm.balanced(graph, feedback, balance, min_colors)
-            else:
-                if balance == 0:
-                    # choose least used available color
-                    counts = [
-                        (c, v) for c, v in color_counts.items() if c in available_colors
-                    ]
-                    vertex_color = sorted(counts, key=operator.itemgetter(1))[0][0]
-                    color_counts[vertex_color] += 1
-                elif balance == 1:
-                    costs = [
-                        (c, v) for c, v in color_costs.items() if c in available_colors
-                    ]
-                    vertex_color = sorted(costs, key=operator.itemgetter(1))[0][0]
-                    color_costs[vertex_color] += graph.vertex(vertex_id).costs()[0]
-                elif balance == 2:
-                    min_distances = {c: sys.float_info.max for c in available_colors}
-                    this_vertex_point = graph.vertex(vertex_id).point()
-
-                    # find vertices for all available colors
-                    other_vertices = {
-                        v_id: c
-                        for (v_id, c) in vertex_colors.items()
-                        if c in available_colors
-                    }
-
-                    # loop through these, and calculate the minimum distance from this vertex to the nearest
-                    # vertex with each assigned color
-                    for other_vertex_id, c in other_vertices.items():
-                        if feedback.isCanceled():
-                            break
-
-                        other_vertex_point = graph.vertex(other_vertex_id).point()
-
-                        distance = this_vertex_point.sqrDist(other_vertex_point)
-                        if distance < min_distances[c]:
-                            min_distances[c] = distance
-
-                    # choose color such that minimum distance is maximized! ie we want MAXIMAL separation between
-                    # vertices with the same color
-                    vertex_color = sorted(
-                        min_distances, key=min_distances.__getitem__, reverse=True
-                    )[0]
-
-            vertex_colors[vertex_id] = vertex_color
-
-            i += 1
-            feedback.setProgress(70 + int(i * total))
-
-        return vertex_colors
