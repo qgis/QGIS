@@ -179,6 +179,7 @@ class TestQgsGeometry : public QgsTest
     void chamferFillet();
 
     void collectTinPatches();
+    void prepareCurve();
 
   private:
     //! Must be called before each render test
@@ -3870,6 +3871,24 @@ void TestQgsGeometry::collectTinPatches()
   QCOMPARE( zmTin->numPatches(), 2 );
   QVERIFY( zmTin->is3D() );
   QVERIFY( zmTin->isMeasure() );
+}
+
+void TestQgsGeometry::prepareCurve()
+{
+  // compound curve with only straight segments
+  QgsGeometry geom = QgsGeometry::fromWkt( u"COMPOUNDCURVE((1 1, 2 3, 3 4),(3 4, 5 6, 7 8))"_s );
+  QgsGeos geos( geom.constGet() );
+  geos.prepareGeometry();
+
+  std::unique_ptr< QgsAbstractGeometry > point = geos.closestPoint( QgsGeometry::fromPointXY( QgsPointXY( 5, 10 ) ) );
+  QCOMPARE( point->asWkt(), u"Point (7 8)"_s );
+
+  // actual curved geometry
+  geom = QgsGeometry::fromWkt( u"CIRCULARSTRING( 1 2, 2 3, 3 2)"_s );
+  QgsGeos geosCircularString( geom.constGet() );
+  geos.prepareGeometry();
+  point = geos.closestPoint( QgsGeometry::fromPointXY( QgsPointXY( 1.5, 2.5 ) ) );
+  QCOMPARE( point->asWkt( 3 ), u"Point (1.7 2.4)"_s );
 }
 
 QGSTEST_MAIN( TestQgsGeometry )
