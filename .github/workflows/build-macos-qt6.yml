@@ -99,7 +99,7 @@ jobs:
                 -D WITH_VCPKG=ON \
                 -D WITH_BINDINGS=ON \
                 -D WITH_ORACLE=ON \
-                -D WITH_GEOGRAPHICLIB=OFF \
+                -D WITH_GEOGRAPHICLIB=ON \
                 -D WITH_SFCGAL=ON \
                 -D WITH_PROJ_DATA=ON \
                 -D WITH_QTWEBENGINE=ON \
