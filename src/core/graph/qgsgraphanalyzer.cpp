@@ -284,7 +284,7 @@ QVector<int> QgsGraphAnalyzer::assignVertexColors( const QgsGraph *graph, Balanc
         {
           // choose least used available color
           qsizetype bestCount = std::numeric_limits<qsizetype>::max();
-          for ( int c = 1; c <= currentColorCount; ++c )
+          for ( int c = 0; c < currentColorCount; ++c )
           {
             if ( !colorUsedByNeighbor[c] && colorCounts[c] < bestCount )
             {
@@ -298,7 +298,7 @@ QVector<int> QgsGraphAnalyzer::assignVertexColors( const QgsGraph *graph, Balanc
         case BalanceMode::Cost:
         {
           double bestCost = std::numeric_limits<double>::max();
-          for ( int c = 1; c <= currentColorCount; ++c )
+          for ( int c = 0; c < currentColorCount; ++c )
           {
             if ( !colorUsedByNeighbor[c] && colorCosts[c] < bestCost )
             {
@@ -316,7 +316,7 @@ QVector<int> QgsGraphAnalyzer::assignVertexColors( const QgsGraph *graph, Balanc
 
           // find vertices for all available colors, loop through these, and calculate the minimum
           // distance from this vertex to the nearest vertex with each assigned color
-          for ( int c = 1; c <= currentColorCount; ++c )
+          for ( int c = 0; c < currentColorCount; ++c )
           {
             if ( colorUsedByNeighbor[c] )
               continue;
@@ -373,7 +373,7 @@ QVector<int> QgsGraphAnalyzer::assignVertexColors( const QgsGraph *graph, Balanc
         feedback->setProgress( 100.0 );
       }
       if ( colorCount )
-        *colorCount = maxUsedColor;
+        *colorCount = maxUsedColor + 1;
       return vertexColors;
     }
   }
