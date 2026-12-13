@@ -31,6 +31,9 @@ class QgsFeatureSource;
 class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
 {
   public:
+    // TODO QGIS 5 - remove the UseSegmentsAsEdges flag, and remove all associated code
+    // Callers who need this behavior should manually segment features before calling
+
     /**
      * Default constructor
      * \param source feature source representing network
@@ -40,7 +43,7 @@ class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
      * \param bothDirectionValue value for two-way (bidirectional) road
      * \param defaultDirection default direction. Will be used if corresponding
      * attribute value is not set or does not equal to the given values
-     * \param flags flags which control how the graph is built from thee layer (added in QGIS 4.6). If non-default flags are specified then the graph builder must implement all non-deprecated methods.
+     * \param flags flags which control how the graph is built from the layer (added in QGIS 4.6). If non-default flags are specified then the graph builder must implement all non-deprecated methods.
      */
     QgsVectorLayerDirector(
       QgsFeatureSource *source,
