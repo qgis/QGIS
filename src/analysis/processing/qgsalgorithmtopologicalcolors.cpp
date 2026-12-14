@@ -205,7 +205,10 @@ QVariantMap QgsTopologicalColoringAlgorithm::processAlgorithm( const QVariantMap
     }
     outputFeature.setAttributes( attributes );
 
-    sink->addFeature( outputFeature, QgsFeatureSink::FastInsert );
+    if ( !sink->addFeature( outputFeature, QgsFeatureSink::FastInsert ) )
+    {
+      throw QgsProcessingException( writeFeatureError( sink.get(), parameters, QString() ) );
+    }
     feedback->featureAddedToSink( u"OUTPUT"_s );
     i += 1;
     feedback->setProgress( i * step );
@@ -217,7 +220,10 @@ QVariantMap QgsTopologicalColoringAlgorithm::processAlgorithm( const QVariantMap
     QgsAttributes attributes = outputFeature.attributes();
     attributes.append( QVariant() );
     outputFeature.setAttributes( attributes );
-    sink->addFeature( outputFeature, QgsFeatureSink::FastInsert );
+    if ( !sink->addFeature( outputFeature, QgsFeatureSink::FastInsert ) )
+    {
+      throw QgsProcessingException( writeFeatureError( sink.get(), parameters, QString() ) );
+    }
     feedback->featureAddedToSink( u"OUTPUT"_s );
   }
 
