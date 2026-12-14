@@ -707,6 +707,45 @@ GDALResampleAlg QgsGdalUtils::gdalResamplingAlgorithm( Qgis::RasterResamplingMet
 }
 
 #ifndef QT_NO_NETWORKPROXY
+void QgsGdalUtils::setProxyVariables( const QString &uri, const char *connectionVariable, const char *credentialsVariable )
+{
+  // Get the first configured proxy
+  QList<QNetworkProxy> proxies( QgsNetworkAccessManager::instance()->proxyFactory()->queryProxy( QNetworkProxyQuery( QUrl( uri ) ) ) );
+  if ( !proxies.isEmpty() )
+  {
+    const QNetworkProxy proxy( proxies.first() );
+    // TODO/FIXME: check excludes (the GDAL config options are global, we need a per-connection config option)
+
+    const QString proxyHost( proxy.hostName() );
+    const quint16 proxyPort( proxy.port() );
+
+    const QString proxyUser( proxy.user() );
+    const QString proxyPassword( proxy.password() );
+
+    if ( !proxyHost.isEmpty() )
+    {
+      QString connection( proxyHost );
+      if ( proxyPort )
+      {
+        connection += ':' + QString::number( proxyPort );
+      }
+      qputenv( connectionVariable, connection.toUtf8() );
+      if ( !proxyUser.isEmpty() )
+      {
+        QString credentials( proxyUser );
+        if ( !proxyPassword.isEmpty() )
+        {
+          credentials += ':' + proxyPassword;
+        }
+        if ( credentialsVariable != nullptr )
+        {
+          qputenv( credentialsVariable, credentials.toUtf8() );
+        }
+      }
+    }
+  }
+}
+
 void QgsGdalUtils::setupProxy()
 {
   // Check proxy configuration, this is set as GDAL environment variables
@@ -715,44 +754,21 @@ void QgsGdalUtils::setupProxy()
   // Check that proxy is enabled
   if ( QgsNetworkAccessManager::settingsProxyEnabled->value() )
   {
-    // Get the first configured proxy
-    QList<QNetworkProxy> proxies( QgsNetworkAccessManager::instance()->proxyFactory()->queryProxy( QNetworkProxyQuery( QUrl( "http://qgis.org" ) ) ) );
-    if ( !proxies.isEmpty() )
-    {
-      const QNetworkProxy proxy( proxies.first() );
-      // TODO/FIXME: check excludes (the GDAL config options are global, we need a per-connection config option)
-
-      const QString proxyHost( proxy.hostName() );
-      const quint16 proxyPort( proxy.port() );
-
-      const QString proxyUser( proxy.user() );
-      const QString proxyPassword( proxy.password() );
-
-      if ( !proxyHost.isEmpty() )
-      {
-        QString connection( proxyHost );
-        if ( proxyPort )
-        {
-          connection += ':' + QString::number( proxyPort );
-        }
-        qputenv( "GDAL_HTTP_PROXY", connection.toUtf8() );
-        if ( !proxyUser.isEmpty() )
-        {
-          QString credentials( proxyUser );
-          if ( !proxyPassword.isEmpty() )
-          {
-            credentials += ':' + proxyPassword;
-          }
-          qputenv( "GDAL_HTTP_PROXYUSERPWD", credentials.toUtf8() );
-        }
-      }
-    }
+    // set http proxy
+    setProxyVariables( "http://qgis.org", "GDAL_HTTP_PROXY", "GDAL_HTTP_PROXYUSERPWD" );
+#if GDAL_VERSION_NUM >= GDAL_COMPUTE_VERSION( 2, 4, 0 )
+    // set https proxy (no credentials here)
+    setProxyVariables( "https://qgis.org", "GDAL_HTTPS_PROXY" );
+#endif
   }
   else
   {
     // clean up gdal environment variables
     qunsetenv( "GDAL_HTTP_PROXY" );
     qunsetenv( "GDAL_HTTP_PROXYUSERPWD" );
+#if GDAL_VERSION_NUM >= GDAL_COMPUTE_VERSION( 2, 4, 0 )
+    qunsetenv( "GDAL_HTTPS_PROXY" );
+#endif
   }
 }
 

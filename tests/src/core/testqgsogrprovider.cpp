@@ -156,15 +156,39 @@ void TestQgsOgrProvider::setupProxy()
     QCOMPARE( qgetenv( "GDAL_HTTP_PROXYUSERPWD" ), "theUser:thePassword" );
     const char *proxyCredentials = CPLGetConfigOption( "GDAL_HTTP_PROXYUSERPWD", nullptr );
     QCOMPARE( proxyCredentials, "theUser:thePassword" );
+
+#if GDAL_VERSION_NUM >= GDAL_COMPUTE_VERSION( 2, 4, 0 )
+    // On no https setting the https proxy is set according to the http proxy
+    QCOMPARE( qgetenv( "GDAL_HTTPS_PROXY" ), "theurl.com:1337" );
+    const char *secureProxyConfig = CPLGetConfigOption( "GDAL_HTTPS_PROXY", nullptr );
+    QCOMPARE( secureProxyConfig, "theurl.com:1337" );
+    // Set as specific https proxy
+    qputenv( "https_proxy", "http://theSecureUser:theSecurePassword@thesecureurl.com:1338" );
+    QgsNetworkAccessManager::instance()->setupDefaultProxyAndCache();
+    // Variables are set and with this the CPL options
+    QCOMPARE( qgetenv( "GDAL_HTTP_PROXY" ), "theurl.com:1337" );
+    proxyConfig = CPLGetConfigOption( "GDAL_HTTP_PROXY", nullptr );
+    QCOMPARE( proxyConfig, "theurl.com:1337" );
+    QCOMPARE( qgetenv( "GDAL_HTTPS_PROXY" ), "thesecureurl.com:1338" );
+    secureProxyConfig = CPLGetConfigOption( "GDAL_HTTPS_PROXY", nullptr );
+    QCOMPARE( secureProxyConfig, "thesecureurl.com:1338" );
+    QCOMPARE( qgetenv( "GDAL_HTTP_PROXYUSERPWD" ), "theUser:thePassword" );
+    proxyCredentials = CPLGetConfigOption( "GDAL_HTTP_PROXYUSERPWD", nullptr );
+    QCOMPARE( proxyCredentials, "theUser:thePassword" );
+
+    qunsetenv( "https_proxy" );
+#endif
+    qunsetenv( "http_proxy" );
   }
-  qunsetenv( "http_proxy" );
 #endif
 
   // cleanup
   QgsSettings().clear();
   qunsetenv( "GDAL_HTTP_PROXY" );
+  qunsetenv( "GDAL_HTTPS_PROXY" );
   qunsetenv( "GDAL_HTTP_PROXYUSERPWD" );
   CPLSetConfigOption( "GDAL_HTTP_PROXY", nullptr );
+  CPLSetConfigOption( "GDAL_HTTPS_PROXY", nullptr );
   CPLSetConfigOption( "GDAL_HTTP_PROXYUSERPWD", nullptr );
 }
 
