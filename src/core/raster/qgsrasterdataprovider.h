@@ -867,6 +867,18 @@ class CORE_EXPORT QgsRasterDataProvider : public QgsDataProvider, public QgsRast
      */
     QDateTime lastBandDateTime() const;
 
+    /**
+     * Returns temporal ranges for the raster bands, calculated from the band date times.
+     * Each band with an associated date time gets a range starting at its date time (inclusive)
+     * and ending at the next (later) band date time (exclusive).
+     * An empty map is returned if there are fewer than two distinct band date times
+     * or if several bands share the same date time. Meaning that that the temporal ranges cannot be determined unambiguously.
+     *
+     * \see bandDateTimes()
+     * \since QGIS 4.6
+     */
+    QMap<int, QgsDateTimeRange> bandTemporalRanges() const;
+
 
   signals:
 

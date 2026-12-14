@@ -23,6 +23,7 @@
 #include "qgspoint.h"
 #include "qgsproviderregistry.h"
 #include "qgsrasteridentifyresult.h"
+#include "qgstemporalutils.h"
 #include "qgsthreadingutils.h"
 
 #include <QByteArray>
@@ -801,6 +802,50 @@ QDateTime QgsRasterDataProvider::lastBandDateTime() const
 {
   const QList<QDateTime> dateTimes = sortedUniqueBandDateTimes();
   return dateTimes.isEmpty() ? QDateTime() : dateTimes.constLast();
+}
+
+QMap<int, QgsDateTimeRange> QgsRasterDataProvider::bandTemporalRanges() const
+{
+  QMap<int, QgsDateTimeRange> ranges;
+
+  QList<QDateTime> dateTimes = mBandDateTimes.values();
+
+  // a single date time does not define any step, so the range length would be unknown
+  if ( dateTimes.size() < 2 )
+    return ranges;
+
+  std::sort( dateTimes.begin(), dateTimes.end() );
+
+  // if there are time duplicates, return empty ranges as we cannot automatically setup this
+  if ( std::adjacent_find( dateTimes.cbegin(), dateTimes.cend() ) != dateTimes.cend() )
+    return ranges;
+
+  // find end of last range
+  QDateTime lastEnd;
+  const QgsTimeDuration step = QgsNetCdfGribTimeParser::calculateRegularTimeStep( dateTimes );
+  if ( !step.isNull() )
+  {
+    lastEnd = step.addToDateTime( dateTimes.constLast() );
+  }
+  else
+  {
+    const QDateTime &secondToLast = dateTimes.at( dateTimes.size() - 2 );
+    lastEnd = dateTimes.constLast().addMSecs( secondToLast.msecsTo( dateTimes.constLast() ) );
+  }
+
+  // each date time range ends where the next one begins
+  QMap<QDateTime, QDateTime> endForDateTime;
+  for ( int i = 0; i < dateTimes.size() - 1; ++i )
+  {
+    endForDateTime.insert( dateTimes.at( i ), dateTimes.at( i + 1 ) );
+  }
+  endForDateTime.insert( dateTimes.constLast(), lastEnd );
+
+  for ( auto it = mBandDateTimes.constBegin(); it != mBandDateTimes.constEnd(); ++it )
+  {
+    ranges.insert( it.key(), QgsDateTimeRange( it.value(), endForDateTime.value( it.value() ), true, false ) );
+  }
+  return ranges;
 }
 
 bool QgsRasterDataProvider::readFileBasedAttributeTable( int bandNumber, const QString &path, QString *errorMessage )
