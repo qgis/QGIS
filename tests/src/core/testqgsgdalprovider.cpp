@@ -41,6 +41,11 @@ using namespace Qt::StringLiterals;
 #include "qgsprovidermetadata.h"
 #include "qgsprovidersublayerdetails.h"
 #include "qgsrasterlayer.h"
+#include "qgsrasterlayertemporalproperties.h"
+#include "qgsrasterrenderer.h"
+#include "qgsrastershader.h"
+#include "qgscolorrampshader.h"
+#include "qgssinglebandpseudocolorrenderer.h"
 
 /**
  * \ingroup UnitTests
@@ -70,10 +75,12 @@ class TestQgsGdalProvider : public QgsTest
     void invalidNoDataInSourceIgnored();
     void isRepresentableValue();
     void mask();
-    void bandName();                // test band name based on `gtiff` tags (#7317)
-    void bandNameNoDescription();   // test band name for when no description or tags available (#16047)
-    void bandNameWithDescription(); // test band name for when description available (#16047)
-    void bandNameNetCdfGribTime();  // test band name for netCDF and GRIB with time dimension
+    void bandName();                                   // test band name based on `gtiff` tags (#7317)
+    void bandNameNoDescription();                      // test band name for when no description or tags available (#16047)
+    void bandNameWithDescription();                    // test band name for when description available (#16047)
+    void bandNameWithTimeBands();                      // test band name for netCDF and GRIB with time dimension
+    void bandTemporalRangesWithTimeBands();            // test band temporal ranges for netCDF and GRIB with time dimension
+    void rendererAndTemporalPropertiesWithTimeBands(); // test default renderer and temporal properties of layer for netCDF and GRIB with time dimension
     void colorTable();
     void interactionBetweenRasterChangeAndCache(); // test that updading a raster invalidates the GDAL dataset cache (#20104)
     void scale0();                                 //test when data has scale 0 (#20493)
@@ -459,7 +466,7 @@ void TestQgsGdalProvider::bandNameWithDescription()
   delete provider;
 }
 
-void TestQgsGdalProvider::bandNameNetCdfGribTime()
+void TestQgsGdalProvider::bandNameWithTimeBands()
 {
   const QString raster_nc = QStringLiteral( TEST_DATA_DIR ) + "/netcdf/time_dimension_regular_daily.nc";
   QgsDataProvider *provider_nc = QgsProviderRegistry::instance()->createProvider( u"gdal"_s, raster_nc, QgsDataProvider::ProviderOptions() );
@@ -479,6 +486,90 @@ void TestQgsGdalProvider::bandNameNetCdfGribTime()
   QCOMPARE( rp_grib->generateBandName( 1 ), u"Band 01: 0[-] RESERVED=\"Reserved\" 2024-06-15 00:00:00 (UTC)"_s );
   QCOMPARE( rp_grib->generateBandName( 2 ), u"Band 02: 0[-] RESERVED=\"Reserved\" 2024-06-15 01:00:00 (UTC)"_s );
   delete provider_grib;
+}
+
+void TestQgsGdalProvider::bandTemporalRangesWithTimeBands()
+{
+  // netCDF with daily time step
+  const QString rasterDailyPath = QStringLiteral( TEST_DATA_DIR ) + "/netcdf/time_dimension_regular_daily.nc";
+  std::unique_ptr<QgsDataProvider> providerDaily( QgsProviderRegistry::instance()->createProvider( u"gdal"_s, rasterDailyPath, QgsDataProvider::ProviderOptions() ) );
+  QgsRasterDataProvider *rasterProviderDaily = dynamic_cast<QgsRasterDataProvider *>( providerDaily.get() );
+  QVERIFY( rasterProviderDaily );
+
+  QMap<int, QgsDateTimeRange> ranges = rasterProviderDaily->bandTemporalRanges();
+  QCOMPARE( ranges.size(), 10 );
+  QCOMPARE( ranges.value( 1 ), QgsDateTimeRange( QDateTime( QDate( 2024, 1, 1 ), QTime( 0, 0, 0 ), Qt::UTC ), QDateTime( QDate( 2024, 1, 2 ), QTime( 0, 0, 0 ), Qt::UTC ), true, false ) );
+  QCOMPARE( ranges.value( 10 ), QgsDateTimeRange( QDateTime( QDate( 2024, 1, 10 ), QTime( 0, 0, 0 ), Qt::UTC ), QDateTime( QDate( 2024, 1, 11 ), QTime( 0, 0, 0 ), Qt::UTC ), true, false ) );
+
+  // GRIB with hourly time step
+  const QString rasterHourlyPath = QStringLiteral( TEST_DATA_DIR ) + "/grib/time_dimension_regular_hourly.grib2";
+  std::unique_ptr<QgsDataProvider> providerHourly( QgsProviderRegistry::instance()->createProvider( u"gdal"_s, rasterHourlyPath, QgsDataProvider::ProviderOptions() ) );
+  QgsRasterDataProvider *rasterProviderHourly = dynamic_cast<QgsRasterDataProvider *>( providerHourly.get() );
+  QVERIFY( rasterProviderHourly );
+
+  ranges = rasterProviderHourly->bandTemporalRanges();
+  QCOMPARE( ranges.size(), 12 );
+  QCOMPARE( ranges.value( 1 ), QgsDateTimeRange( QDateTime( QDate( 2024, 6, 15 ), QTime( 0, 0, 0 ), Qt::UTC ), QDateTime( QDate( 2024, 6, 15 ), QTime( 1, 0, 0 ), Qt::UTC ), true, false ) );
+  QCOMPARE( ranges.value( 12 ), QgsDateTimeRange( QDateTime( QDate( 2024, 6, 15 ), QTime( 11, 0, 0 ), Qt::UTC ), QDateTime( QDate( 2024, 6, 15 ), QTime( 12, 0, 0 ), Qt::UTC ), true, false ) );
+
+  // multiband raster without time, no temporal ranges
+  const QString rasterRGBPath = QStringLiteral( TEST_DATA_DIR ) + "/raster/band3_byte_noct_epsg4326.tif";
+  std::unique_ptr<QgsDataProvider> providerRGB( QgsProviderRegistry::instance()->createProvider( u"gdal"_s, rasterRGBPath, QgsDataProvider::ProviderOptions() ) );
+  QgsRasterDataProvider *rasterProviderRGB = dynamic_cast<QgsRasterDataProvider *>( providerRGB.get() );
+  QVERIFY( rasterProviderRGB );
+  QVERIFY( rasterProviderRGB->bandTemporalRanges().isEmpty() );
+}
+
+void TestQgsGdalProvider::rendererAndTemporalPropertiesWithTimeBands()
+{
+  // netCDF with daily time step
+  const QString rasterDailyPath = QStringLiteral( TEST_DATA_DIR ) + "/netcdf/time_dimension_regular_daily.nc";
+  QgsRasterLayer layerDaily( rasterDailyPath, u"nc"_s, u"gdal"_s );
+  QVERIFY( layerDaily.isValid() );
+
+  QVERIFY( layerDaily.renderer() );
+  QCOMPARE( layerDaily.renderer()->type(), u"singlebandpseudocolor"_s );
+  // renderer has a classified color ramp shader, otherwise nothing would be rendered
+  QgsSingleBandPseudoColorRenderer *rendererDaily = dynamic_cast<QgsSingleBandPseudoColorRenderer *>( layerDaily.renderer() );
+  QVERIFY( rendererDaily );
+  QCOMPARE( rendererDaily->inputBand(), 1 );
+  QVERIFY( rendererDaily->classificationMin() < rendererDaily->classificationMax() );
+  const QgsColorRampShader *rampShaderDaily = dynamic_cast<const QgsColorRampShader *>( rendererDaily->shader()->rasterShaderFunction() );
+  QVERIFY( rampShaderDaily );
+  QVERIFY( !rampShaderDaily->colorRampItemList().isEmpty() );
+
+  QgsRasterLayerTemporalProperties *temporalPropertiesDaily = qobject_cast<QgsRasterLayerTemporalProperties *>( layerDaily.temporalProperties() );
+  QVERIFY( temporalPropertiesDaily->isActive() );
+  QCOMPARE( temporalPropertiesDaily->mode(), Qgis::RasterTemporalMode::FixedRangePerBand );
+  QCOMPARE( temporalPropertiesDaily->fixedRangePerBand(), layerDaily.dataProvider()->bandTemporalRanges() );
+
+  // GRIB with hourly time step
+  const QString rasterHourlyPath = QStringLiteral( TEST_DATA_DIR ) + "/grib/time_dimension_regular_hourly.grib2";
+  QgsRasterLayer layerHourly( rasterHourlyPath, u"grib"_s, u"gdal"_s );
+  QVERIFY( layerHourly.isValid() );
+
+  QVERIFY( layerHourly.renderer() );
+  QCOMPARE( layerHourly.renderer()->type(), u"singlebandpseudocolor"_s );
+  // renderer has a classified color ramp shader, otherwise nothing would be rendered
+  QgsSingleBandPseudoColorRenderer *rendererHourly = dynamic_cast<QgsSingleBandPseudoColorRenderer *>( layerHourly.renderer() );
+  QVERIFY( rendererHourly );
+  QCOMPARE( rendererHourly->inputBand(), 1 );
+  QVERIFY( rendererHourly->classificationMin() < rendererHourly->classificationMax() );
+  const QgsColorRampShader *rampShaderHourly = dynamic_cast<const QgsColorRampShader *>( rendererHourly->shader()->rasterShaderFunction() );
+  QVERIFY( rampShaderHourly );
+  QVERIFY( !rampShaderHourly->colorRampItemList().isEmpty() );
+
+  QgsRasterLayerTemporalProperties *temporalPropertiesHourly = qobject_cast<QgsRasterLayerTemporalProperties *>( layerHourly.temporalProperties() );
+  QVERIFY( temporalPropertiesHourly->isActive() );
+  QCOMPARE( temporalPropertiesHourly->mode(), Qgis::RasterTemporalMode::FixedRangePerBand );
+  QCOMPARE( temporalPropertiesHourly->fixedRangePerBand(), layerHourly.dataProvider()->bandTemporalRanges() );
+
+  // multiband raster without time, keeps multiband renderer and no temporal properties
+  const QString rasterRGBPath = QStringLiteral( TEST_DATA_DIR ) + "/raster/band3_byte_noct_epsg4326.tif";
+  QgsRasterLayer layerRGB( rasterRGBPath, u"rgb"_s, u"gdal"_s );
+  QVERIFY( layerRGB.isValid() );
+  QCOMPARE( layerRGB.renderer()->type(), u"multibandcolor"_s );
+  QVERIFY( !layerRGB.temporalProperties()->isActive() );
 }
 
 void TestQgsGdalProvider::colorTable()
