@@ -603,26 +603,27 @@ void QgsExtentWidget::setOutputExtentFromSelection()
 {
   QgsMessageBar *messageBar = mCanvas->messageBar();
   QgsVectorLayer *currentLayer = qobject_cast<QgsVectorLayer *>( mCanvas->currentLayer() );
-  QVector<QgsGeometry> geoms;
   QgsFeatureRequest request;
   request.setFilterFids( currentLayer->selectedFeatureIds() );
   request.setNoAttributes();
 
   QgsFeature f;
   QgsFeatureIterator it = currentLayer->getFeatures( request );
+  QgsRectangle boundingBox;
+  int counter;
   while ( it.nextFeature( f ) )
   {
     const QgsGeometry g = f.geometry();
-    geoms.append( g );
+    boundingBox.combineExtentWith( g.boundingBox() );
+    counter++;
   }
 
-  QgsRectangle boundingBox = QgsGeometry::collectGeometry( geoms ).boundingBox();
   if ( boundingBox.isValid() )
   {
     setOutputExtent( boundingBox, currentLayer->crs(), SelectionExtent );
   }
 
-  if ( messageBar && currentLayer->geometryType() == Qgis::GeometryType::Point && geoms.count() == 1 )
+  if ( messageBar && currentLayer->geometryType() == Qgis::GeometryType::Point && counter == 1 )
   {
     messageBar->pushMessage( QObject::tr( "Feature is not a polygon or line" ), QObject::tr( "To set the extent based on a single selected feature, use a polygon or line feature." ), Qgis::MessageLevel::Warning );
   }
