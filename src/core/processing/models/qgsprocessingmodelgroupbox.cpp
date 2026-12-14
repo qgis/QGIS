@@ -57,5 +57,4 @@ QString QgsProcessingModelGroupBox::uuid() const
   return mUuid;
 }
 
-
 ///@endcond

@@ -347,3 +347,8 @@ void QgsProcessingContext::clearModelResult()
 {
   mModelResult.clear();
 }
+
+bool QgsProcessingContext::sourceIsIntermediateModelOutput( const QVariant &source ) const
+{
+  return mModelResult.intermediateOutputs().contains( source.toString() );
+}

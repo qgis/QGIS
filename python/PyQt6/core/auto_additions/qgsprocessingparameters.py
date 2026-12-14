@@ -332,9 +332,16 @@ try:
 except (NameError, AttributeError):
     pass
 try:
+    QgsProcessingParameterProviderConnectionType.typeName = staticmethod(QgsProcessingParameterProviderConnectionType.typeName)
+    QgsProcessingParameterProviderConnectionType.fromScriptCode = staticmethod(QgsProcessingParameterProviderConnectionType.fromScriptCode)
+    QgsProcessingParameterProviderConnectionType.__overridden_methods__ = ['clone', 'type', 'valueAsPythonString']
+    QgsProcessingParameterProviderConnectionType.__group__ = ['processing']
+except (NameError, AttributeError):
+    pass
+try:
     QgsProcessingParameterProviderConnection.typeName = staticmethod(QgsProcessingParameterProviderConnection.typeName)
     QgsProcessingParameterProviderConnection.fromScriptCode = staticmethod(QgsProcessingParameterProviderConnection.fromScriptCode)
-    QgsProcessingParameterProviderConnection.__overridden_methods__ = ['clone', 'type', 'checkValueIsAcceptable', 'valueAsPythonString', 'asScriptCode', 'asPythonString', 'toVariantMap', 'fromVariantMap']
+    QgsProcessingParameterProviderConnection.__overridden_methods__ = ['clone', 'type', 'checkValueIsAcceptable', 'valueAsPythonString', 'asScriptCode', 'asPythonString', 'toVariantMap', 'fromVariantMap', 'dependsOnOtherParameters']
     QgsProcessingParameterProviderConnection.__group__ = ['processing']
 except (NameError, AttributeError):
     pass
@@ -370,7 +377,7 @@ try:
     QgsProcessingParameterPointCloudDestination.typeName = staticmethod(QgsProcessingParameterPointCloudDestination.typeName)
     QgsProcessingParameterPointCloudDestination.fromScriptCode = staticmethod(QgsProcessingParameterPointCloudDestination.fromScriptCode)
     QgsProcessingParameterPointCloudDestination.__virtual_methods__ = ['supportedOutputPointCloudLayerExtensions']
-    QgsProcessingParameterPointCloudDestination.__overridden_methods__ = ['clone', 'type', 'checkValueIsAcceptable', 'valueAsPythonString', 'toOutputDefinition', 'defaultFileExtension', 'createFileFilter']
+    QgsProcessingParameterPointCloudDestination.__overridden_methods__ = ['clone', 'type', 'checkValueIsAcceptable', 'valueAsPythonString', 'asPythonString', 'toOutputDefinition', 'defaultFileExtension', 'createFileFilter', 'toVariantMap', 'fromVariantMap']
     QgsProcessingParameterPointCloudDestination.__group__ = ['processing']
 except (NameError, AttributeError):
     pass

@@ -1827,6 +1827,11 @@ QgsProviderMetadata::ProviderMetadataCapabilities QgsHanaProviderMetadata::capab
   return QgsProviderMetadata::ProviderMetadataCapability::UrisReferToSame;
 }
 
+QgsProviderMetadata::ProviderCapabilities QgsHanaProviderMetadata::providerCapabilities() const
+{
+  return DatabaseConnections;
+}
+
 void QgsHanaProviderMetadata::cleanupProvider()
 {
   QgsHanaConnectionPool::cleanupInstance();

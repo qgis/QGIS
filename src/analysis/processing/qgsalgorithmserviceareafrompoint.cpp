@@ -152,22 +152,22 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
 
   feedback->pushInfo( QObject::tr( "Calculating service area…" ) );
   std::unique_ptr<QgsGraph> graph( mBuilder->takeGraph() );
-  const int idxStart = graph->findVertex( snappedStartPoint );
+  const qsizetype idxStart = graph->findVertex( snappedStartPoint );
 
-  QVector<int> tree;
+  QVector<qsizetype> tree;
   QVector<double> costs;
   QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs );
 
   QgsMultiPointXY points;
   QgsMultiPolylineXY lines;
-  QSet<int> vertices;
+  QSet<qsizetype> vertices;
 
-  int inboundEdgeIndex;
+  qsizetype inboundEdgeIndex;
   double startVertexCost, endVertexCost;
   QgsPointXY edgeStart, edgeEnd;
   QgsGraphEdge edge;
 
-  for ( int i = 0; i < costs.size(); i++ )
+  for ( qsizetype i = 0; i < costs.size(); i++ )
   {
     inboundEdgeIndex = tree.at( i );
     if ( inboundEdgeIndex == -1 && i != idxStart )
@@ -187,8 +187,8 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
     edgeStart = graph->vertex( i ).point();
 
     // find all edges coming from this vertex
-    const QList<int> outgoingEdges = graph->vertex( i ).outgoingEdges();
-    for ( const int edgeId : outgoingEdges )
+    const QList<qsizetype> outgoingEdges = graph->vertex( i ).outgoingEdges();
+    for ( const qsizetype edgeId : outgoingEdges )
     {
       edge = graph->edge( edgeId );
       endVertexCost = startVertexCost + edge.cost( 0 ).toDouble();
@@ -211,10 +211,10 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
   } // costs
 
   // convert to list and sort to maintain same order of points between algorithm runs
-  QList<int> verticesList = qgis::setToList( vertices );
+  QList<qsizetype> verticesList = qgis::setToList( vertices );
   points.reserve( verticesList.size() );
   std::sort( verticesList.begin(), verticesList.end() );
-  for ( const int v : verticesList )
+  for ( const qsizetype v : std::as_const( verticesList ) )
   {
     points.push_back( graph->vertex( v ).point() );
   }
@@ -248,10 +248,10 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
     if ( includeBounds )
     {
       QgsMultiPointXY upperBoundary, lowerBoundary;
-      QVector<int> nodes;
+      QVector<qsizetype> nodes;
 
-      int vertexId;
-      for ( int i = 0; i < costs.size(); i++ )
+      qsizetype vertexId;
+      for ( qsizetype i = 0; i < costs.size(); i++ )
       {
         if ( costs.at( i ) > travelCost && tree.at( i ) != -1 )
         {
@@ -265,7 +265,7 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
 
       upperBoundary.reserve( nodes.size() );
       lowerBoundary.reserve( nodes.size() );
-      for ( const int i : nodes )
+      for ( const qsizetype i : nodes )
       {
         upperBoundary.push_back( graph->vertex( graph->edge( tree.at( i ) ).toVertex() ).point() );
         lowerBoundary.push_back( graph->vertex( graph->edge( tree.at( i ) ).fromVertex() ).point() );

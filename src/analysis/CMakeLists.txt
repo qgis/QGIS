@@ -44,6 +44,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmangletonearest.cpp
   processing/qgsalgorithmannotations.cpp
   processing/qgsalgorithmapplylayerstyle.cpp
+  processing/qgsalgorithmapplylayerstyles.cpp
   processing/qgsalgorithmapproximatemedialaxis.cpp
   processing/qgsalgorithmarraytranslatedfeatures.cpp
   processing/qgsalgorithmaspect.cpp
@@ -66,6 +67,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmcheckgeometryangle.cpp
   processing/qgsalgorithmcheckvalidity.cpp
   processing/qgsalgorithmd8base.cpp
+  processing/qgsalgorithmexecutedatabasequery.cpp
   processing/qgsalgorithmexecutesql.cpp
   processing/qgsalgorithmextrude.cpp
   processing/qgsalgorithmfixgeometryduplicatenodes.cpp
@@ -107,6 +109,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmconverttocurves.cpp
   processing/qgsalgorithmconvertgeometrytype.cpp
   processing/qgsalgorithmconvexhull.cpp
+  processing/qgsalgorithmcoverageedges.cpp
   processing/qgsalgorithmcoveragesimplify.cpp
   processing/qgsalgorithmcoverageunion.cpp
   processing/qgsalgorithmcoveragevalidate.cpp
@@ -138,6 +141,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmexportgeometryattributes.cpp
   processing/qgsalgorithmexportlayersinformation.cpp
   processing/qgsalgorithmexportmesh.cpp
+  processing/qgsalgorithmexporttodatabase.cpp
   processing/qgsalgorithmexporttopostgresql.cpp
   processing/qgsalgorithmexporttospatialiteregistered.cpp
   processing/qgsalgorithmexporttospatialite.cpp
@@ -199,6 +203,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmlinedensity.cpp
   processing/qgsalgorithmlineintersection.cpp
   processing/qgsalgorithmlinesubstring.cpp
+  processing/qgsalgorithmlinestopolygons.cpp
   processing/qgsalgorithmloadlayer.cpp
   processing/qgsalgorithmmeancoordinates.cpp
   processing/qgsalgorithmmergelines.cpp
@@ -237,6 +242,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmrandomextractwithinsubsets.cpp
   processing/qgsalgorithmrandompointsextent.cpp
   processing/qgsalgorithmrandompointsinpolygons.cpp
+  processing/qgsalgorithmrandompointslayer.cpp
   processing/qgsalgorithmrandompointsonlines.cpp
   processing/qgsalgorithmrandomraster.cpp
   processing/qgsalgorithmrastercalculator.cpp
@@ -675,6 +681,10 @@ endif()
 
 if (WITH_SFCGAL)
   target_link_libraries(qgis_analysis SFCGAL::SFCGAL)
+endif()
+
+if(WITH_TBB)
+   target_link_libraries(qgis_analysis TBB::tbb)
 endif()
 
 target_compile_definitions(qgis_analysis PRIVATE "-DQT_NO_FOREACH")

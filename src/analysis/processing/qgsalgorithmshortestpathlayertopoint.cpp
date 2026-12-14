@@ -117,7 +117,7 @@ QVariantMap QgsShortestPathLayerToPointAlgorithm::processAlgorithm( const QVaria
 
   QVector<QgsPointXY> points;
   points.push_front( endPoint );
-  QHash<int, QgsAttributes> sourceAttributes;
+  QHash<qsizetype, QgsAttributes> sourceAttributes;
   loadPoints( startPoints.get(), &points, &sourceAttributes, context, feedback, nullptr );
 
   feedback->pushInfo( QObject::tr( "Building graph…" ) );
@@ -146,11 +146,11 @@ QVariantMap QgsShortestPathLayerToPointAlgorithm::processAlgorithm( const QVaria
 
   feedback->pushInfo( QObject::tr( "Calculating shortest paths…" ) );
   std::unique_ptr<QgsGraph> graph( mBuilder->takeGraph() );
-  const int idxEnd = graph->findVertex( snappedEndPoint );
-  int idxStart;
-  int currentIdx;
+  const qsizetype idxEnd = graph->findVertex( snappedEndPoint );
+  qsizetype idxStart;
+  qsizetype currentIdx;
 
-  QVector<int> tree;
+  QVector<qsizetype> tree;
   QVector<double> costs;
 
   QVector<QgsPointXY> route;
@@ -161,7 +161,7 @@ QVariantMap QgsShortestPathLayerToPointAlgorithm::processAlgorithm( const QVaria
   QgsAttributes attributes;
 
   const double step = points.size() > 0 ? 100.0 / points.size() : 1;
-  for ( int i = 1; i < points.size(); i++ )
+  for ( qsizetype i = 1; i < points.size(); i++ )
   {
     if ( feedback->isCanceled() )
     {

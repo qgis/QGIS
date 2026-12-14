@@ -31,7 +31,9 @@ QgsCombineStylesAlgorithm::~QgsCombineStylesAlgorithm() = default;
 
 void QgsCombineStylesAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterMultipleLayers( u"INPUT"_s, QObject::tr( "Input databases" ), Qgis::ProcessingSourceType::File ) );
+  auto inputParam = new QgsProcessingParameterMultipleLayers( u"INPUT"_s, QObject::tr( "Input databases" ), Qgis::ProcessingSourceType::File );
+  inputParam->setFileFilter( QgsFileFilterGenerator::fileFilter( QgsFileFilterGenerator::StandardFileFormat::QgisStyleDbExport ) );
+  addParameter( inputParam );
 
   addParameter( new QgsProcessingParameterFileDestination( u"OUTPUT"_s, QObject::tr( "Output style database" ), QObject::tr( "Style files (*.xml)" ) ) );
 

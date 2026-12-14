@@ -246,9 +246,9 @@ namespace QgsRayCastingUtils
       // Currently the worldTransform only has vertical offset, so this could be optimized by applying the transform
       // to the ray and the resulting intersecting point instead of all triangles
       // Need to check for potential performance gains.
-      const QVector3D tA = worldTransform * a;
-      const QVector3D tB = worldTransform * b;
-      const QVector3D tC = worldTransform * c;
+      const QVector3D tA = worldTransform.map( a );
+      const QVector3D tB = worldTransform.map( b );
+      const QVector3D tC = worldTransform.map( c );
 
       QVector3D uvw;
       float t = 0;

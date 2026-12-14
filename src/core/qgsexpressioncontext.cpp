@@ -344,6 +344,20 @@ QgsExpressionContext::QgsExpressionContext( const QList<QgsExpressionContextScop
   mLoadLayerFunction = std::make_unique< LoadLayerFunction >();
 }
 
+QgsExpressionContext::QgsExpressionContext( std::vector<std::unique_ptr<QgsExpressionContextScope>> scopes )
+{
+  for ( std::unique_ptr<QgsExpressionContextScope> &scope : scopes )
+    mStack.append( scope.release() );
+
+  mLoadLayerFunction = std::make_unique< LoadLayerFunction >();
+}
+
+QgsExpressionContext::QgsExpressionContext( std::unique_ptr<QgsExpressionContextScope> scope )
+{
+  mStack.append( scope.release() );
+  mLoadLayerFunction = std::make_unique< LoadLayerFunction >();
+}
+
 QgsExpressionContext::QgsExpressionContext( const QgsExpressionContext &other )
   : mStack {}
 {
@@ -598,7 +612,7 @@ bool QgsExpressionContext::hasFunction( const QString &name ) const
 
   for ( const QgsExpressionContextScope *scope : mStack )
   {
-    if ( scope->hasFunction( name ) )
+    if ( scope && scope->hasFunction( name ) )
       return true;
   }
   return false;
@@ -650,9 +664,20 @@ void QgsExpressionContext::appendScope( QgsExpressionContextScope *scope )
   mStack.append( scope );
 }
 
+void QgsExpressionContext::appendScope( std::unique_ptr<QgsExpressionContextScope> scope )
+{
+  appendScope( scope.release() );
+}
+
 void QgsExpressionContext::appendScopes( const QList<QgsExpressionContextScope *> &scopes )
 {
   mStack.append( scopes );
+}
+
+void QgsExpressionContext::appendScopes( std::vector<std::unique_ptr<QgsExpressionContextScope>> scopes )
+{
+  for ( std::unique_ptr<QgsExpressionContextScope> &scope : scopes )
+    mStack.append( scope.release() );
 }
 
 QgsExpressionContextScope *QgsExpressionContext::popScope()
@@ -676,6 +701,11 @@ QgsExpressionContext &QgsExpressionContext::operator<<( QgsExpressionContextScop
   return *this;
 }
 
+QgsExpressionContext &QgsExpressionContext::operator<<( std::unique_ptr<QgsExpressionContextScope> scope )
+{
+  return operator<<( scope.release() );
+}
+
 void QgsExpressionContext::setFeature( const QgsFeature &feature )
 {
   if ( mStack.isEmpty() )
@@ -688,7 +718,7 @@ bool QgsExpressionContext::hasFeature() const
 {
   for ( const QgsExpressionContextScope *scope : mStack )
   {
-    if ( scope->hasFeature() )
+    if ( scope && scope->hasFeature() )
       return true;
   }
   return false;
@@ -839,7 +869,7 @@ QString QgsExpressionContext::uniqueHash( bool &ok, const QSet<QString> &variabl
     {
       hash.append( delimiter );
     }
-    else if ( value.type() == QVariant::String )
+    else if ( value.typeId() == QMetaType::Type::QString )
     {
       hash.append( value.toString() + delimiter );
     }

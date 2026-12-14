@@ -25,12 +25,14 @@
 #include "qgsapplication.h"
 #include "qgscolorutils.h"
 #include "qgscurvepolygon.h"
+#include "qgsdatadefinedutils.h"
 #include "qgsexception.h"
 #include "qgsexpression.h"
 #include "qgsfontmanager.h"
 #include "qgsfontutils.h"
 #include "qgsgeometry.h"
 #include "qgsgeometrycollection.h"
+#include "qgsgeometryutils_base.h"
 #include "qgslabelingengine.h"
 #include "qgslogger.h"
 #include "qgsmaptopixelgeometrysimplifier.h"
@@ -157,7 +159,7 @@ void QgsPalLayerSettings::initPropertyDefinitions()
     { static_cast< int >( QgsPalLayerSettings::Property::TabStopDistance ),
       QgsPropertyDefinition( "TabStopDistance", QgsPropertyDefinition::DataTypeNumeric, QObject::tr( "Tab stop distance(s)" ), QObject::tr( "Numeric distance or array of distances" ), origin ) },
     { static_cast< int >( QgsPalLayerSettings::Property::TextOrientation ),
-      QgsPropertyDefinition( "TextOrientation", QgsPropertyDefinition::DataTypeString, QObject::tr( "Text orientation" ), QObject::tr( "string " ) + "[<b>horizontal</b>|<b>vertical</b>]", origin ) },
+      QgsPropertyDefinition( "TextOrientation", QgsPropertyDefinition::DataTypeString, QObject::tr( "Text orientation" ), QObject::tr( "string " ) + "[<b>Horizontal</b>|<b>Vertical</b>|<b>RotationBased</b>]", origin ) },
     { static_cast< int >( QgsPalLayerSettings::Property::DirSymbDraw ), QgsPropertyDefinition( "DirSymbDraw", QObject::tr( "Draw direction symbol" ), QgsPropertyDefinition::Boolean, origin ) },
     { static_cast< int >( QgsPalLayerSettings::Property::DirSymbLeft ), QgsPropertyDefinition( "DirSymbLeft", QObject::tr( "Left direction symbol" ), QgsPropertyDefinition::String, origin ) },
     { static_cast< int >( QgsPalLayerSettings::Property::DirSymbRight ), QgsPropertyDefinition( "DirSymbRight", QObject::tr( "Right direction symbol" ), QgsPropertyDefinition::String, origin ) },
@@ -279,11 +281,11 @@ void QgsPalLayerSettings::initPropertyDefinitions()
     { static_cast< int >( QgsPalLayerSettings::Property::LineAnchorPercent ),
       QgsPropertyDefinition( "LineAnchorPercent", QObject::tr( "Line anchor percentage, as fraction from 0.0 to 1.0" ), QgsPropertyDefinition::Double0To1, origin ) },
     { static_cast< int >( QgsPalLayerSettings::Property::LineAnchorClipping ),
-      QgsPropertyDefinition( "LineAnchorClipping", QgsPropertyDefinition::DataTypeString, QObject::tr( "Line anchor clipping mode" ), QObject::tr( "string " ) + u"[<b>visible</b>|<b>entire</b>]"_s, origin ) },
+      QgsPropertyDefinition( "LineAnchorClipping", QgsPropertyDefinition::DataTypeString, QObject::tr( "Line anchor clipping mode" ), QObject::tr( "string " ) + u"[<b>Visible</b>|<b>Entire</b>]"_s, origin ) },
     { static_cast< int >( QgsPalLayerSettings::Property::LineAnchorType ),
-      QgsPropertyDefinition( "LineAnchorType", QgsPropertyDefinition::DataTypeString, QObject::tr( "Line anchor type" ), QObject::tr( "string " ) + u"[<b>hint</b>|<b>strict</b>]"_s, origin ) },
+      QgsPropertyDefinition( "LineAnchorType", QgsPropertyDefinition::DataTypeString, QObject::tr( "Line anchor type" ), QObject::tr( "string " ) + u"[<b>Hint</b>|<b>Strict</b>]"_s, origin ) },
     { static_cast< int >( QgsPalLayerSettings::Property::LineAnchorTextPoint ),
-      QgsPropertyDefinition( "LineAnchorTextPoint", QgsPropertyDefinition::DataTypeString, QObject::tr( "Line anchor text point" ), QObject::tr( "string " ) + u"[<b>follow</b>|<b>start</b>|<b>center</b>|<b>end</b>]"_s, origin ) },
+      QgsPropertyDefinition( "LineAnchorTextPoint", QgsPropertyDefinition::DataTypeString, QObject::tr( "Line anchor text point" ), QObject::tr( "string " ) + u"[<b>Follow</b>|<b>Start</b>|<b>Center</b>|<b>End</b>]"_s, origin ) },
     { static_cast< int >( QgsPalLayerSettings::Property::CurvedLabelMode ),
       QgsPropertyDefinition( "CurvedLabelMode", QgsPropertyDefinition::DataTypeString, QObject::tr( "Curved label mode" ), QObject::tr( "string " ) + u"[<b>Default</b>|<b>CharactersAtVertices</b>|<b>StretchCharacterSpacingToFit</b>|<b>StretchWordSpacingToFit</b>]"_s, origin ) },
     { static_cast< int >( QgsPalLayerSettings::Property::Priority ),
@@ -298,11 +300,11 @@ void QgsPalLayerSettings::initPropertyDefinitions()
         QObject::tr( "Predefined position order" ),
         QObject::tr( "Comma separated list of placements in order of priority<br>" )
           + QStringLiteral(
-            "[<b>TL</b>=Top left|<b>TSL</b>=Top, slightly left|<b>T</b>=Top middle|<br>"
-            "<b>TSR</b>=Top, slightly right|<b>TR</b>=Top right|<br>"
-            "<b>L</b>=Left|<b>R</b>=Right|<br>"
-            "<b>BL</b>=Bottom left|<b>BSL</b>=Bottom, slightly left|<b>B</b>=Bottom middle|<br>"
-            "<b>BSR</b>=Bottom, slightly right|<b>BR</b>=Bottom right|<b>O</b>=Over point]"
+            "[<b>TopLeft</b>=Top left|<b>TopSlightyLeft</b>=Top, slightly left|<b>Top</b>=Top middle|<br>"
+            "<b>TopSlightlyRight</b>=Top, slightly right|<b>TopRight</b>=Top right|<br>"
+            "<b>Left</b>=Left|<b>Right</b>=Right|<br>"
+            "<b>BottomLeft</b>=Bottom left|<b>BottomSlightlyLeft</b>=Bottom, slightly left|<b>Bottom</b>=Bottom middle|<br>"
+            "<b>BottomSlightlyRight</b>=Bottom, slightly right|<b>BottomRight</b>=Bottom right|<b>OverPoint</b>=Over point]"
           ),
         origin
       ) },
@@ -313,13 +315,13 @@ void QgsPalLayerSettings::initPropertyDefinitions()
         QObject::tr( "Line placement options" ),
         QObject::tr( "Comma separated list of placement options<br>" )
           + QStringLiteral(
-            "[<b>OL</b>=On line|<b>AL</b>=Above line|<b>BL</b>=Below line|<br>"
-            "<b>LO</b>=Respect line orientation]"
+            "[<b>OnLine</b>=On line|<b>AboveLine</b>=Above line|<b>BelowLine</b>=Below line|<br>"
+            "<b>LineOrientation</b>=Respect line orientation]"
           ),
         origin
       ) },
     { static_cast< int >( QgsPalLayerSettings::Property::PolygonLabelOutside ),
-      QgsPropertyDefinition( "PolygonLabelOutside", QgsPropertyDefinition::DataTypeString, QObject::tr( "Label outside polygons" ), QObject::tr( "string " ) + "[<b>yes</b> (allow placing outside)|<b>no</b> (never place outside)|<b>force</b> (always place outside)]", origin ) },
+      QgsPropertyDefinition( "PolygonLabelOutside", QgsPropertyDefinition::DataTypeString, QObject::tr( "Label outside polygons" ), QObject::tr( "string " ) + "[<b>Yes</b> (allow placing outside)|<b>No</b> (never place outside)|<b>Force</b> (always place outside)]", origin ) },
     { static_cast< int >( QgsPalLayerSettings::Property::PositionX ), QgsPropertyDefinition( "PositionX", QObject::tr( "Position (X)" ), QgsPropertyDefinition::Double, origin ) },
     { static_cast< int >( QgsPalLayerSettings::Property::PositionY ), QgsPropertyDefinition( "PositionY", QObject::tr( "Position (Y)" ), QgsPropertyDefinition::Double, origin ) },
     { static_cast< int >( QgsPalLayerSettings::Property::PositionPoint ),
@@ -439,6 +441,8 @@ QgsPalLayerSettings &QgsPalLayerSettings::operator=( const QgsPalLayerSettings &
   angleOffset = s.angleOffset;
   preserveRotation = s.preserveRotation;
   mRotationUnit = s.mRotationUnit;
+  mRotationStart = s.mRotationStart;
+  mRotationDirection = s.mRotationDirection;
   maxCurvedCharAngleIn = s.maxCurvedCharAngleIn;
   maxCurvedCharAngleOut = s.maxCurvedCharAngleOut;
   priority = s.priority;
@@ -736,6 +740,39 @@ Qgis::AngleUnit QgsPalLayerSettings::rotationUnit() const
 void QgsPalLayerSettings::setRotationUnit( Qgis::AngleUnit angleUnit )
 {
   mRotationUnit = angleUnit;
+}
+
+// the direction of a rotation of 0, in degrees clockwise from the east
+static double rotationStartDegrees( Qgis::CardinalDirection direction )
+{
+  switch ( direction )
+  {
+    case Qgis::CardinalDirection::North:
+      return -90;
+    case Qgis::CardinalDirection::East:
+      return 0;
+    case Qgis::CardinalDirection::South:
+      return 90;
+    case Qgis::CardinalDirection::West:
+      return 180;
+  }
+  BUILTIN_UNREACHABLE
+}
+
+double QgsPalLayerSettings::rotationToDegrees( double rotation ) const
+{
+  double degrees = rotation * QgsUnitTypes::fromUnitToUnitFactor( mRotationUnit, Qgis::AngleUnit::Degrees );
+  if ( mRotationDirection == Qgis::AngularDirection::CounterClockwise )
+    degrees = -degrees;
+  return QgsGeometryUtilsBase::normalizedAngleDegrees( degrees + rotationStartDegrees( mRotationStart ) );
+}
+
+double QgsPalLayerSettings::rotationFromDegrees( double degrees ) const
+{
+  double rotation = degrees - rotationStartDegrees( mRotationStart );
+  if ( mRotationDirection == Qgis::AngularDirection::CounterClockwise )
+    rotation = -rotation;
+  return QgsGeometryUtilsBase::normalizedAngleDegrees( rotation ) * QgsUnitTypes::fromUnitToUnitFactor( Qgis::AngleUnit::Degrees, mRotationUnit );
 }
 
 QString updateDataDefinedString( const QString &value )
@@ -1210,6 +1247,8 @@ void QgsPalLayerSettings::readXml( const QDomElement &elem, const QgsReadWriteCo
 
     mRotationUnit = qgsEnumKeyToValue( rotationUnitString, Qgis::AngleUnit::Degrees );
   }
+  mRotationStart = qgsEnumKeyToValue( placementElem.attribute( u"rotationStart"_s ), Qgis::CardinalDirection::East );
+  mRotationDirection = qgsEnumKeyToValue( placementElem.attribute( u"rotationDirection"_s ), Qgis::AngularDirection::Clockwise );
   maxCurvedCharAngleIn = placementElem.attribute( u"maxCurvedCharAngleIn"_s, u"25"_s ).toDouble();
   maxCurvedCharAngleOut = placementElem.attribute( u"maxCurvedCharAngleOut"_s, u"-25"_s ).toDouble();
   priority = placementElem.attribute( u"priority"_s ).toInt();
@@ -1488,6 +1527,8 @@ QDomElement QgsPalLayerSettings::writeXml( QDomDocument &doc, const QgsReadWrite
     const QString rotationUnitString = u"Angle"_s + qgsEnumValueToKey( mRotationUnit );
     placementElem.setAttribute( u"rotationUnit"_s, rotationUnitString );
   }
+  placementElem.setAttribute( u"rotationStart"_s, qgsEnumValueToKey( mRotationStart ) );
+  placementElem.setAttribute( u"rotationDirection"_s, qgsEnumValueToKey( mRotationDirection ) );
   placementElem.setAttribute( u"maxCurvedCharAngleIn"_s, maxCurvedCharAngleIn );
   placementElem.setAttribute( u"maxCurvedCharAngleOut"_s, maxCurvedCharAngleOut );
   placementElem.setAttribute( u"priority"_s, priority );
@@ -2251,39 +2292,21 @@ QgsTextFormat QgsPalLayerSettings::evaluateTextFormat( QgsRenderContext &context
     const QVariant exprVal = mDataDefinedProperties.value( QgsPalLayerSettings::Property::FontCase, context.expressionContext() );
     if ( !QgsVariantUtils::isNull( exprVal ) )
     {
-      QString fcase = exprVal.toString().trimmed();
-      QgsDebugMsgLevel( u"exprVal FontCase:%1"_s.arg( fcase ), 4 );
+      static constexpr auto FONT_CASE_MAP = makeDataDefinedStringDecoder<Qgis::Capitalization>( {
+        { u"nochange", Qgis::Capitalization::MixedCase },
+        { u"upper", Qgis::Capitalization::AllUppercase },
+        { u"lower", Qgis::Capitalization::AllLowercase },
+        { u"capitalize", Qgis::Capitalization::ForceFirstLetterToCapital },
+        { u"title", Qgis::Capitalization::TitleCase },
+        { u"smallcaps", Qgis::Capitalization::SmallCaps },
+        { u"allsmallcaps", Qgis::Capitalization::AllSmallCaps },
+      } );
 
-      if ( !fcase.isEmpty() )
+      const QString fcase = exprVal.toString();
+      auto evaluatedCase = FONT_CASE_MAP.lookup( fcase );
+      if ( evaluatedCase )
       {
-        if ( fcase.compare( "NoChange"_L1, Qt::CaseInsensitive ) == 0 )
-        {
-          evaluatedFormat.setCapitalization( Qgis::Capitalization::MixedCase );
-        }
-        else if ( fcase.compare( "Upper"_L1, Qt::CaseInsensitive ) == 0 )
-        {
-          evaluatedFormat.setCapitalization( Qgis::Capitalization::AllUppercase );
-        }
-        else if ( fcase.compare( "Lower"_L1, Qt::CaseInsensitive ) == 0 )
-        {
-          evaluatedFormat.setCapitalization( Qgis::Capitalization::AllLowercase );
-        }
-        else if ( fcase.compare( "Capitalize"_L1, Qt::CaseInsensitive ) == 0 )
-        {
-          evaluatedFormat.setCapitalization( Qgis::Capitalization::ForceFirstLetterToCapital );
-        }
-        else if ( fcase.compare( "Title"_L1, Qt::CaseInsensitive ) == 0 )
-        {
-          evaluatedFormat.setCapitalization( Qgis::Capitalization::TitleCase );
-        }
-        else if ( fcase.compare( "SmallCaps"_L1, Qt::CaseInsensitive ) == 0 )
-        {
-          evaluatedFormat.setCapitalization( Qgis::Capitalization::SmallCaps );
-        }
-        else if ( fcase.compare( "AllSmallCaps"_L1, Qt::CaseInsensitive ) == 0 )
-        {
-          evaluatedFormat.setCapitalization( Qgis::Capitalization::AllSmallCaps );
-        }
+        evaluatedFormat.setCapitalization( *evaluatedCase );
       }
     }
   }
@@ -3064,7 +3087,7 @@ std::unique_ptr< QgsTextLabelFeature> QgsPalLayerSettings::generateLabelFeature(
       {
         dataDefinedRotation = true;
 
-        double rotationDegrees = rotation * QgsUnitTypes::fromUnitToUnitFactor( mRotationUnit, Qgis::AngleUnit::Degrees );
+        double rotationDegrees = rotationToDegrees( rotation );
 
         // TODO: add setting to disable having data defined rotation follow
         //       map rotation ?
@@ -4089,30 +4112,26 @@ void QgsPalLayerSettings::parseTextFormatting( QgsRenderContext &context )
     exprVal = mDataDefinedProperties.value( QgsPalLayerSettings::Property::MultiLineAlignment, context.expressionContext() );
     if ( !QgsVariantUtils::isNull( exprVal ) )
     {
-      QString str = exprVal.toString().trimmed();
+      const QString str = exprVal.toString();
       QgsDebugMsgLevel( u"exprVal MultiLineAlignment:%1"_s.arg( str ), 4 );
 
-      if ( !str.isEmpty() )
-      {
-        // "Left"
-        Qgis::LabelMultiLineAlignment aligntype = Qgis::LabelMultiLineAlignment::Left;
+      static constexpr auto MULTI_LINE_ALIGNMENT_MAP = makeDataDefinedStringDecoder<Qgis::LabelMultiLineAlignment>(
+        { { u"left", Qgis::LabelMultiLineAlignment::Left },
+          { u"center", Qgis::LabelMultiLineAlignment::Center },
+          { u"right", Qgis::LabelMultiLineAlignment::Right },
+          { u"follow", Qgis::LabelMultiLineAlignment::FollowPlacement },
+          { u"justify", Qgis::LabelMultiLineAlignment::Justify } }
+      );
 
-        if ( str.compare( "Center"_L1, Qt::CaseInsensitive ) == 0 )
-        {
-          aligntype = Qgis::LabelMultiLineAlignment::Center;
-        }
-        else if ( str.compare( "Right"_L1, Qt::CaseInsensitive ) == 0 )
-        {
-          aligntype = Qgis::LabelMultiLineAlignment::Right;
-        }
-        else if ( str.compare( "Follow"_L1, Qt::CaseInsensitive ) == 0 )
-        {
-          aligntype = Qgis::LabelMultiLineAlignment::FollowPlacement;
-        }
-        else if ( str.compare( "Justify"_L1, Qt::CaseInsensitive ) == 0 )
-        {
-          aligntype = Qgis::LabelMultiLineAlignment::Justify;
-        }
+      auto evaluatedAlignment = MULTI_LINE_ALIGNMENT_MAP.lookup( str );
+      if ( evaluatedAlignment )
+      {
+        dataDefinedValues.insert( QgsPalLayerSettings::Property::MultiLineAlignment, QVariant( static_cast< int >( *evaluatedAlignment ) ) );
+      }
+      else if ( !str.isEmpty() )
+      {
+        // for compatibility with old logic, non-matching strings get treated as "Left"
+        Qgis::LabelMultiLineAlignment aligntype = Qgis::LabelMultiLineAlignment::Left;
         dataDefinedValues.insert( QgsPalLayerSettings::Property::MultiLineAlignment, QVariant( static_cast< int >( aligntype ) ) );
       }
     }
@@ -4151,22 +4170,23 @@ void QgsPalLayerSettings::parseTextFormatting( QgsRenderContext &context )
     exprVal = mDataDefinedProperties.value( QgsPalLayerSettings::Property::DirSymbPlacement, context.expressionContext() );
     if ( !QgsVariantUtils::isNull( exprVal ) )
     {
-      QString str = exprVal.toString().trimmed();
-      QgsDebugMsgLevel( u"exprVal DirSymbPlacement:%1"_s.arg( str ), 4 );
+      const QString str = exprVal.toString();
 
-      if ( !str.isEmpty() )
+      static constexpr auto DIRECTION_MAP = makeDataDefinedStringDecoder<QgsLabelLineSettings::DirectionSymbolPlacement>(
+        { { u"above", QgsLabelLineSettings::DirectionSymbolPlacement::SymbolAbove },
+          { u"below", QgsLabelLineSettings::DirectionSymbolPlacement::SymbolBelow },
+          { u"leftright", QgsLabelLineSettings::DirectionSymbolPlacement::SymbolLeftRight } }
+      );
+
+      auto evaluatedDirection = DIRECTION_MAP.lookup( str );
+      if ( evaluatedDirection )
       {
-        // "LeftRight"
+        dataDefinedValues.insert( QgsPalLayerSettings::Property::DirSymbPlacement, QVariant( static_cast< int >( *evaluatedDirection ) ) );
+      }
+      else if ( !str.trimmed().isEmpty() )
+      {
+        // for compatibility with old logic non-empty strings fallback to LeftRight mode
         QgsLabelLineSettings::DirectionSymbolPlacement placetype = QgsLabelLineSettings::DirectionSymbolPlacement::SymbolLeftRight;
-
-        if ( str.compare( "Above"_L1, Qt::CaseInsensitive ) == 0 )
-        {
-          placetype = QgsLabelLineSettings::DirectionSymbolPlacement::SymbolAbove;
-        }
-        else if ( str.compare( "Below"_L1, Qt::CaseInsensitive ) == 0 )
-        {
-          placetype = QgsLabelLineSettings::DirectionSymbolPlacement::SymbolBelow;
-        }
         dataDefinedValues.insert( QgsPalLayerSettings::Property::DirSymbPlacement, QVariant( static_cast< int >( placetype ) ) );
       }
     }
@@ -5248,11 +5268,11 @@ void QgsPalLabeling::dataDefinedDropShadow( QgsPalLayerSettings &tmpLyr, const Q
   }
 }
 
-QMimeData *QgsPalLayerSettings::toMimeData() const
+std::unique_ptr<QMimeData> QgsPalLayerSettings::toMimeData() const
 {
   //set both the mime color data, and the text (format settings).
 
-  QMimeData *mimeData = new QMimeData;
+  auto mimeData = std::make_unique<QMimeData>();
   mimeData->setColorData( QVariant( format().color() ) );
 
   QgsReadWriteContext rwContext;
