@@ -7371,7 +7371,6 @@ QgsLayout.addMultiFrame: src/core/layout/qgslayout.h#L555
 QgsLayout.backgroundTaskCountChanged: src/core/layout/qgslayout.h#L725
 QgsLayout.changed: src/core/layout/qgslayout.h#L701
 QgsLayout.clear: src/core/layout/qgslayout.h#L103
-QgsLayout.clone: src/core/layout/qgslayout.h#L90
 QgsLayout.convertFromLayoutUnits: src/core/layout/qgslayout.h#L362
 QgsLayout.convertFromLayoutUnits: src/core/layout/qgslayout.h#L370
 QgsLayout.convertFromLayoutUnits: src/core/layout/qgslayout.h#L378
@@ -12394,7 +12393,6 @@ QgsPointCloudLayerExporter.setLayerName: src/core/pointcloud/qgspointcloudlayere
 QgsPointCloudLayerExporter.setNoAttributes: src/core/pointcloud/qgspointcloudlayerexporter.h#L173
 QgsPointCloudLayerExporter.setPointsLimit: src/core/pointcloud/qgspointcloudlayerexporter.h#L216
 QgsPointCloudLayerExporter.setZRange: src/core/pointcloud/qgspointcloudlayerexporter.h#L143
-QgsPointCloudLayerExporter.takeExportedLayer: src/core/pointcloud/qgspointcloudlayerexporter.h#L245
 QgsPointCloudLayerExporter.zRange: src/core/pointcloud/qgspointcloudlayerexporter.h#L148
 QgsPointCloudLayerExporter: src/core/pointcloud/qgspointcloudlayerexporter.h#L44
 QgsPointCloudLayerExporterTask.cancel: src/core/pointcloud/qgspointcloudlayerexporter.h#L364
