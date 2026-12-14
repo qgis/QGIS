@@ -62,7 +62,6 @@ QgsFieldExpressionWidget::QgsFieldExpressionWidget( QWidget *parent )
   layout->addWidget( mButton );
 
   connect( mCombo->lineEdit(), &QLineEdit::textEdited, this, &QgsFieldExpressionWidget::expressionEdited );
-  connect( mCombo->lineEdit(), &QLineEdit::editingFinished, this, &QgsFieldExpressionWidget::expressionEditingFinished );
   connect( mCombo, static_cast<void ( QComboBox::* )( int )>( &QComboBox::activated ), this, &QgsFieldExpressionWidget::currentFieldChanged );
   connect( mButton, &QAbstractButton::clicked, this, &QgsFieldExpressionWidget::editExpression );
   connect( mFieldProxyModel, &QAbstractItemModel::modelAboutToBeReset, this, &QgsFieldExpressionWidget::beforeResetModel );
@@ -70,8 +69,6 @@ QgsFieldExpressionWidget::QgsFieldExpressionWidget( QWidget *parent )
 
   mExpressionContext = QgsExpressionContext();
   mExpressionContext << QgsExpressionContextUtils::globalScope() << QgsExpressionContextUtils::projectScope( QgsProject::instance() );
-
-  mCombo->installEventFilter( this );
 }
 
 void QgsFieldExpressionWidget::setExpressionDialogTitle( const QString &title )
@@ -138,7 +135,14 @@ bool QgsFieldExpressionWidget::isValidExpression( QString *expressionError ) con
 
 bool QgsFieldExpressionWidget::isExpression() const
 {
-  return !mFieldProxyModel->sourceFieldModel()->isField( currentText() );
+  if ( !mFieldProxyModel->sourceFieldModel()->allowExpression() )
+    return false;
+
+  const int fieldsCount = mFieldProxyModel->sourceFieldModel()->fields().count();
+  const int comboIndex = mCombo->currentIndex();
+  const bool isExpression = comboIndex >= ( ( allowEmptyFieldName() ? 1 : 0 ) + fieldsCount ) || comboIndex < 0;
+
+  return isExpression;
 }
 
 QString QgsFieldExpressionWidget::currentField( bool *isExpression, bool *isValid ) const
@@ -210,7 +214,15 @@ void QgsFieldExpressionWidget::setField( const QString &fieldName )
   }
 
   QModelIndex idx = mFieldProxyModel->sourceFieldModel()->indexFromName( fieldName );
-  if ( !idx.isValid() )
+
+  bool isNumeric;
+  QLocale().toDouble( fieldName, &isNumeric );
+  if ( isNumeric && mAllowForceNumeric )
+  {
+    mFieldProxyModel->sourceFieldModel()->setExpression( fieldName, true );
+    idx = mFieldProxyModel->sourceFieldModel()->expressionIndex( fieldName );
+  }
+  else if ( !idx.isValid() )
   {
     // try to remove quotes and white spaces
     QString simpleFieldName = fieldName.trimmed();
@@ -227,6 +239,7 @@ void QgsFieldExpressionWidget::setField( const QString &fieldName )
       idx = mFieldProxyModel->sourceFieldModel()->indexFromName( fieldName );
     }
   }
+
   const QModelIndex proxyIndex = mFieldProxyModel->mapFromSource( idx );
   mCombo->setCurrentIndex( proxyIndex.row() );
   currentFieldChanged();
@@ -274,15 +287,23 @@ void QgsFieldExpressionWidget::editExpression()
 
 void QgsFieldExpressionWidget::expressionEdited( const QString &expression )
 {
-  updateLineEditStyle( expression );
-  emit fieldChanged( expression, isValidExpression() );
-}
+  const QString currentExpression = expression.isNull() ? mCombo->lineEdit()->text() : expression;
+  bool isNumeric;
+  QLocale().toDouble( currentExpression, &isNumeric );
 
-void QgsFieldExpressionWidget::expressionEditingFinished()
-{
-  const QString expression = mCombo->lineEdit()->text();
-  mFieldProxyModel->sourceFieldModel()->setExpression( expression );
-  const QModelIndex idx = mFieldProxyModel->sourceFieldModel()->indexFromName( expression );
+  QModelIndex idx;
+
+  if ( isNumeric && mAllowForceNumeric )
+  {
+    mFieldProxyModel->sourceFieldModel()->setExpression( currentExpression, true );
+    idx = mFieldProxyModel->sourceFieldModel()->expressionIndex( currentExpression );
+  }
+  else
+  {
+    mFieldProxyModel->sourceFieldModel()->setExpression( currentExpression );
+    idx = mFieldProxyModel->sourceFieldModel()->indexFromName( currentExpression );
+  }
+
   const QModelIndex proxyIndex = mFieldProxyModel->mapFromSource( idx );
   mCombo->setCurrentIndex( proxyIndex.row() );
   currentFieldChanged();
@@ -313,20 +334,6 @@ void QgsFieldExpressionWidget::afterResetModel()
   mCombo->lineEdit()->setText( mBackupExpression );
 }
 
-bool QgsFieldExpressionWidget::eventFilter( QObject *watched, QEvent *event )
-{
-  if ( watched == mCombo && event->type() == QEvent::KeyPress )
-  {
-    QKeyEvent *keyEvent = static_cast<QKeyEvent *>( event );
-    if ( keyEvent->key() == Qt::Key_Enter || keyEvent->key() == Qt::Key_Return )
-    {
-      expressionEditingFinished();
-      return true;
-    }
-  }
-  return QObject::eventFilter( watched, event );
-}
-
 bool QgsFieldExpressionWidget::allowEvalErrors() const
 {
   return mAllowEvalErrors;
@@ -341,6 +348,15 @@ void QgsFieldExpressionWidget::setAllowEvalErrors( bool allowEvalErrors )
   emit allowEvalErrorsChanged();
 }
 
+void QgsFieldExpressionWidget::setAllowForceNumeric( bool allowForceNumeric )
+{
+  mAllowForceNumeric = allowForceNumeric;
+}
+
+bool QgsFieldExpressionWidget::allowForceNumeric() const
+{
+  return mAllowForceNumeric;
+}
 
 bool QgsFieldExpressionWidget::buttonVisible() const
 {

@@ -65,11 +65,7 @@ QModelIndex QgsFieldModel::indexFromName( const QString &fieldName )
 
   if ( mAllowExpression )
   {
-    const int exprIdx = mExpression.indexOf( fldName );
-    if ( exprIdx != -1 )
-    {
-      return index( ( mAllowEmpty ? 1 : 0 ) + mFields.count() + exprIdx, 0 );
-    }
+    return expressionIndex( fldName );
   }
 
   return QModelIndex();
@@ -79,6 +75,14 @@ bool QgsFieldModel::isField( const QString &expression ) const
 {
   const int index = mFields.indexFromName( expression );
   return index >= 0;
+}
+
+QModelIndex QgsFieldModel::expressionIndex( const QString &expression ) const
+{
+  const int exprIdx = mExpression.indexOf( expression );
+  if ( exprIdx != -1 )
+    return index( ( mAllowEmpty ? 1 : 0 ) + mFields.count() + exprIdx, 0 );
+  return QModelIndex();
 }
 
 void QgsFieldModel::setLayer( QgsVectorLayer *layer )
@@ -216,13 +220,13 @@ void QgsFieldModel::setAllowEmptyFieldName( bool allowEmpty )
 }
 
 
-void QgsFieldModel::setExpression( const QString &expression )
+void QgsFieldModel::setExpression( const QString &expression, bool forceExpression )
 {
   if ( !mAllowExpression )
     return;
 
   const QModelIndex idx = indexFromName( expression );
-  if ( idx.isValid() )
+  if ( idx.isValid() && !forceExpression )
     return;
 
   beginResetModel();
