@@ -36,8 +36,6 @@
 #include <QString>
 #include <QtAlgorithms>
 
-#include "moc_qgsvectorlayerdirector.cpp"
-
 using namespace Qt::StringLiterals;
 
 using namespace SpatialIndex;
@@ -85,6 +83,7 @@ QgsVectorLayerDirector::QgsVectorLayerDirector(
 
 QgsVectorLayerDirector::QgsVectorLayerDirector( QgsFeatureSource *source, const DirectorParameters &parameters )
   : mSource( source )
+  , mTransformContext( parameters.transformContext() )
   , mDirectionFieldId( parameters.directionFieldId )
   , mDirectDirectionValue( parameters.forwardDirectionValue )
   , mReverseDirectionValue( parameters.reverseDirectionValue )
@@ -203,10 +202,9 @@ void QgsVectorLayerDirector::makeGraphSegmentsAsEdges( QgsGraphBuilderInterface 
   qsizetype step = 0;
 
   QgsCoordinateTransform ct;
-  ct.setSourceCrs( mSource->sourceCrs() );
   if ( builder->coordinateTransformationEnabled() )
   {
-    ct.setDestinationCrs( builder->destinationCrs() );
+    ct = QgsCoordinateTransform( mSource->sourceCrs(), builder->destinationCrs(), mTransformContext );
   }
 
   // clear existing snapped points list, and resize to length of provided additional points
@@ -548,8 +546,7 @@ void QgsVectorLayerDirector::makeGraphRetainGeometry( QgsGraphBuilderInterface *
   request.setNoAttributes();
   if ( builder->coordinateTransformationEnabled() )
   {
-    // TODO FIX!!
-    request.setDestinationCrs( builder->destinationCrs(), QgsProject::instance()->transformContext() );
+    request.setDestinationCrs( builder->destinationCrs(), mTransformContext );
   }
 
   QgsFeatureIterator fit = mSource->getFeatures( request );

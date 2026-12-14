@@ -127,7 +127,7 @@ void QgsNetworkAnalysisAlgorithmBase::loadCommonParams( const QVariantMap &param
     speedField = mNetwork->fields().lookupField( speedFieldName );
   }
 
-  QgsVectorLayerDirector::DirectorParameters directorParameters;
+  QgsVectorLayerDirector::DirectorParameters directorParameters( context.transformContext() );
   directorParameters.directionFieldId = directionField;
   directorParameters.forwardDirectionValue = forwardValue;
   directorParameters.reverseDirectionValue = backwardValue;
