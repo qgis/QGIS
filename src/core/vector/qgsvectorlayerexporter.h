@@ -328,6 +328,18 @@ class CORE_EXPORT QgsVectorLayerExporter : public QgsFeatureSink
     int errorCount() const { return mErrorCount; }
 
     /**
+     * Returns the URI for the layer created by the export.
+     *
+     * This can be used to load the result as a vector layer.
+     *
+     * Note that this layer URI reflects the actual URI of the created layer, which may
+     * differ from the uri specified in the QgsVectorLayerExporter constructor.
+     *
+     * \since QGIS 4.6
+     */
+    QString layerUri() const { return mLayerUri; }
+
+    /**
      * Returns the attribute capabilities of the exporter.
      *
      * \since QGIS 3.32
@@ -356,6 +368,7 @@ class CORE_EXPORT QgsVectorLayerExporter : public QgsFeatureSink
 
     int mErrorCount = 0;
 
+    QString mLayerUri;
     std::unique_ptr<QgsVectorDataProvider> mProvider;
 
     //! Map attribute indexes to new field indexes

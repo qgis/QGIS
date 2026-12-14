@@ -164,6 +164,7 @@
 %Include auto_generated/qgsreadwritelocker.sip
 %Include auto_generated/qgsrecentstylehandler.sip
 %Include auto_generated/qgsrelation.sip
+%Include auto_generated/qgspicturerasterizer.sip
 %Include auto_generated/qgspolymorphicrelation.sip
 %Include auto_generated/qgsrelationcontext.sip
 %Include auto_generated/qgsremappingproxyfeaturesink.sip
@@ -410,6 +411,10 @@
 %Include auto_generated/gps/qgsgpsconnectionregistry.sip
 %Include auto_generated/gps/qgssatelliteinformation.sip
 %Include auto_generated/gps/qgsvectorlayergpslogger.sip
+%Include auto_generated/graph/qgsgraph.sip
+%Include auto_generated/graph/qgsgraphanalyzer.sip
+%Include auto_generated/graph/qgsgraphedge.sip
+%Include auto_generated/graph/qgsgraphvertex.sip
 %Include auto_generated/labeling/qgscalloutposition.sip
 %Include auto_generated/labeling/qgslabeling.sip
 %Include auto_generated/labeling/qgslabelingengine.sip
@@ -538,6 +543,7 @@
 %Include auto_generated/painting/qgsnullpainterdevice.sip
 %Include auto_generated/painting/qgspaintenginehack.sip
 %Include auto_generated/painting/qgspainting.sip
+%Include auto_generated/painting/qgspicture.sip
 %Include auto_generated/pdf/qgspdfrenderer.sip
 %Include auto_generated/plot/qgsbarchartplot.sip
 %Include auto_generated/plot/qgslinechartplot.sip
@@ -677,6 +683,7 @@
 %Include auto_generated/providers/arcgis/qgsarcgisrestutils.sip
 %Include auto_generated/providers/arcgis/qgsesriarcadeconverter.sip
 %Include auto_generated/providers/arcgis/qgsesriarcadescript.sip
+%Include auto_generated/providers/arcgis/qgsvbscript.sip
 %Include auto_generated/providers/memory/qgsmemoryproviderutils.sip
 %Include auto_generated/providers/sensorthings/qgssensorthingsutils.sip
 %Include auto_generated/raster/qgsrasterattributetable.sip
@@ -886,6 +893,7 @@
 %Include auto_generated/vectortile/qgsvectortileutils.sip
 %Include auto_generated/vectortile/qgsvectortilewriter.sip
 %Include auto_generated/vectortile/qgsvtpktiles.sip
+%Include auto_generated/web/qgshtmlrendersettings.sip
 %Include auto_generated/auth/qgsauthcertutils.sip
 %Include auto_generated/auth/qgsauthconfig.sip
 %Include auto_generated/auth/qgsauthconfigurationstorage.sip

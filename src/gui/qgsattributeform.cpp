@@ -1568,7 +1568,7 @@ void QgsAttributeForm::onUpdatedFields()
         attrs[i] = mFeature.attributes().at( idx );
         if ( mFeature.attributes().at( idx ).userType() != layer()->fields().at( i ).type() )
         {
-          attrs[i].convert( layer()->fields().at( i ).type() );
+          attrs[i].convert( QMetaType( layer()->fields().at( i ).type() ) );
         }
       }
       else
@@ -1846,6 +1846,9 @@ void QgsAttributeForm::init()
 
   mFormEditorWidgets.clear();
   mFormWidgets.clear();
+  mEditableDataDefinedProperties.clear();
+  mLabelDataDefinedProperties.clear();
+  mCustomCommentDataDefinedProperties.clear();
 
   // a bar to warn the user with non-blocking messages
   setContentsMargins( 0, 0, 0, 0 );
@@ -3555,7 +3558,7 @@ void QgsAttributeForm::updateFieldDependenciesDefaultValue( QgsEditorWidgetWrapp
 
     for ( const int id : allAttributeIds )
     {
-      mDefaultValueDependencies.insertMulti( id, eww );
+      mDefaultValueDependencies.insert( id, eww );
     }
   }
   else
@@ -3564,7 +3567,7 @@ void QgsAttributeForm::updateFieldDependenciesDefaultValue( QgsEditorWidgetWrapp
     const QSet<QString> referencedColumns = exp.referencedColumns();
     for ( const QString &referencedColumn : referencedColumns )
     {
-      mDefaultValueDependencies.insertMulti( mLayer->fields().lookupField( referencedColumn ), eww );
+      mDefaultValueDependencies.insert( mLayer->fields().lookupField( referencedColumn ), eww );
     }
   }
 }
@@ -3587,7 +3590,7 @@ void QgsAttributeForm::updateFieldDependenciesVirtualFields( QgsEditorWidgetWrap
 
     for ( const int id : allAttributeIds )
     {
-      mVirtualFieldsDependencies.insertMulti( id, eww );
+      mVirtualFieldsDependencies.insert( id, eww );
     }
   }
   else
@@ -3596,7 +3599,7 @@ void QgsAttributeForm::updateFieldDependenciesVirtualFields( QgsEditorWidgetWrap
     const QSet<QString> referencedColumns = exp.referencedColumns();
     for ( const QString &referencedColumn : referencedColumns )
     {
-      mVirtualFieldsDependencies.insertMulti( mLayer->fields().lookupField( referencedColumn ), eww );
+      mVirtualFieldsDependencies.insert( mLayer->fields().lookupField( referencedColumn ), eww );
     }
   }
 }

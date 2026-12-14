@@ -76,6 +76,7 @@ set(TESTS
  testqgsfeature.cpp
  testqgsfeaturerequest.cpp
  testqgsfield.cpp
+ testqgsfieldpropertycollectortask.cpp
  testqgsfields.cpp
  testqgsfilledmarker.cpp
  testqgsfontmarker.cpp
@@ -251,6 +252,12 @@ set(TESTS
 if(HAVE_OPENCL)
   set(TESTS ${TESTS}
     testqgsopenclutils.cpp
+     )
+endif()
+
+if (WITH_QTWEBENGINE AND WITH_PDF4QT)
+  set(TESTS ${TESTS}
+    testqgslayouthtml.cpp
      )
 endif()
 

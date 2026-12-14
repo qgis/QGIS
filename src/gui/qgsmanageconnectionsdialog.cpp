@@ -196,7 +196,7 @@ namespace
       case QgsManageConnectionsDialog::HANA:
         return u"qgsHanaConnections"_s;
       case QgsManageConnectionsDialog::XyzTiles:
-        return u"qgsXyzTilesConnections"_s;
+        return u"qgsXYZTilesConnections"_s;
       case QgsManageConnectionsDialog::ArcgisFeatureServer:
       case QgsManageConnectionsDialog::ArcgisMapServer:
         return u"qgsArcgisConnections"_s;
@@ -217,6 +217,18 @@ namespace
   {
     const QDomElement root = document.documentElement();
     if ( expectedTag.isEmpty() || root.tagName() != expectedTag )
+    {
+      QMessageBox::information( parent, QCoreApplication::translate( "QgsManageConnectionsDialog", "Loading Connections" ), QCoreApplication::translate( "QgsManageConnectionsDialog", "The file is not a valid connections exchange file for the selected service." ) );
+      return false;
+    }
+    return true;
+  }
+
+  static bool checkRootTags( QWidget *parent, const QDomDocument &document, const QStringList &expectedTags )
+  {
+    const QDomElement root = document.documentElement();
+    const QString tagName = root.tagName();
+    if ( tagName.isEmpty() || !expectedTags.contains( tagName ) )
     {
       QMessageBox::information( parent, QCoreApplication::translate( "QgsManageConnectionsDialog", "Loading Connections" ), QCoreApplication::translate( "QgsManageConnectionsDialog", "The file is not a valid connections exchange file for the selected service." ) );
       return false;
@@ -522,7 +534,17 @@ bool QgsManageConnectionsDialog::populateConnections()
       return false;
     }
 
-    if ( !isValidDocumentType( this, doc, mConnectionType ) )
+    bool isValidDocument = false;
+    if ( mConnectionType == QgsManageConnectionsDialog::ArcgisMapServer || mConnectionType == QgsManageConnectionsDialog::ArcgisFeatureServer )
+    {
+      isValidDocument = checkRootTags( this, doc, QStringList() << rootTagForConnectionType( mConnectionType ) << u"qgsARCGISMAPSERVERConnections"_s << u"qgsARCGISFEATURESERVERConnections"_s );
+    }
+    else
+    {
+      isValidDocument = isValidDocumentType( this, doc, mConnectionType );
+    }
+
+    if ( !isValidDocument )
     {
       return false;
     }
@@ -581,7 +603,7 @@ QDomDocument QgsManageConnectionsDialog::saveOWSConnections( const QStringList &
 QDomDocument QgsManageConnectionsDialog::saveWfsConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsWFSConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::WFS ) );
   root.setAttribute( u"version"_s, u"1.1"_s );
   doc.appendChild( root );
 
@@ -611,7 +633,7 @@ QDomDocument QgsManageConnectionsDialog::saveWfsConnections( const QStringList &
 QDomDocument QgsManageConnectionsDialog::savePgConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsPgConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::PostGIS ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -657,7 +679,7 @@ QDomDocument QgsManageConnectionsDialog::savePgConnections( const QStringList &c
 QDomDocument QgsManageConnectionsDialog::saveMssqlConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsMssqlConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::MSSQL ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -677,7 +699,7 @@ QDomDocument QgsManageConnectionsDialog::saveMssqlConnections( const QStringList
 QDomDocument QgsManageConnectionsDialog::saveOracleConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsOracleConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::Oracle ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -704,7 +726,7 @@ QDomDocument QgsManageConnectionsDialog::saveOracleConnections( const QStringLis
 QDomDocument QgsManageConnectionsDialog::saveHanaConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsHanaConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::HANA ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -745,7 +767,7 @@ QDomDocument QgsManageConnectionsDialog::saveHanaConnections( const QStringList 
 QDomDocument QgsManageConnectionsDialog::saveXyzTilesConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsXYZTilesConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::XyzTiles ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -777,7 +799,7 @@ QDomDocument QgsManageConnectionsDialog::saveXyzTilesConnections( const QStringL
 QDomDocument QgsManageConnectionsDialog::saveArcgisConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( "qgsARCGISFEATURESERVERConnections" );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::ArcgisFeatureServer ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -806,7 +828,7 @@ QDomDocument QgsManageConnectionsDialog::saveArcgisConnections( const QStringLis
 QDomDocument QgsManageConnectionsDialog::saveVectorTileConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsVectorTileConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::VectorTile ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -839,7 +861,7 @@ QDomDocument QgsManageConnectionsDialog::saveVectorTileConnections( const QStrin
 QDomDocument QgsManageConnectionsDialog::saveTiledSceneConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsTiledSceneConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::TiledScene ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -869,7 +891,7 @@ QDomDocument QgsManageConnectionsDialog::saveTiledSceneConnections( const QStrin
 QDomDocument QgsManageConnectionsDialog::saveSensorThingsConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsSensorThingsConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::SensorThings ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -898,7 +920,7 @@ QDomDocument QgsManageConnectionsDialog::saveSensorThingsConnections( const QStr
 QDomDocument QgsManageConnectionsDialog::saveCloudStorageConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsCloudStorageConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::CloudStorage ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -931,7 +953,7 @@ QDomDocument QgsManageConnectionsDialog::saveCloudStorageConnections( const QStr
 QDomDocument QgsManageConnectionsDialog::saveStacConnections( const QStringList &connections )
 {
   QDomDocument doc( u"connections"_s );
-  QDomElement root = doc.createElement( u"qgsStacConnections"_s );
+  QDomElement root = doc.createElement( rootTagForConnectionType( QgsManageConnectionsDialog::STAC ) );
   root.setAttribute( u"version"_s, u"1.0"_s );
   doc.appendChild( root );
 
@@ -1389,7 +1411,7 @@ void QgsManageConnectionsDialog::loadXyzTilesConnections( const QDomDocument &do
 
 void QgsManageConnectionsDialog::loadArcgisConnections( const QDomDocument &doc, const QStringList &items, const QString &service )
 {
-  if ( !isValidDocumentType( this, doc, service ) )
+  if ( !checkRootTags( this, doc, QStringList() << rootTagForConnectionType( QgsManageConnectionsDialog::ArcgisFeatureServer ) << "qgs" + service.toUpper() + "Connections" ) )
   {
     return;
   }
@@ -1442,7 +1464,6 @@ void QgsManageConnectionsDialog::loadVectorTileConnections( const QDomDocument &
 {
   if ( !isValidDocumentType( this, doc, QgsManageConnectionsDialog::VectorTile ) )
   {
-    QMessageBox::information( this, tr( "Loading Connections" ), tr( "The file is not a Vector Tile connections exchange file." ) );
     return;
   }
 
@@ -1560,7 +1581,6 @@ void QgsManageConnectionsDialog::loadSensorThingsConnections( const QDomDocument
 {
   if ( !isValidDocumentType( this, doc, QgsManageConnectionsDialog::SensorThings ) )
   {
-    QMessageBox::information( this, tr( "Loading Connections" ), tr( "The file is not a SensorThings connections exchange file." ) );
     return;
   }
 
@@ -1616,10 +1636,8 @@ void QgsManageConnectionsDialog::loadSensorThingsConnections( const QDomDocument
 
 void QgsManageConnectionsDialog::loadCloudStorageConnections( const QDomDocument &doc, const QStringList &items )
 {
-  const QDomElement root = doc.documentElement();
-  if ( root.tagName() != "qgsCloudStorageConnections"_L1 )
+  if ( !isValidDocumentType( this, doc, QgsManageConnectionsDialog::CloudStorage ) )
   {
-    QMessageBox::information( this, tr( "Loading Connections" ), tr( "The file is not a cloud storage connections exchange file." ) );
     return;
   }
 
@@ -1628,6 +1646,7 @@ void QgsManageConnectionsDialog::loadCloudStorageConnections( const QDomDocument
   settings.beginGroup( u"/connections/cloud/items"_s );
   QStringList keys = settings.childGroups();
   settings.endGroup();
+  const QDomElement root = doc.documentElement();
   QDomElement child = root.firstChildElement();
   bool prompt = true;
   bool overwrite = true;
@@ -1695,10 +1714,8 @@ void QgsManageConnectionsDialog::loadCloudStorageConnections( const QDomDocument
 
 void QgsManageConnectionsDialog::loadStacConnections( const QDomDocument &doc, const QStringList &items )
 {
-  const QDomElement root = doc.documentElement();
-  if ( root.tagName() != "qgsStacConnections"_L1 )
+  if ( !isValidDocumentType( this, doc, QgsManageConnectionsDialog::STAC ) )
   {
-    QMessageBox::information( this, tr( "Loading Connections" ), tr( "The file is not a STAC connections exchange file." ) );
     return;
   }
 
@@ -1707,6 +1724,7 @@ void QgsManageConnectionsDialog::loadStacConnections( const QDomDocument &doc, c
   settings.beginGroup( u"/qgis/connections-stac"_s );
   QStringList keys = settings.childGroups();
   settings.endGroup();
+  const QDomElement root = doc.documentElement();
   QDomElement child = root.firstChildElement();
   bool prompt = true;
   bool overwrite = true;

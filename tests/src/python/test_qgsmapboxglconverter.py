@@ -1831,6 +1831,56 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
             prop.asExpression(),
             "CASE WHEN @vector_tile_zoom >= 16 AND @vector_tile_zoom <= 17 THEN scale_linear(@vector_tile_zoom,16,17,0.125,0.25) WHEN @vector_tile_zoom > 17 AND @vector_tile_zoom <= 18 THEN scale_linear(@vector_tile_zoom,17,18,0.25,0.5) WHEN @vector_tile_zoom > 18 THEN 0.5 END",
         )
+        prop = dd_props.property(QgsSymbolLayer.Property.LayerEnabled)
+        self.assertEqual(
+            prop.asExpression(),
+            "COALESCE((CASE WHEN @vector_tile_zoom >= 16 AND @vector_tile_zoom <= 17 THEN scale_linear(@vector_tile_zoom,16,17,0.125,0.25) WHEN @vector_tile_zoom > 17 AND @vector_tile_zoom <= 18 THEN scale_linear(@vector_tile_zoom,17,18,0.25,0.5) WHEN @vector_tile_zoom > 18 THEN 0.5 END) > 0, false)",
+        )
+
+    def testCircleLayerZeroWidthStroke(self):
+        context = QgsMapBoxGlStyleConversionContext()
+        style = {
+            "id": "cicle_layer",
+            "type": "circle",
+            "paint": {
+                "circle-stroke-color": "rgba(46, 46, 46, 1)",
+                "circle-stroke-opacity": 0.5,
+                "circle-stroke-width": 0,
+                "circle-color": "rgba(22, 22, 22, 1)",
+                "circle-opacity": 0.6,
+                "circle-radius": 33,
+            },
+        }
+        has_renderer, rendererStyle = QgsMapBoxGlStyleConverter.parseCircleLayer(
+            style, context
+        )
+        self.assertTrue(has_renderer)
+        self.assertEqual(
+            rendererStyle.geometryType(), QgsWkbTypes.GeometryType.PointGeometry
+        )
+        properties = rendererStyle.symbol().symbolLayers()[0].properties()
+        expected_properties = {
+            "angle": "0",
+            "cap_style": "square",
+            "color": "22,22,22,153,rgb:0.0862745,0.0862745,0.0862745,0.6",
+            "horizontal_anchor_point": "1",
+            "joinstyle": "bevel",
+            "name": "circle",
+            "offset": "0,0",
+            "offset_map_unit_scale": "3x:0,0,0,0,0,0",
+            "offset_unit": "Pixel",
+            "outline_color": "46,46,46,128,rgb:0.1803922,0.1803922,0.1803922,0.5000076",
+            "outline_style": "no",
+            "outline_width": "0",
+            "outline_width_map_unit_scale": "3x:0,0,0,0,0,0",
+            "outline_width_unit": "Pixel",
+            "scale_method": "diameter",
+            "size": "66",
+            "size_map_unit_scale": "3x:0,0,0,0,0,0",
+            "size_unit": "Pixel",
+            "vertical_anchor_point": "1",
+        }
+        self.assertEqual(properties, expected_properties)
 
     def testParseArrayStops(self):
         conversion_context = QgsMapBoxGlStyleConversionContext()
@@ -1901,6 +1951,20 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
                 "WHEN @vector_tile_zoom > 14 AND @vector_tile_zoom <= 16 THEN scale_exponential(@vector_tile_zoom,14,16,6,10,1.2) "
                 "WHEN @vector_tile_zoom > 16 AND @vector_tile_zoom <= 17 THEN scale_exponential(@vector_tile_zoom,16,17,10,12,1.2) "
                 "WHEN @vector_tile_zoom > 17 THEN 12 END"
+            ),
+        )
+        self.assertEqual(
+            dd_properties.property(
+                QgsSymbolLayer.Property.PropertyLayerEnabled
+            ).asExpression(),
+            (
+                "COALESCE((CASE WHEN @vector_tile_zoom >= 10 AND @vector_tile_zoom <= 11 THEN scale_exponential(@vector_tile_zoom,10,11,1.5,2,1.2) "
+                "WHEN @vector_tile_zoom > 11 AND @vector_tile_zoom <= 12 THEN scale_exponential(@vector_tile_zoom,11,12,2,3,1.2) "
+                "WHEN @vector_tile_zoom > 12 AND @vector_tile_zoom <= 13 THEN scale_exponential(@vector_tile_zoom,12,13,3,5,1.2) "
+                "WHEN @vector_tile_zoom > 13 AND @vector_tile_zoom <= 14 THEN scale_exponential(@vector_tile_zoom,13,14,5,6,1.2) "
+                "WHEN @vector_tile_zoom > 14 AND @vector_tile_zoom <= 16 THEN scale_exponential(@vector_tile_zoom,14,16,6,10,1.2) "
+                "WHEN @vector_tile_zoom > 16 AND @vector_tile_zoom <= 17 THEN scale_exponential(@vector_tile_zoom,16,17,10,12,1.2) "
+                "WHEN @vector_tile_zoom > 17 THEN 12 END) > 0, false)"
             ),
         )
         self.assertEqual(
@@ -2303,6 +2367,28 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
             rendererStyle.geometryType(), QgsWkbTypes.GeometryType.LineGeometry
         )
         self.assertEqual(rendererStyle.symbol()[0].width(), 0.5)
+
+    def testParseLineZeroWidth(self):
+        conversion_context = QgsMapBoxGlStyleConversionContext()
+        style = {
+            "id": "water line (intermittent)/river",
+            "type": "line",
+            "source": "esri",
+            "source-layer": "water line (intermittent)",
+            "paint": {
+                "line-color": "#aad3df",
+                "line-width": 0,
+            },
+        }
+        has_renderer, rendererStyle = QgsMapBoxGlStyleConverter.parseLineLayer(
+            style, conversion_context
+        )
+        self.assertTrue(has_renderer)
+        self.assertEqual(
+            rendererStyle.geometryType(), QgsWkbTypes.GeometryType.LineGeometry
+        )
+        self.assertEqual(rendererStyle.symbol()[0].width(), 0.0)
+        self.assertEqual(rendererStyle.symbol()[0].penStyle(), Qt.PenStyle.NoPen)
 
     def testLinePattern(self):
         """Test line-pattern property"""

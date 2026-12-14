@@ -88,7 +88,7 @@ class CORE_EXPORT QgsLayerTreeCustomNode : public QgsLayerTreeNode
     /**
      * Read custom node from XML element <layer-tree-custom-node> and return the newly created node (or NULLPTR on error).
      */
-    static QgsLayerTreeCustomNode *readXml( const QDomElement &element, const QgsReadWriteContext &context ) SIP_FACTORY; // cppcheck-suppress duplInheritedMember
+    static std::unique_ptr<QgsLayerTreeCustomNode> readXml( const QDomElement &element, const QgsReadWriteContext &context ); // cppcheck-suppress duplInheritedMember
 
     /**
      * Write custom node as XML element <layer-tree-custom-node> and add it to the given parent element.

@@ -315,6 +315,21 @@ Qgis.LoadStyleFlag.baseClass = Qgis
 Qgis.LoadStyleFlags = lambda flags=0: Qgis.LoadStyleFlag(flags)
 Qgis.LoadStyleFlags.baseClass = Qgis
 LoadStyleFlags = Qgis  # dirty hack since SIP seems to introduce the flags in module
+# monkey patching scoped based enum
+Qgis.StyleLoadResult.Failed.__doc__ = "Failed to apply a style"
+Qgis.StyleLoadResult.NotFound.__doc__ = "Style was not found"
+Qgis.StyleLoadResult.Success.__doc__ = "Style applied successfully"
+Qgis.StyleLoadResult.__doc__ = """Result of loading a layer style.
+
+.. versionadded:: 4.6
+
+* ``Failed``: Failed to apply a style
+* ``NotFound``: Style was not found
+* ``Success``: Style applied successfully
+
+"""
+# --
+Qgis.StyleLoadResult.baseClass = Qgis
 QgsWkbTypes.Type = Qgis.WkbType
 # monkey patching scoped based enum
 QgsWkbTypes.Unknown = Qgis.WkbType.Unknown
@@ -2075,6 +2090,7 @@ Qgis.HttpMethod.Post.__doc__ = "POST method"
 Qgis.HttpMethod.Head.__doc__ = "HEAD method. \n.. versionadded:: 3.44"
 Qgis.HttpMethod.Put.__doc__ = "PUT method. \n.. versionadded:: 3.44"
 Qgis.HttpMethod.Delete.__doc__ = "DELETE method. \n.. versionadded:: 3.44"
+Qgis.HttpMethod.Patch.__doc__ = "PATCH method. \n.. versionadded:: 4.6"
 Qgis.HttpMethod.__doc__ = """Different methods of HTTP requests
 
 .. versionadded:: 3.22
@@ -2092,6 +2108,10 @@ Qgis.HttpMethod.__doc__ = """Different methods of HTTP requests
 * ``Delete``: DELETE method.
 
   .. versionadded:: 3.44
+
+* ``Patch``: PATCH method.
+
+  .. versionadded:: 4.6
 
 
 """
@@ -4238,6 +4258,21 @@ Qgis.CoverageValidityResult.__doc__ = """Coverage validity results.
 # --
 Qgis.CoverageValidityResult.baseClass = Qgis
 # monkey patching scoped based enum
+Qgis.CoverageEdgeType.AllEdges.__doc__ = "All edges (both exterior and interior)"
+Qgis.CoverageEdgeType.Exterior.__doc__ = "Exterior (non-shared) edges"
+Qgis.CoverageEdgeType.Interior.__doc__ = "Interior (shared) edges"
+Qgis.CoverageEdgeType.__doc__ = """Coverage edge types.
+
+.. versionadded:: 4.4
+
+* ``AllEdges``: All edges (both exterior and interior)
+* ``Exterior``: Exterior (non-shared) edges
+* ``Interior``: Interior (shared) edges
+
+"""
+# --
+Qgis.CoverageEdgeType.baseClass = Qgis
+# monkey patching scoped based enum
 Qgis.MakeValidMethod.Linework.__doc__ = "Combines all rings into a set of noded lines and then extracts valid polygons from that linework."
 Qgis.MakeValidMethod.Structure.__doc__ = "Structured method, first makes all rings valid and then merges shells and subtracts holes from shells to generate valid result. Assumes that holes and shells are correctly categorized. Requires GEOS 3.10+."
 Qgis.MakeValidMethod.__doc__ = """Algorithms to use when repairing invalid geometries.
@@ -4612,6 +4647,23 @@ From "Geographic information — Well-known text representation of coordinate re
 """
 # --
 Qgis.CrsAxisDirection.baseClass = Qgis
+# monkey patching scoped based enum
+Qgis.CardinalDirection.North.__doc__ = "North"
+Qgis.CardinalDirection.East.__doc__ = "East"
+Qgis.CardinalDirection.South.__doc__ = "South"
+Qgis.CardinalDirection.West.__doc__ = "West"
+Qgis.CardinalDirection.__doc__ = """Cardinal directions.
+
+.. versionadded:: 4.6
+
+* ``North``: North
+* ``East``: East
+* ``South``: South
+* ``West``: West
+
+"""
+# --
+Qgis.CardinalDirection.baseClass = Qgis
 # monkey patching scoped based enum
 Qgis.CoordinateOrder.Default.__doc__ = "Respect the default axis ordering for the CRS, as defined in the CRS's parameters"
 Qgis.CoordinateOrder.XY.__doc__ = "Easting/Northing (or Longitude/Latitude for geographic CRS)"
@@ -13594,6 +13646,30 @@ Qgis.SaveStyleFormat.baseClass = Qgis
 Qgis.SaveStyleFormats = lambda flags=0: Qgis.SaveStyleFormat(flags)
 Qgis.SaveStyleFormats.baseClass = Qgis
 SaveStyleFormats = Qgis  # dirty hack since SIP seems to introduce the flags in module
+# monkey patching scoped based enum
+Qgis.NetworkEdgeDirection.Forward.__doc__ = "One-way forward"
+Qgis.NetworkEdgeDirection.Backward.__doc__ = "One-way reversed"
+Qgis.NetworkEdgeDirection.Both.__doc__ = "Two-way"
+Qgis.NetworkEdgeDirection.__doc__ = """Network edge directions.
+
+Edges can be one-way with direct flow (one can move only from the start
+point to the end point), one-way with reversed flow (one can move only
+from the end point to the start point) and bidirectional or two-way
+(one can move in any direction).
+
+.. note::
+
+   Prior to QGIS 4.6 this was available as :py:class:`QgsVectorLayerDirector`.Direction.
+
+.. versionadded:: 4.6
+
+* ``Forward``: One-way forward
+* ``Backward``: One-way reversed
+* ``Both``: Two-way
+
+"""
+# --
+Qgis.NetworkEdgeDirection.baseClass = Qgis
 try:
     Qgis.__attribute_docs__ = {'QGIS_DEV_VERSION': 'The development version', 'DEFAULT_SEARCH_RADIUS_MM': 'Identify search radius in mm', 'DEFAULT_MAPTOPIXEL_THRESHOLD': 'Default threshold between map coordinates and device coordinates for map2pixel simplification', 'DEFAULT_HIGHLIGHT_COLOR': 'Default highlight color.  The transparency is expected to only be applied to polygon\nfill. Lines and outlines are rendered opaque.', 'DEFAULT_HIGHLIGHT_BUFFER_MM': 'Default highlight buffer in mm.', 'DEFAULT_HIGHLIGHT_MIN_WIDTH_MM': 'Default highlight line/stroke minimum width in mm.', 'SCALE_PRECISION': 'Fudge factor used to compare two scales. The code is often going from scale to scale\ndenominator. So it looses precision and, when a limit is inclusive, can lead to errors.\nTo avoid that, use this factor instead of using <= or >=.\n\n.. deprecated:: 3.40\n\n   No longer used by QGIS and will be removed in QGIS 5.0.', 'DEFAULT_Z_COORDINATE': 'Default Z coordinate value.\nThis value have to be assigned to the Z coordinate for the vertex.', 'DEFAULT_M_COORDINATE': 'Default M coordinate value.\nThis value have to be assigned to the M coordinate for the vertex.\n\n.. versionadded:: 3.20', 'UI_SCALE_FACTOR': 'UI scaling factor. This should be applied to all widget sizes obtained from font metrics,\nto account for differences in the default font sizes across different platforms.', 'DEFAULT_SNAP_TOLERANCE': 'Default snapping distance tolerance.', 'DEFAULT_SNAP_UNITS': 'Default snapping distance units.', 'USER_CRS_START_ID': 'Minimum ID number for a user-defined projection.', 'DEFAULT_POINT_SIZE': 'The default size (in millimeters) for point marker symbols', 'DEFAULT_LINE_WIDTH': 'The default width (in millimeters) for line symbols', 'DEFAULT_SEGMENT_EPSILON': 'Default snapping tolerance for segments'}
     Qgis.__annotations__ = {'QGIS_DEV_VERSION': str, 'DEFAULT_SEARCH_RADIUS_MM': float, 'DEFAULT_MAPTOPIXEL_THRESHOLD': float, 'DEFAULT_HIGHLIGHT_COLOR': 'QColor', 'DEFAULT_HIGHLIGHT_BUFFER_MM': float, 'DEFAULT_HIGHLIGHT_MIN_WIDTH_MM': float, 'SCALE_PRECISION': float, 'DEFAULT_Z_COORDINATE': float, 'DEFAULT_M_COORDINATE': float, 'UI_SCALE_FACTOR': float, 'DEFAULT_SNAP_TOLERANCE': float, 'DEFAULT_SNAP_UNITS': 'Qgis.MapToolUnit', 'USER_CRS_START_ID': int, 'DEFAULT_POINT_SIZE': float, 'DEFAULT_LINE_WIDTH': float, 'DEFAULT_SEGMENT_EPSILON': float}

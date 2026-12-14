@@ -856,7 +856,7 @@ QVector3D Qgs3DUtils::screenPointToWorldPos( const QPoint &screenPoint, double d
   };
 
   // Apply inverse of projection matrix, then view matrix, to get from NDC to world coords.
-  return camera->viewMatrix().inverted() * camera->projectionMatrix().inverted() * screenPointNdc;
+  return camera->viewMatrix().inverted().map( camera->projectionMatrix().inverted().map( screenPointNdc ) );
 }
 
 void Qgs3DUtils::pitchAndYawFromViewVector( QVector3D vect, double &pitch, double &yaw )

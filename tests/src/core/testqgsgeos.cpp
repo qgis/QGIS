@@ -282,6 +282,11 @@ void TestQgsGeos::geometryConversionPolygon()
   polygon->fromWkt( u"POLYGON ((30 10 100, 10 20 150, 20 40 200, 40 40 80, 30 10 100))"_s );
   compareGeoms( polygon.get() ); //PolygonZ
 
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
+  polygon->fromWkt( u"Polygon (CompoundCurve ((0 0, 1 0, 0 1, 0 0)))"_s );
+  compareGeoms( polygon.get(), u"Polygon ((0 0, 1 0, 0 1, 0 0))"_s ); //Invalid input geometry, but don't crash!
+#endif
+
 #ifdef GEOS_SUPPORTS_ZM
   polygon->fromWkt( u"POLYGON ZM ((30 10 100 2, 10 20 150 4, 20 40 200 8, 40 40 80 5, 30 10 100 2))"_s );
   compareGeoms( polygon.get() ); //PolygonZM
@@ -630,6 +635,9 @@ void TestQgsGeos::splitGeometry_data()
   //Invalid geometries
   QTest::newRow( "Split an invalid geometry" ) << u"Point (0, 0)"_s << u"LineString (0 0, 1 1)"_s << QStringList() << QgsGeometryEngine::InvalidBaseGeometry;
   QTest::newRow( "Split with invalid geometry" ) << u"LineString (0 0, 1 1)"_s << u"Point (0, 0)"_s << QStringList() << QgsGeometryEngine::InvalidInput;
+
+  //Empty GEOMETRY COLLECTION result
+  QTest::newRow( "Empty result: nothing happened" ) << u"CURVEPOLYGON ((295 -161, 218 -315, 437 -251, 295 -161))"_s << u"LineString (0 0, 1 1)"_s << QStringList() << QgsGeometryEngine::NothingHappened;
 
   //Points
   QTest::newRow( "Split point" ) << u"Point (0 0)"_s << u"LineString (0 0, 1 1)"_s << QStringList() << QgsGeometryEngine::SplitCannotSplitPoint;

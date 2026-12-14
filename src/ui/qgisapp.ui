@@ -476,7 +476,6 @@
     <bool>false</bool>
    </attribute>
    <addaction name="mActionNewProject"/>
-   <addaction name="mProjectFromTemplateMenu"/>
    <addaction name="mActionOpenProject"/>
    <addaction name="mActionSaveProject"/>
    <addaction name="mActionNewPrintLayout"/>
@@ -1161,7 +1160,7 @@ Alt+click to select vertices by polygon.
 Shift+click/drag to add vertices to selection.
 Ctrl+click/drag to remove vertices from selection.
 Shift+R to enable range selection.
-Shift+O to turn segments into straight or curve lines.</string>
+O to turn segments into straight lines or circular arcs.</string>
    </property>
   </action>
   <action name="mActionRotatePointSymbols">
@@ -3093,7 +3092,8 @@ Click and drag to select vertices by rectangle.
 Alt+click to select vertices by polygon.
 Shift+click/drag to add vertices to selection.
 Ctrl+click/drag to remove vertices from selection.
-Shift+R to enable range selection.</string>
+Shift+R to enable range selection.
+O to turn segments into straight lines or circular arcs.</string>
    </property>
   </action>
   <action name="mActionShowMeshCalculator">

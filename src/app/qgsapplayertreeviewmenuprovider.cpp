@@ -147,6 +147,9 @@ QMenu *QgsAppLayerTreeViewMenuProvider::createContextMenu()
       if ( !mView->selectedNodes( true ).empty() )
         menu->addAction( actions->actionGroupSelected( menu ) );
 
+      if ( mView->selectedNodes( true ).count() == 1 )
+        menu->addAction( actions->actionRemoveGroupPromoteLayers( menu ) );
+
       if ( QgisApp::instance()->clipboard()->hasFormat( QGSCLIPBOARD_STYLE_MIME ) )
       {
         menu->addAction( tr( "Paste Style" ), QgisApp::instance(), &QgisApp::applyStyleToGroup );
@@ -884,6 +887,16 @@ QMenu *QgsAppLayerTreeViewMenuProvider::createContextMenu()
         menuStyleManager->addSeparator()->setObjectName( u"LoadSaveStyleSeparator"_s );
         menuStyleManager->addAction( tr( "Load Style…" ), app, [layer] { QgsAppLayerHandling::loadStyleFromFile( layer ); } );
         menuStyleManager->addAction( tr( "Save Style…" ), app, [layer] { QgsAppLayerHandling::saveStyleFile( layer ); } );
+
+        if ( QgsMapLayerStyleGuiUtils::supportsDefaultStyle( layer ) )
+        {
+          if ( layer->dataProvider() )
+          {
+            menuStyleManager->addSeparator()->setObjectName( u"DefaultStyleSeparator"_s );
+            menuStyleManager->addAction( tr( "Save as Default" ), app, [layer] { QgsMapLayerStyleGuiUtils::saveStyleAsDefault( layer ); } );
+            menuStyleManager->addAction( tr( "Restore Default" ), app, [layer] { QgsMapLayerStyleGuiUtils::loadDefaultStyle( layer ); } );
+          }
+        }
 
         menu->addMenu( menuStyleManager );
       }

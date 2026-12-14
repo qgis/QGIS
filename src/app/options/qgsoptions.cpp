@@ -211,6 +211,11 @@ QgsOptions::QgsOptions( QWidget *parent, Qt::WindowFlags fl, const QList<QgsOpti
   connect( lstRasterDrivers, &QTreeWidget::itemChanged, this, [this, syncItem]( QTreeWidgetItem *item, int ) { syncItem( item, lstVectorDrivers ); } );
   connect( lstVectorDrivers, &QTreeWidget::itemChanged, this, [this, syncItem]( QTreeWidgetItem *item, int ) { syncItem( item, lstRasterDrivers ); } );
 
+  mProjectOnLaunchCmbBx->addItem( tr( "None" ) );
+  mProjectOnLaunchCmbBx->addItem( tr( "Reopen Most Recent Project" ) );
+  mProjectOnLaunchCmbBx->addItem( tr( "Open a Specific Project" ) );
+  mProjectOnLaunchCmbBx->addItem( tr( "Create a New Project" ) );
+
   connect( mProjectOnLaunchCmbBx, static_cast<void ( QComboBox::* )( int )>( &QComboBox::currentIndexChanged ), this, &QgsOptions::mProjectOnLaunchCmbBx_currentIndexChanged );
   connect( mProxyTypeComboBox, static_cast<void ( QComboBox::* )( int )>( &QComboBox::currentIndexChanged ), this, &QgsOptions::mProxyTypeComboBox_currentIndexChanged );
   connect( mCustomVariablesChkBx, &QCheckBox::toggled, this, &QgsOptions::mCustomVariablesChkBx_toggled );
@@ -1365,8 +1370,8 @@ QgsOptions::QgsOptions( QWidget *parent, Qt::WindowFlags fl, const QList<QgsOpti
   // restore window and widget geometry/state
   connect( mRestoreDefaultWindowStateBtn, &QAbstractButton::clicked, this, &QgsOptions::restoreDefaultWindowState );
 
-  mBearingFormat.reset( QgsLocalDefaultSettings::bearingFormat() );
-  mCoordinateFormat.reset( QgsLocalDefaultSettings::geographicCoordinateFormat() );
+  mBearingFormat = QgsLocalDefaultSettings::bearingFormat();
+  mCoordinateFormat = QgsLocalDefaultSettings::geographicCoordinateFormat();
   connect( mCustomizeBearingFormatButton, &QPushButton::clicked, this, &QgsOptions::customizeBearingFormat );
   connect( mCustomizeCoordinateFormatButton, &QPushButton::clicked, this, &QgsOptions::customizeCoordinateFormat );
 
@@ -2291,7 +2296,7 @@ void QgsOptions::addProjectTemplatePath()
 
   if ( !myDir.isEmpty() )
   {
-    if ( mListProjectTemplatePaths->findItems( myDir, Qt::MatchExactly ).count() > 0 )
+    if ( !mListProjectTemplatePaths->findItems( myDir, Qt::MatchExactly ).isEmpty() )
     {
       QMessageBox::warning( this, tr( "Add Project Template Path" ), tr( "This directory is already in the template paths list" ) );
       return;
@@ -2987,7 +2992,7 @@ void QgsOptions::customizeBearingFormat()
   dlg.setWindowTitle( tr( "Bearing Format" ) );
   if ( dlg.exec() )
   {
-    mBearingFormat.reset( dlg.format() );
+    mBearingFormat = dlg.format();
   }
 }
 
@@ -2997,6 +3002,6 @@ void QgsOptions::customizeCoordinateFormat()
   dlg.setWindowTitle( tr( "Coordinate Format" ) );
   if ( dlg.exec() )
   {
-    mCoordinateFormat.reset( dlg.format() );
+    mCoordinateFormat = dlg.format();
   }
 }

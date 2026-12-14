@@ -60,7 +60,7 @@ class CORE_EXPORT QgsTextAnnotation : public QgsAnnotation
     /**
      * Returns a new QgsTextAnnotation object.
      */
-    static QgsTextAnnotation *create() SIP_FACTORY { return new QgsTextAnnotation(); }
+    static std::unique_ptr<QgsTextAnnotation> create() { return std::make_unique<QgsTextAnnotation>(); }
 
   protected:
     void renderAnnotation( QgsRenderContext &context, QSizeF size ) const override;

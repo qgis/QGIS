@@ -88,7 +88,7 @@ class CORE_EXPORT QgsFieldsItem : public QgsDataItem
     /**
      * Creates and returns a (possibly NULLPTR) layer from the connection URI and schema/table information
      */
-    QgsVectorLayer *layer() SIP_FACTORY;
+    std::unique_ptr<QgsVectorLayer> layer();
 
     /**
      * Returns the fields contained by the item.

@@ -1086,9 +1086,9 @@ void QgsWMSSourceSelect::collectDimensions( QStringList &layers, QgsDataSourceUr
       for ( const QgsWmsDimensionProperty &dimension : std::as_const( layerProperty.dimensions ) )
       {
         // add temporal dimensions only
-        if ( dimension.name == "time"_L1 || dimension.name == "reference_time"_L1 )
+        if ( dimension.name.compare( "time"_L1, Qt::CaseInsensitive ) == 0 || dimension.name.compare( "reference_time"_L1, Qt::CaseInsensitive ) == 0 )
         {
-          QString name = dimension.name == "time"_L1 ? u"timeDimensionExtent"_s : u"referenceTimeDimensionExtent"_s;
+          QString name = dimension.name.compare( "time"_L1, Qt::CaseInsensitive ) == 0 ? u"timeDimensionExtent"_s : u"referenceTimeDimensionExtent"_s;
 
           if ( !( uri.param( "type"_L1 ) == "wmst"_L1 ) )
             uri.setParam( "type"_L1, "wmst"_L1 );

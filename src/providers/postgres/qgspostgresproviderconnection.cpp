@@ -672,9 +672,9 @@ QVariantList QgsPostgresProviderResultIterator::nextRowPrivate()
           val = boolStrVal == 't';
         }
       }
-      else if ( val.canConvert( static_cast<int>( vType ) ) )
+      else if ( val.canConvert( QMetaType( vType ) ) )
       {
-        val.convert( static_cast<int>( vType ) );
+        val.convert( QMetaType( vType ) );
       }
       row.push_back( val );
     }
@@ -1937,7 +1937,7 @@ QgsFields QgsPostgresProviderConnection::fields( const QString &schema, const QS
         tUri.setSrid( QString::number( geomCol.crs.postgisSrid() ) );
       }
 
-      if ( tableInfo.primaryKeyColumns().count() > 0 )
+      if ( !tableInfo.primaryKeyColumns().isEmpty() )
       {
         const auto constPkCols( tableInfo.primaryKeyColumns() );
         tUri.setKeyColumn( constPkCols.first() );

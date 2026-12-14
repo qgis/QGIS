@@ -50,7 +50,7 @@ class QgsMapCanvas;
 #ifndef SIP_RUN
 /// @cond PRIVATE
 
-class DataDefinedRestorer : public QObject
+class GUI_EXPORT DataDefinedRestorer : public QObject
 {
     Q_OBJECT
   public:

@@ -284,6 +284,19 @@ int QgisEvent = QEvent::User + 1;
     Q_FLAG( LoadStyleFlags )
 
     /**
+     * Result of loading a layer style.
+     *
+     * \since QGIS 4.6
+     */
+    enum class StyleLoadResult : int
+    {
+      Failed,   //!< Failed to apply a style
+      NotFound, //!< Style was not found
+      Success   //!< Style applied successfully
+    };
+    Q_ENUM( StyleLoadResult )
+
+    /**
      * The WKB type describes the number of dimensions a geometry has
      *
      * - Point
@@ -1141,6 +1154,7 @@ int QgisEvent = QEvent::User + 1;
       Head,     //!< HEAD method. \since QGIS 3.44
       Put,      //!< PUT method. \since QGIS 3.44
       Delete,   //!< DELETE method. \since QGIS 3.44
+      Patch,    //!< PATCH method. \since QGIS 4.6
     };
     Q_ENUM( HttpMethod )
 
@@ -2356,6 +2370,19 @@ int QgisEvent = QEvent::User + 1;
     Q_ENUM( CoverageValidityResult )
 
     /**
+     * Coverage edge types.
+     *
+     * \since QGIS 4.4
+     */
+    enum class CoverageEdgeType : int
+    {
+      AllEdges = 0, //!< All edges (both exterior and interior)
+      Exterior = 1, //!< Exterior (non-shared) edges
+      Interior = 2, //!< Interior (shared) edges
+    };
+    Q_ENUM( CoverageEdgeType )
+
+    /**
      * Algorithms to use when repairing invalid geometries.
      *
      * \since QGIS 3.28
@@ -2366,6 +2393,7 @@ int QgisEvent = QEvent::User + 1;
       Structure = 1, //!< Structured method, first makes all rings valid and then merges shells and subtracts holes from shells to generate valid result. Assumes that holes and shells are correctly categorized. Requires GEOS 3.10+.
     };
     Q_ENUM( MakeValidMethod )
+
 
     /**
      * Flags for controlling feature requests.
@@ -2578,6 +2606,20 @@ int QgisEvent = QEvent::User + 1;
       Unspecified,      //!< Unspecified
     };
     Q_ENUM( CrsAxisDirection )
+
+    /**
+     * Cardinal directions.
+     *
+     * \since QGIS 4.6
+     */
+    enum class CardinalDirection : int
+    {
+      North, //!< North
+      East,  //!< East
+      South, //!< South
+      West,  //!< West
+    };
+    Q_ENUM( CardinalDirection )
 
     /**
      * Order of coordinates.
@@ -7350,6 +7392,26 @@ int QgisEvent = QEvent::User + 1;
     Q_ENUM( SaveStyleFormat )
     Q_DECLARE_FLAGS( SaveStyleFormats, SaveStyleFormat )
     Q_FLAG( SaveStyleFormats )
+
+    /**
+     * Network edge directions.
+     *
+     * Edges can be one-way with direct flow (one can move only from the start
+     * point to the end point), one-way with reversed flow (one can move only
+     * from the end point to the start point) and bidirectional or two-way
+     * (one can move in any direction).
+     *
+     * \note Prior to QGIS 4.6 this was available as QgsVectorLayerDirector::Direction.
+     *
+     * \since QGIS 4.6
+     */
+    enum class NetworkEdgeDirection
+    {
+      Forward,  //!< One-way forward
+      Backward, //!< One-way reversed
+      Both,     //!< Two-way
+    };
+    Q_ENUM( NetworkEdgeDirection )
 
     /**
      * Identify search radius in mm

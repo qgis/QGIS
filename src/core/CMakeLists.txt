@@ -14,6 +14,10 @@ BISON_TARGET(QgsEsriArcadeParser providers/arcgis/qgsesriarcadescriptparser.yy $
 FLEX_TARGET(QgsEsriArcadeLexer providers/arcgis/qgsesriarcadescriptlexer.ll ${CMAKE_CURRENT_BINARY_DIR}/qgsesriarcadelexer.cpp)
 ADD_FLEX_BISON_DEPENDENCY(QgsEsriArcadeLexer QgsEsriArcadeParser)
 
+BISON_TARGET(QgsVbScriptParser providers/arcgis/qgsvbscriptparser.yy ${CMAKE_CURRENT_BINARY_DIR}/qgsvbscriptparser.cpp COMPILE_FLAGS "-p vbscript_")
+FLEX_TARGET(QgsVbScriptLexer providers/arcgis/qgsvbscriptlexer.ll ${CMAKE_CURRENT_BINARY_DIR}/qgsvbscriptlexer.cpp)
+ADD_FLEX_BISON_DEPENDENCY(QgsVbScriptLexer QgsVbScriptParser)
+
 # LAZPerf-priority
 if(WITH_INTERNAL_LAZPERF)
   include_directories(BEFORE SYSTEM ${CMAKE_SOURCE_DIR}/external/lazperf)
@@ -47,6 +51,8 @@ set(QGIS_CORE_SRCS
   ${BISON_QgsMeshCalcParser_OUTPUTS}
   ${FLEX_QgsEsriArcadeLexer_OUTPUTS}
   ${BISON_QgsEsriArcadeParser_OUTPUTS}
+  ${FLEX_QgsVbScriptLexer_OUTPUTS}
+  ${BISON_QgsVbScriptParser_OUTPUTS}
 
   actions/qgsaction.cpp
   actions/qgsactionscope.cpp
@@ -199,6 +205,11 @@ set(QGIS_CORE_SRCS
   externalstorage/qgssimplecopyexternalstorage.cpp
   externalstorage/qgshttpexternalstorage.cpp
 
+  graph/qgsgraph.cpp
+  graph/qgsgraphanalyzer.cpp
+  graph/qgsgraphedge.cpp
+  graph/qgsgraphvertex.cpp
+
   layertree/qgscolorramplegendnode.cpp
   layertree/qgscolorramplegendnodesettings.cpp
   layertree/qgslayertreefiltersettings.cpp
@@ -287,6 +298,7 @@ set(QGIS_CORE_SRCS
   painting/qgsnullpainterdevice.cpp
   painting/qgspaintenginehack.cpp
   painting/qgspainting.cpp
+  painting/qgspicture.cpp
 
   pdf/qgspdfrenderer.cpp
 
@@ -347,6 +359,7 @@ set(QGIS_CORE_SRCS
   providers/arcgis/qgsarcgisrestutils.cpp
   providers/arcgis/qgsesriarcadeconverter.cpp
   providers/arcgis/qgsesriarcadescript.cpp
+  providers/arcgis/qgsvbscript.cpp
 
   providers/gdal/qgsgdalcloudconnection.cpp
   providers/gdal/qgsgdalclouddataitems.cpp
@@ -525,6 +538,7 @@ set(QGIS_CORE_SRCS
   qgsfieldmodel.cpp
   qgsfieldproxymodel.cpp
   qgsfields.cpp
+  qgsfilefiltergenerator.cpp
   qgsfileutils.cpp
   qgsfontutils.cpp
   qgsfutureutils.cpp
@@ -599,6 +613,7 @@ set(QGIS_CORE_SRCS
   qgsoptionalexpression.cpp
   qgsowsconnection.cpp
   qgspathresolver.cpp
+  qgspicturerasterizer.cpp
   qgspluginlayer.cpp
   qgspluginlayerregistry.cpp
   qgspointxy.cpp
@@ -1051,6 +1066,7 @@ set(QGIS_CORE_SRCS
   validity/qgsvaliditycheckregistry.cpp
 
   vector/qgsfielddomain.cpp
+  vector/qgsfieldpropertycollectortask.cpp
   vector/qgsvectordataprovider.cpp
   vector/qgsvectordataprovidertemporalcapabilities.cpp
   vector/qgsvectorlayer.cpp
@@ -1108,6 +1124,8 @@ set(QGIS_CORE_SRCS
   vectortile/qgsvtpktiles.cpp
   vectortile/qgsvtpkvectortiledataprovider.cpp
   vectortile/qgsxyzvectortiledataprovider.cpp
+
+  web/qgshtmlrendersettings.cpp
 
   ${CMAKE_CURRENT_BINARY_DIR}/qgsexpression_texts.cpp
 
@@ -1171,6 +1189,8 @@ if(NOT MSVC)
     ${BISON_QgsMeshCalcParser_OUTPUTS}
     ${FLEX_QgsEsriArcadeLexer_OUTPUTS}
     ${BISON_QgsEsriArcadeParser_OUTPUTS}
+    ${FLEX_QgsVbScriptLexer_OUTPUTS}
+    ${BISON_QgsVbScriptParser_OUTPUTS}
     PROPERTIES COMPILE_FLAGS -w)
 else()
   # -wd4702 unreachable code
@@ -1189,6 +1209,8 @@ else()
     ${BISON_QgsMeshCalcParser_OUTPUTS}
     ${FLEX_QgsEsriArcadeLexer_OUTPUTS}
     ${BISON_QgsEsriArcadeParser_OUTPUTS}
+    ${FLEX_QgsVbScriptLexer_OUTPUTS}
+    ${BISON_QgsVbScriptParser_OUTPUTS}
     PROPERTIES COMPILE_FLAGS /W0)
 endif()
 
@@ -1382,6 +1404,7 @@ set(QGIS_CORE_HDRS
   qgsreadwritelocker.h
   qgsrecentstylehandler.h
   qgsrelation.h
+  qgspicturerasterizer.h
   qgspolymorphicrelation.h
   qgsrelationcontext.h
   qgsremappingproxyfeaturesink.h
@@ -1671,6 +1694,11 @@ set(QGIS_CORE_HDRS
   gps/qgssatelliteinformation.h
   gps/qgsvectorlayergpslogger.h
 
+  graph/qgsgraph.h
+  graph/qgsgraphanalyzer.h
+  graph/qgsgraphedge.h
+  graph/qgsgraphvertex.h
+
   labeling/qgscalloutposition.h
   labeling/qgslabelfeature.h
   labeling/qgslabeling.h
@@ -1828,6 +1856,7 @@ set(QGIS_CORE_HDRS
   painting/qgsnullpainterdevice.h
   painting/qgspaintenginehack.h
   painting/qgspainting.h
+  painting/qgspicture.h
 
   pal/costcalculator.h
   pal/feature.h
@@ -2015,6 +2044,7 @@ set(QGIS_CORE_HDRS
   providers/arcgis/qgsarcgisrestutils.h
   providers/arcgis/qgsesriarcadeconverter.h
   providers/arcgis/qgsesriarcadescript.h
+  providers/arcgis/qgsvbscript.h
 
   providers/gdal/qgsgdalcloudconnection.h
   providers/gdal/qgsgdalclouddataitems.h
@@ -2251,6 +2281,7 @@ set(QGIS_CORE_HDRS
   validity/qgsvaliditycheckregistry.h
 
   vector/qgsfielddomain.h
+  vector/qgsfieldpropertycollectortask.h
   vector/qgsvectordataprovider.h
   vector/qgsvectordataprovidertemporalcapabilities.h
   vector/qgsvectorlayer.h
@@ -2310,6 +2341,8 @@ set(QGIS_CORE_HDRS
   vectortile/qgsvtpktiles.h
   vectortile/qgsvtpkvectortiledataprovider.h
   vectortile/qgsxyzvectortiledataprovider.h
+
+  web/qgshtmlrendersettings.h
 )
 
 set(QPDF_COMPILE_OPTIONS)
@@ -2770,6 +2803,7 @@ target_include_directories(qgis_core PUBLIC
   geometry
   geocoding
   gps
+  graph
   labeling
   labeling/rules
   layertree
