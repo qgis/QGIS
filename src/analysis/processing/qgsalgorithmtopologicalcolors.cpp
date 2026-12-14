@@ -247,11 +247,7 @@ QgsGraph QgsTopologicalColoringAlgorithm::computeGraph(
       break;
 
     QgsFeature feature = it.value();
-    QgsGeometry geom = feature.geometry();
-    if ( minDistance > 0 )
-    {
-      geom = geom.buffer( minDistance, 5 );
-    }
+    const QgsGeometry geom = feature.geometry();
 
     QgsGeos geos( geom.constGet() );
     geos.prepareGeometry();
@@ -259,13 +255,15 @@ QgsGraph QgsTopologicalColoringAlgorithm::computeGraph(
     const qsizetype vertexId = featureIdToVertexId[it.key()];
     QgsRectangle featureBounds = geom.boundingBox();
     // grow bounds a little so we get touching features
-    featureBounds.grow( featureBounds.width() * 0.01 );
+    featureBounds.grow( featureBounds.width() * 0.01 + minDistance );
     const QList<QgsFeatureId> intersectionCandidates = index.intersects( featureBounds );
     for ( const QgsFeatureId otherFid : intersectionCandidates )
     {
       const QgsFeature &otherFeature = features[otherFid];
       const QgsGeometry otherGeometry = otherFeature.geometry();
-      if ( geos.intersects( otherGeometry.constGet() ) )
+      const bool isAdajacent = ( qgsDoubleNear( minDistance, 0 ) && geos.intersects( otherGeometry.constGet() ) )
+                               || ( !qgsDoubleNear( minDistance, 0 ) && geos.distanceWithin( otherGeometry.constGet(), minDistance ) );
+      if ( isAdajacent )
       {
         const qsizetype otherVertexId = featureIdToVertexId[otherFid];
         graph.addEdge( vertexId, otherVertexId, {} );
