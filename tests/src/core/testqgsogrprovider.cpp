@@ -163,6 +163,7 @@ void TestQgsOgrProvider::setupProxy()
     const char *secureProxyConfig = CPLGetConfigOption( "GDAL_HTTPS_PROXY", nullptr );
     QCOMPARE( secureProxyConfig, "theurl.com:1337" );
     // Set as specific https proxy
+    // note that the https specific credentials are not considered because not available in GDAL
     qputenv( "https_proxy", "http://theSecureUser:theSecurePassword@thesecureurl.com:1338" );
     QgsNetworkAccessManager::instance()->setupDefaultProxyAndCache();
     // Variables are set and with this the CPL options

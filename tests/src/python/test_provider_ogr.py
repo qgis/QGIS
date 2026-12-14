@@ -701,6 +701,7 @@ class PyQgsOGRProvider(QgisTestCase):
                     gdal.GetConfigOption("GDAL_HTTPS_PROXY"), "theurl.com:1337"
                 )
                 # Set a specific https proxy
+                # note that the https specific credentials are not considered because not available in GDAL
                 os.environ["https_proxy"] = (
                     "http://theSecureUser:theSecurePassword@thesecureurl.com:1338"
                 )

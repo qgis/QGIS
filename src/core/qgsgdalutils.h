@@ -253,6 +253,7 @@ class CORE_EXPORT QgsGdalUtils
 #ifndef QT_NO_NETWORKPROXY
     //! Sets the gdal proxy variables
     SIP_SKIP static void setProxyVariables( const QString &uri, const char *connectionVariable, const char *credentialsVariable = nullptr );
+    //! Reads the proxy settings and sets the gdal proxy variables
     SIP_SKIP static void setupProxy();
 #endif
 
