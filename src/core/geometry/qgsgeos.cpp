@@ -320,22 +320,31 @@ void QgsGeos::prepareGeometry()
     // Already prepared
     return;
   }
-  if ( mGeos )
+
+  try
   {
-#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
-    if ( QgsWkbTypes::isCurvedType( mGeometry->wkbType() ) )
+    if ( mGeos )
     {
-      // Segmentize the input until GEOSPrepare_r accepts curves
-      std::unique_ptr< QgsAbstractGeometry > segmentized( mGeometry->segmentize() );
-      mGeosPrepared.reset( GEOSPrepare_r( QgsGeosContext::get(), asGeos( segmentized.release() ).release() ) );
-    }
-    else
-    {
-#endif
-      mGeosPrepared.reset( GEOSPrepare_r( QgsGeosContext::get(), mGeos.get() ) );
 #if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
-    }
+      if ( QgsWkbTypes::isCurvedType( mGeometry->wkbType() ) )
+      {
+        // Segmentize the input until GEOSPrepare_r accepts curves
+        std::unique_ptr< QgsAbstractGeometry > segmentized( mGeometry->segmentize() );
+        mGeosSegmentized = asGeos( segmentized.get() );
+        mGeosPrepared.reset( GEOSPrepare_r( QgsGeosContext::get(), mGeosSegmentized.get() ) );
+      }
+      else
+      {
 #endif
+        mGeosPrepared.reset( GEOSPrepare_r( QgsGeosContext::get(), mGeos.get() ) );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
+      }
+#endif
+    }
+  }
+  catch ( QgsGeosException &e )
+  {
+    QgsDebugError( u"GEOS exception while preparing geometry: %1"_s.arg( e.what() ) );
   }
 }
 
