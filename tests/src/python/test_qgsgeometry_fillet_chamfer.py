@@ -999,7 +999,7 @@ class TestQgsGeometry(QgisTestCase):
         result = compound.fillet(0, 1, -1)
         self.assertEqual(compound.lastError(), "")
 
-        expected_wkt = "CompoundCurve (CircularString (5.85 1.95, 5.18 0.84, 6.16 0),(6.16 0, 10 0),CircularString (10 0, 10.74 0.22, 11.41 0.59),(12 2, 12 4, 5.85 1.95))"
+        expected_wkt = "CompoundCurve (CircularString (5.85 1.95, 5.18 0.84, 6.16 0),(6.16 0, 10 0),CircularString (10 0, 11.41 0.59, 12 2),(12 2, 12 4, 5.85 1.95))"
         self.assertEqual(result.asWkt(2), expected_wkt)
 
         # Verify the result is still a CompoundCurve
@@ -1023,7 +1023,7 @@ class TestQgsGeometry(QgisTestCase):
         result = compound.fillet(5, 1, -1)
         self.assertEqual(compound.lastError(), "")
 
-        expected_wkt = "CompoundCurve ((6.16 0, 10 0),CircularString (8.85 -0.23, 11.41 0.59, 12 2),(12 2, 12 4, 5.85 1.95),CircularString (5.85 1.95, 5.18 0.84, 6.16 0))"
+        expected_wkt = "CompoundCurve ((6.16 0, 10 0),CircularString (10 0, 11.41 0.59, 12 2),(12 2, 12 4, 5.85 1.95),CircularString (5.85 1.95, 5.18 0.84, 6.16 0))"
         self.assertEqual(result.asWkt(2), expected_wkt)
 
         # Verify the result is still a CompoundCurve
@@ -1071,7 +1071,7 @@ class TestQgsGeometry(QgisTestCase):
         result = compound.chamfer(3, 1)
         self.assertEqual(compound.lastError(), "")
 
-        expected_wkt = "CompoundCurve ((0 0, 10 0),(10 0, 11.41 0.59, 11.62 1.08),(11.62 1.08, 12 3),(12 2, 12 4, 10 4))"
+        expected_wkt = "CompoundCurve ((0 0, 10 0),(10 0, 11.41 0.59, 11.62 1.08),(11.62 1.08, 12 3),(12 3, 12 4, 10 4))"
         self.assertEqual(result.asWkt(2), expected_wkt)
 
         # Verify the result is still a CompoundCurve
@@ -1107,7 +1107,7 @@ class TestQgsGeometry(QgisTestCase):
         # Apply chamfer at vertex index 0
         result = compound.chamfer(0, 1)
         self.assertEqual(compound.lastError(), "")
-        expected_wkt = "CompoundCurve ((0.95 0.32, 1 0),(1 0, 10 0),CircularString (10 0, 10.72 0.27, 11.41 0.59),(12 2, 12 4, 0.95 0.32))"
+        expected_wkt = "CompoundCurve ((0.95 0.32, 1 0),(1 0, 10 0),CircularString (10 0, 11.41 0.59, 12 2),(12 2, 12 4, 0.95 0.32))"
         self.assertEqual(result.asWkt(2), expected_wkt)
 
         # Verify the result is still a CompoundCurve
@@ -1130,7 +1130,7 @@ class TestQgsGeometry(QgisTestCase):
         # Apply chamfer at vertex index 0
         result = compound.chamfer(5, 1)
         self.assertEqual(compound.lastError(), "")
-        expected_wkt = "CompoundCurve ((1 0, 10 0),CircularString (6.27 -0.74, 11.41 0.59, 12 2),(12 2, 12 4, 0.95 0.32),(0.95 0.32, 1 0))"
+        expected_wkt = "CompoundCurve ((1 0, 10 0),CircularString (10 0, 11.41 0.59, 12 2),(12 2, 12 4, 0.95 0.32),(0.95 0.32, 1 0))"
         self.assertEqual(result.asWkt(2), expected_wkt)
 
         # Verify the result is still a CompoundCurve

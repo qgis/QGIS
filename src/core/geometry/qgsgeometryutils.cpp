@@ -1796,7 +1796,8 @@ std::unique_ptr< QgsAbstractGeometry > QgsGeometryUtils::doChamferFilletOnVertex
       {
         beforePoints.append( targetCurve->vertexAt( QgsVertexId( 0, 0, j ) ) );
       }
-      beforePoints.append( firstNewPoint );
+      if ( firstNewPoint != pPrev )
+        beforePoints.append( firstNewPoint );
 
       if ( beforePoints.size() > 1 )
       {
@@ -1836,7 +1837,8 @@ std::unique_ptr< QgsAbstractGeometry > QgsGeometryUtils::doChamferFilletOnVertex
     if ( vertexInCurve < targetCurve->numPoints() - 1 )
     {
       QVector<QgsPoint> afterPoints;
-      afterPoints.append( lastNewPoint );
+      if ( lastNewPoint != pNext )
+        afterPoints.append( lastNewPoint );
       for ( int j = vertexInCurve + 1; j < targetCurve->numPoints(); ++j )
       {
         afterPoints.append( targetCurve->vertexAt( QgsVertexId( 0, 0, j ) ) );
