@@ -63,6 +63,7 @@ struct TiePointInfo
 struct CurveTiePointInfo
 {
     qsizetype additionalPointId = -1;
+    qsizetype graphVertexIndex = -1;
     QgsPointXY tiedPoint;
     double sqrDist = std::numeric_limits<double>::max();
     QgsFeatureId networkFeatureId = -1;
@@ -632,7 +633,8 @@ void QgsVectorLayerDirector::makeGraphRetainGeometry( QgsGraphBuilderInterface *
   std::unique_ptr<SpatialIndex::IStorageManager> graphVertexStorage( StorageManager::createNewMemoryStorageManager() );
   std::unique_ptr<SpatialIndex::ISpatialIndex> graphVertexRTree = createVertexSpatialIndex( *graphVertexStorage );
 
-  auto findGraphVertex = [&graphVertexRTree, tolerance]( const QgsPointXY &pt ) -> qsizetype { return findClosestVertex( pt, graphVertexRTree.get(), tolerance ); };
+  constexpr double TIE_POINT_EPSILON = 1e-10;
+  auto findGraphVertex = [&graphVertexRTree]( const QgsPointXY &pt ) -> qsizetype { return findClosestVertex( pt, graphVertexRTree.get(), TIE_POINT_EPSILON ); };
   auto addGraphVertex = [&findGraphVertex, &graphVertices, &graphVertexRTree]( const QgsPointXY &pt ) -> qsizetype {
     qsizetype vertexIndex = findGraphVertex( pt );
     if ( vertexIndex == -1 )
@@ -662,8 +664,8 @@ void QgsVectorLayerDirector::makeGraphRetainGeometry( QgsGraphBuilderInterface *
     if ( info.networkFeatureId < 0 ) // we could not snap this tie point to a feature, ignore it
       continue;
 
-    const qsizetype graphVertexIndex = addGraphVertex( info.tiedPoint );
-    info.tiedPoint = graphVertices.at( graphVertexIndex );
+    info.graphVertexIndex = addGraphVertex( info.tiedPoint );
+    info.tiedPoint = graphVertices.at( info.graphVertexIndex );
     snappedPoints[i] = info.tiedPoint;
     tiePointsByPart[{ info.networkFeatureId, info.partId }].push_back( info );
   }
@@ -709,13 +711,18 @@ void QgsVectorLayerDirector::makeGraphRetainGeometry( QgsGraphBuilderInterface *
       if ( curve->numPoints() < 2 )
         continue;
 
-      // work out if we need to split up this curve, and what distances we should do that at (sorted!)
-      QVector<double> splitDistances;
-      splitDistances.push_back( 0.0 );
-      splitDistances.push_back( totalLength );
 
       const QgsPointXY curveStartPt( curve->startPoint() );
       const QgsPointXY curveEndPt( curve->endPoint() );
+      const qsizetype startVertexIndex = findClosestVertex( curveStartPt, graphVertexRTree.get(), tolerance );
+      const qsizetype endVertexIndex = findClosestVertex( curveEndPt, graphVertexRTree.get(), tolerance );
+      if ( startVertexIndex < 0 || endVertexIndex < 0 )
+        continue;
+
+      // work out if we need to split up this curve, and what distances we should do that at (sorted!)
+      QVector<std::pair<double, qsizetype>> splitDistances;
+      splitDistances.push_back( { 0.0, startVertexIndex } );
+      splitDistances.push_back( { totalLength, endVertexIndex } );
 
       // we have to split this curve up if any graph vertex is found that is within the desired tolerance of the edge
       QgsGeos curveGeos( curve ); // no need to prepare, lineLocatePoint does not benefit from this
@@ -733,15 +740,16 @@ void QgsVectorLayerDirector::makeGraphRetainGeometry( QgsGraphBuilderInterface *
         // skip first/last vertex
         if ( vid.vertex > 0 && vid.vertex < numPts - 1 )
         {
-          const QgsPointXY ptXY( pt );
-          if ( findGraphVertex( ptXY ) != -1 )
+          const qsizetype junctionIdx = findClosestVertex( QgsPointXY( pt ), graphVertexRTree.get(), tolerance );
+          if ( junctionIdx != -1 )
           {
-            if ( ptXY.compare( curveStartPt, tolerance ) )
-              splitDistances.push_back( 0.0 );
-            else if ( ptXY.compare( curveEndPt, tolerance ) )
-              splitDistances.push_back( totalLength );
+            const QgsPointXY junctionPt = graphVertices.at( junctionIdx );
+            if ( junctionPt.compare( curveStartPt, TIE_POINT_EPSILON ) )
+              splitDistances.push_back( { 0.0, startVertexIndex } );
+            else if ( junctionPt.compare( curveEndPt, TIE_POINT_EPSILON ) )
+              splitDistances.push_back( { totalLength, endVertexIndex } );
             else
-              splitDistances.push_back( std::clamp( curveGeos.lineLocatePoint( pt.x(), pt.y() ) * scaleToArc, 0.0, totalLength ) );
+              splitDistances.push_back( { std::clamp( curveGeos.lineLocatePoint( junctionPt.x(), junctionPt.y() ) * scaleToArc, 0.0, totalLength ), junctionIdx } );
           }
         }
       }
@@ -751,29 +759,31 @@ void QgsVectorLayerDirector::makeGraphRetainGeometry( QgsGraphBuilderInterface *
       const QVector<CurveTiePointInfo> partTiePoints = tiePointsByPart.value( { fid, partId } );
       for ( const CurveTiePointInfo &tie : partTiePoints )
       {
-        if ( tie.tiedPoint.compare( curveStartPt, tolerance ) )
-          splitDistances.push_back( 0.0 );
-        else if ( tie.tiedPoint.compare( curveEndPt, tolerance ) )
-          splitDistances.push_back( totalLength );
+        if ( tie.tiedPoint.compare( curveStartPt, TIE_POINT_EPSILON ) )
+          splitDistances.push_back( { 0.0, tie.graphVertexIndex } );
+        else if ( tie.tiedPoint.compare( curveEndPt, TIE_POINT_EPSILON ) )
+          splitDistances.push_back( { totalLength, tie.graphVertexIndex } );
         else
-          splitDistances.push_back( std::clamp( tie.distanceAlongCurve, 0.0, totalLength ) );
+          splitDistances.push_back( { std::clamp( tie.distanceAlongCurve, 0.0, totalLength ), tie.graphVertexIndex } );
       }
 
       // sort, then remove any split distances which are too close to each other
-      std::sort( splitDistances.begin(), splitDistances.end() );
-      QVector<double> uniqueDistances;
+      std::sort( splitDistances.begin(), splitDistances.end(), []( const auto &a, const auto &b ) { return a.first < b.first; } );
+      QVector<std::pair<double, qsizetype>> uniqueDistances;
       uniqueDistances.reserve( splitDistances.size() );
       double previousDistance = 0;
-      for ( double d : splitDistances )
+      for ( const std::pair< double, qsizetype > &splitDistance : splitDistances )
       {
-        if ( uniqueDistances.isEmpty() || ( d - previousDistance ) > tolerance )
+        const double d = splitDistance.first;
+        const qsizetype vertexIndex = splitDistance.second;
+        if ( uniqueDistances.isEmpty() || ( d - previousDistance ) > TIE_POINT_EPSILON )
         {
-          uniqueDistances.push_back( d );
+          uniqueDistances.push_back( { d, vertexIndex } );
         }
-        else if ( qgsDoubleNear( d, totalLength, tolerance ) )
+        else if ( qgsDoubleNear( d, totalLength, TIE_POINT_EPSILON ) )
         {
           // if the final split is within tolerance of the curve end, snap the last split point to exact totalLength
-          uniqueDistances.last() = totalLength;
+          uniqueDistances.last() = { totalLength, vertexIndex };
         }
         previousDistance = d;
       }
@@ -783,15 +793,17 @@ void QgsVectorLayerDirector::makeGraphRetainGeometry( QgsGraphBuilderInterface *
       // do the actual splits
       for ( qsizetype s = 0; s < uniqueDistances.size() - 1; ++s )
       {
-        const double d1 = uniqueDistances[s];
-        const double d2 = uniqueDistances[s + 1];
+        const double d1 = uniqueDistances[s].first;
+        const double d2 = uniqueDistances[s + 1].first;
+        const qsizetype fromVertexIndex = uniqueDistances[s].second;
+        const qsizetype toVertexIndex = uniqueDistances[s + 1].second;
+        if ( fromVertexIndex == toVertexIndex )
+          continue;
 
         std::unique_ptr<QgsCurve> subCurve( curve->curveSubstring( d1, d2 ) );
         if ( !subCurve || subCurve->isEmpty() )
           continue;
 
-        const qsizetype fromVertexIndex = findGraphVertex( subCurve->startPoint() );
-        const qsizetype toVertexIndex = findGraphVertex( subCurve->endPoint() );
         if ( fromVertexIndex < 0 || toVertexIndex < 0 )
         {
           // this can happen -- geos linelocatepoint might return slightly different lengths along the line
