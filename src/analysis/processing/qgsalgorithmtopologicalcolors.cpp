@@ -17,6 +17,7 @@
 
 #include "qgsalgorithmtopologicalcolors.h"
 
+#include "qgsacademicreference.h"
 #include "qgsgeos.h"
 #include "qgsgraph.h"
 #include "qgsgraphanalyzer.h"
@@ -62,7 +63,8 @@ QString QgsTopologicalColoringAlgorithm::shortHelpString() const
 {
   return QObject::tr(
     "This algorithm assigns a color index to polygon features in such a way that "
-    "no adjacent polygons share the same color index, whilst minimizing the number of colors required.\n\n"
+    "no adjacent polygons share the same color index, whilst minimizing the number of colors required. "
+    "The DSATUR algorithm is used to assign colors in an optimal way (Brélaz 1979).\n\n"
     "An optional minimum distance between features assigned the same color can be set to prevent nearby "
     "(but non-touching) features from being assigned equal colors.\n\n"
     "The algorithm allows choice of method to use when assigning colors. "
@@ -75,6 +77,13 @@ QString QgsTopologicalColoringAlgorithm::shortHelpString() const
     "between features of the same color. This mode helps to create a more uniform distribution of colors across a map.\n\n"
     "A minimum number of colors can be specified if desired. The color index is saved to a new attribute named color_id."
   );
+}
+
+QList<QgsAcademicReference> QgsTopologicalColoringAlgorithm::academicReferences() const
+{
+  const QgsAcademicReference ref
+    = QgsAcademicReference::createJournalArticle( { u"Brélaz, D."_s }, 1979, u"New methods to color the vertices of a graph."_s, u"Communications of the ACM"_s, u"22"_s, u"Issue 4"_s, u"251-256"_s );
+  return { ref };
 }
 
 void QgsTopologicalColoringAlgorithm::initAlgorithm( const QVariantMap & )
