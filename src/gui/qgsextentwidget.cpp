@@ -585,7 +585,7 @@ void QgsExtentWidget::setOutputExtentFromSelection()
     setOutputExtent( boundingBox, currentLayer->crs(), DrawOnCanvas );
   }
 
-  if ( currentLayer->geometryType() == Qgis::GeometryType::Point && geoms.count() == 1 )
+  if ( messageBar && currentLayer->geometryType() == Qgis::GeometryType::Point && geoms.count() == 1 )
   {
     messageBar->pushMessage( QObject::tr( "Feature is not a polygon or line" ), QObject::tr( "To set the extent based on a single selected feature, use a polygon or line feature." ), Qgis::MessageLevel::Warning );
   }
