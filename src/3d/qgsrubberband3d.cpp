@@ -462,9 +462,13 @@ void QgsRubberBand3D::updateGeometry()
   const QgsBox3D box = mGeometry.constGet() ? mGeometry.constGet()->boundingBox3D() : QgsBox3D();
   const QgsVector3D dataOrigin = box.isNull() ? mMapSettings->origin() : box.center();
 
+  const Qgs3DRenderContext renderContext = Qgs3DRenderContext::fromMapSettings( mMapSettings );
+  const bool localMode = mMapSettings->sceneMode() == Qgis::SceneMode::Local;
+
   QgsLineVertexData lineData;
-  lineData.geocentricCoordinates = mMapSettings->sceneMode() == Qgis::SceneMode::Globe;
-  lineData.init( Qgis::AltitudeClamping::Absolute, Qgis::AltitudeBinding::Vertex, 0, Qgs3DRenderContext::fromMapSettings( mMapSettings ), dataOrigin );
+  lineData.geocentricCoordinates = !localMode;
+  // QgsLineVertexData::addLineString() applies the vertical scale in local mode
+  lineData.init( Qgis::AltitudeClamping::Absolute, Qgis::AltitudeBinding::Vertex, 0, renderContext, dataOrigin );
   if ( const QgsPolygon *polygon = qgsgeometry_cast<const QgsPolygon *>( mGeometry.constGet() ) )
   {
     std::unique_ptr< QgsLineString > lineString( qgsgeometry_cast<QgsLineString *>( polygon->exteriorRing()->clone() ) );
@@ -507,10 +511,17 @@ void QgsRubberBand3D::updateGeometry()
   {
     if ( const QgsPolygon *polygon = qgsgeometry_cast<const QgsPolygon *>( mGeometry.constGet() ) )
     {
+      // apply the vertical scale in local mode
+      std::unique_ptr<QgsPolygon> clampedPolygon( polygon->clone() );
+      if ( localMode )
+      {
+        Qgs3DUtils::clampAltitudes( clampedPolygon.get(), Qgis::AltitudeClamping::Absolute, Qgis::AltitudeBinding::Vertex, 0, renderContext );
+      }
+
       QgsTessellator tessellator;
       tessellator.setOrigin( mMapSettings->origin() );
       tessellator.setAddNormals( true );
-      tessellator.addPolygon( *polygon, 0 );
+      tessellator.addPolygon( *clampedPolygon, 0 );
       if ( !tessellator.error().isEmpty() )
       {
         QgsMessageLog::logMessage( tessellator.error(), QObject::tr( "3D" ) );

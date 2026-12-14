@@ -1153,8 +1153,9 @@ QgsPoint Qgs3DUtils::screenPointToMapCoordinates( const QPoint &screenPoint, con
   const float pointDistance = ( cameraController->camera()->farPlane() + cameraController->camera()->nearPlane() ) / 2;
   const QVector3D worldPoint = ray.point( pointDistance );
   const QgsVector3D mapTransform = worldToMapCoordinates( worldPoint, mapSettings->origin() );
-  const QgsPoint mapPoint( mapTransform.x(), mapTransform.y(), mapTransform.z() );
-  return mapPoint;
+  // z is multiplied by the vertical scale, undo it.
+  const double verticalScale = mapSettings->terrainSettings() ? mapSettings->terrainSettings()->verticalScale() : 1.0;
+  return QgsPoint( mapTransform.x(), mapTransform.y(), mapTransform.z() / verticalScale );
 }
 
 QVector3D Qgs3DUtils::calculateDirectionalLightUpVector( const QVector3D &lightDirection )

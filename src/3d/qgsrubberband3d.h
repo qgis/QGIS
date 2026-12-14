@@ -71,6 +71,8 @@ namespace Qt3DRender
  * class will be attached to the parentEntity given in the constructor (normally this
  * should be the root entity, i.e. map scene object).
  *
+ * The z values must not include the vertical scale: it is applied by the rubber band.
+ *
  * \note Currently only supports multi point, linestring and polygon geometry.
  * \since QGIS 3.20
  */
