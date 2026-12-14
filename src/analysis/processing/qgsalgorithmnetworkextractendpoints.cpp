@@ -20,10 +20,6 @@
 #include "qgis.h"
 #include "qgsapplication.h"
 #include "qgsgraph.h"
-#include "qgsgraphbuilder.h"
-#include "qgsprocessingoutputs.h"
-#include "qgsspatialindexkdbush.h"
-#include "qgsvectorlayerdirector.h"
 
 #include <QString>
 
@@ -139,7 +135,7 @@ QVariantMap QgsExtractNetworkEndpointsAlgorithm::processAlgorithm( const QVarian
   double step = vertexIdUpperBound > 0 ? 20.0 / vertexIdUpperBound : 1;
   long endpointsFound = 0;
 
-  for ( int i = 0; i < vertexIdUpperBound; ++i )
+  for ( qsizetype i = 0; i < vertexIdUpperBound; ++i )
   {
     if ( multiFeedback.isCanceled() )
       break;
@@ -156,7 +152,7 @@ QVariantMap QgsExtractNetworkEndpointsAlgorithm::processAlgorithm( const QVarian
     {
       // definition = only all incoming or only all outgoing edges
       const bool hasIncoming = !incomingEdges.empty();
-      const int hasOutgoing = !outgoingEdges.empty();
+      const bool hasOutgoing = !outgoingEdges.empty();
       if ( ( hasIncoming && !hasOutgoing ) || ( hasOutgoing && !hasIncoming ) )
       {
         isEndPoint = true;
