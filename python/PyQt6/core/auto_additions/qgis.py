@@ -13671,12 +13671,15 @@ from the end point to the start point) and bidirectional or two-way
 # --
 Qgis.NetworkEdgeDirection.baseClass = Qgis
 # monkey patching scoped based enum
-Qgis.GraphDirectorFlag.UseSegmentsAsEdges.__doc__ = "Incoming geometries are split to separate two-vertex line segments before being added to the graph"
+Qgis.GraphDirectorFlag.UseSegmentsAsEdges.__doc__ = "Incoming geometries are split to separate two-vertex line segments before being added to the graph. \n.. deprecated:: 4.6. Will be removed in QGIS 5.0, the caller should manually convert geometries to line segments if this behavior is desired."
 Qgis.GraphDirectorFlag.__doc__ = """Graph director flags.
 
 .. versionadded:: 4.6
 
-* ``UseSegmentsAsEdges``: Incoming geometries are split to separate two-vertex line segments before being added to the graph
+* ``UseSegmentsAsEdges``: Incoming geometries are split to separate two-vertex line segments before being added to the graph.
+
+  .. deprecated:: 4.6. Will be removed in QGIS 5.0, the caller should manually convert geometries to line segments if this behavior is desired.
+
 
 """
 # --
