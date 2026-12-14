@@ -30,6 +30,7 @@ using namespace Qt::StringLiterals;
 #include "qgsgraph.h"
 #include "qgsgraphanalyzer.h"
 #include "qgsnetworkspeedstrategy.h"
+#include "qgsgeos.h"
 
 class TestQgsNetworkAnalysis : public QgsTest
 {
@@ -1175,11 +1176,19 @@ void TestQgsNetworkAnalysis::testCurvedGeometriesRetain()
   QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
   QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
   QCOMPARE( graph->edge( 0 ).toVertex(), 2 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
   QCOMPARE( graph->edge( 0 ).geometry().asWkt( 1 ), u"CompoundCurve ((0 0, 5 0),CircularString (5 0, 5 0, 5 0))"_s );
+#else
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt( 1 ), u"LineString (0 0, 5 0)"_s );
+#endif
   QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
   QCOMPARE( graph->edge( 1 ).fromVertex(), 2 );
   QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
   QCOMPARE( graph->edge( 1 ).geometry().asWkt( 1 ), u"CompoundCurve (CircularString (5 0, 5 0, 5 0),(5 0, 0 0))"_s );
+#else
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt( 1 ), u"LineString (5 0, 0 0)"_s );
+#endif
   QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 10, 0 ) );
   QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 3 );
   QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 2 );
@@ -1188,11 +1197,18 @@ void TestQgsNetworkAnalysis::testCurvedGeometriesRetain()
   QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<qsizetype>() << 0 << 3 );
   QCOMPARE( graph->edge( 2 ).fromVertex(), 2 );
   QCOMPARE( graph->edge( 2 ).toVertex(), 1 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
   QCOMPARE( graph->edge( 2 ).geometry().asWkt( 1 ), u"CompoundCurve ((5 0, 5 0),CircularString (5 0, 7.5 2.5, 10 0))"_s );
+#else
+  QCOMPARE( graph->edge( 2 ).geometry().asWkt( 1 ).left( 27 ), u"LineString (5 0, 5 0, 5 0.1"_s );
+#endif
   QCOMPARE( graph->edge( 3 ).fromVertex(), 1 );
   QCOMPARE( graph->edge( 3 ).toVertex(), 2 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
   QCOMPARE( graph->edge( 3 ).geometry().asWkt( 1 ), u"CompoundCurve (CircularString (10 0, 7.5 2.5, 5 0),(5 0, 5 0))"_s );
-
+#else
+  QCOMPARE( graph->edge( 3 ).geometry().asWkt( 1 ).left( 38 ), u"LineString (10 0, 10 0, 10 0.1, 10 0.1"_s );
+#endif
   // CircularString
   network.reset( new QgsVectorLayer( u"CircularString?crs=epsg:4326&field=cost:int"_s, u"x"_s, u"memory"_s ) );
   refGeom = QgsGeometry::fromWkt( u"CircularString(0 0, 5 5, 10 0)"_s );
@@ -1212,11 +1228,19 @@ void TestQgsNetworkAnalysis::testCurvedGeometriesRetain()
   QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
   QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
   QCOMPARE( graph->edge( 0 ).toVertex(), 1 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
   QCOMPARE( graph->edge( 0 ).geometry().asWkt( 1 ), u"CircularString (0 0, 5 5, 10 0)"_s );
+#else
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt( 1 ).left( 36 ), u"LineString (0 0, 0 0.1, 0 0.2, 0 0.3"_s );
+#endif
   QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
   QCOMPARE( graph->edge( 1 ).fromVertex(), 1 );
   QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
   QCOMPARE( graph->edge( 1 ).geometry().asWkt( 1 ), u"CircularString (10 0, 5 5, 0 0)"_s );
+#else
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt( 1 ).left( 40 ), u"LineString (10 0, 10 0.1, 10 0.2, 10 0.3"_s );
+#endif
   QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 10, 0 ) );
   QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 1 );
   QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 0 );
@@ -1240,11 +1264,19 @@ void TestQgsNetworkAnalysis::testCurvedGeometriesRetain()
   QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
   QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
   QCOMPARE( graph->edge( 0 ).toVertex(), 1 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
   QCOMPARE( graph->edge( 0 ).geometry().asWkt( 1 ), u"CircularString (0 0, 2.5 2.5, 5 0)"_s );
+#else
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt( 1 ).left( 41 ), u"LineString (0 0, 0 0, 0 0.1, 0 0.1, 0 0.2"_s );
+#endif
   QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
   QCOMPARE( graph->edge( 1 ).fromVertex(), 1 );
   QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
   QCOMPARE( graph->edge( 1 ).geometry().asWkt( 1 ), u"CircularString (5 0, 2.5 2.5, 0 0)"_s );
+#else
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt( 1 ).left( 41 ), u"LineString (5 0, 5 0, 5 0.1, 5 0.1, 5 0.2"_s );
+#endif
   QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 5, 0 ) );
   QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 1 << 2 );
   QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 0 << 3 );
@@ -1253,10 +1285,18 @@ void TestQgsNetworkAnalysis::testCurvedGeometriesRetain()
   QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<qsizetype>() << 2 );
   QCOMPARE( graph->edge( 2 ).fromVertex(), 1 );
   QCOMPARE( graph->edge( 2 ).toVertex(), 2 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
   QCOMPARE( graph->edge( 2 ).geometry().asWkt( 1 ), u"CircularString (5 0, 7.5 -2.5, 10 0)"_s );
+#else
+  QCOMPARE( graph->edge( 2 ).geometry().asWkt( 1 ).left( 44 ), u"LineString (5 0, 5 0, 5 -0.1, 5 -0.1, 5 -0.2"_s );
+#endif
   QCOMPARE( graph->edge( 3 ).fromVertex(), 2 );
   QCOMPARE( graph->edge( 3 ).toVertex(), 1 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
   QCOMPARE( graph->edge( 3 ).geometry().asWkt( 1 ), u"CircularString (10 0, 7.5 -2.5, 5 0)"_s );
+#else
+  QCOMPARE( graph->edge( 3 ).geometry().asWkt( 1 ).left( 49 ), u"LineString (10 0, 10 0, 10 -0.1, 10 -0.1, 10 -0.2"_s );
+#endif
 }
 
 void TestQgsNetworkAnalysis::testDjikstraShortcutEndPointVertices()

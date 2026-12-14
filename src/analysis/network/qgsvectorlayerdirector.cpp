@@ -552,8 +552,19 @@ void QgsVectorLayerDirector::makeGraphRetainGeometry( QgsGraphBuilderInterface *
   {
     if ( feedback && feedback->isCanceled() )
       return;
+    if ( !feature.hasGeometry() )
+      continue;
 
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
     const QgsGeometry featureGeometry = feature.geometry();
+#else
+    // GEOS < 3.15 does not support curved geometries, so force segmentize
+    QgsGeometry featureGeometry = feature.geometry();
+    if ( featureGeometry.constGet()->hasCurvedSegments() )
+    {
+      featureGeometry = QgsGeometry( featureGeometry.constGet()->segmentize() );
+    }
+#endif
     const std::vector<std::pair< int, const QgsCurve *> > parts = extractParts( featureGeometry );
     for ( const std::pair< int, const QgsCurve *> &curveWithId : parts )
     {
@@ -676,7 +687,18 @@ void QgsVectorLayerDirector::makeGraphRetainGeometry( QgsGraphBuilderInterface *
 
     const QgsFeatureId fid = feature.id();
     const Qgis::NetworkEdgeDirection direction = directionForFeature( feature );
+
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
     const QgsGeometry featureGeometry = feature.geometry();
+#else
+    // GEOS < 3.15 does not support curved geometries, so force segmentize
+    QgsGeometry featureGeometry = feature.geometry();
+    if ( featureGeometry.constGet()->hasCurvedSegments() )
+    {
+      featureGeometry = QgsGeometry( featureGeometry.constGet()->segmentize() );
+    }
+#endif
+
     const std::vector<std::pair<int, const QgsCurve *>> parts = extractParts( featureGeometry );
 
     for ( const std::pair<int, const QgsCurve *> &curveWithPartId : parts )
