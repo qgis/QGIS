@@ -307,6 +307,7 @@ using namespace Qt::StringLiterals;
 #include "qgsalgorithmtexttofloat.h"
 #include "qgsalgorithmtininterpolation.h"
 #include "qgsalgorithmtinmeshcreation.h"
+#include "qgsalgorithmtopologicalcolors.h"
 #include "qgsalgorithmtotalcurvature.h"
 #include "qgsalgorithmtpsinterpolation.h"
 #include "qgsalgorithmtransect.h"
@@ -721,6 +722,7 @@ void QgsNativeAlgorithms::loadAlgorithms()
   addAlgorithm( new QgsTextToFloatAlgorithm() );
   addAlgorithm( new QgsTinInterpolationAlgorithm() );
   addAlgorithm( new QgsTinMeshCreationAlgorithm() );
+  addAlgorithm( new QgsTopologicalColoringAlgorithm() );
   addAlgorithm( new QgsTotalCurvatureAlgorithm() );
   addAlgorithm( new QgsTransectAlgorithm() );
   addAlgorithm( new QgsTransectFixedDistanceAlgorithm() );

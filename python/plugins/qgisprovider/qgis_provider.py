@@ -41,7 +41,6 @@ from .RectanglesOvalsDiamondsVariable import RectanglesOvalsDiamondsVariable
 from .RegularPoints import RegularPoints
 from .SetRasterStyle import SetRasterStyle
 from .SetVectorStyle import SetVectorStyle
-from .TopoColors import TopoColor
 from .VariableDistanceBuffer import VariableDistanceBuffer
 from .VectorLayerHistogram import VectorLayerHistogram
 from .VectorLayerScatterplot import VectorLayerScatterplot
@@ -80,7 +79,6 @@ class QgisAlgorithmProvider(QgsProcessingProvider):
             RegularPoints(),
             SetRasterStyle(),
             SetVectorStyle(),
-            TopoColor(),
             VariableDistanceBuffer(),
             VectorLayerHistogram(),
             VectorLayerScatterplot(),
