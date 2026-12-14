@@ -184,17 +184,17 @@ QVector<int> QgsGraphAnalyzer::assignVertexColors( const QgsGraph *graph, Balanc
   if ( !graph )
     return {};
 
-  QVector<int> vertexColors( graph->vertexIdUpperBound(), -1 );
+  const qsizetype vertexIdUpperBound = graph->vertexIdUpperBound();
+  QVector<int> vertexColors( vertexIdUpperBound, -1 );
 
-  // calculate degree of vertices
-  struct VertexDegree
-  {
-      qsizetype vertexId;
-      qsizetype degree;
-  };
-  std::vector<VertexDegree> vertices;
-  vertices.reserve( graph->vertexCount() );
-  for ( qsizetype vertexId = 0; vertexId < graph->vertexIdUpperBound(); ++vertexId )
+  // "DSATUR" coloring method
+  QVector<qsizetype> activeVertices;
+  activeVertices.reserve( graph->vertexCount() );
+  QVector<QVector<qsizetype>> neighbors( vertexIdUpperBound );
+  QVector<qsizetype> seen( vertexIdUpperBound, -1 );
+
+  // convert to an undirected graph -- we don't want duplicate edges for DSATUR
+  for ( qsizetype vertexId = 0; vertexId < vertexIdUpperBound; ++vertexId )
   {
     if ( feedback && feedback->isCanceled() )
       return {};
@@ -202,26 +202,57 @@ QVector<int> QgsGraphAnalyzer::assignVertexColors( const QgsGraph *graph, Balanc
     if ( !graph->hasVertex( vertexId ) )
       continue;
 
-    vertices.emplace_back( VertexDegree { vertexId, graph->outgoingEdges( vertexId ).length() + graph->incomingEdges( vertexId ).length() } );
+    activeVertices.push_back( vertexId );
+
+    QVector<qsizetype> &vertexNeighbors = neighbors[vertexId];
+    for ( const qsizetype edgeId : graph->outgoingEdges( vertexId ) )
+    {
+      const qsizetype other = graph->edgeToVertex( edgeId );
+      if ( other != vertexId && seen[other] != vertexId )
+      {
+        seen[other] = vertexId;
+        vertexNeighbors.push_back( other );
+      }
+    }
+    for ( const qsizetype edgeId : graph->incomingEdges( vertexId ) )
+    {
+      const qsizetype other = graph->edgeFromVertex( edgeId );
+      if ( other != vertexId && seen[other] != vertexId )
+      {
+        seen[other] = vertexId;
+        vertexNeighbors.push_back( other );
+      }
+    }
   }
 
-  if ( vertices.empty() )
+  if ( activeVertices.isEmpty() )
   {
+    if ( feedback )
+      feedback->setProgress( 100.0 );
     return vertexColors;
   }
 
-  // sort by descending neighbor count, we want to handle those with more neighbors first
-  std::sort( vertices.begin(), vertices.end(), []( const VertexDegree &a, const VertexDegree &b ) {
-    if ( a.degree != b.degree )
-      return a.degree > b.degree;
-    return a.vertexId < b.vertexId;
+  // sort by descending neighbor count, this is used as tie-breaker in DSATUR
+  std::sort( activeVertices.begin(), activeVertices.end(), [&neighbors]( qsizetype a, qsizetype b ) {
+    const qsizetype degreeA = neighbors[a].size();
+    const qsizetype degreeB = neighbors[b].size();
+    return ( degreeA != degreeB ) ? ( degreeA > degreeB ) : ( a < b );
   } );
 
+  const qsizetype totalVertices = activeVertices.size();
+  const double step = 100.0 / static_cast<double>( totalVertices );
+
   // counts and costs for each color already assigned
-  QVector< qsizetype > colorCounts;
-  QVector< double > colorCosts;
+  QVector<qsizetype> colorCounts;
+  QVector<double> colorCosts;
   QVector<QVector<qsizetype>> verticesByColor;
-  QVector< bool > colorUsedByNeighbor;
+  // DSATUR state for vertices
+  QVector<bool> isColored( vertexIdUpperBound, false );
+  // saturation degree = "number of unique color already assigned to the vertex's neighbors"
+  QVector<int> saturationDegree( vertexIdUpperBound, 0 );
+  // tracks which colors are in use by neighbors
+  QVector<bool> neighborHasColor;
+
   int currentColorCount = std::max( 1, minColors );
 
   while ( true )
@@ -231,24 +262,22 @@ QVector<int> QgsGraphAnalyzer::assignVertexColors( const QgsGraph *graph, Balanc
       return {};
     }
 
+    // reset state for this iteration of currentColorCount
     std::fill( vertexColors.begin(), vertexColors.end(), -1 );
-
-    colorCounts.assign( currentColorCount + 1, 0 );
-    colorCosts.assign( currentColorCount + 1, 0.0 );
-
-    colorUsedByNeighbor.assign( currentColorCount + 1, false );
+    std::fill( isColored.begin(), isColored.end(), false );
+    std::fill( saturationDegree.begin(), saturationDegree.end(), 0 );
+    neighborHasColor.assign( vertexIdUpperBound * currentColorCount, false );
+    colorCounts.assign( currentColorCount, 0 );
+    colorCosts.assign( currentColorCount, 0.0 );
     if ( mode == BalanceMode::Distance )
     {
-      verticesByColor.assign( currentColorCount + 1, {} );
+      verticesByColor.assign( currentColorCount, {} );
     }
 
     bool needMoreColors = false;
     int maxUsedColor = 0;
 
-    const double step = 100.0 / static_cast<double>( vertices.size() );
-    qsizetype i = 0;
-
-    for ( const VertexDegree &vertex : std::as_const( vertices ) )
+    for ( qsizetype coloredCount = 0; coloredCount < totalVertices; ++coloredCount )
     {
       if ( feedback )
       {
@@ -256,26 +285,26 @@ QVector<int> QgsGraphAnalyzer::assignVertexColors( const QgsGraph *graph, Balanc
         {
           return {};
         }
-        feedback->setProgress( i * step );
+        feedback->setProgress( coloredCount * step );
       }
-      i++;
 
-      std::fill( colorUsedByNeighbor.begin(), colorUsedByNeighbor.end(), false );
-
-      // first work out which already assigned colors are adjacent to this vertex
-      for ( const qsizetype edgeId : graph->outgoingEdges( vertex.vertexId ) )
+      // DSATUR algorithm - pick the uncolored vertex with highest saturation degree,
+      // (using vertex degree if multiple ties)
+      qsizetype currentVertexId = -1;
+      int maximumSaturation = -1;
+      for ( const qsizetype vertexId : std::as_const( activeVertices ) )
       {
-        const int neighborColor = vertexColors[graph->edgeToVertex( edgeId )];
-        if ( neighborColor >= 0 )
-          colorUsedByNeighbor[neighborColor] = true;
-      }
-      for ( const qsizetype edgeId : graph->incomingEdges( vertex.vertexId ) )
-      {
-        const int neighborColor = vertexColors[graph->edgeFromVertex( edgeId )];
-        if ( neighborColor >= 0 )
-          colorUsedByNeighbor[neighborColor] = true;
+        if ( isColored[vertexId] )
+          continue;
+
+        if ( saturationDegree[vertexId] > maximumSaturation )
+        {
+          maximumSaturation = saturationDegree[vertexId];
+          currentVertexId = vertexId;
+        }
       }
 
+      const bool *colorsUsedByNeighbors = neighborHasColor.constData() + currentVertexId * currentColorCount;
       int assignedColor = -1;
 
       switch ( mode )
@@ -286,7 +315,7 @@ QVector<int> QgsGraphAnalyzer::assignVertexColors( const QgsGraph *graph, Balanc
           qsizetype bestCount = std::numeric_limits<qsizetype>::max();
           for ( int c = 0; c < currentColorCount; ++c )
           {
-            if ( !colorUsedByNeighbor[c] && colorCounts[c] < bestCount )
+            if ( !colorsUsedByNeighbors[c] && colorCounts[c] < bestCount )
             {
               bestCount = colorCounts[c];
               assignedColor = c;
@@ -300,7 +329,7 @@ QVector<int> QgsGraphAnalyzer::assignVertexColors( const QgsGraph *graph, Balanc
           double bestCost = std::numeric_limits<double>::max();
           for ( int c = 0; c < currentColorCount; ++c )
           {
-            if ( !colorUsedByNeighbor[c] && colorCosts[c] < bestCost )
+            if ( !colorsUsedByNeighbors[c] && colorCosts[c] < bestCost )
             {
               bestCost = colorCosts[c];
               assignedColor = c;
@@ -311,18 +340,18 @@ QVector<int> QgsGraphAnalyzer::assignVertexColors( const QgsGraph *graph, Balanc
 
         case BalanceMode::Distance:
         {
-          const QgsPointXY vertexPoint = graph->vertexPoint( vertex.vertexId );
+          const QgsPointXY vertexPoint = graph->vertexPoint( currentVertexId );
           double bestDist = -1.0;
 
           // find vertices for all available colors, loop through these, and calculate the minimum
           // distance from this vertex to the nearest vertex with each assigned color
           for ( int c = 0; c < currentColorCount; ++c )
           {
-            if ( colorUsedByNeighbor[c] )
+            if ( colorsUsedByNeighbors[c] )
               continue;
 
             double minSqrDistForColor = std::numeric_limits<double>::max();
-            for ( const qsizetype otherVertex : verticesByColor[c] )
+            for ( const qsizetype otherVertex : std::as_const( verticesByColor[c] ) )
             {
               const double d2 = vertexPoint.sqrDist( graph->vertexPoint( otherVertex ) );
               if ( d2 < minSqrDistForColor )
@@ -349,7 +378,8 @@ QVector<int> QgsGraphAnalyzer::assignVertexColors( const QgsGraph *graph, Balanc
         break;
       }
 
-      vertexColors[vertex.vertexId] = assignedColor;
+      vertexColors[currentVertexId] = assignedColor;
+      isColored[currentVertexId] = true;
       maxUsedColor = std::max( maxUsedColor, assignedColor );
 
       switch ( mode )
@@ -358,11 +388,24 @@ QVector<int> QgsGraphAnalyzer::assignVertexColors( const QgsGraph *graph, Balanc
           colorCounts[assignedColor] += 1;
           break;
         case BalanceMode::Cost:
-          colorCosts[assignedColor] += graph->vertexCost( vertex.vertexId, vertexCostIndex );
+          colorCosts[assignedColor] += graph->vertexCost( currentVertexId, vertexCostIndex );
           break;
         case BalanceMode::Distance:
-          verticesByColor[assignedColor].push_back( vertex.vertexId );
+          verticesByColor[assignedColor].push_back( currentVertexId );
           break;
+      }
+
+      // update saturation for uncolored neighbors
+      for ( const qsizetype neighbor : std::as_const( neighbors[currentVertexId] ) )
+      {
+        if ( isColored[neighbor] )
+          continue;
+
+        if ( !neighborHasColor[neighbor * currentColorCount + assignedColor] )
+        {
+          neighborHasColor[neighbor * currentColorCount + assignedColor] = true;
+          saturationDegree[neighbor] += 1;
+        }
       }
     }
 

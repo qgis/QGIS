@@ -130,6 +130,8 @@ class CORE_EXPORT QgsGraphAnalyzer
     /**
      * Assigns colors to vertices in the graph.
      *
+     * This method uses the DSATUR method for color assignment.
+     *
      * \param graph source graph
      * \param mode color balancing mode
      * \param minColors minimum number of colors to assign

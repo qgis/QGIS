@@ -54,6 +54,7 @@ class TestQgsNetworkAnalysis : public QgsTest
     void testSpeedStrategy();
     void testCurvedGeometries();
     void testDjikstraShortcutEndPointVertices();
+    void testVertexColoring();
 
   private:
     std::unique_ptr<QgsVectorLayer> buildNetwork();
@@ -988,6 +989,37 @@ void TestQgsNetworkAnalysis::testDjikstraShortcutEndPointVertices()
   QCOMPARE( resultCost.at( pointDidx ), 8.0 );
   QVERIFY( resultTree.at( pointEidx ) != -1 );
   QCOMPARE( resultCost.at( pointEidx ), 9.0 );
+}
+
+void TestQgsNetworkAnalysis::testVertexColoring()
+{
+  QgsGraph graph;
+  qsizetype v1 = graph.addVertex( QgsPointXY() );
+  qsizetype v2 = graph.addVertex( QgsPointXY() );
+  qsizetype v3 = graph.addVertex( QgsPointXY() );
+  qsizetype v4 = graph.addVertex( QgsPointXY() );
+
+  graph.addEdge( v1, v2, {} );
+  graph.addEdge( v1, v3, {} );
+  graph.addEdge( v1, v4, {} );
+  graph.addEdge( v2, v3, {} );
+  graph.addEdge( v3, v4, {} );
+
+  int colorCount = 0;
+  QVector<int> colors = QgsGraphAnalyzer::assignVertexColors( &graph, QgsGraphAnalyzer::BalanceMode::Count, 1, 0, &colorCount );
+  QCOMPARE( colorCount, 3 );
+  QCOMPARE( colors[v1], 0 );
+  QCOMPARE( colors[v2], 2 );
+  QCOMPARE( colors[v3], 1 );
+  QCOMPARE( colors[v4], 2 );
+
+  graph.addEdge( v2, v4, {} );
+  colors = QgsGraphAnalyzer::assignVertexColors( &graph, QgsGraphAnalyzer::BalanceMode::Count, 1, 0, &colorCount );
+  QCOMPARE( colorCount, 4 );
+  QCOMPARE( colors[v1], 0 );
+  QCOMPARE( colors[v2], 1 );
+  QCOMPARE( colors[v3], 2 );
+  QCOMPARE( colors[v4], 3 );
 }
 
 QGSTEST_MAIN( TestQgsNetworkAnalysis )
