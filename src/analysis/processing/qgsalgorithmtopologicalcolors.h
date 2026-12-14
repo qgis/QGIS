@@ -21,7 +21,6 @@
 
 #include "qgis_sip.h"
 #include "qgsprocessingalgorithm.h"
-#include "qgsrelation.h"
 
 #define SIP_NO_FILE
 
@@ -44,6 +43,7 @@ class QgsTopologicalColoringAlgorithm : public QgsProcessingAlgorithm
     QString groupId() const override;
     QString shortDescription() const override;
     QString shortHelpString() const override;
+    QList<QgsAcademicReference> academicReferences() const override;
     QgsTopologicalColoringAlgorithm *createInstance() const override SIP_FACTORY;
 
   protected:
