@@ -122,8 +122,9 @@ class GUI_EXPORT QgsRasterLayerTemporalPropertiesWidget : public QWidget, privat
     void updateFixedRangePerBandSummary();
 
     /**
-     * Prefills the fixed ranges for bands from band date times and regular time step.
-     * If time steps are not regular or date times not valid the model is not filled.
+     * Prefills the fixed ranges for bands from band date times, each range ends at the next band date time.
+     * If there are fewer than two distinct valid band date times or several bands share the same date time
+     * the model is not filled.
      */
     void prefillFixedRangePerBandFromProvider();
 

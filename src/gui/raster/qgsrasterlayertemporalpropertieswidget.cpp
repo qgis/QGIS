@@ -369,21 +369,14 @@ void QgsRasterLayerTemporalPropertiesWidget::prefillFixedRangePerBandFromProvide
   if ( !provider )
     return;
 
-  const QgsTimeDuration step = QgsNetCdfGribTimeParser::calculateRegularTimeStep( provider->sortedUniqueBandDateTimes() );
-  if ( step.isNull() )
+  const QMap<int, QgsDateTimeRange> bandRanges = provider->bandTemporalRanges();
+  if ( bandRanges.isEmpty() )
     return;
 
   QMap<int, QgsDateTimeRange> ranges = mFixedRangePerBandModel->rangeData();
-  const QMap<int, QDateTime> bandDateTimes = provider->bandDateTimes();
-  for ( auto it = bandDateTimes.constBegin(); it != bandDateTimes.constEnd(); ++it )
-  {
-    if ( !it.value().isValid() )
-      continue;
-    ranges.insert( it.key(), QgsDateTimeRange( it.value(), step.addToDateTime( it.value() ), true, false ) );
-  }
+  ranges.insert( bandRanges );
 
   mFixedRangePerBandModel->setLayerData( mLayer, ranges );
-  return;
 }
 
 QgsExpressionContext QgsRasterLayerTemporalPropertiesWidget::createExpressionContextForBand( int band ) const
