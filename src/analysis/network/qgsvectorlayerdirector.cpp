@@ -72,13 +72,7 @@ struct CurveTiePointInfo
 };
 
 QgsVectorLayerDirector::QgsVectorLayerDirector(
-  QgsFeatureSource *source,
-  int directionFieldId,
-  const QString &directDirectionValue,
-  const QString &reverseDirectionValue,
-  const QString &bothDirectionValue,
-  const Qgis::NetworkEdgeDirection defaultDirection,
-  Qgis::GraphDirectorFlags flags
+  QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, const Qgis::NetworkEdgeDirection defaultDirection
 )
   : mSource( source )
   , mDirectionFieldId( directionFieldId )
@@ -86,7 +80,17 @@ QgsVectorLayerDirector::QgsVectorLayerDirector(
   , mReverseDirectionValue( reverseDirectionValue )
   , mBothDirectionValue( bothDirectionValue )
   , mDefaultDirection( defaultDirection )
-  , mFlags( flags )
+  , mFlags( Qgis::GraphDirectorFlag::UseSegmentsAsEdges )
+{}
+
+QgsVectorLayerDirector::QgsVectorLayerDirector( QgsFeatureSource *source, const DirectorParameters &parameters )
+  : mSource( source )
+  , mDirectionFieldId( parameters.directionFieldId )
+  , mDirectDirectionValue( parameters.forwardDirectionValue )
+  , mReverseDirectionValue( parameters.reverseDirectionValue )
+  , mBothDirectionValue( parameters.bothDirectionsValue )
+  , mDefaultDirection( parameters.defaultDirection )
+  , mFlags( parameters.flags )
 {}
 
 QString QgsVectorLayerDirector::name() const
@@ -179,6 +183,7 @@ qsizetype findClosestVertex( const QgsPointXY &point, SpatialIndex::ISpatialInde
 
   return matching.empty() ? -1 : matching.at( 0 );
 }
+
 
 void QgsVectorLayerDirector::makeGraph( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints, QgsFeedback *feedback ) const
 {

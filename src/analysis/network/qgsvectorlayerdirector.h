@@ -31,11 +31,55 @@ class QgsFeatureSource;
 class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
 {
   public:
-    // TODO QGIS 5 - remove the UseSegmentsAsEdges flag, and remove all associated code
-    // Callers who need this behavior should manually segment features before calling
+    /**
+     * \ingroup analysis
+     * \brief Encapsulates parameters for layer to graph conversions.
+     * \since QGIS 4.6
+     */
+    class ANALYSIS_EXPORT DirectorParameters
+    {
+      public:
+        //! Index for the field containing direction values
+        int directionFieldId = -1;
+
+        /**
+       * String representing a line which can be traversed in the forward direction only.
+       *
+       * \see directionFieldId
+       * \see defaultDirection
+       */
+        QString forwardDirectionValue;
+
+        /**
+       * String representing a line which can be traversed in the reverse direction only.
+       *
+       * \see directionFieldId
+       * \see defaultDirection
+       */
+        QString reverseDirectionValue;
+
+        /**
+       * String representing a line which can be traversed in both directions.
+       *
+       * \see directionFieldId
+       * \see defaultDirection
+       */
+        QString bothDirectionsValue;
+
+        /**
+       * Default direction which lines can be traversed in.
+       */
+        Qgis::NetworkEdgeDirection defaultDirection = Qgis::NetworkEdgeDirection::Both;
+
+        /**
+       * Graph director flags.
+       */
+        Qgis::GraphDirectorFlags flags;
+    };
 
     /**
-     * Default constructor
+     * Constructor for QgsVectorLayerDirector.
+     *
      * \param source feature source representing network
      * \param directionFieldId field containing direction value
      * \param directDirectionValue value for direct one-way road
@@ -43,23 +87,24 @@ class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
      * \param bothDirectionValue value for two-way (bidirectional) road
      * \param defaultDirection default direction. Will be used if corresponding
      * attribute value is not set or does not equal to the given values
-     * \param flags flags which control how the graph is built from the layer (added in QGIS 4.6). If non-default flags are specified then the graph builder must implement all non-deprecated methods.
+     *
+     * \deprecated QGIS 4.6. Use the constructor with DirectorParameters argument instead.
      */
-    QgsVectorLayerDirector(
-      QgsFeatureSource *source,
-      int directionFieldId,
-      const QString &directDirectionValue,
-      const QString &reverseDirectionValue,
-      const QString &bothDirectionValue,
-      Qgis::NetworkEdgeDirection defaultDirection,
-      Qgis::GraphDirectorFlags flags = Qgis::GraphDirectorFlag::UseSegmentsAsEdges
-    );
+    Q_DECL_DEPRECATED QgsVectorLayerDirector(
+      QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, Qgis::NetworkEdgeDirection defaultDirection
+    ) SIP_DEPRECATED;
 
-    /*
-     * MANDATORY DIRECTOR PROPERTY DECLARATION
+    /**
+     * Constructor for QgsVectorLayerDirector.
+     *
+     * \param source feature source representing network
+     * \param parameters parameters which control graph building
+     *
+     * \since QGIS 4.6
      */
+    QgsVectorLayerDirector( QgsFeatureSource *source, const QgsVectorLayerDirector::DirectorParameters &parameters );
+
     void makeGraph( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints SIP_OUT, QgsFeedback *feedback = nullptr ) const override;
-
     QString name() const override;
 
 #ifndef SIP_RUN

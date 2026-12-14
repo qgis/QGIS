@@ -7420,7 +7420,7 @@ int QgisEvent = QEvent::User + 1;
      */
     enum class GraphDirectorFlag : int SIP_ENUM_BASETYPE( IntFlag )
     {
-      UseSegmentsAsEdges = 1 << 0, //!< Incoming geometries are split to separate two-vertex line segments before being added to the graph
+      UseSegmentsAsEdges = 1 << 0, //!< Incoming geometries are split to separate two-vertex line segments before being added to the graph. \deprecated QGIS 4.6. Will be removed in QGIS 5.0, the caller should manually convert geometries to line segments if this behavior is desired.
     };
     Q_ENUM( GraphDirectorFlag )
 
