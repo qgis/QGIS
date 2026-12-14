@@ -570,6 +570,7 @@ void QgsExtentWidget::setOutputExtentFromSelection()
   QVector<QgsGeometry> geoms;
   QgsFeatureRequest request;
   request.setFilterFids( currentLayer->selectedFeatureIds() );
+  request.setNoAttributes();
 
   QgsFeature f;
   QgsFeatureIterator it = currentLayer->getFeatures( request );
