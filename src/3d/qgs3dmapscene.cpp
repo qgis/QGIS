@@ -428,7 +428,7 @@ bool Qgs3DMapScene::updateScene( bool forceUpdate )
   sceneContext.cameraFov = camera->fieldOfView();
   sceneContext.cameraPos = camera->position();
   const QSize size = mEngine->size();
-  sceneContext.screenSizePx = std::max( size.width(), size.height() ); // TODO: is this correct?
+  sceneContext.screenSizePx = size.height();
 
   // Make our own projection matrix so that frustum culling done by the
   // entities isn't dependent on the current near/far planes, which would then
