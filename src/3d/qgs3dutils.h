@@ -358,12 +358,12 @@ class _3D_EXPORT Qgs3DUtils
      *
      * \param epsilon error in world coordinates
      * \param distance distance between camera and object
-     * \param screenSize screen width or height in pixels
+     * \param screenHeight screen height in pixels
      * \param fov camera's field of view in degrees
      *
      * \since QGIS 3.32
      */
-    static float screenSpaceError( float epsilon, float distance, int screenSize, float fov );
+    static float screenSpaceError( float epsilon, float distance, int screenHeight, float fov );
 
     /**
      * This routine computes \a nearPlane \a farPlane from the closest and farthest corners point

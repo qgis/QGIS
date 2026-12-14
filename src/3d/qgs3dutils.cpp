@@ -956,7 +956,7 @@ QgsRayCastResult Qgs3DUtils::castRay( Qgs3DMapScene *scene, const QgsRay3D &ray,
   return results;
 }
 
-float Qgs3DUtils::screenSpaceError( float epsilon, float distance, int screenSize, float fov )
+float Qgs3DUtils::screenSpaceError( float epsilon, float distance, int screenHeight, float fov )
 {
   /* This routine approximately calculates how an error (epsilon) of an object in world coordinates
    * at given distance (between camera and the object) will look like in screen coordinates.
@@ -978,7 +978,7 @@ float Qgs3DUtils::screenSpaceError( float epsilon, float distance, int screenSiz
    *       \|/    angle = field of view
    *       camera
    */
-  float phi = epsilon * static_cast<float>( screenSize ) / static_cast<float>( 2 * distance * tan( fov * M_PI / ( 2 * 180 ) ) );
+  float phi = epsilon * static_cast<float>( screenHeight ) / static_cast<float>( 2 * distance * tan( fov * M_PI / ( 2 * 180 ) ) );
   return phi;
 }
 
