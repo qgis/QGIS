@@ -41,6 +41,7 @@ initialization.
       UserExtent,
       ProjectLayerExtent,
       DrawOnCanvas,
+      SelectionExtent
     };
 
     enum WidgetStyle /BaseType=IntEnum/

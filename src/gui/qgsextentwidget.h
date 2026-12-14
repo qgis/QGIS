@@ -60,6 +60,7 @@ class GUI_EXPORT QgsExtentWidget : public QWidget, private Ui::QgsExtentGroupBox
       UserExtent,         //!< Extent manually entered/modified by the user
       ProjectLayerExtent, //!< Extent taken from a layer within the project
       DrawOnCanvas,       //!< Extent taken from a rectangled drawn onto the map canvas
+      SelectionExtent     //!< Extent taken from the current selection
     };
 
     //! Widget styles

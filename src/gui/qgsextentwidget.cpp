@@ -201,6 +201,11 @@ void QgsExtentWidget::setOutputCrs( const QgsCoordinateReferenceSystem &outputCr
           mOutputCrs = outputCrs;
         }
         break;
+
+      case SelectionExtent:
+        mOutputCrs = outputCrs;
+        setOutputExtentFromLayer( mExtentLayer.data() );
+        break;
     }
 
     if ( !prevExtentEnabled )
@@ -614,7 +619,7 @@ void QgsExtentWidget::setOutputExtentFromSelection()
   QgsRectangle boundingBox = QgsGeometry::collectGeometry( geoms ).boundingBox();
   if ( boundingBox.isValid() )
   {
-    setOutputExtent( boundingBox, currentLayer->crs(), DrawOnCanvas );
+    setOutputExtent( boundingBox, currentLayer->crs(), SelectionExtent );
   }
 
   if ( messageBar && currentLayer->geometryType() == Qgis::GeometryType::Point && geoms.count() == 1 )

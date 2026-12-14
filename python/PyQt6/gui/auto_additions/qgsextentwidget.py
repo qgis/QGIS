@@ -4,6 +4,7 @@ QgsExtentWidget.CurrentExtent = QgsExtentWidget.ExtentState.CurrentExtent
 QgsExtentWidget.UserExtent = QgsExtentWidget.ExtentState.UserExtent
 QgsExtentWidget.ProjectLayerExtent = QgsExtentWidget.ExtentState.ProjectLayerExtent
 QgsExtentWidget.DrawOnCanvas = QgsExtentWidget.ExtentState.DrawOnCanvas
+QgsExtentWidget.SelectionExtent = QgsExtentWidget.ExtentState.SelectionExtent
 QgsExtentWidget.CondensedStyle = QgsExtentWidget.WidgetStyle.CondensedStyle
 QgsExtentWidget.ExpandedStyle = QgsExtentWidget.WidgetStyle.ExpandedStyle
 try:
