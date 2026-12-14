@@ -314,7 +314,7 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
   multiFeedback.pushInfo( QObject::tr( "Building graph for topology validation…" ) );
   multiFeedback.setCurrentStep( 1 );
 
-  QgsVectorLayerDirector::DirectorParameters directorParameters;
+  QgsVectorLayerDirector::DirectorParameters directorParameters( context.transformContext() );
   directorParameters.directionFieldId = directionFieldIdx;
   directorParameters.forwardDirectionValue = forwardValue;
   directorParameters.reverseDirectionValue = backwardValue;

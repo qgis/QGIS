@@ -28,6 +28,12 @@ Encapsulates parameters for layer to graph conversions.
 %End
 
       public:
+        DirectorParameters( const QgsCoordinateTransformContext &transformContext );
+%Docstring
+Constructor for DirectorParameters, with the specified coordinate
+transform context.
+%End
+
         int directionFieldId;
 
         QString forwardDirectionValue;
@@ -39,6 +45,12 @@ Encapsulates parameters for layer to graph conversions.
         Qgis::NetworkEdgeDirection defaultDirection;
 
         Qgis::GraphDirectorFlags flags;
+
+        QgsCoordinateTransformContext transformContext() const;
+%Docstring
+Returns the associated transform context.
+%End
+
     };
 
  QgsVectorLayerDirector(

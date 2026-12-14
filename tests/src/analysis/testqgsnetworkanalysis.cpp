@@ -232,7 +232,7 @@ void TestQgsNetworkAnalysis::testBuildRetainGeometries()
   flist << ff;
   network->dataProvider()->addFeatures( flist );
 
-  QgsVectorLayerDirector::DirectorParameters parameters;
+  QgsVectorLayerDirector::DirectorParameters parameters( QgsCoordinateTransformContext {} );
   auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), parameters );
   auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
   director->addStrategy( strategy.release() );
@@ -510,7 +510,7 @@ void TestQgsNetworkAnalysis::testBuildToleranceRetainGeometries()
   flist << ff;
   network->dataProvider()->addFeatures( flist );
 
-  QgsVectorLayerDirector::DirectorParameters parameters;
+  QgsVectorLayerDirector::DirectorParameters parameters( QgsCoordinateTransformContext {} );
   auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), parameters );
   auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
   director->addStrategy( strategy.release() );
@@ -1127,7 +1127,7 @@ void TestQgsNetworkAnalysis::testCurvedGeometriesRetain()
   ff.setAttributes( QgsAttributes() << 1 );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
 
-  QgsVectorLayerDirector::DirectorParameters parameters;
+  QgsVectorLayerDirector::DirectorParameters parameters( QgsCoordinateTransformContext {} );
   auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), parameters );
   auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
   director->addStrategy( strategy.release() );

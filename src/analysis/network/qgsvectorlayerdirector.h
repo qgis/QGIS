@@ -18,6 +18,7 @@
 
 #include "qgis.h"
 #include "qgis_analysis.h"
+#include "qgscoordinatetransformcontext.h"
 #include "qgsgraphdirector.h"
 
 class QgsGraphBuilderInterface;
@@ -39,6 +40,13 @@ class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
     class ANALYSIS_EXPORT DirectorParameters
     {
       public:
+        /**
+       * Constructor for DirectorParameters, with the specified coordinate transform context.
+       */
+        DirectorParameters( const QgsCoordinateTransformContext &transformContext )
+          : mTransformContext( transformContext )
+        {}
+
         //! Index for the field containing direction values
         int directionFieldId = -1;
 
@@ -75,6 +83,14 @@ class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
        * Graph director flags.
        */
         Qgis::GraphDirectorFlags flags;
+
+        /**
+         * Returns the associated transform context.
+         */
+        QgsCoordinateTransformContext transformContext() const { return mTransformContext; }
+
+      private:
+        QgsCoordinateTransformContext mTransformContext;
     };
 
     /**
@@ -146,6 +162,7 @@ class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
     void makeGraphRetainGeometry( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints, QgsFeedback *feedback = nullptr ) const;
 
     QgsFeatureSource *mSource = nullptr;
+    QgsCoordinateTransformContext mTransformContext;
     int mDirectionFieldId = -1;
     QString mDirectDirectionValue;
     QString mReverseDirectionValue;
