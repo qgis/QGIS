@@ -2333,13 +2333,9 @@ bool QgsPostgresProvider::addFeatures( QgsFeatureList &flist, Flags flags )
   }
 
   // COPY cannot wrap values in toTopoGeom()
-  const Qgis::PostgresRelKind kind = flags.testFlag( QgsFeatureSink::FastInsert ) && !mDisableCopyInserts ? relkind() : Qgis::PostgresRelKind::Unknown;
-  const bool useCopy = flags.testFlag( QgsFeatureSink::FastInsert )
-                       && !mDisableCopyInserts
-                       && mSpatialColType
-                            != SctTopoGeometry
+  const bool useCopy = flags.testFlag( QgsFeatureSink::FastInsert ) && !mDisableCopyInserts && mSpatialColType != SctTopoGeometry;
 
-                                 conn->lock();
+  conn->lock();
   const bool returnvalue = useCopy ? addFeaturesCopy( conn, flist ) : addFeaturesInsert( conn, flist, flags );
   conn->unlock();
 
