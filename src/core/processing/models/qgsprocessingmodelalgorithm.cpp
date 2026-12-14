@@ -338,8 +338,7 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
   // executing the model directly through the model designer dialog
   QgsProcessingModelFeedback *modelFeedback = qobject_cast< QgsProcessingModelFeedback * >( feedback );
 
-  // Generate the DAG of child algorithms to execute
-  // TODO replace with the dag from the model as is instead of regenerating it here
+  // copy the DAG of child algorithms to execute
   QMap< QString, QSet< QString > > dagToExecute = mDag;
 
   QSet< QString > broken;
@@ -348,7 +347,7 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
 
   if ( useSubsetOfChildren )
   {
-    for ( auto dagIt = dagToExecute.constBegin(); dagIt != dagToExecute.constEnd(); )
+    for ( auto dagIt = dagToExecute.begin(); dagIt != dagToExecute.end(); )
     {
       const QString childId = dagIt.key();
       if ( !childSubset.contains( childId ) )
@@ -389,27 +388,6 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
     );
   }
 
-
-  QMap<QString, int> inComingDegree;
-  // Stack of all nodes/child id with no incoming edge
-  QStack<QString> noIncoming;
-  for ( auto dagIt = dagToExecute.constBegin(); dagIt != dagToExecute.constEnd(); ++dagIt )
-  {
-    const QString childId = dagIt.key();
-    for ( auto depIt = dagToExecute.constBegin(); depIt != dagToExecute.constEnd(); ++depIt )
-    {
-      const QSet< QString > &childIddependencies = depIt.value();
-      if ( childIddependencies.contains( childId ) )
-      {
-        inComingDegree[childId]++;
-      }
-    }
-    if ( inComingDegree.value( childId ) == 0 )
-    {
-      noIncoming.push( childId );
-    }
-  }
-
   QElapsedTimer totalTime;
   totalTime.start();
 
@@ -436,6 +414,31 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
   if ( useSubsetOfChildren )
   {
     executed.subtract( childSubset );
+  }
+
+  for ( const QString &executedId : executed )
+  {
+    dagToExecute.remove( executedId );
+  }
+
+  QMap<QString, int> inComingDegree;
+  // Stack of all nodes/child id with no incoming edge
+  QStack<QString> noIncoming;
+  for ( auto dagIt = dagToExecute.constBegin(); dagIt != dagToExecute.constEnd(); ++dagIt )
+  {
+    const QString childId = dagIt.key();
+    for ( auto depIt = dagToExecute.constBegin(); depIt != dagToExecute.constEnd(); ++depIt )
+    {
+      const QSet< QString > &childIddependencies = depIt.value();
+      if ( childIddependencies.contains( childId ) )
+      {
+        inComingDegree[childId]++;
+      }
+    }
+    if ( inComingDegree.value( childId ) == 0 )
+    {
+      noIncoming.push( childId );
+    }
   }
 
   QVariantMap finalResults;
@@ -751,6 +754,10 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
       std::function< void( const QString & )> pruneAlgorithmBranchRecursive;
       pruneAlgorithmBranchRecursive = [&]( const QString &id ) {
         dagToExecute.remove( id );
+        if ( modelFeedback )
+        {
+          modelFeedback->reportChildPruned( id );
+        }
         const QSet<QString> toPrune = dependentChildAlgorithms( id );
         for ( const QString &targetId : toPrune )
         {
