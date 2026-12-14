@@ -507,16 +507,14 @@ QgsRangeWidgetSpinBox::QgsRangeWidgetSpinBox( QWidget *parent )
   // Action is an indicator only, not connected to a clicked slot
   mOutOfRangeAction = new QAction( QgsApplication::getThemeIcon( u"/mIndicatorWarning.svg"_s, QgsApplication::palette().color( QPalette::PlaceholderText ) ), QString(), this );
   mOutOfRangeAction->setToolTip( tr( "The current value is outside the permitted range" ) );
-  mOutOfRangeAction->setVisible( false );
-  lineEdit()->addAction( mOutOfRangeAction, QLineEdit::LeadingPosition );
 
   connect( this, &QgsRangeWidgetSpinBox::textChanged, this, [this]() {
     // trigger the paint event when the text is changed to display the out-of-range-warning
     update();
   } );
   connect( this, &QgsSpinBox::valueChanged, this, [this]() {
-    // a clear should update the tolerant value
-    if ( QgsSpinBox::value() == clearValue() )
+    // unless the update of the tolerance value is intentionally blocked
+    if ( !mBlockTolerantValueUpdate )
     {
       mTolerantValue = QgsSpinBox::value();
     }
@@ -533,7 +531,7 @@ QString QgsRangeWidgetSpinBox::textFromValue( int val ) const
 void QgsRangeWidgetSpinBox::stepBy( int steps )
 {
   // in case the value is below the minimum, we must reset it so that we start with the first valid value.
-  QgsSpinBox::setValue( mTolerantValue );
+  setSpinBoxValue( mTolerantValue );
   QgsSpinBox::stepBy( steps );
   // for the text output, the tolerant value must be updated
   setValues( QgsSpinBox::value() );
@@ -548,7 +546,7 @@ int QgsRangeWidgetSpinBox::value()
     if ( value < minimum() )
     {
       // if touched and below the minimum it has to fixup the allowed (dummy) value to the real clear-value
-      QgsSpinBox::setValue( value );
+      setSpinBoxValue( value );
     }
     value = QgsSpinBox::value();
   }
@@ -562,12 +560,12 @@ void QgsRangeWidgetSpinBox::setValuesTolerant( int val )
   // but the value will be clamped to the allowed range
   if ( mTolerantValue < minimum() )
   {
-    // to avoid to have a null value here, we set inthe background to an allowed (dummy) value
-    QgsSpinBox::setValue( minimum() + 1 );
+    // to avoid to have a null value here, we set in the background to an allowed (dummy) value
+    setSpinBoxValue( minimum() + 1 );
   }
   else
   {
-    QgsSpinBox::setValue( val );
+    setSpinBoxValue( val );
   }
 }
 
@@ -576,7 +574,14 @@ void QgsRangeWidgetSpinBox::setValues( int val )
   // the tolerant value should remain unclamped
   mTolerantValue = val;
   // but the value will be clamped to the allowed range
+  setSpinBoxValue( val );
+}
+
+void QgsRangeWidgetSpinBox::setSpinBoxValue( int val )
+{
+  mBlockTolerantValueUpdate = true;
   QgsSpinBox::setValue( val );
+  mBlockTolerantValueUpdate = false;
 }
 
 void QgsRangeWidgetSpinBox::paintEvent( QPaintEvent *event )
@@ -585,11 +590,17 @@ void QgsRangeWidgetSpinBox::paintEvent( QPaintEvent *event )
   const int val = valueFromText( lineEdit()->text() );
   if ( ( minimum() > val || val > maximum() ) && val != clearValue() )
   {
-    mOutOfRangeAction->setVisible( true );
+    if ( !lineEdit()->actions().contains( mOutOfRangeAction ) )
+    {
+      lineEdit()->addAction( mOutOfRangeAction, QLineEdit::LeadingPosition );
+    }
   }
   else
   {
-    mOutOfRangeAction->setVisible( false );
+    if ( lineEdit()->actions().contains( mOutOfRangeAction ) )
+    {
+      lineEdit()->removeAction( mOutOfRangeAction );
+    }
   }
 }
 
@@ -631,7 +642,7 @@ void QgsRangeWidgetSpinBox::wheelEvent( QWheelEvent *event )
     return;
   }
   // in case the value is below the minimum, we must reset it so that we start with the first valid value.
-  QgsSpinBox::setValue( mTolerantValue );
+  setSpinBoxValue( mTolerantValue );
   QgsSpinBox::wheelEvent( event );
   // for the text output, the tolerant value must be updated
   setValues( QgsSpinBox::value() );
@@ -645,15 +656,14 @@ QgsRangeWidgetDoubleSpinBox::QgsRangeWidgetDoubleSpinBox( QWidget *parent )
   // Action is an indicator only, not connected to a clicked slot
   mOutOfRangeAction = new QAction( QgsApplication::getThemeIcon( u"/mIndicatorWarning.svg"_s, QgsApplication::palette().color( QPalette::PlaceholderText ) ), QString(), this );
   mOutOfRangeAction->setToolTip( tr( "The current value is outside the permitted range" ) );
-  mOutOfRangeAction->setVisible( false );
-  lineEdit()->addAction( mOutOfRangeAction, QLineEdit::LeadingPosition );
+
   connect( this, &QgsRangeWidgetDoubleSpinBox::textChanged, this, [this] {
     // trigger the paint event when the text is changed to display the out-of-range-warning
     update();
   } );
   connect( this, &QgsDoubleSpinBox::valueChanged, this, [this]() {
-    // a clear should update the tolerant value
-    if ( QgsDoubleSpinBox::value() == clearValue() )
+    // unless the update of the tolerance value is intentionally blocked
+    if ( !mBlockTolerantValueUpdate )
     {
       mTolerantValue = QgsDoubleSpinBox::value();
     }
@@ -670,7 +680,7 @@ QString QgsRangeWidgetDoubleSpinBox::textFromValue( double val ) const
 void QgsRangeWidgetDoubleSpinBox::stepBy( int steps )
 {
   // in case the value is below the minimum, we must reset it so that we start with the first valid value.
-  QgsDoubleSpinBox::setValue( mTolerantValue );
+  setSpinBoxValue( mTolerantValue );
   QgsDoubleSpinBox::stepBy( steps );
   // for the text output, the tolerant value must be updated
   setValues( QgsDoubleSpinBox::value() );
@@ -685,7 +695,7 @@ double QgsRangeWidgetDoubleSpinBox::value()
     if ( value < minimum() )
     {
       // if touched and below the minimum it has to fixup the allowed (dummy) value to the real clear-value
-      QgsDoubleSpinBox::setValue( value );
+      setSpinBoxValue( value );
     }
     value = QgsDoubleSpinBox::value();
   }
@@ -700,11 +710,11 @@ void QgsRangeWidgetDoubleSpinBox::setValuesTolerant( double val )
   if ( mTolerantValue < minimum() )
   {
     // to avoid to have a null value here, we set inthe background to an allowed (dummy) value
-    QgsDoubleSpinBox::setValue( minimum() + 1 );
+    setSpinBoxValue( minimum() + 1 );
   }
   else
   {
-    QgsDoubleSpinBox::setValue( val );
+    setSpinBoxValue( val );
   }
 }
 
@@ -713,7 +723,14 @@ void QgsRangeWidgetDoubleSpinBox::setValues( double val )
   // the tolerant value should remain unclamped
   mTolerantValue = val;
   // but the value will be clamped to the allowed range
+  setSpinBoxValue( val );
+}
+
+void QgsRangeWidgetDoubleSpinBox::setSpinBoxValue( double val )
+{
+  mBlockTolerantValueUpdate = true;
   QgsDoubleSpinBox::setValue( val );
+  mBlockTolerantValueUpdate = false;
 }
 
 void QgsRangeWidgetDoubleSpinBox::paintEvent( QPaintEvent *event )
@@ -723,11 +740,17 @@ void QgsRangeWidgetDoubleSpinBox::paintEvent( QPaintEvent *event )
   const double val = valueFromText( lineEdit()->text() );
   if ( ( minimum() > val || val > maximum() ) && val != clearValue() )
   {
-    mOutOfRangeAction->setVisible( true );
+    if ( !lineEdit()->actions().contains( mOutOfRangeAction ) )
+    {
+      lineEdit()->addAction( mOutOfRangeAction, QLineEdit::LeadingPosition );
+    }
   }
   else
   {
-    mOutOfRangeAction->setVisible( false );
+    if ( lineEdit()->actions().contains( mOutOfRangeAction ) )
+    {
+      lineEdit()->removeAction( mOutOfRangeAction );
+    }
   }
 }
 
@@ -769,7 +792,7 @@ void QgsRangeWidgetDoubleSpinBox::wheelEvent( QWheelEvent *event )
     return;
   }
   // in case the value is below the minimum, we must reset it so that we start with the first valid value.
-  QgsDoubleSpinBox::setValue( mTolerantValue );
+  setSpinBoxValue( mTolerantValue );
   QgsDoubleSpinBox::wheelEvent( event );
   // for the text output, the tolerant value must be updated
   setValues( QgsDoubleSpinBox::value() );

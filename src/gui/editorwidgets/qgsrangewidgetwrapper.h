@@ -77,9 +77,16 @@ class GUI_EXPORT QgsRangeWidgetSpinBox : public QgsSpinBox
      */
     void setValues( int val );
 
+    /**
+     * Sets the value of the base class (by setValue) what clamps it
+     * this method prevents the tolerance value from being updated (via signal)
+     */
+    void setSpinBoxValue( int val );
+
   private:
     int mTolerantValue = 0;
     bool mTouched = false;
+    bool mBlockTolerantValueUpdate = false;
     QAction *mOutOfRangeAction = nullptr;
 
     friend class TestQgsRangeWidgetWrapper;
@@ -126,10 +133,16 @@ class GUI_EXPORT QgsRangeWidgetDoubleSpinBox : public QgsDoubleSpinBox
      * Sets mTolerantValue and the value of the base class without checking for minimum value.
      */
     void setValues( double val );
+    /**
+     * Sets the value of the base class (by setValue) what clamps it
+     * this method prevents the tolerance value from being updated (via signal)
+     */
+    void setSpinBoxValue( double val );
 
   private:
     double mTolerantValue = 0.0;
     bool mTouched = false;
+    bool mBlockTolerantValueUpdate = false;
     QAction *mOutOfRangeAction = nullptr;
 
     friend class TestQgsRangeWidgetWrapper;
@@ -158,7 +171,6 @@ class GUI_EXPORT QgsRangeWidgetSlider : public QgsSlider
   public slots:
     /**
      * Sets \a val as both the tolerance value and the base class value.
-     * If the value is below the minimum value, a valid value is set in the base class (to prevent it from being recognized as an invalid value).
      */
     void setValuesTolerant( const QVariant &val );
 
@@ -196,7 +208,6 @@ class GUI_EXPORT QgsRangeWidgetDial : public QgsDial
   public slots:
     /**
      * Sets \a val as both the tolerance value and the base class value.
-     * If the value is below the minimum value, a valid value is set in the base class (to prevent it from being recognized as an invalid value).
      */
     void setValuesTolerant( const QVariant &val );
 
