@@ -158,77 +158,77 @@
     <ogr:network_endpoints_single_edge gml:id="network_endpoints_single_edge.21">
       <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1002302.00075381 6222733.86070695</gml:lowerCorner><gml:upperCorner>1002302.00075381 6222733.86070695</gml:upperCorner></gml:Envelope></gml:boundedBy>
       <ogr:geometryProperty><gml:Point srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_endpoints_single_edge.geom.21"><gml:pos>1002302.00075381 6222733.86070695</gml:pos></gml:Point></ogr:geometryProperty>
-      <ogr:node_id>115</ogr:node_id>
+      <ogr:node_id>116</ogr:node_id>
     </ogr:network_endpoints_single_edge>
   </ogr:featureMember>
   <ogr:featureMember>
     <ogr:network_endpoints_single_edge gml:id="network_endpoints_single_edge.22">
       <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1002129.95849754 6222135.73878474</gml:lowerCorner><gml:upperCorner>1002129.95849754 6222135.73878474</gml:upperCorner></gml:Envelope></gml:boundedBy>
       <ogr:geometryProperty><gml:Point srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_endpoints_single_edge.geom.22"><gml:pos>1002129.95849754 6222135.73878474</gml:pos></gml:Point></ogr:geometryProperty>
-      <ogr:node_id>116</ogr:node_id>
+      <ogr:node_id>117</ogr:node_id>
     </ogr:network_endpoints_single_edge>
   </ogr:featureMember>
   <ogr:featureMember>
     <ogr:network_endpoints_single_edge gml:id="network_endpoints_single_edge.23">
       <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1002449.1168501 6221086.29100105</gml:lowerCorner><gml:upperCorner>1002449.1168501 6221086.29100105</gml:upperCorner></gml:Envelope></gml:boundedBy>
       <ogr:geometryProperty><gml:Point srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_endpoints_single_edge.geom.23"><gml:pos>1002449.1168501 6221086.29100105</gml:pos></gml:Point></ogr:geometryProperty>
-      <ogr:node_id>118</ogr:node_id>
+      <ogr:node_id>119</ogr:node_id>
     </ogr:network_endpoints_single_edge>
   </ogr:featureMember>
   <ogr:featureMember>
     <ogr:network_endpoints_single_edge gml:id="network_endpoints_single_edge.24">
       <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1002392.19979847 6222497.20609339</gml:lowerCorner><gml:upperCorner>1002392.19979847 6222497.20609339</gml:upperCorner></gml:Envelope></gml:boundedBy>
       <ogr:geometryProperty><gml:Point srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_endpoints_single_edge.geom.24"><gml:pos>1002392.19979847 6222497.20609339</gml:pos></gml:Point></ogr:geometryProperty>
-      <ogr:node_id>120</ogr:node_id>
+      <ogr:node_id>121</ogr:node_id>
     </ogr:network_endpoints_single_edge>
   </ogr:featureMember>
   <ogr:featureMember>
     <ogr:network_endpoints_single_edge gml:id="network_endpoints_single_edge.25">
       <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1002634.10286657 6222452.63050891</gml:lowerCorner><gml:upperCorner>1002634.10286657 6222452.63050891</gml:upperCorner></gml:Envelope></gml:boundedBy>
       <ogr:geometryProperty><gml:Point srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_endpoints_single_edge.geom.25"><gml:pos>1002634.10286657 6222452.63050891</gml:pos></gml:Point></ogr:geometryProperty>
-      <ogr:node_id>142</ogr:node_id>
+      <ogr:node_id>143</ogr:node_id>
     </ogr:network_endpoints_single_edge>
   </ogr:featureMember>
   <ogr:featureMember>
     <ogr:network_endpoints_single_edge gml:id="network_endpoints_single_edge.26">
       <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1002684.54187821 6222169.9061412</gml:lowerCorner><gml:upperCorner>1002684.54187821 6222169.9061412</gml:upperCorner></gml:Envelope></gml:boundedBy>
       <ogr:geometryProperty><gml:Point srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_endpoints_single_edge.geom.26"><gml:pos>1002684.54187821 6222169.9061412</gml:pos></gml:Point></ogr:geometryProperty>
-      <ogr:node_id>143</ogr:node_id>
+      <ogr:node_id>144</ogr:node_id>
     </ogr:network_endpoints_single_edge>
   </ogr:featureMember>
   <ogr:featureMember>
     <ogr:network_endpoints_single_edge gml:id="network_endpoints_single_edge.27">
       <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1002800.86644403 6222632.43477635</gml:lowerCorner><gml:upperCorner>1002800.86644403 6222632.43477635</gml:upperCorner></gml:Envelope></gml:boundedBy>
       <ogr:geometryProperty><gml:Point srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_endpoints_single_edge.geom.27"><gml:pos>1002800.86644403 6222632.43477635</gml:pos></gml:Point></ogr:geometryProperty>
-      <ogr:node_id>150</ogr:node_id>
+      <ogr:node_id>151</ogr:node_id>
     </ogr:network_endpoints_single_edge>
   </ogr:featureMember>
   <ogr:featureMember>
     <ogr:network_endpoints_single_edge gml:id="network_endpoints_single_edge.28">
       <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1002852.81680714 6222794.09896218</gml:lowerCorner><gml:upperCorner>1002852.81680714 6222794.09896218</gml:upperCorner></gml:Envelope></gml:boundedBy>
       <ogr:geometryProperty><gml:Point srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_endpoints_single_edge.geom.28"><gml:pos>1002852.81680714 6222794.09896218</gml:pos></gml:Point></ogr:geometryProperty>
-      <ogr:node_id>152</ogr:node_id>
+      <ogr:node_id>153</ogr:node_id>
     </ogr:network_endpoints_single_edge>
   </ogr:featureMember>
   <ogr:featureMember>
     <ogr:network_endpoints_single_edge gml:id="network_endpoints_single_edge.29">
       <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1002943.55552255 6222884.39323789</gml:lowerCorner><gml:upperCorner>1002943.55552255 6222884.39323789</gml:upperCorner></gml:Envelope></gml:boundedBy>
       <ogr:geometryProperty><gml:Point srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_endpoints_single_edge.geom.29"><gml:pos>1002943.55552255 6222884.39323789</gml:pos></gml:Point></ogr:geometryProperty>
-      <ogr:node_id>156</ogr:node_id>
+      <ogr:node_id>157</ogr:node_id>
     </ogr:network_endpoints_single_edge>
   </ogr:featureMember>
   <ogr:featureMember>
     <ogr:network_endpoints_single_edge gml:id="network_endpoints_single_edge.30">
       <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1003031.23572156 6222655.69469469</gml:lowerCorner><gml:upperCorner>1003031.23572156 6222655.69469469</gml:upperCorner></gml:Envelope></gml:boundedBy>
       <ogr:geometryProperty><gml:Point srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_endpoints_single_edge.geom.30"><gml:pos>1003031.23572156 6222655.69469469</gml:pos></gml:Point></ogr:geometryProperty>
-      <ogr:node_id>158</ogr:node_id>
+      <ogr:node_id>159</ogr:node_id>
     </ogr:network_endpoints_single_edge>
   </ogr:featureMember>
   <ogr:featureMember>
     <ogr:network_endpoints_single_edge gml:id="network_endpoints_single_edge.31">
       <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1004013.82617712 6221863.07174067</gml:lowerCorner><gml:upperCorner>1004013.82617712 6221863.07174067</gml:upperCorner></gml:Envelope></gml:boundedBy>
       <ogr:geometryProperty><gml:Point srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_endpoints_single_edge.geom.31"><gml:pos>1004013.82617712 6221863.07174067</gml:pos></gml:Point></ogr:geometryProperty>
-      <ogr:node_id>170</ogr:node_id>
+      <ogr:node_id>171</ogr:node_id>
     </ogr:network_endpoints_single_edge>
   </ogr:featureMember>
 </ogr:FeatureCollection>
