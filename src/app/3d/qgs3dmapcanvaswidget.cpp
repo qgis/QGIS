@@ -340,7 +340,7 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
   connect( mActionNavigationOrbit, &QAction::triggered, this, [this] { mCanvas->mapSettings()->setCameraNavigationMode( Qgis::NavigationMode::Orbit ); } );
   mNavigationMenu->addAction( mActionNavigationOrbit );
 
-  // make naviagtion modes exclusive
+  // make navigation modes exclusive
   QActionGroup *navigationModeGroup = new QActionGroup( this );
   navigationModeGroup->addAction( mActionNavigationTerrainBased );
   navigationModeGroup->addAction( mActionNavigationWalk );
