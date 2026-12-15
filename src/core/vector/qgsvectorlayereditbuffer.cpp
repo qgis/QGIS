@@ -371,6 +371,34 @@ bool QgsVectorLayerEditBuffer::renameAttribute( int index, const QString &newNam
 }
 
 
+void QgsVectorLayerEditBuffer::emitCommittedChanges()
+{
+  // Copy and reset before emitting so that listeners cannot alter the pending changes.
+  const CommittedChanges committedChanges = mPendingCommittedChanges;
+  mPendingCommittedChanges = CommittedChanges();
+
+  if ( !committedChanges.deletedAttributeIds.isEmpty() )
+    emit committedAttributesDeleted( L->id(), committedChanges.deletedAttributeIds );
+
+  if ( !committedChanges.renamedAttributes.isEmpty() )
+    emit committedAttributesRenamed( L->id(), committedChanges.renamedAttributes );
+
+  if ( !committedChanges.addedAttributes.isEmpty() )
+    emit committedAttributesAdded( L->id(), committedChanges.addedAttributes );
+
+  if ( !committedChanges.changedAttributeValues.isEmpty() )
+    emit committedAttributeValuesChanges( L->id(), committedChanges.changedAttributeValues );
+
+  if ( !committedChanges.changedGeometries.isEmpty() )
+    emit committedGeometriesChanges( L->id(), committedChanges.changedGeometries );
+
+  if ( !committedChanges.deletedFeatureIds.isEmpty() )
+    emit committedFeaturesRemoved( L->id(), committedChanges.deletedFeatureIds );
+
+  if ( !committedChanges.addedFeatures.isEmpty() )
+    emit committedFeaturesAdded( L->id(), committedChanges.addedFeatures );
+}
+
 bool QgsVectorLayerEditBuffer::commitChanges( QStringList &commitErrors )
 {
   commitErrors.clear();
@@ -405,6 +433,12 @@ bool QgsVectorLayerEditBuffer::commitChanges( QStringList &commitErrors )
       transaction.reset();
     }
   }
+
+  // While the transaction is open the datasource is locked for any other connection.
+  // The committed*() signals must not be emitted before the transaction has been
+  // committed because their listeners (e.g. the offline editing) access the same
+  // datasource through another connection.
+  mDeferCommittedSignals = transaction != nullptr;
 
   // geometry updates   attribute updates
   // yes                no                    => changeGeometryValues
@@ -515,6 +549,16 @@ bool QgsVectorLayerEditBuffer::commitChanges( QStringList &commitErrors )
       mChangedGeometries = snapChangedGeometries;
       mDeletedAttributeIds = snapDeletedAttributeIds;
     }
+  }
+
+  mDeferCommittedSignals = false;
+  if ( success )
+  {
+    emitCommittedChanges();
+  }
+  else
+  {
+    mPendingCommittedChanges = CommittedChanges();
   }
 
   return success;
@@ -715,7 +759,9 @@ bool QgsVectorLayerEditBuffer::commitChangesDeleteAttributes( bool &attributesDe
   {
     commitErrors << tr( "SUCCESS: %n attribute(s) deleted.", "deleted attributes count", mDeletedAttributeIds.size() );
 
-    emit committedAttributesDeleted( L->id(), mDeletedAttributeIds );
+    mPendingCommittedChanges.deletedAttributeIds = mDeletedAttributeIds;
+    if ( !mDeferCommittedSignals )
+      emitCommittedChanges();
 
     mDeletedAttributeIds.clear();
     attributesDeleted = true;
@@ -749,7 +795,9 @@ bool QgsVectorLayerEditBuffer::commitChangesRenameAttributes( bool &attributesRe
   {
     commitErrors << tr( "SUCCESS: %n attribute(s) renamed.", "renamed attributes count", mRenamedAttributes.size() );
 
-    emit committedAttributesRenamed( L->id(), mRenamedAttributes );
+    mPendingCommittedChanges.renamedAttributes = mRenamedAttributes;
+    if ( !mDeferCommittedSignals )
+      emitCommittedChanges();
 
     mRenamedAttributes.clear();
     attributesRenamed = true;
@@ -773,7 +821,9 @@ bool QgsVectorLayerEditBuffer::commitChangesAddAttributes( bool &attributesAdded
   if ( ( L->dataProvider()->capabilities() & Qgis::VectorProviderCapability::AddAttributes ) && L->dataProvider()->addAttributes( mAddedAttributes ) )
   {
     commitErrors << tr( "SUCCESS: %n attribute(s) added.", "added attributes count", mAddedAttributes.size() );
-    emit committedAttributesAdded( L->id(), mAddedAttributes );
+    mPendingCommittedChanges.addedAttributes = mAddedAttributes;
+    if ( !mDeferCommittedSignals )
+      emitCommittedChanges();
     mAddedAttributes.clear();
     attributesAdded = true;
   }
@@ -845,10 +895,11 @@ bool QgsVectorLayerEditBuffer::commitChangesChangeAttributes( bool &attributesCh
     {
       commitErrors << tr( "SUCCESS: %1 attribute value(s) and %2 geometries changed." ).arg( mChangedAttributeValues.size(), mChangedGeometries.size() );
       attributesChanged = true;
-      emit committedAttributeValuesChanges( L->id(), mChangedAttributeValues );
+      mPendingCommittedChanges.changedAttributeValues = mChangedAttributeValues;
+      mPendingCommittedChanges.changedGeometries = mChangedGeometries;
+      if ( !mDeferCommittedSignals )
+        emitCommittedChanges();
       mChangedAttributeValues.clear();
-
-      emit committedGeometriesChanges( L->id(), mChangedGeometries );
       mChangedGeometries.clear();
     }
     else
@@ -872,7 +923,9 @@ bool QgsVectorLayerEditBuffer::commitChangesChangeAttributes( bool &attributesCh
     {
       commitErrors << tr( "SUCCESS: %n geometries were changed.", "changed geometries count", mChangedGeometries.size() );
       attributesChanged = true;
-      emit committedGeometriesChanges( L->id(), mChangedGeometries );
+      mPendingCommittedChanges.changedGeometries = mChangedGeometries;
+      if ( !mDeferCommittedSignals )
+        emitCommittedChanges();
       mChangedGeometries.clear();
     }
     else
@@ -897,7 +950,9 @@ bool QgsVectorLayerEditBuffer::commitChangesChangeAttributes( bool &attributesCh
     {
       commitErrors << tr( "SUCCESS: %n attribute value(s) changed.", "changed attribute values count", mChangedAttributeValues.size() );
       attributesChanged = true;
-      emit committedAttributeValuesChanges( L->id(), mChangedAttributeValues );
+      mPendingCommittedChanges.changedAttributeValues = mChangedAttributeValues;
+      if ( !mDeferCommittedSignals )
+        emitCommittedChanges();
       mChangedAttributeValues.clear();
     }
     else
@@ -943,7 +998,9 @@ bool QgsVectorLayerEditBuffer::commitChangesDeleteFeatures( bool &featuresDelete
       mChangedGeometries.remove( id );
     }
 
-    emit committedFeaturesRemoved( L->id(), mDeletedFeatureIds );
+    mPendingCommittedChanges.deletedFeatureIds = mDeletedFeatureIds;
+    if ( !mDeferCommittedSignals )
+      emitCommittedChanges();
 
     mDeletedFeatureIds.clear();
   }
@@ -992,7 +1049,9 @@ bool QgsVectorLayerEditBuffer::commitChangesAddFeatures( bool &featuresAdded, QS
     {
       commitErrors << tr( "SUCCESS: %n feature(s) added.", "added features count", featuresToAdd.size() );
       featuresAdded = true;
-      emit committedFeaturesAdded( L->id(), featuresToAdd );
+      mPendingCommittedChanges.addedFeatures = featuresToAdd;
+      if ( !mDeferCommittedSignals )
+        emitCommittedChanges();
 
       // notify everyone that the features with temporary ids were updated with permanent ids
       for ( int i = 0; i < featuresToAdd.count(); ++i )
