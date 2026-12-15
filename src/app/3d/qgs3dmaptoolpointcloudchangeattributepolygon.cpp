@@ -157,8 +157,8 @@ void Qgs3DMapToolPointCloudChangeAttributePolygon::activate()
     }
     else
     {
-      mPolygonRubberBand->setEdgesEnabled( false );
-      mPolygonRubberBand->setMarkersEnabled( false );
+      mPolygonRubberBand->setEdgesVisible( false );
+      mPolygonRubberBand->setMarkersVisible( false );
     }
   }
   if ( !mLineRubberBand && mToolType != Polygon )

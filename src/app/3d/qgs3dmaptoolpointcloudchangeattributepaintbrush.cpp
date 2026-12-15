@@ -63,8 +63,8 @@ void Qgs3DMapToolPointCloudChangeAttributePaintbrush::activate()
   mSelectionRubberBand->addPoint( Qgs3DUtils::screenPointToMapCoordinates( QCursor::pos(), mCanvas->size(), mCanvas->cameraController(), mCanvas->mapSettings() ) );
   mIsActive = true;
   mHighlighterRubberBand = std::make_unique<QgsRubberBand3D>( mCanvas->scene(), Qgis::GeometryType::Polygon );
-  mHighlighterRubberBand->setMarkersEnabled( false );
-  mHighlighterRubberBand->setEdgesEnabled( false );
+  mHighlighterRubberBand->setMarkersVisible( false );
+  mHighlighterRubberBand->setEdgesVisible( false );
 
   Qgs3DMapTool::activate();
 }
@@ -73,7 +73,7 @@ void Qgs3DMapToolPointCloudChangeAttributePaintbrush::deactivate()
 {
   restart();
   // this makes sure there are no leftover artifacts when switching from paintbrush tool to another
-  mSelectionRubberBand->setMarkersEnabled( false );
+  mSelectionRubberBand->setMarkersVisible( false );
   mSelectionRubberBand.reset();
   mIsActive = false;
   mCanvas->cameraController()->setInputHandlersEnabled( true );
