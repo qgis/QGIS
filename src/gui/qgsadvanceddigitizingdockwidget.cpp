@@ -36,6 +36,7 @@
 #include "qgsreferencedgeometry.h"
 #include "qgssettings.h"
 #include "qgssettingsentryimpl.h"
+#include "qgssettingsregistrycore.h"
 #include "qgssettingstree.h"
 #include "qgssnappingutils.h"
 #include "qgsunittypes.h"
@@ -1132,6 +1133,17 @@ double QgsAdvancedDigitizingDockWidget::parseUserInput( const QString &inputValu
     // Convert to canvas units
     const Qgis::DistanceUnit canvasUnits { mMapCanvas->mapSettings().mapUnits() };
     value *= QgsUnitTypes::fromUnitToUnitFactor( displayUnits, canvasUnits );
+  }
+  else if ( ok && type == Qgis::CadConstraintType::Angle )
+  {
+    bool ok = false;
+    Qgis::AngleUnit angleUnit = QgsUnitTypes::decodeAngleUnit( QgsSettingsRegistryCore::settingsMeasureAngleUnits->value(), &ok );
+    if ( !ok )
+      angleUnit = Qgis::AngleUnit::Degrees;
+
+    // Convert the user input, which comes in the current angle units
+    // set in QGIS settings, to a standardized unit (degrees)
+    value *= QgsUnitTypes::fromUnitToUnitFactor( angleUnit, Qgis::AngleUnit::Degrees );
   }
 
   return value;
@@ -2460,7 +2472,14 @@ QString QgsAdvancedDigitizingDockWidget::CadConstraint::displayValue() const
   {
     case Qgis::CadConstraintType::Angle:
     {
-      return QgsUnitTypes::formatAngle( mValue, mPrecision, Qgis::AngleUnit::Degrees );
+      bool ok = false;
+      Qgis::AngleUnit angleUnit = QgsUnitTypes::decodeAngleUnit( QgsSettingsRegistryCore::settingsMeasureAngleUnits->value(), &ok );
+      if ( !ok )
+        angleUnit = Qgis::AngleUnit::Degrees;
+
+      // The value is stored in degrees, convert it to the current angle unit in QGIS settings
+      const double value = mValue * QgsUnitTypes::fromUnitToUnitFactor( Qgis::AngleUnit::Degrees, angleUnit );
+      return QgsUnitTypes::formatAngle( value, mPrecision, angleUnit );
     }
     case Qgis::CadConstraintType::XCoordinate:
     case Qgis::CadConstraintType::YCoordinate:
@@ -2535,7 +2554,12 @@ QString QgsAdvancedDigitizingDockWidget::CadConstraint::removeSuffix( const QStr
     }
     case Qgis::CadConstraintType::Angle:
     {
-      value = QgsUnitTypes::removeSuffix( text, Qgis::AngleUnit::Degrees );
+      bool ok = false;
+      Qgis::AngleUnit angleUnit = QgsUnitTypes::decodeAngleUnit( QgsSettingsRegistryCore::settingsMeasureAngleUnits->value(), &ok );
+      if ( !ok )
+        angleUnit = Qgis::AngleUnit::Degrees;
+
+      value = QgsUnitTypes::removeSuffix( text, angleUnit );
       break;
     }
     default:
