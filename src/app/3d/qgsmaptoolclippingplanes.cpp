@@ -58,7 +58,6 @@ void QgsMapToolClippingPlanes::activate()
   mRubberBandLines->show();
   mRubberBandPolygon->show();
   mCt2DTo3D = std::make_unique<QgsCoordinateTransform>( mCanvas->mapSettings().destinationCrs(), m3DCanvasWidget->mapCanvas3D()->mapSettings()->crs(), mCanvas->mapSettings().transformContext() );
-  mCt3DTo2D = std::make_unique<QgsCoordinateTransform>( m3DCanvasWidget->mapCanvas3D()->mapSettings()->crs(), mCanvas->mapSettings().destinationCrs(), mCanvas->mapSettings().transformContext() );
 }
 
 void QgsMapToolClippingPlanes::keyReleaseEvent( QKeyEvent *e )
@@ -92,7 +91,8 @@ void QgsMapToolClippingPlanes::canvasMoveEvent( QgsMapMouseEvent *e )
       mRectangleWidth = endPointMap3d.distance( widthPointMap3d );
 
       QgsCrossSection crossSection( QgsPoint( startPointMap3d ), QgsPoint( endPointMap3d ), mRectangleWidth );
-      const QgsGeometry geom = crossSection.asGeometry( mCt3DTo2D.get() );
+      QgsGeometry geom = crossSection.asGeometry();
+      geom.transform( *mCt2DTo3D, Qgis::TransformDirection::Reverse );
       mRubberBandPolygon->setToGeometry( geom );
     }
     catch ( const QgsCsException & )
