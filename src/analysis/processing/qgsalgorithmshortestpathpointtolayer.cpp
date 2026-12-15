@@ -217,8 +217,6 @@ QVariantMap QgsShortestPathPointToLayerAlgorithm::processAlgorithm( const QVaria
     QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs, endVertexIndexes );
   }
 
-  QVector<QgsPointXY> route;
-
   const double step = points.size() > 0 ? 100.0 / points.size() : 1;
   for ( qsizetype i = 1; i < points.size(); i++ )
   {
