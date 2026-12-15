@@ -38,6 +38,20 @@ QgsSpatiaLiteTransaction::QgsSpatiaLiteTransaction( const QString &connString, Q
   mSavepointId = ++sSavepointId;
 }
 
+QgsSpatiaLiteTransaction::~QgsSpatiaLiteTransaction()
+{
+  if ( mTransactionActive )
+  {
+    QString errorMsg;
+    rollback( errorMsg );
+  }
+
+  if ( mSharedHandle )
+  {
+    QgsSqliteHandle::closeDb( mSharedHandle );
+  }
+}
+
 bool QgsSpatiaLiteTransaction::beginTransaction( QString &error, int /* statementTimeout */ )
 {
   return executeSql( u"BEGIN"_s, error );
