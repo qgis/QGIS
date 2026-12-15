@@ -324,6 +324,7 @@ void registerMetaTypes()
   qRegisterMetaType<QgsDatabaseQueryLogEntry>( "QgsDatabaseQueryLogEntry" );
   qRegisterMetaType<QgsProcessingFeatureSourceDefinition>( "QgsProcessingFeatureSourceDefinition" );
   qRegisterMetaType<QgsProcessingOutputLayerDefinition>( "QgsProcessingOutputLayerDefinition" );
+  qRegisterMetaType<QgsProcessingOutputFileDefinition>( "QgsProcessingOutputFileDefinition" );
   qRegisterMetaType<Qgis::LayoutUnit>( "Qgis::LayoutUnit" );
   qRegisterMetaType<QgsUnsetAttributeValue>( "QgsUnsetAttributeValue" );
   qRegisterMetaType<QgsFeatureId>( "QgsFeatureId" );

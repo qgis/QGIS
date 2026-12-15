@@ -140,28 +140,23 @@ QVariantMap QgsProcessingParametersWidget::createAndValidateParameters(
       QVariant value = wrapper->parameterValue();
 
       const bool openAfterRunning = wrapper->customProperties().value( u"OPEN_AFTER_RUNNING"_s ).toBool();
-      QgsProject *destinationProject = openAfterRunning ? QgsProject::instance() : nullptr;
-
-      // a file output stays a string unless it is to open: only algorithms that opted in accept a definition
-      // otherwise, algorithm relying on parameterAsString will break
-      // TODO QGIS 5: make all file outputs return a QgsProcessingOutputLayerDefinition?
-      if ( openAfterRunning && definition->type() == QgsProcessingParameterFileDestination::typeName() && !QgsVariantUtils::isNull( value ) )
-      {
-        QgsProcessingOutputLayerDefinition fileDefinition( value.toString() );
-        fileDefinition.openFileOnCompletion = true;
-        value = QVariant::fromValue( fileDefinition );
-      }
-
       if ( value.userType() == qMetaTypeId<QgsProcessingOutputLayerDefinition>() )
       {
         QgsProcessingOutputLayerDefinition outputDefinition = value.value< QgsProcessingOutputLayerDefinition>();
-        outputDefinition.destinationProject = destinationProject;
+        outputDefinition.destinationProject = openAfterRunning ? QgsProject::instance() : nullptr;
         value = QVariant::fromValue( outputDefinition );
       }
 
       if ( !QgsVariantUtils::isNull( value ) && ( definition->defaultValue() != value || includeDefault ) )
       {
-        parameters[definition->name()] = value;
+        // a file output stays a string unless it is to open: only the algorithms that opted in accept a definition,
+        // otherwise, algorithm relying on parameterAsString will break
+        // TODO QGIS 5: make all file outputs return a QgsProcessingOutputLayerDefinition?
+        if ( openAfterRunning && definition->type() == QgsProcessingParameterFileDestination::typeName() )
+          parameters[definition->name()] = QgsProcessingOutputFileDefinition( value.toString(), true );
+        else
+          parameters[definition->name()] = value;
+
         if ( validate )
         {
           auto destinationParam = dynamic_cast< const QgsProcessingDestinationParameter * >( definition );

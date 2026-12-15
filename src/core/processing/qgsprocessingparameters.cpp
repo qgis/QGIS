@@ -138,7 +138,6 @@ bool QgsProcessingOutputLayerDefinition::operator==( const QgsProcessingOutputLa
 {
   return sink == other.sink
          && destinationProject == other.destinationProject
-         && openFileOnCompletion == other.openFileOnCompletion
          && destinationName == other.destinationName
          && createOptions == other.createOptions
          && mUseRemapping == other.mUseRemapping
@@ -148,6 +147,25 @@ bool QgsProcessingOutputLayerDefinition::operator==( const QgsProcessingOutputLa
 bool QgsProcessingOutputLayerDefinition::operator!=( const QgsProcessingOutputLayerDefinition &other ) const
 {
   return !( *this == other );
+}
+
+//
+// QgsProcessingOutputFileDefinition
+//
+
+QVariant QgsProcessingOutputFileDefinition::toVariant() const
+{
+  QVariantMap map;
+  map.insert( u"sink"_s, sink.toVariant() );
+  map.insert( u"open_on_completion"_s, openOnCompletion );
+  return map;
+}
+
+bool QgsProcessingOutputFileDefinition::loadVariant( const QVariantMap &map )
+{
+  sink.loadVariant( map.value( u"sink"_s ) );
+  openOnCompletion = map.value( u"open_on_completion"_s, false ).toBool();
+  return true;
 }
 
 bool QgsProcessingParameters::isDynamic( const QVariantMap &parameters, const QString &name )
@@ -1127,12 +1145,17 @@ QString QgsProcessingParameters::parameterAsFileOutput( const QgsProcessingParam
 {
   QVariant val = value;
 
-  bool openFileOnCompletion = false;
-  if ( val.userType() == qMetaTypeId<QgsProcessingOutputLayerDefinition>() )
+  bool openOnCompletion = false;
+  if ( val.userType() == qMetaTypeId<QgsProcessingOutputFileDefinition>() )
+  {
+    const QgsProcessingOutputFileDefinition fromVar = qvariant_cast<QgsProcessingOutputFileDefinition>( val );
+    openOnCompletion = fromVar.openOnCompletion;
+    val = fromVar.sink;
+  }
+  else if ( val.userType() == qMetaTypeId<QgsProcessingOutputLayerDefinition>() )
   {
     // input is a QgsProcessingOutputLayerDefinition - get extra properties from it
     const QgsProcessingOutputLayerDefinition fromVar = qvariant_cast<QgsProcessingOutputLayerDefinition>( val );
-    openFileOnCompletion = fromVar.openFileOnCompletion;
     val = fromVar.sink;
   }
 
@@ -1157,7 +1180,7 @@ QString QgsProcessingParameters::parameterAsFileOutput( const QgsProcessingParam
   }
 
   const QgsProcessingParameterFileDestination *fileDefinition = dynamic_cast< const QgsProcessingParameterFileDestination * >( definition );
-  if ( openFileOnCompletion && fileDefinition && fileDefinition->supportsOpenOnCompletion() && !dest.isEmpty() )
+  if ( openOnCompletion && fileDefinition && fileDefinition->supportsOpenOnCompletion() && !dest.isEmpty() )
   {
     context.addFileToOpenOnCompletion( dest );
   }
@@ -2859,6 +2882,11 @@ QVariant QgsProcessingParameterDefinition::valueAsJsonObjectPrivate( const QVari
       const QgsProcessingOutputLayerDefinition fromVar = qvariant_cast<QgsProcessingOutputLayerDefinition>( value );
       return valueAsJsonObject( fromVar.sink, context );
     }
+    else if ( value.userType() == qMetaTypeId<QgsProcessingOutputFileDefinition>() )
+    {
+      const QgsProcessingOutputFileDefinition fromVar = qvariant_cast<QgsProcessingOutputFileDefinition>( value );
+      return valueAsJsonObject( fromVar.sink, context );
+    }
     else if ( value.userType() == qMetaTypeId<QColor>() )
     {
       const QColor fromVar = value.value< QColor >();
@@ -3031,6 +3059,11 @@ QString QgsProcessingParameterDefinition::valueAsStringPrivate( const QVariant &
   else if ( value.userType() == qMetaTypeId<QgsProcessingOutputLayerDefinition>() )
   {
     const QgsProcessingOutputLayerDefinition fromVar = qvariant_cast<QgsProcessingOutputLayerDefinition>( value );
+    return valueAsString( fromVar.sink, context, ok );
+  }
+  else if ( value.userType() == qMetaTypeId<QgsProcessingOutputFileDefinition>() )
+  {
+    const QgsProcessingOutputFileDefinition fromVar = qvariant_cast<QgsProcessingOutputFileDefinition>( value );
     return valueAsString( fromVar.sink, context, ok );
   }
   else if ( value.userType() == qMetaTypeId<QColor>() )
@@ -7347,6 +7380,11 @@ bool QgsProcessingParameterFileDestination::checkValueIsAcceptable( const QVaria
     const QgsProcessingOutputLayerDefinition fromVar = qvariant_cast<QgsProcessingOutputLayerDefinition>( var );
     var = fromVar.sink;
   }
+  else if ( var.userType() == qMetaTypeId<QgsProcessingOutputFileDefinition>() )
+  {
+    const QgsProcessingOutputFileDefinition fromVar = qvariant_cast<QgsProcessingOutputFileDefinition>( var );
+    var = fromVar.sink;
+  }
 
   if ( var.userType() == qMetaTypeId<QgsProperty>() )
   {
@@ -7383,6 +7421,19 @@ QString QgsProcessingParameterFileDestination::valueAsPythonString( const QVaria
   if ( value.userType() == qMetaTypeId<QgsProcessingOutputLayerDefinition>() )
   {
     const QgsProcessingOutputLayerDefinition fromVar = qvariant_cast<QgsProcessingOutputLayerDefinition>( value );
+    if ( fromVar.sink.propertyType() == Qgis::PropertyType::Static )
+    {
+      return QgsProcessingUtils::stringToPythonLiteral( fromVar.sink.staticValue().toString() );
+    }
+    else
+    {
+      return u"QgsProperty.fromExpression('%1')"_s.arg( fromVar.sink.asExpression() );
+    }
+  }
+
+  if ( value.userType() == qMetaTypeId<QgsProcessingOutputFileDefinition>() )
+  {
+    const QgsProcessingOutputFileDefinition fromVar = qvariant_cast<QgsProcessingOutputFileDefinition>( value );
     if ( fromVar.sink.propertyType() == Qgis::PropertyType::Static )
     {
       return QgsProcessingUtils::stringToPythonLiteral( fromVar.sink.staticValue().toString() );

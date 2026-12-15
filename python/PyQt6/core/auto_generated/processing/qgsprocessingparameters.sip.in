@@ -237,8 +237,6 @@ resulting sink/layer after completing processing.
 
     QgsProject *destinationProject;
 
-    bool openFileOnCompletion;
-
     QString destinationName;
 
     QVariantMap createOptions;
@@ -324,6 +322,65 @@ from an XML document.
     bool operator==( const QgsProcessingOutputLayerDefinition &other ) const;
     bool operator!=( const QgsProcessingOutputLayerDefinition &other ) const;
 
+};
+
+
+class QgsProcessingOutputFileDefinition
+{
+%Docstring(signature="appended")
+Encapsulates settings relating to a file output of a processing
+algorithm.
+
+.. seealso:: :py:class:`QgsProcessingParameterFileDestination`
+
+.. versionadded:: 4.6
+%End
+
+%TypeHeaderCode
+#include "qgsprocessingparameters.h"
+%End
+  public:
+    QgsProcessingOutputFileDefinition( const QString &sink = QString(), bool openOnCompletion = false );
+%Docstring
+Constructor for QgsProcessingOutputFileDefinition, accepting a static
+file path ``sink``. If ``openOnCompletion`` is ``True``, the file opens
+with its default application when the algorithm finishes.
+%End
+
+    QgsProcessingOutputFileDefinition( const QgsProperty &sink, bool openOnCompletion = false );
+%Docstring
+Constructor for QgsProcessingOutputFileDefinition, accepting a
+QgsProperty ``sink``. If ``openOnCompletion`` is ``True``, the file
+opens with its default application when the algorithm finishes.
+%End
+
+    QgsProperty sink;
+
+    bool openOnCompletion;
+
+    QVariant toVariant() const;
+%Docstring
+Saves this output file definition to a QVariantMap, wrapped in a
+QVariant. You can use :py:class:`QgsXmlUtils`.writeVariant to save it to
+an XML document.
+
+.. seealso:: :py:func:`loadVariant`
+%End
+
+    bool loadVariant( const QVariantMap &map );
+%Docstring
+Loads this output file definition from a QVariantMap, wrapped in a
+QVariant. You can use :py:class:`QgsXmlUtils`.readVariant to load it
+from an XML document.
+
+.. seealso:: :py:func:`toVariant`
+%End
+
+    operator QVariant() const;
+
+    bool operator==( const QgsProcessingOutputFileDefinition &other ) const;
+
+    bool operator!=( const QgsProcessingOutputFileDefinition &other ) const;
 };
 
 
@@ -1519,8 +1576,8 @@ output destination.
 Evaluates the parameter with matching ``definition`` and ``value`` to a
 file based output destination. For a file destination that supports
 opening on completion and which
-:py:class:`QgsProcessingOutputLayerDefinition`.openFileOnCompletion is
-set, the file is added to
+:py:class:`QgsProcessingOutputFileDefinition`.openOnCompletion is set,
+the file is added to
 :py:func:`QgsProcessingContext.filesToOpenOnCompletion()`.
 
 .. versionadded:: 3.4
@@ -4446,6 +4503,12 @@ application when the algorithm finishes.
 Sets whether the file can be opened with the system default application
 when the algorithm finishes. The algorithm dialog then offers it. This
 is ``False`` by default.
+
+A file to open is passed as a
+:py:class:`QgsProcessingOutputFileDefinition`. The algorithm must read
+it with :py:func:`QgsProcessingAlgorithm.parameterAsFileOutput()`:
+:py:func:`QgsProcessingAlgorithm.parameterAsString()` returns an empty
+string for it.
 
 .. seealso:: :py:func:`supportsOpenOnCompletion`
 

@@ -76,6 +76,7 @@ class CORE_EXPORT QgsProcessingContext
       mTransformErrorCallback = other.mTransformErrorCallback;
       mDefaultEncoding = other.mDefaultEncoding;
       mFeedback = other.mFeedback;
+      mFilesToOpenOnCompletion = other.mFilesToOpenOnCompletion;
       mPreferredVectorFormat = other.mPreferredVectorFormat;
       mPreferredRasterFormat = other.mPreferredRasterFormat;
       mEllipsoid = other.mEllipsoid;
@@ -933,7 +934,3 @@ class CORE_EXPORT QgsProcessingLayerPostProcessorInterface
 
 
 #endif // QGSPROCESSINGPARAMETERS_H
-
-
-
-

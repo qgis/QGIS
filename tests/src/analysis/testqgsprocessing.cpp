@@ -9158,13 +9158,14 @@ void TestQgsProcessing::parameterFileOut()
   params.insert( u"non_optional"_s, QVariant::fromValue( fs ) );
   QCOMPARE( QgsProcessingParameters::parameterAsFileOutput( def.get(), params, context ).right( 18 ), u"/non_optional.file"_s );
 
-  // openFileOnCompletion asks for the file to open for an output that supports it only
+  // openOnCompletion asks for the file to open for an output that supports it only
   QVERIFY( !def->supportsOpenOnCompletion() );
-  QgsProcessingOutputLayerDefinition notToOpen( u"test1.txt"_s );
-  QVERIFY( !notToOpen.openFileOnCompletion );
-  QgsProcessingOutputLayerDefinition toOpen( u"test2.txt"_s );
-  toOpen.openFileOnCompletion = true;
-  QVERIFY( toOpen != QgsProcessingOutputLayerDefinition( u"test2.txt"_s ) );
+  const QgsProcessingOutputFileDefinition notToOpen( u"test1.txt"_s );
+  QVERIFY( !notToOpen.openOnCompletion );
+  const QgsProcessingOutputFileDefinition toOpen( u"test2.txt"_s, true );
+  QVERIFY( toOpen != QgsProcessingOutputFileDefinition( u"test2.txt"_s ) );
+  QVERIFY( def->checkValueIsAcceptable( toOpen ) );
+  QVERIFY( !def->checkValueIsAcceptable( QgsProcessingOutputFileDefinition( QString(), true ) ) );
   params.insert( u"non_optional"_s, QVariant::fromValue( notToOpen ) );
   QCOMPARE( QgsProcessingParameters::parameterAsFileOutput( def.get(), params, context ), u"test1.txt"_s );
   params.insert( u"non_optional"_s, QVariant::fromValue( toOpen ) );
@@ -9175,23 +9176,28 @@ void TestQgsProcessing::parameterFileOut()
   // without the flag, the file does not open
   QCOMPARE( QgsProcessingParameters::parameterAsFileOutput( def.get(), QVariant::fromValue( notToOpen ), context ), u"test1.txt"_s );
   QVERIFY( context.filesToOpenOnCompletion().isEmpty() );
-  // a destination project alone loads layers, it does not open the file
+  // a destination project loads layers, it does not open the file
   QgsProcessingParameters::parameterAsFileOutput( def.get(), QVariant::fromValue( QgsProcessingOutputLayerDefinition( u"test2.txt"_s, &p ) ), context );
   QVERIFY( context.filesToOpenOnCompletion().isEmpty() );
   QCOMPARE( QgsProcessingParameters::parameterAsFileOutput( def.get(), params, context ), u"test2.txt"_s );
   QCOMPARE( context.filesToOpenOnCompletion(), QStringList() << u"test2.txt"_s );
-  fs.openFileOnCompletion = true;
-  params.insert( u"non_optional"_s, QVariant::fromValue( fs ) );
+  params.insert( u"non_optional"_s, QVariant::fromValue( QgsProcessingOutputFileDefinition( QgsProcessing::TEMPORARY_OUTPUT, true ) ) );
   const QString temporaryFile = QgsProcessingParameters::parameterAsFileOutput( def.get(), params, context );
+  QCOMPARE( temporaryFile.right( 18 ), u"/non_optional.file"_s );
   QCOMPARE( context.filesToOpenOnCompletion(), QStringList() << u"test2.txt"_s << temporaryFile );
   // a layer output as a file output does not open
   const QgsProcessingParameterVectorDestination vectorDef( u"vector"_s );
-  QgsProcessingOutputLayerDefinition vectorToOpen( u"vector.gpkg"_s );
-  vectorToOpen.openFileOnCompletion = true;
-  QgsProcessingParameters::parameterAsFileOutput( &vectorDef, QVariant::fromValue( vectorToOpen ), context );
+  QgsProcessingParameters::parameterAsFileOutput( &vectorDef, QVariant::fromValue( QgsProcessingOutputFileDefinition( u"vector.gpkg"_s, true ) ), context );
   QCOMPARE( context.filesToOpenOnCompletion().count(), 2 );
   context.setFilesToOpenOnCompletion( QStringList() );
 
+  QCOMPARE( def->valueAsPythonString( toOpen, context ), u"'test2.txt'"_s );
+  QCOMPARE( def->valueAsPythonString( QgsProcessingOutputFileDefinition( QgsProperty::fromExpression( "\"abc\" || \"def\"" ), true ), context ), u"QgsProperty.fromExpression('\"abc\" || \"def\"')"_s );
+  QCOMPARE( def->valueAsJsonObject( toOpen, context ), QVariant( u"test2.txt"_s ) );
+
+  QgsProcessingOutputFileDefinition fromVariant;
+  QVERIFY( fromVariant.loadVariant( toOpen.toVariant().toMap() ) );
+  QCOMPARE( fromVariant, toOpen );
 
   QCOMPARE( def->valueAsPythonString( QVariant(), context ), u"None"_s );
   QCOMPARE( def->valueAsPythonString( u"abc"_s, context ), u"'abc'"_s );
@@ -9221,6 +9227,8 @@ void TestQgsProcessing::parameterFileOut()
   QCOMPARE( def->valueAsString( "uri='complex' username=\"complex\"", context, ok ), u"uri='complex' username=\"complex\""_s );
   QVERIFY( ok );
   QCOMPARE( def->valueAsString( u"c:\\test\\new data\\test.dat"_s, context, ok ), u"c:\\test\\new data\\test.dat"_s );
+  QVERIFY( ok );
+  QCOMPARE( def->valueAsString( toOpen, context, ok ), u"test2.txt"_s );
   QVERIFY( ok );
 
   const QVariantMap map = def->toVariantMap();
@@ -13496,6 +13504,10 @@ void TestQgsProcessing::generateIteratingDestination()
   fromVar = qvariant_cast<QgsProcessingOutputLayerDefinition>( res );
   QCOMPARE( fromVar.sink.staticValue().toString(), QgsProcessing::TEMPORARY_OUTPUT );
   QCOMPARE( fromVar.destinationProject, &p );
+
+  res = QgsProcessingUtils::generateIteratingDestination( QgsProcessingOutputFileDefinition( u"ape.pdf"_s, true ), 2, context );
+  QCOMPARE( res.userType(), qMetaTypeId<QgsProcessingOutputFileDefinition>() );
+  QCOMPARE( qvariant_cast<QgsProcessingOutputFileDefinition>( res ), QgsProcessingOutputFileDefinition( u"ape_2.pdf"_s, true ) );
 }
 
 void TestQgsProcessing::asPythonCommand()

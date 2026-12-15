@@ -917,7 +917,8 @@ class QgsAcademicReference;
 
     /**
      * Evaluates the parameter with matching \a name to a file based output destination.
-     * For a file destination supporting opening on completion,
+     * For a file destination that supports opening on completion
+     * and which QgsProcessingOutputFileDefinition::openOnCompletion is set,
      * the file is added to QgsProcessingContext::filesToOpenOnCompletion().
      *
      * \see QgsProcessingParameterFileDestination::setSupportsOpenOnCompletion()
