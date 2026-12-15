@@ -288,8 +288,6 @@ class _3D_EXPORT QgsRubberBand3D
     // Disable copying as we have pointer members.
     QgsRubberBand3D( const QgsRubberBand3D & ) = delete;
     QgsRubberBand3D &operator=( const QgsRubberBand3D & ) = delete;
-
-    bool mEnabled = true;
 };
 
 /// @endcond

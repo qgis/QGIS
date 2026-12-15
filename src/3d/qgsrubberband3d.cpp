@@ -559,18 +559,11 @@ void QgsRubberBand3D::updateMarkerMaterial()
 
 bool QgsRubberBand3D::isEnabled() const
 {
-  return mEnabled;
+  return mMarkerEntity && mMarkerEntity->isEnabled();
 }
 
 void QgsRubberBand3D::setEnabled( bool enabled )
 {
-  if ( enabled == mEnabled )
-  {
-    return;
-  }
-
-  mEnabled = enabled;
-
   if ( mJoinEntity )
   {
     mJoinEntity->setEnabled( enabled );
