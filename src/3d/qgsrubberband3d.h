@@ -204,14 +204,15 @@ class _3D_EXPORT QgsRubberBand3D
     bool isEmpty() const { return mGeometry.isEmpty(); }
 
     /**
-     * Returns whether the rubberband is enabled.
+     * Returns whether the rubberband is rendered.
      *
      * \since QGIS 4.6
      */
     bool isEnabled() const;
 
     /**
-     * Sets whether the rubberband is enabled.
+     * Sets whether the rubberband will be rendered. When FALSE the underlying
+     * QEntities are disabled.
      *
      * \since QGIS 4.6
      */
