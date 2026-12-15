@@ -64,7 +64,7 @@ class Qgs3DMapSceneEntity : public Qt3DCore::QEntity
     struct SceneContext
     {
         QVector3D cameraPos;             //!< Camera position
-        int screenSizePx;                //!< Size of the viewport in pixels
+        int screenWidthPx;               //!< Width of the viewport in pixels
         QMatrix4x4 projectionMatrix;     //!< For error estimation
         QMatrix4x4 viewProjectionMatrix; //!< For frustum culling
     };

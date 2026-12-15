@@ -359,23 +359,21 @@ int Qgs3DMapScene::totalPendingJobsCount() const
 
 double Qgs3DMapScene::worldSpaceError( double epsilon, double distance ) const
 {
-  Qt3DRender::QCamera *camera = mCameraController->camera();
+  const Qt3DRender::QCamera *camera = mCameraController->camera();
   const QSize size = mEngine->size();
-  // Imagine the screen is a square to make calculations easier.
-  const int screenSizePx = std::max( size.width(), size.height() );
 
   // Like Qgs3DUtils::screenPointToWorldPos(), but without the view matrix.
-  float depth = ( distance - camera->nearPlane() ) / ( camera->farPlane() - camera->nearPlane() );
-  QVector3D point1Ndc { 0.0f, 0.0f, static_cast<float>( depth * 2 - 1 ) };
-  QVector3D point2Ndc {
-    ( static_cast<float>( epsilon ) / ( static_cast<float>( screenSizePx ) / 2.0f ) - 1.0f ),
+  const float depthNdc = ( camera->projectionMatrix().map( QVector3D( 0.0f, 0.0f, -distance ) ) ).z();
+  const QVector3D point1Ndc { 0.0f, 0.0f, depthNdc };
+  const QVector3D point2Ndc {
+    ( static_cast<float>( epsilon ) / ( static_cast<float>( size.width() ) / 2.0f ) - 1.0f ),
     0.0f,
-    static_cast<float>( depth * 2 - 1 ),
+    depthNdc,
   };
 
   QMatrix4x4 invProjMat = camera->projectionMatrix().inverted();
-  QVector3D point1Deproj = invProjMat * point1Ndc;
-  QVector3D point2Deproj = invProjMat * point2Ndc;
+  QVector3D point1Deproj = invProjMat.map( point1Ndc );
+  QVector3D point2Deproj = invProjMat.map( point2Ndc );
   return point1Deproj.distanceToPoint( point2Deproj );
 }
 
@@ -436,7 +434,7 @@ bool Qgs3DMapScene::updateScene( bool forceUpdate )
   Qt3DRender::QCamera *camera = mEngine->camera();
   sceneContext.cameraPos = camera->position();
   const QSize size = mEngine->size();
-  sceneContext.screenSizePx = std::max( size.width(), size.height() ); // TODO: is this correct?
+  sceneContext.screenWidthPx = size.width();
 
   // Make our own projection matrix so that frustum culling done by the
   // entities isn't dependent on the current near/far planes, which would then
