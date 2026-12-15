@@ -146,37 +146,37 @@ class _3D_EXPORT QgsRubberBand3D
      * Sets whether to show markers on vertices
      * \since QGIS 3.44
      */
-    void setMarkersEnabled( bool enable );
+    void setMarkersVisible( bool visible );
 
     /**
      * Returns whether markers are being shown on vertices
      * \since QGIS 3.44
      */
-    bool hasMarkersEnabled() const;
+    bool hasMarkersVisible() const;
 
     /**
      * Sets whether to show edges
      * \since QGIS 3.44
      */
-    void setEdgesEnabled( bool enable );
+    void setEdgesVisible( bool visible );
 
     /**
        * Returns whether edges are shown
        * \since QGIS 3.44
        */
-    bool hasEdgesEnabled() const;
+    bool hasEdgesVisible() const;
 
     /**
        * Sets whether to show polygon fill
        * \since QGIS 3.44
        */
-    void setFillEnabled( bool enable );
+    void setFillVisible( bool visible );
 
     /**
        * Returns whether polygon fill is shown
        * \since QGIS 3.44
        */
-    bool hasFillEnabled() const;
+    bool hasFillVisible() const;
 
     void reset();
 
@@ -243,9 +243,9 @@ class _3D_EXPORT QgsRubberBand3D
     QColor mOutlineColor;
     Qt::PenStyle mMarkerOutlineStyle = Qt::PenStyle::SolidLine;
 
-    bool mMarkerEnabled = true;
-    bool mEdgesEnabled = true;
-    bool mPolygonFillEnabled = true;
+    bool mMarkerVisible = true;
+    bool mEdgesVisible = true;
+    bool mPolygonFillVisible = true;
 
     QObjectUniquePtr<Qt3DCore::QEntity> mLineEntity;    // owned by parentEntity (from constructor)
     QObjectUniquePtr<Qt3DCore::QEntity> mJoinEntity;    // owned by parentEntity (from constructor)

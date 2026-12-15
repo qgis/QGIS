@@ -203,10 +203,10 @@ void TestQgsRubberBand3DRendering::testRubberBandHiddenMarker()
   engine.setRootEntity( scene );
 
   QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Polygon );
-  pointRubberBand.setMarkersEnabled( false );
+  pointRubberBand.setMarkersVisible( false );
   pointRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
 
-  QVERIFY( !pointRubberBand.hasMarkersEnabled() );
+  QVERIFY( !pointRubberBand.hasMarkersVisible() );
 
   scene->cameraController()->resetView( 90 );
   Qgs3DUtils::captureSceneImage( engine, scene );
@@ -267,10 +267,10 @@ void TestQgsRubberBand3DRendering::testRubberBandHiddenEdges()
   engine.setRootEntity( scene );
 
   QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Polygon );
-  pointRubberBand.setEdgesEnabled( false );
+  pointRubberBand.setEdgesVisible( false );
   pointRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
 
-  QVERIFY( !pointRubberBand.hasEdgesEnabled() );
+  QVERIFY( !pointRubberBand.hasEdgesVisible() );
 
   scene->cameraController()->resetView( 90 );
   Qgs3DUtils::captureSceneImage( engine, scene );
@@ -300,10 +300,10 @@ void TestQgsRubberBand3DRendering::testRubberBandHiddenPolygonFill()
   engine.setRootEntity( scene );
 
   QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Polygon );
-  pointRubberBand.setFillEnabled( false );
+  pointRubberBand.setFillVisible( false );
   pointRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
 
-  QVERIFY( !pointRubberBand.hasFillEnabled() );
+  QVERIFY( !pointRubberBand.hasFillVisible() );
 
   scene->cameraController()->resetView( 90 );
   Qgs3DUtils::captureSceneImage( engine, scene );

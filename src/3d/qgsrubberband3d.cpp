@@ -242,7 +242,7 @@ void QgsRubberBand3D::setWidth( float width )
   const bool isLineOrPolygon = mGeometryType == Qgis::GeometryType::Line || mGeometryType == Qgis::GeometryType::Polygon;
   mWidth = width;
 
-  if ( isLineOrPolygon && mEdgesEnabled )
+  if ( isLineOrPolygon && mEdgesVisible )
   {
     // when highlighting lines, the vertex markers should be wider
     mLineMaterial->setLineWidth( width );
@@ -264,7 +264,7 @@ void QgsRubberBand3D::setColor( const QColor color )
   const bool isLineOrPolygon = mGeometryType == Qgis::GeometryType::Line || mGeometryType == Qgis::GeometryType::Polygon;
   mColor = color;
 
-  if ( mEdgesEnabled && isLineOrPolygon )
+  if ( mEdgesVisible && isLineOrPolygon )
   {
     mLineMaterial->setLineColor( color );
     mJoinMaterial->setLineColor( color );
@@ -290,7 +290,7 @@ void QgsRubberBand3D::setColor( const QColor color )
     if ( mPolygonMaterial )
       mPolygonEntity->removeComponent( mPolygonMaterial );
 
-    if ( mPolygonFillEnabled )
+    if ( mPolygonFillVisible )
     {
       QColor color = mColor;
       color.setAlphaF( DEFAULT_POLYGON_OPACITY );
@@ -353,37 +353,37 @@ Qt::PenStyle QgsRubberBand3D::markerOutlineStyle() const
   return mMarkerOutlineStyle;
 }
 
-void QgsRubberBand3D::setMarkersEnabled( const bool enable )
+void QgsRubberBand3D::setMarkersVisible( const bool visible )
 {
-  mMarkerEnabled = enable;
+  mMarkerVisible = visible;
   updateMarkerMaterial();
 }
 
-bool QgsRubberBand3D::hasMarkersEnabled() const
+bool QgsRubberBand3D::hasMarkersVisible() const
 {
-  return mMarkerEnabled;
+  return mMarkerVisible;
 }
 
-void QgsRubberBand3D::setEdgesEnabled( const bool enable )
+void QgsRubberBand3D::setEdgesVisible( const bool visible )
 {
-  mEdgesEnabled = enable;
+  mEdgesVisible = visible;
   setColor( mColor );
 }
 
-bool QgsRubberBand3D::hasEdgesEnabled() const
+bool QgsRubberBand3D::hasEdgesVisible() const
 {
-  return mEdgesEnabled;
+  return mEdgesVisible;
 }
 
-void QgsRubberBand3D::setFillEnabled( const bool enable )
+void QgsRubberBand3D::setFillVisible( const bool visible )
 {
-  mPolygonFillEnabled = enable;
+  mPolygonFillVisible = visible;
   setColor( mColor );
 }
 
-bool QgsRubberBand3D::hasFillEnabled() const
+bool QgsRubberBand3D::hasFillVisible() const
 {
-  return mPolygonFillEnabled;
+  return mPolygonFillVisible;
 }
 
 void QgsRubberBand3D::reset()
@@ -478,7 +478,7 @@ void QgsRubberBand3D::updateGeometry()
   }
 
 
-  if ( mEdgesEnabled && ( mGeometryType == Qgis::GeometryType::Line || mGeometryType == Qgis::GeometryType::Polygon ) )
+  if ( mEdgesVisible && ( mGeometryType == Qgis::GeometryType::Line || mGeometryType == Qgis::GeometryType::Polygon ) )
   {
     mPointAAttribute->buffer()->setData( lineData.createPointABuffer() );
     mPointBAttribute->buffer()->setData( lineData.createPointBBuffer() );
@@ -535,7 +535,7 @@ void QgsRubberBand3D::updateGeometry()
 
 void QgsRubberBand3D::updateMarkerMaterial()
 {
-  if ( mMarkerEnabled )
+  if ( mMarkerVisible )
   {
     if ( !mMarkerMaterial )
     {
@@ -548,7 +548,7 @@ void QgsRubberBand3D::updateMarkerMaterial()
     mMarkerMaterial->setTexture2DFromSymbol( mMarkerSymbol.get(), Qgs3DRenderContext::fromMapSettings( mMapSettings ) );
     mMarkerMaterial->setViewportSize( mEngine->size() );
   }
-  else if ( !mMarkerEnabled && mMarkerMaterial )
+  else if ( !mMarkerVisible && mMarkerMaterial )
   {
     mMarkerEntity->removeComponent( mMarkerMaterial );
     mMarkerMaterial->setParent( static_cast<Qt3DCore::QEntity *>( nullptr ) );
