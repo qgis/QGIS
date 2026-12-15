@@ -6311,8 +6311,8 @@ QgsGraph.vertex: src/core/graph/qgsgraph.h#L123
 QgsGraph.vertexCount: src/core/graph/qgsgraph.h#L98
 QgsGraph.vertexIdUpperBound: src/core/graph/qgsgraph.h#L108
 QgsGraph: src/core/graph/qgsgraph.h#L39
-QgsGraphAnalyzer.dijkstra: src/core/graph/qgsgraphanalyzer.h#L69
-QgsGraphAnalyzer: src/core/graph/qgsgraphanalyzer.h#L33
+QgsGraphAnalyzer.dijkstra: src/core/graph/qgsgraphanalyzer.h#L70
+QgsGraphAnalyzer: src/core/graph/qgsgraphanalyzer.h#L34
 QgsGraphEdge.QgsGraphEdge: src/core/graph/qgsgraphedge.h#L46
 QgsGraphEdge.__repr__: src/core/graph/qgsgraphedge.h#L50
 QgsGraphEdge.cost: src/core/graph/qgsgraphedge.h#L72
