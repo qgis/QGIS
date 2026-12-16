@@ -530,7 +530,7 @@ void QgsSnappingUtils::prepareIndex( const QList<LayerAndAreaOfInterest> &layers
         }
       }
       else // full index strategy
-        loc->init( relaxed );
+        loc->init( -1, relaxed );
 
       if ( !relaxed )
         prepareIndexProgress( ++i );
