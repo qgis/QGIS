@@ -52,6 +52,7 @@ set(TESTS
   testqgsrubberband.cpp
   testqgsscalecombobox.cpp
   testqgsscalerangewidget.cpp
+  testqgssnapindicator.cpp
   testqgsrangewidgetwrapper.cpp
   testqgsspinbox.cpp
   testqgssqlcomposerdialog.cpp
