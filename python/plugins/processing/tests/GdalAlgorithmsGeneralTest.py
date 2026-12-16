@@ -318,7 +318,7 @@ class TestGdalAlgorithms(QgisTestCase):
         rl = QgsRasterLayer(
             "GPKG:" + testDataPath + "/two_raster_layers.gpkg:layer01", "test", "gdal"
         )
-        output_details = GdalUtils.gdal_connection_details_from_layer(rl, context)
+        output_details = GdalUtils.gdal_connection_details_from_layer(rl)
         self.assertEqual(
             output_details.connection_string,
             f"GPKG:{testDataPath}/two_raster_layers.gpkg:layer01",
@@ -327,7 +327,7 @@ class TestGdalAlgorithms(QgisTestCase):
         rl = QgsRasterLayer(
             "GPKG:" + testDataPath + "/two_raster_layers.gpkg:layer02", "test", "gdal"
         )
-        output_details = GdalUtils.gdal_connection_details_from_layer(rl, context)
+        output_details = GdalUtils.gdal_connection_details_from_layer(rl)
         self.assertEqual(
             output_details.connection_string,
             f"GPKG:{testDataPath}/two_raster_layers.gpkg:layer02",
