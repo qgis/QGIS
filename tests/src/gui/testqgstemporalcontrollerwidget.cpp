@@ -43,7 +43,7 @@ void TestQgsTemporalControllerWidget::initTestCase()
   QgsApplication::init();
   QgsApplication::initQgis();
 
-  QByteArray mOriginalTz = qgetenv( "TZ" );
+  mOriginalTz = qgetenv( "TZ" );
 }
 
 void TestQgsTemporalControllerWidget::cleanupTestCase()
