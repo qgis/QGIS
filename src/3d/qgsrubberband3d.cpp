@@ -283,7 +283,7 @@ void QgsRubberBand3D::setColor( const QColor color )
     mMarkerSymbol->setColor( color );
   }
 
-  if ( mMarkerSymbol->symbolLayerCount() > 0 && mMarkerSymbol->symbolLayer( 0 )->layerType() == "SimpleMarker"_L1 && !mOutlineColor.value() )
+  if ( mMarkerSymbol->symbolLayerCount() > 0 && mMarkerSymbol->symbolLayer( 0 )->layerType() == "SimpleMarker"_L1 && !mOutlineColor.isValid() )
   {
     mMarkerSymbol->symbolLayer( 0 )->setStrokeColor( color );
   }
@@ -334,7 +334,7 @@ void QgsRubberBand3D::setMarkerShape( Qgis::MarkerShape shape )
     { u"color"_s, lineOrPolygon ? mColor.lighter( 130 ).name() : mColor.name() },
     { u"size_unit"_s, u"pixel"_s },
     { u"size"_s, QString::number( lineOrPolygon ? mWidth * 3.f : mWidth ) },
-    { u"outline_color"_s, shapeIsFilled && mOutlineColor.value() ? mOutlineColor.name() : mColor.name() },
+    { u"outline_color"_s, shapeIsFilled && mOutlineColor.isValid() ? mOutlineColor.name() : mColor.name() },
     { u"outline_style"_s, QgsSymbolLayerUtils::encodePenStyle( mMarkerOutlineStyle ) },
     { u"outline_width"_s, QString::number( lineOrPolygon ? 0.5 : 1 ) },
     { u"name"_s, QgsSimpleMarkerSymbolLayerBase::encodeShape( mMarkerShape ) }
