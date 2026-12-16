@@ -809,7 +809,7 @@ void QgsNetworkAccessManager::setupDefaultProxyAndCache( Qt::ConnectionType conn
     {
       mUseSystemProxy = true;
       QNetworkProxyFactory::setUseSystemConfiguration( true );
-      QList<QNetworkProxy> proxies = QNetworkProxyFactory::systemProxyForQuery();
+      QList<QNetworkProxy> proxies = QNetworkProxyFactory::systemProxyForQuery( QNetworkProxyQuery( QUrl( "http://qgis.org" ) ) );
       if ( !proxies.isEmpty() )
       {
         proxy = proxies.first();
