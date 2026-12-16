@@ -970,8 +970,8 @@ float Qgs3DUtils::screenSpaceError( float epsilon, float distance, int screenWid
   if ( distance < 1e-6f )
     return 1e16;
 
-  QVector3D point1 = projectionMatrix.map( QVector3D( 0, 0, distance ) );
-  QVector3D point2 = projectionMatrix.map( QVector3D( epsilon, 0, distance ) );
+  const QVector3D point1 = projectionMatrix.map( QVector3D( 0, 0, distance ) );
+  const QVector3D point2 = projectionMatrix.map( QVector3D( epsilon, 0, distance ) );
   return point1.distanceToPoint( point2 ) / 2 * screenWidth;
 }
 

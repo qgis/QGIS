@@ -366,14 +366,14 @@ double Qgs3DMapScene::worldSpaceError( double epsilon, double distance ) const
   const float depthNdc = ( camera->projectionMatrix().map( QVector3D( 0.0f, 0.0f, -distance ) ) ).z();
   const QVector3D point1Ndc { 0.0f, 0.0f, depthNdc };
   const QVector3D point2Ndc {
-    ( static_cast<float>( epsilon ) / ( static_cast<float>( size.width() ) / 2.0f ) - 1.0f ),
+    ( static_cast<float>( epsilon ) / ( static_cast<float>( size.width() ) / 2.0f ) ),
     0.0f,
     depthNdc,
   };
 
-  QMatrix4x4 invProjMat = camera->projectionMatrix().inverted();
-  QVector3D point1Deproj = invProjMat.map( point1Ndc );
-  QVector3D point2Deproj = invProjMat.map( point2Ndc );
+  const QMatrix4x4 invProjMat = camera->projectionMatrix().inverted();
+  const QVector3D point1Deproj = invProjMat.map( point1Ndc );
+  const QVector3D point2Deproj = invProjMat.map( point2Ndc );
   return point1Deproj.distanceToPoint( point2Deproj );
 }
 
