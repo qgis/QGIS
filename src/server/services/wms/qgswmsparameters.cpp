@@ -267,6 +267,9 @@ namespace QgsWms
     const QgsWmsParameter pItFontColor( QgsWmsParameter::ITEMFONTCOLOR, QMetaType::Type::QString, QVariant( "black" ) );
     save( pItFontColor );
 
+    const QgsWmsParameter pHighlightOverlay( QgsWmsParameter::HIGHLIGHT_OVERLAY );
+    save( pHighlightOverlay );
+
     const QgsWmsParameter pHighlightGeom( QgsWmsParameter::HIGHLIGHT_GEOM );
     save( pHighlightGeom );
 
@@ -610,6 +613,11 @@ namespace QgsWms
     {
       mWmsParameters.replace( parameter.mName, parameter );
     }
+  }
+
+  bool QgsWmsParameters::highlightOverlay() const
+  {
+    return mWmsParameters.value( QgsWmsParameter::HIGHLIGHT_OVERLAY ).toBool();
   }
 
   QStringList QgsWmsParameters::highlightGeom() const
