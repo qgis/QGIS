@@ -482,6 +482,7 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
   connect( mCanvas, &Qgs3DMapCanvas::cameraNavigationSpeedChanged, this, &Qgs3DMapCanvasWidget::cameraNavigationSpeedChanged );
   connect( mCanvas, &Qgs3DMapCanvas::viewed2DExtentFrom3DChanged, this, &Qgs3DMapCanvasWidget::onViewed2DExtentFrom3DChanged );
   connect( mCanvas, &Qgs3DMapCanvas::crossSectionEnabledChanged, mActionDisableClippingPlanes, &QAction::setEnabled );
+  connect( mCanvas, &Qgs3DMapCanvas::crossSectionNudgeRequested, this, &Qgs3DMapCanvasWidget::nudgeCurve );
 
   // The camera control is active when no map tool is set
   connect( mCanvas, &Qgs3DMapCanvas::mapToolSet, actionCameraControl, [actionCameraControl]( Qgs3DMapTool *newTool ) { actionCameraControl->setChecked( !newTool ); } );
@@ -835,21 +836,6 @@ bool Qgs3DMapCanvasWidget::eventFilter( QObject *watched, QEvent *event )
 
     mToolbarMenu->exec( mouseEvent->globalPos() );
     return false;
-  }
-  else if ( watched == mCanvas && event->type() == QEvent::MouseButtonPress )
-  {
-    // window container must be focused in order for keyboard events to be passed to it
-    // so we treat a click on the canvas as focusing the container (Qt doesn't do this automatically)
-    mContainer->setFocus( Qt::MouseFocusReason );
-  }
-  else if ( watched == mCanvas && event->type() == QEvent::Wheel )
-  {
-    QWheelEvent *wheelEvent = static_cast<QWheelEvent *>( event );
-    if ( ( wheelEvent->modifiers() & Qt::AltModifier ) && mCanvas->crossSection().isValid() )
-    {
-      handleCrossSectionWheelNudge( wheelEvent );
-      return true;
-    }
   }
   return QObject::eventFilter( watched, event );
 }
@@ -1510,7 +1496,7 @@ void Qgs3DMapCanvasWidget::nudgeLeft()
   if ( !crossSection.isValid() )
     return;
 
-  nudgeCurve( Qgis::BufferSide::Left, mCanvas->crossSection().halfWidth() * 2 );
+  nudgeCurve( mCanvas->crossSection().halfWidth() * 2 );
 }
 
 void Qgs3DMapCanvasWidget::nudgeRight()
@@ -1519,19 +1505,16 @@ void Qgs3DMapCanvasWidget::nudgeRight()
   if ( !crossSection.isValid() )
     return;
 
-  nudgeCurve( Qgis::BufferSide::Right, mCanvas->crossSection().halfWidth() * 2 );
+  nudgeCurve( -mCanvas->crossSection().halfWidth() * 2 );
 }
 
-void Qgs3DMapCanvasWidget::nudgeCurve( Qgis::BufferSide side, double distance )
+void Qgs3DMapCanvasWidget::nudgeCurve( double distance )
 {
   QgsCrossSection crossSection = mCanvas->crossSection();
 
   const QgsPoint previousStartPoint = crossSection.startPoint();
 
-  if ( side == Qgis::BufferSide::Left )
-    crossSection.nudgeLeft( distance );
-  else
-    crossSection.nudgeRight( distance );
+  crossSection.nudgeLeft( distance );
 
   mCanvas->setCrossSection( crossSection );
 
@@ -1541,33 +1524,6 @@ void Qgs3DMapCanvasWidget::nudgeCurve( Qgis::BufferSide side, double distance )
   mCrossSectionRubberBand->setToGeometry( crossSection.asGeometry( &ct ) );
 
   mCanvas->scene()->cameraController()->moveCenterPoint( QVector3D( static_cast<float>( cameraOffset.x() ), static_cast<float>( cameraOffset.y() ), 0 ) );
-}
-
-void Qgs3DMapCanvasWidget::handleCrossSectionWheelNudge( QWheelEvent *event )
-{
-  event->accept();
-
-  const QgsCrossSection crossSection = mCanvas->crossSection();
-  if ( !crossSection.isValid() )
-    return;
-
-  const QPoint angleDelta = event->angleDelta();
-  // alt modifier turns this into a horizontal scroll, so we check if y is 0 and use x
-  // it is possible this is different across OSes, so we check for both
-  const int delta = angleDelta.y() ? angleDelta.y() : angleDelta.x();
-  if ( delta == 0 )
-    return;
-
-  const double steps = static_cast<double>( delta ) / 120.0;
-  const double smoothness = ( event->modifiers() & Qt::ControlModifier ) ? 0.01 : 0.1;
-  const double distance = steps * smoothness * crossSection.halfWidth() * 2;
-
-  const QgsVector leftVector = QgsVector( crossSection.endPoint() - crossSection.startPoint() ).normalized().perpVector();
-  const QVector3D viewVector = mCanvas->camera()->viewVector();
-  const double dot = leftVector.x() * viewVector.x() + leftVector.y() * viewVector.y();
-  const bool moveLeft = ( distance > 0 ) == ( dot >= 0 );
-
-  nudgeCurve( moveLeft ? Qgis::BufferSide::Left : Qgis::BufferSide::Right, std::fabs( distance ) );
 }
 
 void Qgs3DMapCanvasWidget::updateClippingRubberBand()
