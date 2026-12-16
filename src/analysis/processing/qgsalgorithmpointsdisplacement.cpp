@@ -78,7 +78,7 @@ void QgsPointsDisplacementAlgorithm::initAlgorithm( const QVariantMap & )
 
   auto distanceParam = std::make_unique<QgsProcessingParameterDistance>( u"DISTANCE"_s, QObject::tr( "Displacement distance" ), 1.0, u"INPUT"_s, false, 0.00001 );
   distanceParam->setMetadata( QVariantMap { { u"widget_wrapper"_s, QVariantMap { { u"decimals"_s, 5 } } } } );
-  distanceParam->setHelp( "Radius of the circle on which close features are placed." );
+  distanceParam->setHelp( QObject::tr( "Radius of the circle on which close features are placed." ) );
   addParameter( distanceParam.release() );
 
   auto horizontalParam = std::make_unique<QgsProcessingParameterBoolean>( u"HORIZONTAL"_s, QObject::tr( "Horizontal distribution for two point case" ) );
