@@ -243,12 +243,15 @@ void QgsRubberBand3D::setWidth( float width )
   const bool isLineOrPolygon = mGeometryType == Qgis::GeometryType::Line || mGeometryType == Qgis::GeometryType::Polygon;
   mWidth = width;
 
-  if ( isLineOrPolygon && mEdgesVisible )
+  if ( isLineOrPolygon )
   {
-    // when highlighting lines, the vertex markers should be wider
     mLineMaterial->setLineWidth( width );
     mJoinMaterial->setLineWidth( width );
-    width *= 3;
+    // when highlighting lines, the vertex markers should be wider
+    if ( mEdgesVisible )
+    {
+      width *= 3;
+    }
   }
 
   mMarkerSymbol->setSize( width );
@@ -371,6 +374,7 @@ bool QgsRubberBand3D::hasMarkersVisible() const
 void QgsRubberBand3D::setEdgesVisible( const bool visible )
 {
   mEdgesVisible = visible;
+  setWidth( mWidth );
   setColor( mColor );
 }
 
