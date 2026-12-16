@@ -121,8 +121,8 @@ try:
 except (NameError, AttributeError):
     pass
 try:
-    QgsAbstractDatabaseProviderConnection.Index.__attribute_docs__ = {'name': 'Name of the index', 'columns': 'List of columns index is bind to', 'schema': 'Schema this index belongs to', 'table': 'Table this index belongs to'}
-    QgsAbstractDatabaseProviderConnection.Index.__annotations__ = {'name': str, 'columns': 'List[str]', 'schema': str, 'table': str}
+    QgsAbstractDatabaseProviderConnection.Index.__attribute_docs__ = {'name': 'Name of the index', 'schema': 'Schema this index belongs to', 'table': 'Table this index belongs to', 'columns': 'List of columns index is bind to'}
+    QgsAbstractDatabaseProviderConnection.Index.__annotations__ = {'name': str, 'schema': str, 'table': str, 'columns': 'List[str]'}
     QgsAbstractDatabaseProviderConnection.Index.__doc__ = """Contains index properties.
 
 .. versionadded:: 4.6"""
@@ -141,7 +141,7 @@ try:
 except (NameError, AttributeError):
     pass
 try:
-    QgsAbstractDatabaseProviderConnection.__virtual_methods__ = ['geometryColumnCapabilities', 'sqlLayerDefinitionCapabilities', 'tableUri', 'styleStorageUri', 'createVectorTable', 'createVectorLayerExporterDestinationUri', 'tableExists', 'dropVectorTable', 'dropRasterTable', 'renameVectorTable', 'renameRasterTable', 'createSchema', 'dropSchema', 'deleteField', 'addField', 'renameField', 'renameSchema', 'executeSql', 'createSqlVectorLayer', 'validateSqlVectorLayer', 'sqlOptions', 'execSql', 'vacuum', 'createSpatialIndex', 'spatialIndexExists', 'deleteSpatialIndex', 'createIndex', 'tableIndexes', 'deleteIndex', 'table', 'schemas', 'fields', 'sqlDictionary', 'illegalFieldNames', 'defaultPrimaryKeyColumnName', 'defaultGeometryColumnName', 'fieldDomainNames', 'supportedFieldDomainTypes', 'fieldDomain', 'setFieldDomainName', 'addFieldDomain', 'updateFieldDomain', 'deleteFieldDomain', 'setFieldAlias', 'setTableComment', 'setFieldComment', 'moveTableToSchema', 'supportedRelationshipCapabilities', 'relatedTableTypes', 'relationships', 'addRelationship', 'updateRelationship', 'deleteRelationship', 'queryBuilder', 'searchLayerMetadata']
+    QgsAbstractDatabaseProviderConnection.__virtual_methods__ = ['geometryColumnCapabilities', 'sqlLayerDefinitionCapabilities', 'tableUri', 'styleStorageUri', 'createVectorTable', 'createVectorLayerExporterDestinationUri', 'tableExists', 'dropVectorTable', 'dropRasterTable', 'renameVectorTable', 'renameRasterTable', 'createSchema', 'dropSchema', 'deleteField', 'addField', 'renameField', 'renameSchema', 'executeSql', 'createSqlVectorLayer', 'validateSqlVectorLayer', 'sqlOptions', 'execSql', 'vacuum', 'createSpatialIndex', 'spatialIndexExists', 'deleteSpatialIndex', 'createIndex', 'indexes', 'deleteIndex', 'table', 'schemas', 'fields', 'sqlDictionary', 'illegalFieldNames', 'defaultPrimaryKeyColumnName', 'defaultGeometryColumnName', 'fieldDomainNames', 'supportedFieldDomainTypes', 'fieldDomain', 'setFieldDomainName', 'addFieldDomain', 'updateFieldDomain', 'deleteFieldDomain', 'setFieldAlias', 'setTableComment', 'setFieldComment', 'moveTableToSchema', 'supportedRelationshipCapabilities', 'relatedTableTypes', 'relationships', 'addRelationship', 'updateRelationship', 'deleteRelationship', 'queryBuilder', 'searchLayerMetadata']
     QgsAbstractDatabaseProviderConnection.__abstract_methods__ = ['tableImportCapabilities', 'nativeTypes']
     QgsAbstractDatabaseProviderConnection.__group__ = ['providers']
 except (NameError, AttributeError):

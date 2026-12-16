@@ -79,7 +79,7 @@ class QgsSpatiaLiteProviderConnection : public QgsAbstractDatabaseProviderConnec
     ) const override;
     bool spatialIndexExists( const QString &schema, const QString &name, const QString &geometryColumn ) const override;
     void createIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const override;
-    QList<QgsAbstractDatabaseProviderConnection::Index> tableIndexes( const QString &schema, const QString &table ) const override;
+    QList<QgsAbstractDatabaseProviderConnection::Index> indexes( const QString &schema, const QString &table ) const override;
     void deleteIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const override;
     QList<QgsAbstractDatabaseProviderConnection::TableProperty> tables( const QString &schema = QString(), const TableFlags &flags = TableFlags(), QgsFeedback *feedback = nullptr ) const override;
     QIcon icon() const override;

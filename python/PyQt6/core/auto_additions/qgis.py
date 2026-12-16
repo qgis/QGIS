@@ -11889,7 +11889,7 @@ Qgis.DatabaseProviderConnectionCapability2.EditFieldDomain.__doc__ = "Can edit e
 Qgis.DatabaseProviderConnectionCapability2.DeleteFieldDomain.__doc__ = "Can delete existing field domain \n.. versionadded:: 4.0"
 Qgis.DatabaseProviderConnectionCapability2.StyleStorage.__doc__ = "Can save/load styles to/from the database \n.. versionadded:: 4.4"
 Qgis.DatabaseProviderConnectionCapability2.CreateIndex.__doc__ = "Can create an index on a column via createIndex() \n.. versionadded:: 4.6"
-Qgis.DatabaseProviderConnectionCapability2.ListTableIndexes.__doc__ = "Can list all indexes defined on a table via tableIndexes() \n.. versionadded:: 4.6"
+Qgis.DatabaseProviderConnectionCapability2.ListIndexes.__doc__ = "Can list all indexes defined on a table via indexes() \n.. versionadded:: 4.6"
 Qgis.DatabaseProviderConnectionCapability2.DeleteIndex.__doc__ = "Can delete an index by name via deleteIndex() \n.. versionadded:: 4.6"
 Qgis.DatabaseProviderConnectionCapability2.__doc__ = """The Capability enum represents the extended operations supported by the connection.
 
@@ -11917,7 +11917,7 @@ Qgis.DatabaseProviderConnectionCapability2.__doc__ = """The Capability enum repr
 
   .. versionadded:: 4.6
 
-* ``ListTableIndexes``: Can list all indexes defined on a table via tableIndexes()
+* ``ListIndexes``: Can list all indexes defined on a table via indexes()
 
   .. versionadded:: 4.6
 

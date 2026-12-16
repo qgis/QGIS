@@ -114,7 +114,7 @@ void QgsMssqlProviderConnection::setDefaultCapabilities()
     Qgis::SqlLayerDefinitionCapability::UnstableFeatureIds,
   };
   mCapabilities2
-    = { Qgis::DatabaseProviderConnectionCapability2::StyleStorage, Qgis::DatabaseProviderConnectionCapability2::CreateIndex, Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes, Qgis::DatabaseProviderConnectionCapability2::DeleteIndex };
+    = { Qgis::DatabaseProviderConnectionCapability2::StyleStorage, Qgis::DatabaseProviderConnectionCapability2::CreateIndex, Qgis::DatabaseProviderConnectionCapability2::ListIndexes, Qgis::DatabaseProviderConnectionCapability2::DeleteIndex };
 }
 
 void QgsMssqlProviderConnection::dropTablePrivate( const QString &schema, const QString &name ) const
@@ -930,9 +930,9 @@ void QgsMssqlProviderConnection::createIndex( const QgsAbstractDatabaseProviderC
   executeSqlPrivate( u"CREATE INDEX %1 ON %2 (%3)"_s.arg( QgsMssqlUtils::quotedIdentifier( index.name ), schemaTable, QgsMssqlUtils::quotedIdentifier( column ) ) );
 }
 
-QList<QgsAbstractDatabaseProviderConnection::Index> QgsMssqlProviderConnection::tableIndexes( const QString &schema, const QString &table ) const
+QList<QgsAbstractDatabaseProviderConnection::Index> QgsMssqlProviderConnection::indexes( const QString &schema, const QString &table ) const
 {
-  checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes );
+  checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListIndexes );
 
   if ( table.isEmpty() )
   {

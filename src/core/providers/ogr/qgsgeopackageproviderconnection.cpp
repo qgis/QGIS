@@ -223,10 +223,10 @@ void QgsGeoPackageProviderConnection::createIndex( const QgsAbstractDatabaseProv
   );
 }
 
-QList<QgsAbstractDatabaseProviderConnection::Index> QgsGeoPackageProviderConnection::tableIndexes( const QString &schema, const QString &table ) const
+QList<QgsAbstractDatabaseProviderConnection::Index> QgsGeoPackageProviderConnection::indexes( const QString &schema, const QString &table ) const
 {
   Q_UNUSED( schema )
-  checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes );
+  checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListIndexes );
 
   if ( table.isEmpty() )
   {
@@ -430,7 +430,7 @@ void QgsGeoPackageProviderConnection::setDefaultCapabilities()
   mCapabilities |= Capability::DeleteRelationship;
 #endif
 
-  mCapabilities2 |= Qgis::DatabaseProviderConnectionCapability2::CreateIndex | Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes | Qgis::DatabaseProviderConnectionCapability2::DeleteIndex;
+  mCapabilities2 |= Qgis::DatabaseProviderConnectionCapability2::CreateIndex | Qgis::DatabaseProviderConnectionCapability2::ListIndexes | Qgis::DatabaseProviderConnectionCapability2::DeleteIndex;
 }
 
 QString QgsGeoPackageProviderConnection::primaryKeyColumnName( const QString &table ) const

@@ -1205,9 +1205,9 @@ void QgsAbstractDatabaseProviderConnection::createIndex( const QgsAbstractDataba
   checkCapability( Qgis::DatabaseProviderConnectionCapability2::CreateIndex );
 }
 
-QList<QgsAbstractDatabaseProviderConnection::Index> QgsAbstractDatabaseProviderConnection::tableIndexes( const QString &, const QString & ) const
+QList<QgsAbstractDatabaseProviderConnection::Index> QgsAbstractDatabaseProviderConnection::indexes( const QString &, const QString & ) const
 {
-  checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes );
+  checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListIndexes );
   return {};
 }
 

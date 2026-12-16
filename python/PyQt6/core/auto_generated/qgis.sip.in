@@ -3500,7 +3500,7 @@ The development version
       DeleteFieldDomain,
       StyleStorage,
       CreateIndex,
-      ListTableIndexes,
+      ListIndexes,
       DeleteIndex,
     };
     typedef QFlags<Qgis::DatabaseProviderConnectionCapability2> DatabaseProviderConnectionCapabilities2;

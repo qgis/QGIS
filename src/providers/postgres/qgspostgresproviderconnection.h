@@ -66,7 +66,7 @@ class QgsPostgresProviderConnection : public QgsAbstractDatabaseProviderConnecti
     bool spatialIndexExists( const QString &schema, const QString &name, const QString &geometryColumn ) const override;
     void deleteSpatialIndex( const QString &schema, const QString &name, const QString &geometryColumn ) const override;
     void createIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const override;
-    QList<QgsAbstractDatabaseProviderConnection::Index> tableIndexes( const QString &schema, const QString &table ) const override;
+    QList<QgsAbstractDatabaseProviderConnection::Index> indexes( const QString &schema, const QString &table ) const override;
     void deleteIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const override;
     void setFieldComment( const QString &fieldName, const QString &schema, const QString &tableName, const QString &comment ) const override;
     void setTableComment( const QString &schema, const QString &tableName, const QString &comment ) const override;

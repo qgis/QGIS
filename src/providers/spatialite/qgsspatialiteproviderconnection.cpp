@@ -327,10 +327,10 @@ void QgsSpatiaLiteProviderConnection::createIndex( const QgsAbstractDatabaseProv
   executeSqlPrivate( u"CREATE INDEX %1 ON %2 (%3)"_s.arg( QgsSqliteUtils::quotedIdentifier( index.name ), QgsSqliteUtils::quotedIdentifier( index.table ), QgsSqliteUtils::quotedIdentifier( column ) ) );
 }
 
-QList<QgsAbstractDatabaseProviderConnection::Index> QgsSpatiaLiteProviderConnection::tableIndexes( const QString &schema, const QString &table ) const
+QList<QgsAbstractDatabaseProviderConnection::Index> QgsSpatiaLiteProviderConnection::indexes( const QString &schema, const QString &table ) const
 {
   Q_UNUSED( schema )
-  checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes );
+  checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListIndexes );
 
   if ( table.isEmpty() )
   {
@@ -550,7 +550,7 @@ void QgsSpatiaLiteProviderConnection::setDefaultCapabilities()
   };
   mSqlLayerDefinitionCapabilities = { Qgis::SqlLayerDefinitionCapability::SubsetStringFilter, Qgis::SqlLayerDefinitionCapability::GeometryColumn };
   mCapabilities2
-    = { Qgis::DatabaseProviderConnectionCapability2::StyleStorage, Qgis::DatabaseProviderConnectionCapability2::CreateIndex, Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes, Qgis::DatabaseProviderConnectionCapability2::DeleteIndex };
+    = { Qgis::DatabaseProviderConnectionCapability2::StyleStorage, Qgis::DatabaseProviderConnectionCapability2::CreateIndex, Qgis::DatabaseProviderConnectionCapability2::ListIndexes, Qgis::DatabaseProviderConnectionCapability2::DeleteIndex };
 }
 
 QgsAbstractDatabaseProviderConnection::QueryResult QgsSpatiaLiteProviderConnection::executeSqlPrivate( const QString &sql, QgsFeedback *feedback ) const

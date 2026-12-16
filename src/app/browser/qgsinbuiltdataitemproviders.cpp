@@ -1545,12 +1545,12 @@ void QgsFieldItemGuiProvider::populateContextMenu( QgsDataItem *item, QMenu *men
 
         QMap<QString, QStringList> fieldIndexes;
         bool hasIndex = false;
-        if ( conn && conn->capabilities2().testFlag( Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes ) && !isGeometryColumn )
+        if ( conn && conn->capabilities2().testFlag( Qgis::DatabaseProviderConnectionCapability2::ListIndexes ) && !isGeometryColumn )
         {
           try
           {
-            const QList<QgsAbstractDatabaseProviderConnection::Index> tableIndexes = conn->tableIndexes( fieldsItem->schema(), fieldsItem->tableName() );
-            for ( QgsAbstractDatabaseProviderConnection::Index index : tableIndexes )
+            const QList<QgsAbstractDatabaseProviderConnection::Index> indexes = conn->indexes( fieldsItem->schema(), fieldsItem->tableName() );
+            for ( QgsAbstractDatabaseProviderConnection::Index index : indexes )
             {
               if ( index.columns.contains( item->name(), Qt::CaseInsensitive ) )
               {
@@ -1582,7 +1582,7 @@ void QgsFieldItemGuiProvider::populateContextMenu( QgsDataItem *item, QMenu *men
             std::unique_ptr<QgsAbstractDatabaseProviderConnection> conn2 { static_cast<QgsAbstractDatabaseProviderConnection *>( md->createConnection( fieldsItem->connectionUri(), {} ) ) };
             try
             {
-              const QgsAbstractDatabaseProviderConnection::Index index( indexName, QStringList( itemName ), fieldsItem->schema(), fieldsItem->tableName() );
+              const QgsAbstractDatabaseProviderConnection::Index index( indexName, fieldsItem->schema(), fieldsItem->tableName(), QStringList( itemName ) );
               conn2->createIndex( index );
               if ( context.messageBar() )
                 context.messageBar()->pushMessage( tr( "Index '%1' created on %2" ).arg( indexName, itemName ), Qgis::MessageLevel::Success );
@@ -1612,7 +1612,7 @@ void QgsFieldItemGuiProvider::populateContextMenu( QgsDataItem *item, QMenu *men
               // from this simple menu action, there is no way to drop one specific index, so we drop all
               // in the future: consider an index manager to work around this issue, or a menu for the user to select by name which index to delete
               const QString message = tr( "Permanently delete all indexes on field '%1' permanently?\n\n%2" ).arg( itemName, labels.join( '\n'_L1 ) );
-              if ( QMessageBox::question( QgisApp::instance(), tr( "Delete Indexes" ), message, QMessageBox::Yes | QMessageBox::No, QMessageBox::No ) != QMessageBox::Yes )
+              if ( QMessageBox::warning( QgisApp::instance(), tr( "Delete Indexes" ), message, QMessageBox::Yes | QMessageBox::No, QMessageBox::No ) != QMessageBox::Yes )
                 return;
 
               std::unique_ptr<QgsAbstractDatabaseProviderConnection> conn2 { static_cast<QgsAbstractDatabaseProviderConnection *>( md->createConnection( fieldsItem->connectionUri(), {} ) ) };
@@ -1624,7 +1624,7 @@ void QgsFieldItemGuiProvider::populateContextMenu( QgsDataItem *item, QMenu *men
               {
                 try
                 {
-                  const QgsAbstractDatabaseProviderConnection::Index index( it.key(), QStringList(), fieldsItem->schema(), fieldsItem->tableName() );
+                  const QgsAbstractDatabaseProviderConnection::Index index( it.key(), fieldsItem->schema(), fieldsItem->tableName(), QStringList() );
                   conn2->deleteIndex( index );
                   deleted.append( it.key() );
                 }

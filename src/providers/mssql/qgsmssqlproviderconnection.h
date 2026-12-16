@@ -78,7 +78,7 @@ class QgsMssqlProviderConnection : public QgsAbstractDatabaseProviderConnection
     QString defaultPrimaryKeyColumnName() const override;
     void moveTableToSchema( const QString &sourceSchema, const QString &tableName, const QString &targetSchema ) const override;
     void createIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const override;
-    QList<QgsAbstractDatabaseProviderConnection::Index> tableIndexes( const QString &schema, const QString &table ) const override;
+    QList<QgsAbstractDatabaseProviderConnection::Index> indexes( const QString &schema, const QString &table ) const override;
     void deleteIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const override;
 
   private:

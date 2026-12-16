@@ -138,7 +138,7 @@ void QgsPostgresProviderConnection::setDefaultCapabilities()
     Qgis::DatabaseProviderConnectionCapability2::SetTableComment,
     Qgis::DatabaseProviderConnectionCapability2::StyleStorage,
     Qgis::DatabaseProviderConnectionCapability2::CreateIndex,
-    Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes,
+    Qgis::DatabaseProviderConnectionCapability2::ListIndexes,
     Qgis::DatabaseProviderConnectionCapability2::DeleteIndex,
   };
 
@@ -762,9 +762,9 @@ void QgsPostgresProviderConnection::createIndex( const QgsAbstractDatabaseProvid
   executeSqlPrivate( u"CREATE INDEX %1 ON %2 (%3)"_s.arg( QgsPostgresConn::quotedIdentifier( index.name ), qualifiedTable, QgsPostgresConn::quotedIdentifier( column ) ), false );
 }
 
-QList<QgsAbstractDatabaseProviderConnection::Index> QgsPostgresProviderConnection::tableIndexes( const QString &schema, const QString &table ) const
+QList<QgsAbstractDatabaseProviderConnection::Index> QgsPostgresProviderConnection::indexes( const QString &schema, const QString &table ) const
 {
-  checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListTableIndexes );
+  checkCapability( Qgis::DatabaseProviderConnectionCapability2::ListIndexes );
 
   if ( table.isEmpty() )
   {
