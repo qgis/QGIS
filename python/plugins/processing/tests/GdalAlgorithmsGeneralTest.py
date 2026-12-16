@@ -38,6 +38,7 @@ from qgis.core import (
     QgsProjUtils,
     QgsProcessingException,
     QgsProcessingFeatureSourceDefinition,
+    QgsRasterLayer,
 )
 
 from qgis.testing import QgisTestCase, start_app
