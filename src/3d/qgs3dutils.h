@@ -359,7 +359,7 @@ class _3D_EXPORT Qgs3DUtils
      *
      * \param epsilon error in world coordinates
      * \param distance distance between camera and object
-     * \param screenSize screen width in pixels
+     * \param screenWidth screen width in pixels
      * \param projectionMatrix camera's projection matrix
      *
      * \since QGIS 4.6
