@@ -308,6 +308,10 @@ void QgsSpatiaLiteProviderConnection::createIndex( const QgsAbstractDatabaseProv
 
   const QString column = index.columns[0];
 
+  // we need to check for the existance of the column, because the sql will be executed, but the index will be created on an "expression"
+  // instead of on the column
+  // a way to avoid this would be to specify SQLITE_DQS=0 when building sqlite (see: https://www.sqlite.org/compile.html#dqs)
+  // from the docs: SQLITE_DQS=0. This setting disables the double-quoted string literal misfeature.
   bool columnExists = false;
   const QList<QVariantList> columnRows = executeSqlPrivate( u"PRAGMA table_info(%1)"_s.arg( QgsSqliteUtils::quotedString( index.table ) ) ).rows();
   for ( const QVariantList &row : columnRows )
