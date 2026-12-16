@@ -376,6 +376,7 @@ void QgsRubberBand3D::setEdgesVisible( const bool visible )
   mEdgesVisible = visible;
   setWidth( mWidth );
   setColor( mColor );
+  updateGeometry();
 }
 
 bool QgsRubberBand3D::hasEdgesVisible() const
@@ -504,6 +505,12 @@ void QgsRubberBand3D::updateGeometry()
     mJoinPointCAttribute->buffer()->setData( lineData.createJoinPointCBuffer() );
     mJoinGeometryRenderer->setInstanceCount( lineData.joinPointA.size() );
     mJoinTransform->setGeoTranslation( dataOrigin );
+  }
+  else if ( mLineGeometryRenderer )
+  {
+    // edges not visible, don't render them
+    mLineGeometryRenderer->setInstanceCount( 0 );
+    mJoinGeometryRenderer->setInstanceCount( 0 );
   }
 
   // we may not want a marker on the last point as it's tracked by the mouse cursor
