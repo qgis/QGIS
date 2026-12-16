@@ -291,16 +291,18 @@ void QgsRubberBand3D::setColor( const QColor color )
 
   if ( mGeometryType == Qgis::GeometryType::Polygon )
   {
-    if ( mPolygonMaterial )
-      mPolygonEntity->removeComponent( mPolygonMaterial );
+    QColor polygonColor = mColor;
+    polygonColor.setAlphaF( DEFAULT_POLYGON_OPACITY );
+    mPolygonMaterial->setColor( polygonColor );
 
-    if ( mPolygonFillVisible )
+    const bool materialIsContained = mPolygonEntity->components().contains( mPolygonMaterial );
+    if ( !materialIsContained && mPolygonFillVisible )
     {
-      QColor color = mColor;
-      color.setAlphaF( DEFAULT_POLYGON_OPACITY );
-      mPolygonMaterial = new QgsUnlitMaterial();
-      mPolygonMaterial->setColor( color );
       mPolygonEntity->addComponent( mPolygonMaterial );
+    }
+    else if ( materialIsContained && !mPolygonFillVisible )
+    {
+      mPolygonEntity->removeComponent( mPolygonMaterial );
     }
   }
 }
