@@ -2348,7 +2348,7 @@ bool QgsPostgresProvider::addFeatures( QgsFeatureList &flist, Flags flags )
   const bool useCopy = flags.testFlag( QgsFeatureSink::FastInsert ) && !mDisableCopyInserts && mSpatialColType != SctTopoGeometry;
 
   conn->lock();
-  const bool returnvalue = useCopy ? addFeaturesCopy( conn, flist ) : addFeaturesInsert( conn, flist, flags );
+  const bool returnvalue = useCopy ? addFeaturesCopy( conn, flist, flags ) : addFeaturesInsert( conn, flist, flags );
   conn->unlock();
 
   return returnvalue;
@@ -2746,7 +2746,7 @@ QString QgsPostgresProvider::geomCopyValue( const QgsGeometry &geom, Qgis::WkbTy
   return hexWkb;
 }
 
-bool QgsPostgresProvider::addFeaturesCopy( QgsPostgresConn *conn, QgsFeatureList &flist )
+bool QgsPostgresProvider::addFeaturesCopy( QgsPostgresConn *conn, QgsFeatureList &flist, Flags flags )
 {
   QStringList columns;
   QList<int> fieldId;
@@ -2790,8 +2790,8 @@ bool QgsPostgresProvider::addFeaturesCopy( QgsPostgresConn *conn, QgsFeatureList
 
   if ( columns.isEmpty() )
   {
-    pushError( tr( "PostGIS error while adding features: COPY requires at least one column with values" ) );
-    return false;
+    QgsMessageLog::logMessage( tr( "COPY requires at least one column with values, adding features with INSERT instead" ), tr( "PostGIS" ) );
+    return addFeaturesInsert( conn, flist, flags );
   }
 
   bool returnvalue = true;
@@ -2842,13 +2842,18 @@ bool QgsPostgresProvider::addFeaturesCopy( QgsPostgresConn *conn, QgsFeatureList
     const QString copySql = u"COPY %1(%2) FROM STDIN"_s.arg( mQuery, columns.join( ',' ) );
     QgsDebugMsgLevel( u"addfeatures using: %1"_s.arg( copySql ), 2 );
 
-    conn->PQsendQuery( copySql );
+    if ( conn->PQsendQuery( copySql ) == 0 )
+      QgsMessageLog::logMessage( tr( "Sending COPY failed: %1" ).arg( conn->PQerrorMessage() ), tr( "PostGIS" ) );
+
     QgsPostgresResult copyStart( conn->PQgetResult() );
     if ( copyStart.PQresultStatus() != PGRES_COPY_IN )
       throw PGException( copyStart );
 
-    conn->PQputCopyData( copyData );
-    conn->PQputCopyEnd();
+    if ( conn->PQputCopyData( copyData ) != 1 )
+      QgsMessageLog::logMessage( tr( "Sending COPY data failed: %1" ).arg( conn->PQerrorMessage() ), tr( "PostGIS" ) );
+
+    if ( conn->PQputCopyEnd() != 1 )
+      QgsMessageLog::logMessage( tr( "Ending COPY failed: %1" ).arg( conn->PQerrorMessage() ), tr( "PostGIS" ) );
 
     QgsPostgresResult copyResult( conn->PQgetResult() );
     if ( copyResult.PQresultStatus() != PGRES_COMMAND_OK )
@@ -2867,7 +2872,11 @@ bool QgsPostgresProvider::addFeaturesCopy( QgsPostgresConn *conn, QgsFeatureList
   {
     pushError( tr( "PostGIS error while adding features: %1" ).arg( e.errorMessage() ) );
     while ( PGresult *res = conn->PQgetResult() )
+    {
       QgsPostgresResult result( res );
+      if ( result.PQresultStatus() == PGRES_COPY_IN )
+        break;
+    }
     conn->rollback();
     returnvalue = false;
   }

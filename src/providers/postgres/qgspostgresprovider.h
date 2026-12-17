@@ -260,7 +260,7 @@ class QgsPostgresProvider final : public QgsVectorDataProvider
 
 
     bool addFeaturesInsert( QgsPostgresConn *conn, QgsFeatureList &flist, QgsFeatureSink::Flags flags );
-    bool addFeaturesCopy( QgsPostgresConn *conn, QgsFeatureList &flist );
+    bool addFeaturesCopy( QgsPostgresConn *conn, QgsFeatureList &flist, QgsFeatureSink::Flags flags );
 
     QString featureAttributeParams( QgsFeature &feature, int attrIdx, const QString &defaultValue ) const;
 
