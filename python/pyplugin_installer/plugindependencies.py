@@ -116,7 +116,7 @@ class RequiredVersion:
 
 def get_plugin_dependencies(plugin_id: str) -> dict[str, Optional[RequiredVersion]]:
     """
-    Returns all plugin dependencies for given plugin as a dictionnary where key is the plugin name
+    Returns all plugin dependencies for given plugin as a dictionary where key is the plugin name
     and value is a RequiredVersion object
     """
     result = {}

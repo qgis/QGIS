@@ -423,7 +423,7 @@ def get_plugin_deps(plugin_id: str) -> dict[str, Optional[str]]:
 
         m = dependency_pattern.match(dep)
         if m:
-            # don't care about operator here, we acre in plugindepencies while installing the plugin
+            # don't care about operator here, we care while installing the plugin
             name, _, version_required = m.groups()
             print(f"---- deps name={name} version_required={version_required}")
         else:
