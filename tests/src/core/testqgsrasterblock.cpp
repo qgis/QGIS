@@ -197,6 +197,7 @@ void TestQgsRasterBlock::testWrite()
   QCOMPARE( newData2.at( 1 ), '\xa1' );
 
   delete block2;
+  dp.reset();
 
   // newly open raster and verify the write was permanent
   QgsRasterLayer *rlayer = new QgsRasterLayer( filename, u"tmp"_s, u"gdal"_s );
