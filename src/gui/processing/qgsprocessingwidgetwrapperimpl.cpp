@@ -6558,11 +6558,14 @@ void QgsProcessingMapLayerWidgetWrapper::setWidgetContext( const QgsProcessingPa
   {
     mComboBox->setWidgetContext( context );
 
-    if ( !( parameterDefinition()->flags() & Qgis::ProcessingParameterFlag::Optional ) )
+    if ( !mHasSetLayer && !( parameterDefinition()->flags() & Qgis::ProcessingParameterFlag::Optional ) )
     {
-      // non optional parameter -- if no default value set, default to active layer
-      if ( !parameterDefinition()->defaultValueForGui().isValid() )
+      // non optional parameter with no current selection -- if no default value set, default to active layer
+      if ( !parameterDefinition()->defaultValueForGui().isValid() && context.activeLayer() )
+      {
+        mHasSetLayer = true;
         mComboBox->setLayer( context.activeLayer() );
+      }
     }
   }
 }
@@ -6570,7 +6573,13 @@ void QgsProcessingMapLayerWidgetWrapper::setWidgetContext( const QgsProcessingPa
 void QgsProcessingMapLayerWidgetWrapper::setWidgetValue( const QVariant &value, QgsProcessingContext &context )
 {
   if ( mComboBox )
+  {
+    if ( !mHasSetLayer && !QgsVariantUtils::isNull( value ) )
+    {
+      mHasSetLayer = true;
+    }
     mComboBox->setValue( value, context );
+  }
 }
 
 QVariant QgsProcessingMapLayerWidgetWrapper::widgetValue() const
