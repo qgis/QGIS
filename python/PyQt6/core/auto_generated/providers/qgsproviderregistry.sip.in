@@ -137,7 +137,7 @@ Creates new empty vector layer.
 
 
 
-    QgsRasterDataProvider *createRasterDataProvider(
+    std::unique_ptr<QgsRasterDataProvider> createRasterDataProvider(
       const QString &providerKey,
       const QString &uri,
       const QString &format,
@@ -148,7 +148,7 @@ Creates new empty vector layer.
       double *geoTransform,
       const QgsCoordinateReferenceSystem &crs,
       const QStringList &createOptions = QStringList()
-    ) /Factory/;
+    );
 %Docstring
 Creates new instance of raster data provider
 
@@ -375,7 +375,7 @@ Creates database by the provider on the path
 .. versionadded:: 3.10
 %End
 
-    QgsTransaction *createTransaction( const QString &providerKey, const QString &connString ) /Factory/;
+    std::unique_ptr<QgsTransaction> createTransaction( const QString &providerKey, const QString &connString );
 %Docstring
 Returns new instance of transaction. Ownership is transferred to the
 caller
@@ -399,7 +399,7 @@ Gets pointer to provider function
    Any provider functionality should be accessed through :py:class:`QgsProviderMetadata`.
 %End
 
- QLibrary *createProviderLibrary( const QString &providerKey ) const /Factory,Deprecated="Since 3.10. Providers may not need to be loaded from a library."/;
+ std::unique_ptr<QLibrary> createProviderLibrary( const QString &providerKey ) const /Deprecated="Since 3.10. Providers may not need to be loaded from a library."/;
 %Docstring
 Returns a new QLibrary for the specified ``providerKey``. Ownership of
 the returned object is transferred to the caller and the caller is

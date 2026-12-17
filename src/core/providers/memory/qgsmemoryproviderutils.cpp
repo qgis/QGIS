@@ -72,7 +72,9 @@ QString memoryLayerFieldType( QMetaType::Type type, const QString &typeString )
   return u"string"_s;
 }
 
-QgsVectorLayer *QgsMemoryProviderUtils::createMemoryLayer( const QString &name, const QgsFields &fields, Qgis::WkbType geometryType, const QgsCoordinateReferenceSystem &crs, bool loadDefaultStyle )
+std::unique_ptr<QgsVectorLayer> QgsMemoryProviderUtils::createMemoryLayer(
+  const QString &name, const QgsFields &fields, Qgis::WkbType geometryType, const QgsCoordinateReferenceSystem &crs, bool loadDefaultStyle
+)
 {
   QString geomType = QgsWkbTypes::displayString( geometryType );
   if ( geomType.isNull() )
@@ -105,5 +107,5 @@ QgsVectorLayer *QgsMemoryProviderUtils::createMemoryLayer( const QString &name, 
   QgsVectorLayer::LayerOptions options { QgsCoordinateTransformContext() };
   options.skipCrsValidation = true;
   options.loadDefaultStyle = loadDefaultStyle;
-  return new QgsVectorLayer( uri, name, u"memory"_s, options );
+  return std::make_unique<QgsVectorLayer>( uri, name, u"memory"_s, options );
 }
