@@ -1492,7 +1492,7 @@ PGresult *QgsPostgresConn::PQexec( const QString &query, bool logError, bool ret
   if ( res && PQstatus() == CONNECTION_OK )
   {
     int errorStatus = PQresultStatus( res );
-    if ( errorStatus != PGRES_COMMAND_OK && errorStatus != PGRES_TUPLES_OK )
+    if ( errorStatus != PGRES_COMMAND_OK && errorStatus != PGRES_TUPLES_OK && errorStatus != PGRES_COPY_IN )
     {
       const QString error { tr( "Erroneous query: %1 returned %2 [%3]" ).arg( query ).arg( errorStatus ).arg( PQresultErrorMessage( res ) ) };
       logWrapper->setError( error );

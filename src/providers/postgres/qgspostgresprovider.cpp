@@ -2842,10 +2842,7 @@ bool QgsPostgresProvider::addFeaturesCopy( QgsPostgresConn *conn, QgsFeatureList
     const QString copySql = u"COPY %1(%2) FROM STDIN"_s.arg( mQuery, columns.join( ',' ) );
     QgsDebugMsgLevel( u"addfeatures using: %1"_s.arg( copySql ), 2 );
 
-    if ( conn->PQsendQuery( copySql ) == 0 )
-      QgsMessageLog::logMessage( tr( "Sending COPY failed: %1" ).arg( conn->PQerrorMessage() ), tr( "PostGIS" ) );
-
-    QgsPostgresResult copyStart( conn->PQgetResult() );
+    QgsPostgresResult copyStart( conn->LoggedPQexec( "QgsPostgresProvider", copySql ) );
     if ( copyStart.PQresultStatus() != PGRES_COPY_IN )
       throw PGException( copyStart );
 
