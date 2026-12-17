@@ -1595,6 +1595,7 @@ class PyQgsTextFormat(QgisTestCase):
         font.setWordSpacing(5.7)
         font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 3.3)
         f.setFont(font)
+        f.setLineHeight(20)
         context = QgsRenderContext()
 
         # family
@@ -1706,6 +1707,24 @@ class PyQgsTextFormat(QgisTestCase):
         f.updateDataDefinedProperties(context)
         self.assertEqual(f.font().wordSpacing(), 8)
 
+        # line spacing
+        f.dataDefinedProperties().setProperty(
+            QgsPalLayerSettings.Property.MultiLineHeight,
+            QgsProperty.fromExpression("30"),
+        )
+        f.updateDataDefinedProperties(context)
+        self.assertEqual(f.lineHeight(), 30)
+
+        # line spacing (percent)
+        f.setLineHeightUnit(Qgis.RenderUnit.Percentage)
+        f.dataDefinedProperties().setProperty(
+            QgsPalLayerSettings.Property.MultiLineHeight,
+            QgsProperty.fromExpression("0.85"),
+        )
+        f.updateDataDefinedProperties(context)
+        self.assertEqual(f.lineHeight(), 0.85)
+        self.assertEqual(f.lineHeightUnit(), Qgis.RenderUnit.Percentage)
+
         # blend mode
         f.dataDefinedProperties().setProperty(
             QgsPalLayerSettings.Property.FontBlendMode,
@@ -1736,6 +1755,7 @@ class PyQgsTextFormat(QgisTestCase):
         self.assertEqual(f.tabStopDistance(), 15)
         self.assertFalse(f.tabPositions())
 
+        # tab stop distance
         f.dataDefinedProperties().setProperty(
             QgsPalLayerSettings.Property.TabStopDistance,
             QgsProperty.fromValue([11, 14]),
