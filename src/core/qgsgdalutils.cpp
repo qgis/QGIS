@@ -756,19 +756,15 @@ void QgsGdalUtils::setupProxy()
   {
     // set http proxy
     setProxyVariables( "http://qgis.org", "GDAL_HTTP_PROXY", "GDAL_HTTP_PROXYUSERPWD" );
-#if GDAL_VERSION_NUM >= GDAL_COMPUTE_VERSION( 2, 4, 0 )
     // set https proxy (no credentials here)
     setProxyVariables( "https://qgis.org", "GDAL_HTTPS_PROXY" );
-#endif
   }
   else
   {
     // clean up gdal environment variables
     qunsetenv( "GDAL_HTTP_PROXY" );
     qunsetenv( "GDAL_HTTP_PROXYUSERPWD" );
-#if GDAL_VERSION_NUM >= GDAL_COMPUTE_VERSION( 2, 4, 0 )
     qunsetenv( "GDAL_HTTPS_PROXY" );
-#endif
   }
 }
 

@@ -157,7 +157,6 @@ void TestQgsOgrProvider::setupProxy()
     const char *proxyCredentials = CPLGetConfigOption( "GDAL_HTTP_PROXYUSERPWD", nullptr );
     QCOMPARE( proxyCredentials, "theUser:thePassword" );
 
-#if GDAL_VERSION_NUM >= GDAL_COMPUTE_VERSION( 2, 4, 0 )
     // On no https setting the https proxy is set according to the http proxy
     QCOMPARE( qgetenv( "GDAL_HTTPS_PROXY" ), "theurl.com:1337" );
     const char *secureProxyConfig = CPLGetConfigOption( "GDAL_HTTPS_PROXY", nullptr );
@@ -178,7 +177,6 @@ void TestQgsOgrProvider::setupProxy()
     QCOMPARE( proxyCredentials, "theUser:thePassword" );
 
     qunsetenv( "https_proxy" );
-#endif
     qunsetenv( "http_proxy" );
   }
 #endif

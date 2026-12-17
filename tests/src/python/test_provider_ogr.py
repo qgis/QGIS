@@ -695,32 +695,27 @@ class PyQgsOGRProvider(QgisTestCase):
                 gdal.GetConfigOption("GDAL_HTTP_PROXYUSERPWD"), "theUser:thePassword"
             )
 
-            if int(gdal.VersionInfo("VERSION_NUM")) >= GDAL_COMPUTE_VERSION(2, 4, 0):
-                # On no https setting the https proxy is set according to the http proxy
-                self.assertEqual(
-                    gdal.GetConfigOption("GDAL_HTTPS_PROXY"), "theurl.com:1337"
-                )
-                # Set a specific https proxy
-                # note that the https specific credentials are not considered because not available in GDAL
-                os.environ["https_proxy"] = (
-                    "http://theSecureUser:theSecurePassword@thesecureurl.com:1338"
-                )
-                QgsNetworkAccessManager.instance().setupDefaultProxyAndCache()
-                vl = QgsVectorLayer(
-                    TEST_DATA_DIR + "/" + "lines.shp", "proxy_test", "ogr"
-                )
-                self.assertTrue(vl.isValid())
-                self.assertEqual(
-                    gdal.GetConfigOption("GDAL_HTTP_PROXY"), "theurl.com:1337"
-                )
-                self.assertEqual(
-                    gdal.GetConfigOption("GDAL_HTTP_PROXYUSERPWD"),
-                    "theUser:thePassword",
-                )
-                self.assertEqual(
-                    gdal.GetConfigOption("GDAL_HTTPS_PROXY"), "thesecureurl.com:1338"
-                )
-                os.environ.pop("https_proxy")
+            # On no https setting the https proxy is set according to the http proxy
+            self.assertEqual(
+                gdal.GetConfigOption("GDAL_HTTPS_PROXY"), "theurl.com:1337"
+            )
+            # Set a specific https proxy
+            # note that the https specific credentials are not considered because not available in GDAL
+            os.environ["https_proxy"] = (
+                "http://theSecureUser:theSecurePassword@thesecureurl.com:1338"
+            )
+            QgsNetworkAccessManager.instance().setupDefaultProxyAndCache()
+            vl = QgsVectorLayer(TEST_DATA_DIR + "/" + "lines.shp", "proxy_test", "ogr")
+            self.assertTrue(vl.isValid())
+            self.assertEqual(gdal.GetConfigOption("GDAL_HTTP_PROXY"), "theurl.com:1337")
+            self.assertEqual(
+                gdal.GetConfigOption("GDAL_HTTP_PROXYUSERPWD"),
+                "theUser:thePassword",
+            )
+            self.assertEqual(
+                gdal.GetConfigOption("GDAL_HTTPS_PROXY"), "thesecureurl.com:1338"
+            )
+            os.environ.pop("https_proxy")
             os.environ.pop("http_proxy")
 
         settings.setValue("proxy/proxy-enabled", False)
