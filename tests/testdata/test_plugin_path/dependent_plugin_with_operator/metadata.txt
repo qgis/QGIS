@@ -1,0 +1,7 @@
+[general]
+name=Dependent plugin with operator
+description=A dependent plugin with operator
+version=1.0
+qgisMinimumVersion=3.0
+author=Julien Cabieces
+plugin_dependencies=plugin path test==1.0,dependent_plugin_1>2,dependent_plugin_2>=3

@@ -11,10 +11,134 @@ __author__ = "elpaso@itopen.it"
 __date__ = "2018-05-29"
 __copyright__ = "Copyright 2018, GISCE-TI S.L."
 
-from qgis.utils import get_plugin_deps, metadataParser, updateAvailablePlugins
+import configparser
+import re
+from enum import Enum
+from typing import Optional
+
+from qgis.utils import metadataParser, updateAvailablePlugins
 
 from . import installer as plugin_installer
 from .version_compare import compareVersions
+
+
+class RequiredVersion:
+    """
+    Define a plugin dependency required version using ==, >=, or > operator
+    """
+
+    class Operator(Enum):
+        """
+        Version comparison operator
+        """
+
+        EQUAL = (1,)  # ==
+        GREATER_THAN = (2,)  # >
+        GREATER_THAN_OR_EQUAL = 3  # >=
+
+    dependency_pattern = re.compile(r"(.*)\s*(==|>=|>)\s*(.*)")
+    operators = {
+        "==": Operator.EQUAL,
+        ">": Operator.GREATER_THAN,
+        ">=": Operator.GREATER_THAN_OR_EQUAL,
+    }
+
+    def __init__(self, name: str, operator: Operator, version: str):
+        """
+        Constructor based on dependency name, version comparison operator and required version
+        """
+        self.mName = name
+        self.mOperator = operator
+        self.mVersion = version
+
+    def getName(self) -> str:
+        """
+        Returns dependency name
+        """
+        return self.mName
+
+    def getVersion(self) -> str:
+        """
+        Returns dependency version
+        """
+        return self.mVersion
+
+    def getOperator(self) -> str:
+        """
+        Returns dependency operator
+        """
+        return self.mOperator
+
+    def isCompatible(self, version) -> bool:
+        """
+        Returns True if given version is compatible with this required version
+        """
+        if not version or not self.mVersion:
+            return False
+
+        if self.mOperator == RequiredVersion.Operator.EQUAL:
+            return compareVersions(version, self.mVersion) == 0
+
+        elif self.mOperator == RequiredVersion.Operator.GREATER_THAN:
+            return compareVersions(version, self.mVersion) == 1
+
+        elif self.mOperator == RequiredVersion.Operator.GREATER_THAN_OR_EQUAL:
+            return compareVersions(version, self.mVersion) < 2
+
+    @classmethod
+    def fromString(cls, dependency):
+        """
+        Returns RequiredVersion built upon dependency string description. Examples
+        XXX>2.3
+        YYY==2.4
+        ZZZ>=3.5
+        """
+        m = cls.dependency_pattern.match(dependency)
+        if m:
+            name, str_operator, version = m.groups()
+            if str_operator not in cls.operators:
+                return None
+
+            operator = cls.operators[str_operator]
+            return RequiredVersion(name.strip(), operator, version.strip())
+        else:
+            return None
+
+    @classmethod
+    def operatorToString(cls, operator: Operator) -> str:
+        """
+        Returns string description of operator
+        """
+        return next(
+            (strOp for strOp, op in cls.operators.items() if op == operator), None
+        )
+
+
+def get_plugin_dependencies(plugin_id: str) -> dict[str, Optional[RequiredVersion]]:
+    """
+    Returns all plugin dependencies for given plugin as a dictionnary where key is the plugin name
+    and value is a RequiredVersion object
+    """
+    result = {}
+    try:
+        parser = metadataParser()[plugin_id]
+        plugin_deps = parser.get("general", "plugin_dependencies")
+    except (configparser.NoOptionError, configparser.NoSectionError, KeyError):
+        return result
+
+    for dep in plugin_deps.split(","):
+        if not dep:
+            continue
+
+        version_required = RequiredVersion.fromString(dep)
+        if version_required:
+            name, version_required = version_required.getName(), version_required
+        else:
+            name, version_required = dep.strip(), None
+
+        result[name] = version_required
+
+    return result
 
 
 def __plugin_name_map(plugin_data_values):
@@ -46,7 +170,7 @@ def find_dependencies(
         updateAvailablePlugins()
 
     if plugin_deps is None:
-        plugin_deps = get_plugin_deps(plugin_id)
+        plugin_deps = get_plugin_dependencies(plugin_id)
 
     if installed_plugins is None:
         metadata_parser = metadataParser()
@@ -82,12 +206,21 @@ def find_dependencies(
             )
             continue
 
+        # No need to print operator if it's ==, it's implied by the 'Required' label
+        str_version_required = None
+        if version_required:
+            str_version_required = (
+                (RequiredVersion.operatorToString(version_required.getOperator()) + " ")
+                if version_required.getOperator() != RequiredVersion.Operator.EQUAL
+                else ""
+            ) + version_required.getVersion()
+
         affected_plugin = dict(
             {
                 "id": p_id,
                 # "version_installed": installed_plugins.get(p_id, {}).get('installed_plugins', None),
                 "version_installed": installed_plugins.get(name, None),
-                "version_required": version_required,
+                "version_required": str_version_required,
                 "version_available": plugin_data[p_id].get("version_available", None),
                 "use_stable_version": True,  # Prefer stable by default
                 "action": None,
@@ -100,15 +233,13 @@ def find_dependencies(
             "version_available_experimental", None
         )
 
-        if (
-            version_required is not None
-            and version_required == version_available_stable
+        if version_required is not None and version_required.isCompatible(
+            version_available_stable
         ):
             affected_plugin["version_available"] = version_available_stable
             affected_plugin["use_stable_version"] = True
-        elif (
-            version_required is not None
-            and version_required == version_available_experimental
+        elif version_required is not None and version_required.isCompatible(
+            version_available_experimental
         ):
             affected_plugin["version_available"] = version_available_experimental
             affected_plugin["use_stable_version"] = False
@@ -125,10 +256,18 @@ def find_dependencies(
         if name not in installed_plugins:
             affected_plugin["action"] = "install"
             destination_list = to_install
-        # Upgrade is needed
-        elif (
-            version_required is not None
-            and compareVersions(installed_plugins[name], version_required) == 2
+        # Upgrade is needed when
+        # - required version > installed version
+        # - required version == installed version but we require a greater version (GREATER_THAN operator)
+        elif version_required is not None and (
+            compareVersions(installed_plugins[name], version_required.getVersion()) == 2
+            or (
+                version_required.getOperator() == RequiredVersion.Operator.GREATER_THAN
+                and compareVersions(
+                    installed_plugins[name], version_required.getVersion()
+                )
+                == 0
+            )
         ):
             affected_plugin["action"] = "upgrade"
             destination_list = to_upgrade
@@ -137,9 +276,8 @@ def find_dependencies(
         else:
             continue
 
-        if (
-            version_required == affected_plugin["version_available"]
-            or version_required is None
+        if version_required is None or version_required.isCompatible(
+            affected_plugin["version_available"]
         ):
             destination_list.update({name: affected_plugin})
         else:
