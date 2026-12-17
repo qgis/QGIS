@@ -2842,7 +2842,7 @@ bool QgsPostgresProvider::addFeaturesCopy( QgsPostgresConn *conn, QgsFeatureList
     const QString copySql = u"COPY %1(%2) FROM STDIN"_s.arg( mQuery, columns.join( ',' ) );
     QgsDebugMsgLevel( u"addfeatures using: %1"_s.arg( copySql ), 2 );
 
-    QgsPostgresResult copyStart( conn->LoggedPQexec( "QgsPostgresProvider", copySql ) );
+    QgsPostgresResult copyStart( conn->LoggedPQexecNoRetry( "QgsPostgresProvider", copySql ) );
     if ( copyStart.PQresultStatus() != PGRES_COPY_IN )
       throw PGException( copyStart );
 
