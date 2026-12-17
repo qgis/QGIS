@@ -41,7 +41,7 @@ class ANALYSIS_EXPORT QgsGraphAnalyzer
      * \param resultCost array of the path's costs
      */
 #ifndef SIP_RUN
-    static void dijkstra( const QgsGraph *source, int startVertexIdx, int criterionNum, QVector<int> *resultTree = nullptr, QVector<double> *resultCost = nullptr );
+    static void dijkstra( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum, QVector<qsizetype> *resultTree = nullptr, QVector<double> *resultCost = nullptr );
 #else
 
     /**
@@ -52,10 +52,10 @@ class ANALYSIS_EXPORT QgsGraphAnalyzer
      * \returns a tuple of (resultTree, resultCost) where resultTree is a list of vertex indices representing the shortest path tree and resultCost is a list of path costs
      */
     static SIP_PYOBJECT dijkstra(
-      const QgsGraph *source, int startVertexIdx, int criterionNum, QVector<int> *resultTree SIP_DOCSTRING_OUT = nullptr, QVector<double> *resultCost SIP_DOCSTRING_OUT = nullptr
-    ) SIP_TYPEHINT( Tuple[List[int], List[float]] );
+      const QgsGraph *source, qsizetype startVertexIdx, int criterionNum, QVector<qsizetype> *resultTree SIP_DOCSTRING_OUT = nullptr, QVector<double> *resultCost SIP_DOCSTRING_OUT = nullptr
+    ) SIP_TYPEHINT( Tuple[List[qsizetype], List[float]] );
     //%MethodCode
-    QVector<int> treeResult;
+    QVector<qsizetype> treeResult;
     QVector<double> costResult;
     QgsGraphAnalyzer::dijkstra( a0, a1, a2, &treeResult, &costResult );
 
@@ -69,7 +69,7 @@ class ANALYSIS_EXPORT QgsGraphAnalyzer
     {
       return NULL;
     }
-    int i;
+    qsizetype i;
     for ( i = 0; i < costResult.size(); ++i )
     {
       PyObject *Int = PyLong_FromLong( treeResult[i] );
@@ -90,7 +90,7 @@ class ANALYSIS_EXPORT QgsGraphAnalyzer
      * \param startVertexIdx index of the start vertex
      * \param criterionNum index of the optimization strategy
      */
-    static QgsGraph *shortestTree( const QgsGraph *source, int startVertexIdx, int criterionNum );
+    static QgsGraph *shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum );
 };
 
 #endif // QGSGRAPHANALYZER_H

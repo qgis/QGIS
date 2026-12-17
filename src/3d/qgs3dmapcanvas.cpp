@@ -73,6 +73,8 @@ Qgs3DMapCanvas::Qgs3DMapCanvas()
   } );
 
   setCursor( Qt::OpenHandCursor );
+
+  // This is needed to handle the mouse events
   installEventFilter( this );
 }
 
@@ -277,55 +279,61 @@ void Qgs3DMapCanvas::captureDepthBuffer()
 
 void Qgs3DMapCanvas::setMapTool( Qgs3DMapTool *tool )
 {
-  if ( !mScene )
-    return;
-
   if ( tool == mMapTool )
     return;
 
-  // For Camera Control tool
-  if ( mMapTool && !tool )
-  {
-    mScene->cameraController()->setEnabled( true );
-    setCursor( Qt::OpenHandCursor );
-  }
+  // map tools need the scene
+  if ( tool && !mScene )
+    return;
 
-  if ( mMapTool )
-    mMapTool->deactivate();
+  // deactivate existing tool
+  Qgs3DMapTool *oldTool = mMapTool;
+  if ( oldTool )
+    oldTool->deactivate();
 
+  // set new map tool and activate it
   mMapTool = tool;
-
+  emit mapToolSet( mMapTool, oldTool );
   if ( mMapTool )
   {
     mMapTool->activate();
     setCursor( mMapTool->cursor() );
   }
+  else
+  {
+    // no map tool: switch back to camera control
+    if ( mScene )
+      mScene->cameraController()->setEnabled( true );
+    setCursor( Qt::OpenHandCursor );
+  }
+}
+
+void Qgs3DMapCanvas::unsetMapTool( Qgs3DMapTool *tool )
+{
+  if ( mMapTool && mMapTool == tool )
+  {
+    setMapTool( nullptr );
+  }
 }
 
 bool Qgs3DMapCanvas::eventFilter( QObject *watched, QEvent *event )
 {
-  if ( watched != this )
-    return false;
+  if ( watched == this )
+  {
+    return canvasEventFilter( event );
+  }
+  else
+  {
+    return containerEventFilter( event );
+  }
+}
 
+bool Qgs3DMapCanvas::canvasEventFilter( QEvent *event )
+{
   if ( mScene && mScene->get3DAxis() && mScene->get3DAxis()->handleEvent( event ) )
   {
     event->accept();
     return true;
-  }
-
-  // ShortcutOverride is sent if the pressed key is "claimed" by a shortcut,
-  // but we are given a chance to handle it anyway. We need to basically treat
-  // it as if it were a KeyPress.
-  if ( event->type() == QEvent::KeyPress || event->type() == QEvent::KeyRelease || event->type() == QEvent::ShortcutOverride )
-  {
-    // if the camera controller will handle a key event, don't allow it to propagate
-    // outside of the 3d window or it may be grabbed by a parent window level shortcut
-    // and accordingly never be received by the camera controller
-    if ( cameraController() && cameraController()->keyboardEventFilter( static_cast<QKeyEvent *>( event ) ) )
-    {
-      event->accept();
-      return true;
-    }
   }
 
   if ( !mMapTool )
@@ -342,14 +350,44 @@ bool Qgs3DMapCanvas::eventFilter( QObject *watched, QEvent *event )
     case QEvent::MouseMove:
       mMapTool->mouseMoveEvent( static_cast<QMouseEvent *>( event ) );
       break;
+    case QEvent::Wheel:
+      mMapTool->mouseWheelEvent( static_cast<QWheelEvent *>( event ) );
+      break;
+    default:
+      break;
+  }
+  return false;
+}
+
+bool Qgs3DMapCanvas::containerEventFilter( QEvent *event )
+{
+  // ShortcutOverride is sent if the pressed key is "claimed" by a shortcut,
+  // but we are given a chance to handle it anyway. We need to basically treat
+  // it as if it were a KeyPress.
+  if ( event->type() == QEvent::KeyPress || event->type() == QEvent::KeyRelease || event->type() == QEvent::ShortcutOverride )
+  {
+    QKeyEvent *keyEvent = static_cast<QKeyEvent *>( event );
+
+    // if the camera controller or the map tool will handle a key event, don't allow it to propagate
+    // outside of the 3d window or it may be grabbed by a parent window level shortcut
+    // and accordingly never be received by them
+    if ( ( event->type() == QEvent::ShortcutOverride && mMapTool && mMapTool->shortcutEvent( keyEvent ) ) || ( cameraController() && cameraController()->keyboardEventFilter( keyEvent ) ) )
+    {
+      event->accept();
+      return true;
+    }
+  }
+
+  if ( !mMapTool )
+    return false;
+
+  switch ( event->type() )
+  {
     case QEvent::KeyPress:
       mMapTool->keyPressEvent( static_cast<QKeyEvent *>( event ) );
       break;
     case QEvent::KeyRelease:
       mMapTool->keyReleaseEvent( static_cast<QKeyEvent *>( event ) );
-      break;
-    case QEvent::Wheel:
-      mMapTool->mouseWheelEvent( static_cast<QWheelEvent *>( event ) );
       break;
     default:
       break;

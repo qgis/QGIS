@@ -81,7 +81,7 @@ QgsRunProcess::QgsRunProcess( const QString &action, bool capture )
   {
     if ( !QProcess::startDetached( command, arguments ) ) // let the program run by itself
     {
-      QMessageBox::critical( nullptr, tr( "Action" ), tr( "Unable to run command\n%1" ).arg( action ), QMessageBox::Ok, Qt::NoButton );
+      QMessageBox::critical( nullptr, tr( "Action" ), tr( "Unable to run command\n%1" ).arg( action ), QMessageBox::Ok, QMessageBox::NoButton );
     }
     // We're not capturing the output from the process, so we don't
     // need to exist anymore.
@@ -256,11 +256,17 @@ int QgsBlockingProcess::run( QgsFeedback *feedback )
 
     connect( &p, &QProcess::readyReadStandardOutput, &p, [&p, this] {
       const QByteArray ba = p.readAllStandardOutput();
-      mStdoutHandler( ba );
+      if ( mStdoutHandler )
+      {
+        mStdoutHandler( ba );
+      }
     } );
     connect( &p, &QProcess::readyReadStandardError, &p, [&p, this] {
       const QByteArray ba = p.readAllStandardError();
-      mStderrHandler( ba );
+      if ( mStderrHandler )
+      {
+        mStderrHandler( ba );
+      }
     } );
     p.start( mProcess, mArguments, QProcess::Unbuffered | QProcess::ReadWrite );
     if ( !p.waitForStarted() )
@@ -274,8 +280,14 @@ int QgsBlockingProcess::run( QgsFeedback *feedback )
       loop.exec();
     }
 
-    mStdoutHandler( p.readAllStandardOutput() );
-    mStderrHandler( p.readAllStandardError() );
+    if ( mStderrHandler )
+    {
+      mStdoutHandler( p.readAllStandardOutput() );
+    }
+    if ( mStderrHandler )
+    {
+      mStderrHandler( p.readAllStandardError() );
+    }
   };
 
   if ( requestMadeFromMainThread )

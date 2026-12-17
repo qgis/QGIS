@@ -210,7 +210,7 @@ void QgsPostprocessingEntity::updateShadowSettings( const QgsShadowSettings &sha
     // project the actual world frustum center into this rotation-aligned light space
     QMatrix4x4 lightRotation;
     lightRotation.lookAt( QVector3D( 0, 0, 0 ), lightDirection, up );
-    QVector3D centerLightSpace = lightRotation * worldFrustrumCenter;
+    QVector3D centerLightSpace = lightRotation.map( worldFrustrumCenter );
 
     // snap to texels
     // calculate how many world units are represented by a single texel
@@ -218,7 +218,7 @@ void QgsPostprocessingEntity::updateShadowSettings( const QgsShadowSettings &sha
     // snap the light center to the nearest texel
     centerLightSpace.setX( std::floor( centerLightSpace.x() / worldUnitsPerTexel ) * worldUnitsPerTexel );
     centerLightSpace.setY( std::floor( centerLightSpace.y() / worldUnitsPerTexel ) * worldUnitsPerTexel );
-    const QVector3D snappedWorldCenter = lightRotation.inverted() * centerLightSpace;
+    const QVector3D snappedWorldCenter = lightRotation.inverted().map( centerLightSpace );
 
     // create the light view matrix
     QMatrix4x4 lightView;

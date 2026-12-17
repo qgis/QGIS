@@ -131,6 +131,32 @@ Returns the set of child algorithm IDs which were executed during the
 model execution.
 %End
 
+    QStringList intermediateOutputs() const;
+%Docstring
+Returns a list of outputs (by layer ID or source) which were created as
+intermediate outputs between model steps.
+
+This excludes outputs which are final outputs from the model, or outputs
+which are explicitly set in the model to store.
+
+.. seealso:: :py:func:`addIntermediateOutput`
+
+.. versionadded:: 4.6
+%End
+
+    void addIntermediateOutput( const QString &output );
+%Docstring
+Adds an ``output`` (by layer ID or source) which was created as
+intermediate outputs between model steps.
+
+This excludes outputs which are final outputs from the model, or outputs
+which are explicitly set in the model to store.
+
+.. seealso:: :py:func:`intermediateOutputs`
+
+.. versionadded:: 4.6
+%End
+
 };
 
 

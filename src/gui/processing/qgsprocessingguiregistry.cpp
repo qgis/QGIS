@@ -96,6 +96,7 @@ QgsProcessingGuiRegistry::QgsProcessingGuiRegistry()
   addParameterWidgetFactory( new QgsProcessingFieldWidgetWrapper() );
   addParameterWidgetFactory( new QgsProcessingMapThemeWidgetWrapper() );
   addParameterWidgetFactory( new QgsProcessingDateTimeWidgetWrapper() );
+  addParameterWidgetFactory( new QgsProcessingProviderConnectionTypeWidgetWrapper() );
   addParameterWidgetFactory( new QgsProcessingProviderConnectionWidgetWrapper() );
   addParameterWidgetFactory( new QgsProcessingDatabaseSchemaWidgetWrapper() );
   addParameterWidgetFactory( new QgsProcessingDatabaseTableWidgetWrapper() );
@@ -441,6 +442,16 @@ QgsProcessingModelConfigWidget *QgsProcessingGuiInternalModelConfigWidgetFactory
       }
     } );
 
+    connect( widget, &QgsProcessingModelerParametersWidget::inputParameterHighlighted, this, [dialog]( const QString &parameterName ) {
+      QgsModelGraphicsScene *modelScene = dialog->modelScene();
+      modelScene->highlightInputParameter( parameterName );
+    } );
+
+    connect( widget, &QgsProcessingModelerParametersWidget::childAlgorithmOutputHighlighted, this, [dialog]( const QString &childId, const QString &outputName ) {
+      QgsModelGraphicsScene *modelScene = dialog->modelScene();
+      modelScene->highlightChildAlgorithmOutput( childId, outputName );
+    } );
+
     return widget;
   }
   else if ( QgsProcessingModelParameter *modelParam = dynamic_cast< QgsProcessingModelParameter * >( component ) )
@@ -473,7 +484,7 @@ QgsProcessingModelConfigWidget *QgsProcessingGuiInternalModelConfigWidgetFactory
       if ( !modelScene )
         return;
 
-      QgsModelParameterGraphicItem *graphicItem = dynamic_cast< QgsModelParameterGraphicItem * >( modelScene->parameterItem( componentName ) );
+      QgsModelParameterGraphicItem *graphicItem = modelScene->parameterItem( componentName );
       if ( !graphicItem )
         return; // should not happen
 
@@ -516,7 +527,7 @@ QgsProcessingModelConfigWidget *QgsProcessingGuiInternalModelConfigWidgetFactory
       if ( !modelScene )
         return;
 
-      QgsModelOutputGraphicItem *graphicItem = dynamic_cast< QgsModelOutputGraphicItem * >( modelScene->outputItem( childId, childOutputName ) );
+      QgsModelOutputGraphicItem *graphicItem = modelScene->outputItem( childId, childOutputName );
       if ( !graphicItem )
         return; // should not happen
 

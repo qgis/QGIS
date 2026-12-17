@@ -278,6 +278,10 @@ void QgsSettingsRegistryCore::migrateOldSettings()
   QgsApplication::settingsApplicationFullName->copyValueFromKey( u"qgis/application_full_name"_s, true );
   QgsApplication::settingsApplicationFullName->copyValueFromKey( u"/qgis/application_full_name"_s, true );
 
+  // project templates now have a list of directories
+  QgsApplication::settingsProjectTemplatePaths->copyValueFromKey( u"qgis/projectTemplateDir"_s, true );
+  QgsApplication::settingsProjectTemplatePaths->copyValueFromKey( u"/qgis/projectTemplateDir"_s, true );
+
   // gdal/skipDrivers was a comma-joined string; convert to a proper QStringList
   {
     QgsSettings s;
@@ -536,7 +540,7 @@ void QgsSettingsRegistryCore::migrateOldSettings()
 
   // babel devices settings - added in 3.30
   {
-    if ( QgsBabelFormatRegistry::sTreeBabelDevices->items().count() == 0 )
+    if ( QgsBabelFormatRegistry::sTreeBabelDevices->items().isEmpty() )
     {
       const QStringList deviceNames = QgsSettingsEntryBase::userSettings().value( u"/Plugin-GPS/devices/deviceList"_s ).toStringList();
 

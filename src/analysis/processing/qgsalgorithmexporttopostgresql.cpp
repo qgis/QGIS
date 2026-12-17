@@ -91,7 +91,7 @@ QgsExportToPostgresqlAlgorithm *QgsExportToPostgresqlAlgorithm::createInstance()
 
 bool QgsExportToPostgresqlAlgorithm::prepareAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback * )
 {
-  mSource.reset( parameterAsSource( parameters, u"INPUT"_s, context ) );
+  mSource = parameterAsSource( parameters, u"INPUT"_s, context );
   if ( !mSource )
     throw QgsProcessingException( invalidSourceError( parameters, u"INPUT"_s ) );
 
@@ -104,7 +104,7 @@ bool QgsExportToPostgresqlAlgorithm::prepareAlgorithm( const QVariantMap &parame
   }
   catch ( QgsProviderConnectionException & )
   {
-    QgsProcessingException( QObject::tr( "Could not retrieve connection details for %1" ).arg( connectionName ) );
+    throw QgsProcessingException( QObject::tr( "Could not retrieve connection details for %1" ).arg( connectionName ) );
   }
 
   mSchema = parameterAsSchema( parameters, u"SCHEMA"_s, context );

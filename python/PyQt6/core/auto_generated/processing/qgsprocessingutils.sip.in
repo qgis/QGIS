@@ -312,7 +312,7 @@ context's temporary layer store. Ownership of the layer remains with the
 The ``typeHint`` can be used to dictate the type of map layer expected.
 %End
 
-    static QgsProcessingFeatureSource *variantToSource( const QVariant &value, QgsProcessingContext &context, const QVariant &fallbackValue = QVariant() ) /Factory/;
+    static std::unique_ptr<QgsProcessingFeatureSource> variantToSource( const QVariant &value, QgsProcessingContext &context, const QVariant &fallbackValue = QVariant() );
 %Docstring
 Converts a variant ``value`` to a new feature source.
 
@@ -768,6 +768,22 @@ Returns the list of locations for reading Processing model files.
 .. versionadded:: 4.4
 %End
 
+    static bool executeIterating( QgsProcessingAlgorithm* algorithm, const QVariantMap& parameters, const QString& parameterToIterate, QgsProcessingContext& context, QgsProcessingFeedback* feedback );
+%Docstring
+Executes an ``algorithm`` in the iterating mode.
+
+:param algorithm: algorithm to execute
+:param parameters: algorithm parameters
+:param parameterToIterate: name of parameter corresponding to the layer
+                           to iterate over
+:param context: Processing context
+:param feedback: feedback object
+
+:return: ``True`` if all executions were successful
+
+.. versionadded:: 4.4
+%End
+
 };
 
 class QgsProcessingFeatureSource : QgsFeatureSource
@@ -839,7 +855,7 @@ attributes or geometry.
     virtual Qgis::SpatialIndexPresence hasSpatialIndex() const;
 
 
-    QgsExpressionContextScope *createExpressionContextScope() const /Factory/;
+    std::unique_ptr<QgsExpressionContextScope> createExpressionContextScope() const;
 %Docstring
 Returns an expression context scope suitable for this source.
 %End

@@ -36,6 +36,7 @@ void QgsProcessingModelResult::clear()
   mExecutedChildren.clear();
   mRawChildInputs.clear();
   mRawChildOutputs.clear();
+  mIntermediateOutputs.clear();
 }
 
 void QgsProcessingModelResult::mergeWith( const QgsProcessingModelResult &other )
@@ -53,4 +54,6 @@ void QgsProcessingModelResult::mergeWith( const QgsProcessingModelResult &other 
   {
     mRawChildOutputs.insert( it.key(), it.value() );
   }
+
+  mIntermediateOutputs = qgis::setToList( qgis::listToSet( mIntermediateOutputs ).unite( qgis::listToSet( other.intermediateOutputs() ) ) );
 }

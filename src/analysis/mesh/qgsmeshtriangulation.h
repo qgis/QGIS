@@ -102,7 +102,7 @@ class ANALYSIS_EXPORT QgsMeshTriangulation : public QObject
  *
  * \since QGIS 3.16
  */
-class QgsMeshZValueDataset : public QgsMeshDataset
+class ANALYSIS_EXPORT QgsMeshZValueDataset : public QgsMeshDataset
 {
   public:
     //! Constructor with the mesh

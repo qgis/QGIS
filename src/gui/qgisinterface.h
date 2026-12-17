@@ -50,7 +50,9 @@ class QgsLayerTreeView;
 class QgsLayerTreeGroup;
 class QgsLayout;
 class QgsMasterLayoutInterface;
+class QgsProcessingModelAlgorithm;
 class QgsLayoutDesignerInterface;
+class QgsModelDesignerDialog;
 class QgsMapCanvas;
 class QgsMapLayer;
 class QgsMapLayerConfigWidgetFactory;
@@ -75,6 +77,7 @@ class QgsAbstractMapToolHandler;
 class QgsUserProfileManager;
 class QgsDataSourceManagerDialog;
 class Qgs3DMapCanvas SIP_EXTERNAL;
+class Qgs3DMapCanvasToolBarFactory;
 
 #ifdef SIP_RUN
 //%ModuleHeaderCode
@@ -1284,6 +1287,16 @@ class GUI_EXPORT QgisInterface : public QObject
      */
     virtual QgsLayoutDesignerInterface *openLayoutDesigner( QgsMasterLayoutInterface *layout ) = 0;
 
+
+    /**
+     * Opens a new model designer dialog for the specified \a model, or
+     * brings an already open designer window to the foreground if one
+     * is already created for the model.
+     *
+     * \since QGIS 4.4
+     */
+    virtual QgsModelDesignerDialog *openModelDesigner( QgsProcessingModelAlgorithm *model SIP_TRANSFER ) = 0;
+
     /**
      * Opens the options dialog.
      *
@@ -1566,6 +1579,30 @@ class GUI_EXPORT QgisInterface : public QObject
      * \since QGIS 3.16
     */
     virtual void unregisterApplicationExitBlocker( QgsApplicationExitBlockerInterface *blocker ) = 0;
+
+    /**
+     * Registers a \a factory for creating a custom toolbar in every 3D map view.
+     *
+     * The factory adds a toolbar to every 3D map view.
+     *
+     * \note Ownership of \a factory is not transferred, and the factory must
+     *       be unregistered when a plugin is unloaded.
+     *
+     * \see unregister3DMapCanvasToolBarFactory()
+     * \since QGIS 4.4.1
+     */
+    virtual void register3DMapCanvasToolBarFactory( Qgs3DMapCanvasToolBarFactory *factory ) = 0;
+
+    /**
+     * Unregisters a previously registered 3D map view toolbar \a factory.
+     *
+     * The toolbars created by \a factory are removed from all the open 3D map views
+     * and deleted.
+     *
+     * \see register3DMapCanvasToolBarFactory()
+     * \since QGIS 4.4.1
+     */
+    virtual void unregister3DMapCanvasToolBarFactory( Qgs3DMapCanvasToolBarFactory *factory ) = 0;
 
     /**
      * Registers a new application map tool \a handler, which can be used to automatically setup all connections
