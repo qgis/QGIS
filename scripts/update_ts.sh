@@ -134,6 +134,12 @@ if [ $action = push ]; then
 	cp i18n/qgis_en.ts /tmp/qgis_en.ts-downloaded
 	perl scripts/ts_clear.pl  # reset English translations
 elif [ $action = pull ]; then
+	if [ -n "$TS_PULL_EXCLUDE" ]; then
+		for e in $TS_PULL_EXCLUDE; do
+			mv i18n/qgis_$e.ts i18n/qgis_$e.ts.excluded
+		done
+	fi
+
 	mv i18n/qgis_en.ts i18n/qgis_en.ts.source
 	rm -f i18n/qgis_*.ts
 	mv i18n/qgis_en.ts.source i18n/qgis_en.ts
@@ -156,6 +162,12 @@ elif [ $action = pull ]; then
 	if (( fail )); then
 		echo "Could not pull translations"
 		exit 1
+	fi
+
+	if [ -n "$TS_PULL_EXCLUDE" ]; then
+		for e in $TS_PULL_EXCLUDE; do
+			mv i18n/qgis_$e.ts.excluded i18n/qgis_$e.ts
+		done
 	fi
 fi
 
