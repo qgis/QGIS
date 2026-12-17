@@ -45,6 +45,7 @@ class QgsUpdateRasterWithRasterAlgorithm : public QgsProcessingAlgorithm
     QString shortHelpString() const override;
     QString shortDescription() const override;
     QgsUpdateRasterWithRasterAlgorithm *createInstance() const override SIP_FACTORY;
+    bool checkParameterValues( const QVariantMap &parameters, QgsProcessingContext &context, QString *message ) const override;
 
   protected:
     bool prepareAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback ) override;

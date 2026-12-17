@@ -89,6 +89,21 @@ QgsUpdateRasterWithRasterAlgorithm *QgsUpdateRasterWithRasterAlgorithm::createIn
   return new QgsUpdateRasterWithRasterAlgorithm();
 }
 
+bool QgsUpdateRasterWithRasterAlgorithm::checkParameterValues( const QVariantMap &parameters, QgsProcessingContext &context, QString *message ) const
+{
+  // the algorithm works only on gdal rasters
+  for ( const QString &name : { u"INPUT"_s, u"UPDATE"_s } )
+  {
+    QgsRasterLayer *layer = parameterAsRasterLayer( parameters, name, context );
+    if ( layer && layer->providerType() != "gdal"_L1 )
+    {
+      *message = QObject::tr( "This algorithm can only be used with GDAL raster layers" );
+      return false;
+    }
+  }
+  return QgsProcessingAlgorithm::checkParameterValues( parameters, context, message );
+}
+
 void QgsUpdateRasterWithRasterAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterRasterLayer( u"INPUT"_s, QObject::tr( "Base raster" ) ) );
@@ -159,7 +174,7 @@ QVariantMap QgsUpdateRasterWithRasterAlgorithm::processAlgorithm( const QVariant
     area = QgsGeometry::unaryUnion( areaGeoms, QgsGeometryParameters(), feedback );
   }
 
-  // GDAL centres the blend on the cutline, so move it in by half the feather
+  // GDAL centers the blend on the cutline, so move it in by half the feather
   const double insideOffset = feather / 2;
 
   const gdal::dataset_unique_ptr hBaseDS( GDALOpen( mBaseSource.toUtf8().constData(), GA_ReadOnly ) );
