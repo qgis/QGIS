@@ -32,6 +32,7 @@
 #include "qgsprocessingmodelparameter.h"
 #include "qgsprocessingparameterdefinitionwidget.h"
 #include "qgsprocessingparameters.h"
+#include "qgsprocessingregistry.h"
 #include "qgsprocessingwidgetwrapper.h"
 
 #include <QApplication>
@@ -763,8 +764,28 @@ void QgsModelComponentGraphicItem::setHighlighted( bool highlighted )
   update();
 }
 
+bool QgsModelComponentGraphicItem::hasConnection() const
+{
+  if ( const QgsProcessingModelChildAlgorithm *child = dynamic_cast<const QgsProcessingModelChildAlgorithm *>( component() ) )
+  {
+    return !( mModel->dependentChildAlgorithms( child->childId() ).empty() && mModel->dependsOnChildAlgorithms( child->childId() ).empty() );
+  }
+  return false;
+}
+
+
+void QgsModelComponentGraphicItem::setTmpOnlyOneSelect( bool tmpOnlyOneSelect )
+{
+  if ( tmpOnlyOneSelect == mIsTmpOnlyOneSelect )
+    return;
+
+  mIsTmpOnlyOneSelect = tmpOnlyOneSelect;
+}
+
 QgsModelComponentGraphicItem::State QgsModelComponentGraphicItem::state() const
 {
+  if ( mIsTmpOnlyOneSelect )
+    return TmpOnlyOneSelect;
   if ( mIsHighlighted )
     return Highlighted;
   else if ( isSelected() )
@@ -1430,6 +1451,9 @@ QColor QgsModelChildAlgorithmGraphicItem::fillColor( QgsModelComponentGraphicIte
     case Highlighted:
       c = c.darker( 105 );
       break;
+    case TmpOnlyOneSelect:
+      c = QColor( "blue" );
+      break;
 
     case Normal:
       break;
@@ -1685,6 +1709,156 @@ bool QgsModelChildAlgorithmGraphicItem::canDeleteComponent()
     return model()->dependentChildAlgorithms( child->childId() ).empty();
   }
   return false;
+}
+
+void QgsModelChildAlgorithmGraphicItem::moveComponentBy( qreal dx, qreal dy, const QList<QGraphicsItem *> &selectedItems )
+{
+  QgsModelComponentGraphicItem::moveComponentBy( dx, dy, selectedItems );
+
+  if ( tmpOnlyOneSelect() )
+  {
+    setTmpOnlyOneSelect( false );
+
+    QgsProcessingModelChildAlgorithm *childAlg = dynamic_cast<QgsProcessingModelChildAlgorithm *>( component() );
+    const QgsProcessingAlgorithm *alg = childAlg->algorithm();
+
+    QList<QGraphicsItem *> collidedItems = collidingItems( Qt::ItemSelectionMode::IntersectsItemShape );
+    // std::find_if(collidedItems.constBegin(), collidedItems.constEnd(), )
+
+    for ( QGraphicsItem *item : collidedItems )
+    {
+      QgsModelArrowItem *arrowItem = dynamic_cast<QgsModelArrowItem *>( item );
+      if ( !arrowItem )
+        continue;
+
+      if ( !arrowItem->isDataArrow() )
+        continue;
+
+      // Insert logic into a model
+      arrowItem->startItem();
+      arrowItem->startIndex();
+      arrowItem->endIndex();
+      // Get output definition or parameter definition
+
+      QgsProcessingModelComponent *startComponent = arrowItem->startItem()->component();
+      const QgsProcessingOutputDefinition *startOutputDef;
+      const QgsProcessingParameterDefinition *startParamDef;
+      QString startChildId;
+
+      bool startIsAnAlgorithm = false;
+      if ( QgsProcessingModelChildAlgorithm *startChild = dynamic_cast<QgsProcessingModelChildAlgorithm *>( startComponent ) )
+      {
+        startChildId = startChild->childId();
+        startOutputDef = startChild->algorithm()->outputDefinitions().at( arrowItem->startIndex() );
+        startIsAnAlgorithm = true;
+      }
+      else if ( QgsProcessingModelParameter *startParam = dynamic_cast<QgsProcessingModelParameter *>( startComponent ) )
+      {
+        startParamDef = model()->parameterDefinition( startParam->parameterName() );
+        startIsAnAlgorithm = false;
+      }
+
+      QString endChildId;
+      QgsProcessingModelComponent *endComponent = arrowItem->endItem()->component();
+      const QgsProcessingParameterDefinition *endParameterDef;
+      if ( auto endChild = dynamic_cast<QgsProcessingModelChildAlgorithm *>( endComponent ) )
+      {
+        endChildId = endChild->childId();
+        endParameterDef = endChild->algorithm()->parameterDefinitions().at( arrowItem->endIndex() );
+      }
+
+
+      arrowItem->endItem();
+      // the the parameter definition
+
+
+      bool flag = true;
+      for ( const QgsProcessingParameterDefinition *paramDef : alg->parameterDefinitions() )
+      {
+        if ( paramDef->flags() & Qgis::ProcessingParameterFlag::Hidden )
+          continue;
+
+        if ( paramDef->isDestination() )
+          continue;
+
+
+        bool isCompatible = ( startIsAnAlgorithm ) ? QgsApplication::processingRegistry()->isCompatibleOutput( paramDef, startOutputDef )
+                                                   : QgsApplication::processingRegistry()->isCompatibleDefinition( paramDef, startParamDef );
+        if ( isCompatible )
+        {
+          flag = true;
+
+
+          QgsProcessingModelChildParameterSource newSource = ( startIsAnAlgorithm ) ? QgsProcessingModelChildParameterSource::fromChildOutput( startChildId, startOutputDef->name() )
+                                                                                    : QgsProcessingModelChildParameterSource::fromModelParameter( startParamDef->name() );
+
+
+          childAlg->addParameterSources( paramDef->name(), { newSource } );
+
+          model()->setChildAlgorithm( *childAlg );
+          emit requestModelRepaint();
+
+
+          break;
+        }
+      }
+
+      if ( flag == false )
+        return;
+
+
+      for ( const QgsProcessingOutputDefinition *outputDef : alg->outputDefinitions() )
+      {
+        if ( QgsApplication::processingRegistry()->isCompatibleOutput( endParameterDef, outputDef ) )
+        {
+          flag = true;
+
+
+          QgsProcessingModelChildAlgorithm previousEndChildAlgorithm = model()->childAlgorithm( endChildId );
+
+
+          QgsProcessingModelChildParameterSource newSource = QgsProcessingModelChildParameterSource::fromChildOutput( childAlg->childId(), outputDef->name() );
+
+          previousEndChildAlgorithm.addParameterSources( endParameterDef->name(), { newSource } );
+
+
+          model()->setChildAlgorithm( previousEndChildAlgorithm );
+          emit requestModelRepaint();
+          break;
+        }
+      }
+
+
+      break;
+    }
+  }
+}
+
+void QgsModelChildAlgorithmGraphicItem::previewItemMove( qreal dx, qreal dy, const QList<QGraphicsItem *> &selectedItems )
+{
+  auto childAlg = dynamic_cast<QgsProcessingModelChildAlgorithm *>( component() );
+  if ( !childAlg )
+  {
+    return QgsModelComponentGraphicItem::previewItemMove( dx, dy, selectedItems );
+  }
+
+  if ( selectedItems.count() == 1 && selectedItems.first() == this && !hasConnection() )
+  {
+    // mIsTmpOnlyOneSelect = true;
+    setTmpOnlyOneSelect( true );
+    QList<QGraphicsItem *> collidedItems = collidingItems( Qt::ItemSelectionMode::IntersectsItemShape );
+    for ( QGraphicsItem *item : collidedItems )
+    {
+      if ( QgsModelArrowItem *arrowItem = dynamic_cast<QgsModelArrowItem *>( item ) )
+      {
+        arrowItem->update();
+        break;
+      }
+    }
+    // return;
+  }
+
+  QgsModelComponentGraphicItem::previewItemMove( dx, dy, selectedItems );
 }
 
 void QgsModelChildAlgorithmGraphicItem::setResults( const QgsProcessingModelChildAlgorithmResult &results )

@@ -198,6 +198,8 @@ Sets whether the child algorithm is active.
 .. seealso:: :py:func:`isActive`
 %End
 
+    bool hasConnection( QgsProcessingModelAlgorithm *model ) const;
+
     QList< QgsProcessingModelChildDependency > dependencies() const;
 %Docstring
 Returns the list of child algorithms from the parent model on which this
@@ -306,6 +308,8 @@ algorithm instead of the raw child id.
 
     virtual QgsProcessingModelComment *comment();
     virtual void setComment( const QgsProcessingModelComment &comment );
+
+    bool mIsTmpOnlyOneSelect;
 
 };
 
