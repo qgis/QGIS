@@ -7349,15 +7349,41 @@ void TestProcessingGui::testMapLayerWrapper()
 
   auto testWrapper = [raster, polygon]( Qgis::ProcessingMode type ) {
     // non optional
-    QgsProcessingParameterMapLayer param( u"layer"_s, u"layer"_s, false );
+    QgsProcessingParameterMapLayer param( u"layer"_s, u"layer"_s, QVariant(), false );
+
+    QgsProcessingMapLayerWidgetWrapper wrapper1( &param, type );
+
+    QgsProcessingContext context;
+
+    // test default to active layer logic
+    QWidget *w = wrapper1.createWrappedWidget( context );
+    // not optional, so defaults to first layer in the combo box:
+    QCOMPARE( wrapper1.widgetValue().toString().left( 9 ), raster->id().left( 9 ) );
+
+    // explicitly set a null value
+    wrapper1.setWidgetValue( QVariant(), context );
+
+    // now set the context, this should trigger the combobox to be set to the active layer.
+    QgsProcessingParameterWidgetContext widgetContext;
+    widgetContext.setActiveLayer( polygon );
+    wrapper1.setWidgetContext( widgetContext );
+    QCOMPARE( wrapper1.widgetValue().toString(), polygon->id() );
+
+    delete w;
 
     QgsProcessingMapLayerWidgetWrapper wrapper( &param, type );
 
-    QgsProcessingContext context;
-    QWidget *w = wrapper.createWrappedWidget( context );
+    w = wrapper.createWrappedWidget( context );
+    // not optional, so defaults to first layer in the combo box:
+    QCOMPARE( wrapper.widgetValue().toString().left( 9 ), raster->id().left( 9 ) );
 
+    // explicitly set a value
     QSignalSpy spy( &wrapper, &QgsProcessingEnumWidgetWrapper::widgetValueHasChanged );
     wrapper.setWidgetValue( u"bb"_s, context );
+
+    // now set the context, which would usually trigger the combobox to be set to the active layer.
+    // this shouldn't occur, because we already manually set a value for it.
+    wrapper.setWidgetContext( widgetContext );
 
     switch ( type )
     {
@@ -7374,10 +7400,14 @@ void TestProcessingGui::testMapLayerWrapper()
         break;
     }
 
+    // set the widget context should not overwrite an existing valid selection
+    wrapper.setWidgetContext( widgetContext );
+    QCOMPARE( static_cast<QgsProcessingMapLayerComboBox *>( wrapper.wrappedWidget() )->currentText(), u"aa"_s );
+
     delete w;
 
     // with project
-    QgsProcessingParameterWidgetContext widgetContext;
+
     widgetContext.setProject( QgsProject::instance() );
     context.setProject( QgsProject::instance() );
 
@@ -7430,6 +7460,7 @@ void TestProcessingGui::testMapLayerWrapper()
     QgsProcessingMapLayerWidgetWrapper wrapper3( &param2, type );
     wrapper3.setWidgetContext( widgetContext );
     w = wrapper3.createWrappedWidget( context );
+    QCOMPARE( static_cast<QgsProcessingMapLayerComboBox *>( wrapper3.wrappedWidget() )->value(), QVariant() );
 
     QSignalSpy spy3( &wrapper3, &QgsProcessingMapLayerWidgetWrapper::widgetValueHasChanged );
     wrapper3.setWidgetValue( u"bb"_s, context );
@@ -7449,11 +7480,27 @@ void TestProcessingGui::testMapLayerWrapper()
         QCOMPARE( static_cast<QgsProcessingMapLayerComboBox *>( wrapper3.wrappedWidget() )->currentText(), u"band1_byte"_s );
         break;
     }
+    // set the widget context, should not change existing selection
+    wrapper3.setWidgetContext( widgetContext );
+    switch ( type )
+    {
+      case Qgis::ProcessingMode::Standard:
+      case Qgis::ProcessingMode::Batch:
+        QCOMPARE( static_cast<QgsProcessingMapLayerComboBox *>( wrapper3.wrappedWidget() )->currentText(), u"band1_byte [EPSG:4326]"_s );
+        break;
+      case Qgis::ProcessingMode::Modeler:
+        QCOMPARE( static_cast<QgsProcessingMapLayerComboBox *>( wrapper3.wrappedWidget() )->currentText(), u"band1_byte"_s );
+        break;
+    }
     wrapper3.setWidgetValue( QVariant(), context );
     QCOMPARE( spy3.count(), 3 );
     QVERIFY( !wrapper3.widgetValue().isValid() );
-    delete w;
 
+    // set the widget context, should remain as unset
+    wrapper3.setWidgetContext( widgetContext );
+    QVERIFY( !wrapper3.widgetValue().isValid() );
+
+    delete w;
 
     QLabel *l = wrapper.createWrappedLabel();
     if ( wrapper.type() != Qgis::ProcessingMode::Batch )

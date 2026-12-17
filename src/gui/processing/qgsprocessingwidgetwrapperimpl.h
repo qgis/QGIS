@@ -1754,6 +1754,7 @@ class GUI_EXPORT QgsProcessingMapLayerWidgetWrapper : public QgsAbstractProcessi
 
   private:
     QPointer<QgsProcessingMapLayerComboBox> mComboBox;
+    bool mHasSetLayer = false;
     int mBlockSignals = 0;
 
     friend class TestProcessingGui;
