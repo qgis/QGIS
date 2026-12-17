@@ -1818,7 +1818,6 @@ QgsAuxiliaryLayer.propertyDefinitionFromField: src/core/qgsauxiliarystorage.h#L2
 QgsAuxiliaryLayer.propertyDefinitionFromIndex: src/core/qgsauxiliarystorage.h#L203
 QgsAuxiliaryLayer.propertyFromIndex: src/core/qgsauxiliarystorage.h#L196
 QgsAuxiliaryLayer.save: src/core/qgsauxiliarystorage.h#L158
-QgsAuxiliaryLayer.toSpatialLayer: src/core/qgsauxiliarystorage.h#L112
 QgsAuxiliaryLayer: src/core/qgsauxiliarystorage.h#L64
 QgsAuxiliaryStorage.createAuxiliaryLayer: src/core/qgsauxiliarystorage.h#L401
 QgsAuxiliaryStorage.currentFileName: src/core/qgsauxiliarystorage.h#L358
@@ -9922,7 +9921,6 @@ QgsMapLayerElevationProperties.zScaleChanged: src/core/qgsmaplayerelevationprope
 QgsMapLayerElevationProperties: src/core/qgsmaplayerelevationproperties.h#L44
 QgsMapLayerFactory.QgsMapLayerFactory.LayerOptions: src/core/qgsmaplayerfactory.h#L70
 QgsMapLayerFactory.QgsMapLayerFactory: src/core/qgsmaplayerfactory.h#L63
-QgsMapLayerFactory.createLayer: src/core/qgsmaplayerfactory.h#L100
 QgsMapLayerFactory.typeFromString: src/core/qgsmaplayerfactory.h#L49
 QgsMapLayerFactory.typeToString: src/core/qgsmaplayerfactory.h#L56
 QgsMapLayerFactory: src/core/qgsmaplayerfactory.h#L36
@@ -10556,7 +10554,6 @@ QgsMatrixSolver: src/core/qgsmatrixsolver.h#L44
 QgsMeasureUtils.formatAreaForProject: src/core/qgsmeasureutils.h#L44
 QgsMeasureUtils.formatDistanceForProject: src/core/qgsmeasureutils.h#L50
 QgsMeasureUtils: src/core/qgsmeasureutils.h#L35
-QgsMemoryProviderUtils.createMemoryLayer: src/core/providers/memory/qgsmemoryproviderutils.h#L48
 QgsMemoryProviderUtils: src/core/providers/memory/qgsmemoryproviderutils.h#L36
 QgsMergedFeatureRenderer.QgsMergedFeatureRenderer: src/core/symbology/qgsmergedfeaturerenderer.h#L133
 QgsMergedFeatureRenderer.QgsMergedFeatureRenderer: src/core/symbology/qgsmergedfeaturerenderer.h#L158
@@ -15174,10 +15171,7 @@ QgsProviderRegistry.absoluteToRelativeUri: src/core/providers/qgsproviderregistr
 QgsProviderRegistry.createDb: src/core/providers/qgsproviderregistry.h#L384
 QgsProviderRegistry.createEmptyLayer: src/core/providers/qgsproviderregistry.h#L173
 QgsProviderRegistry.createProvider: src/core/providers/qgsproviderregistry.h#L145
-QgsProviderRegistry.createProviderLibrary: src/core/providers/qgsproviderregistry.h#L413
-QgsProviderRegistry.createRasterDataProvider: src/core/providers/qgsproviderregistry.h#L208
 QgsProviderRegistry.createSelectionWidget: src/core/providers/qgsproviderregistry.h#L281
-QgsProviderRegistry.createTransaction: src/core/providers/qgsproviderregistry.h#L390
 QgsProviderRegistry.databaseDrivers: src/core/providers/qgsproviderregistry.h#L772
 QgsProviderRegistry.decodeUri: src/core/providers/qgsproviderregistry.h#L236
 QgsProviderRegistry.deleteStyleById: src/core/providers/qgsproviderregistry.h#L326
@@ -15243,7 +15237,6 @@ QgsProviderSublayerDetails.setType: src/core/providers/qgsprovidersublayerdetail
 QgsProviderSublayerDetails.setUri: src/core/providers/qgsprovidersublayerdetails.h#L90
 QgsProviderSublayerDetails.setWkbType: src/core/providers/qgsprovidersublayerdetails.h#L242
 QgsProviderSublayerDetails.skippedContainerScan: src/core/providers/qgsprovidersublayerdetails.h#L301
-QgsProviderSublayerDetails.toLayer: src/core/providers/qgsprovidersublayerdetails.h#L130
 QgsProviderSublayerDetails.toMimeUri: src/core/providers/qgsprovidersublayerdetails.h#L308
 QgsProviderSublayerDetails.type: src/core/providers/qgsprovidersublayerdetails.h#L69
 QgsProviderSublayerDetails.uri: src/core/providers/qgsprovidersublayerdetails.h#L83
@@ -15558,7 +15551,6 @@ QgsRasterDataProvider.colorInterpretation: src/core/raster/qgsrasterdataprovider
 QgsRasterDataProvider.colorInterpretationName: src/core/raster/qgsrasterdataprovider.h#L181
 QgsRasterDataProvider.colorName: src/core/raster/qgsrasterdataprovider.h#L176
 QgsRasterDataProvider.copyBaseSettings: src/core/raster/qgsrasterdataprovider.h#L873
-QgsRasterDataProvider.create: src/core/raster/qgsrasterdataprovider.h#L493
 QgsRasterDataProvider.dataTimestamp: src/core/raster/qgsrasterdataprovider.h#L432
 QgsRasterDataProvider.dataType: src/core/raster/qgsrasterdataprovider.h#L154
 QgsRasterDataProvider.decodeVirtualRasterProviderUri: src/core/raster/qgsrasterdataprovider.h#L559
@@ -15653,8 +15645,6 @@ QgsRasterDrawer.draw: src/core/raster/qgsrasterdrawer.h#L71
 QgsRasterDrawer: src/core/raster/qgsrasterdrawer.h#L38
 QgsRasterFileWriter.QgsRasterFileWriter: src/core/raster/qgsrasterfilewriter.h#L313
 QgsRasterFileWriter.buildPyramidsFlag: src/core/raster/qgsrasterfilewriter.h#L193
-QgsRasterFileWriter.createMultiBandRaster: src/core/raster/qgsrasterfilewriter.h#L76
-QgsRasterFileWriter.createOneBandRaster: src/core/raster/qgsrasterfilewriter.h#L67
 QgsRasterFileWriter.createOptions: src/core/raster/qgsrasterfilewriter.h#L269
 QgsRasterFileWriter.creationOptions: src/core/raster/qgsrasterfilewriter.h#L278
 QgsRasterFileWriter.driverForExtension: src/core/raster/qgsrasterfilewriter.h#L352
@@ -19988,7 +19978,6 @@ QgsTransaction.afterRollbackToSavepoint: src/core/qgstransaction.h#L180
 QgsTransaction.begin: src/core/qgstransaction.h#L102
 QgsTransaction.commit: src/core/qgstransaction.h#L107
 QgsTransaction.connectionString: src/core/qgstransaction.h#L81
-QgsTransaction.create: src/core/qgstransaction.h#L66
 QgsTransaction.create: src/core/qgstransaction.h#L73
 QgsTransaction.createSavepoint: src/core/qgstransaction.h#L136
 QgsTransaction.createSavepoint: src/core/qgstransaction.h#L142

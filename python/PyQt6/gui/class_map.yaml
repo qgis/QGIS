@@ -5096,7 +5096,6 @@ QgsNewMemoryLayerDialog.accept: src/gui/qgsnewmemorylayerdialog.h#L77
 QgsNewMemoryLayerDialog.crs: src/gui/qgsnewmemorylayerdialog.h#L66
 QgsNewMemoryLayerDialog.fields: src/gui/qgsnewmemorylayerdialog.h#L75
 QgsNewMemoryLayerDialog.layerName: src/gui/qgsnewmemorylayerdialog.h#L69
-QgsNewMemoryLayerDialog.runAndCreateLayer: src/gui/qgsnewmemorylayerdialog.h#L46
 QgsNewMemoryLayerDialog.selectedType: src/gui/qgsnewmemorylayerdialog.h#L54
 QgsNewMemoryLayerDialog.setCrs: src/gui/qgsnewmemorylayerdialog.h#L60
 QgsNewMemoryLayerDialog: src/gui/qgsnewmemorylayerdialog.h#L35
