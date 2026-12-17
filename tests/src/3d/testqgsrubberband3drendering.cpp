@@ -174,8 +174,9 @@ void TestQgsRubberBand3DRendering::testRubberBandPolygon()
   Qgs3DMapScene *scene = new Qgs3DMapScene( *map, &engine );
   engine.setRootEntity( scene );
 
-  QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Polygon );
-  pointRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
+  QgsRubberBand3D polygonRubberBand( scene, Qgis::GeometryType::Polygon );
+  polygonRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
+  polygonRubberBand.setWidth( 10.0f );
 
   scene->cameraController()->resetView( 90 );
   Qgs3DUtils::captureSceneImage( engine, scene );
@@ -283,12 +284,13 @@ void TestQgsRubberBand3DRendering::testRubberBandHiddenEdges()
   Qgs3DMapScene *scene = new Qgs3DMapScene( *map, &engine );
   engine.setRootEntity( scene );
 
-  QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Polygon );
-  pointRubberBand.setEdgesVisible( visibleBeforeGeometry );
-  pointRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
-  pointRubberBand.setEdgesVisible( visibleAfterGeometry );
+  QgsRubberBand3D polygonRubberBand( scene, Qgis::GeometryType::Polygon );
+  polygonRubberBand.setWidth( 10.0f );
+  polygonRubberBand.setEdgesVisible( visibleBeforeGeometry );
+  polygonRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
+  polygonRubberBand.setEdgesVisible( visibleAfterGeometry );
 
-  QCOMPARE( pointRubberBand.hasEdgesVisible(), visibleAfterGeometry );
+  QCOMPARE( polygonRubberBand.hasEdgesVisible(), visibleAfterGeometry );
 
   scene->cameraController()->resetView( 90 );
   Qgs3DUtils::captureSceneImage( engine, scene );
