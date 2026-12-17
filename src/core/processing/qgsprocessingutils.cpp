@@ -18,6 +18,7 @@
 #include "qgsprocessingutils.h"
 
 #include "qgsannotationlayer.h"
+#include "qgsapplication.h"
 #include "qgsexception.h"
 #include "qgsexpressioncontextscopegenerator.h"
 #include "qgsfileutils.h"
@@ -28,6 +29,7 @@
 #include "qgsprocessingalgorithm.h"
 #include "qgsprocessingcontext.h"
 #include "qgsprocessingparameters.h"
+#include "qgsprocessingregistry.h"
 #include "qgsproject.h"
 #include "qgsproviderregistry.h"
 #include "qgsrasterfilewriter.h"
@@ -39,6 +41,7 @@
 #include "qgsvectorlayerfeatureiterator.h"
 #include "qgsvectortilelayer.h"
 
+#include <QImageWriter>
 #include <QRegularExpression>
 #include <QString>
 #include <QTextCodec>
@@ -550,7 +553,7 @@ QgsMapLayer *QgsProcessingUtils::mapLayerFromString( const QString &string, QgsP
   }
 }
 
-QgsProcessingFeatureSource *QgsProcessingUtils::variantToSource( const QVariant &value, QgsProcessingContext &context, const QVariant &fallbackValue )
+std::unique_ptr<QgsProcessingFeatureSource> QgsProcessingUtils::variantToSource( const QVariant &value, QgsProcessingContext &context, const QVariant &fallbackValue )
 {
   QVariant val = value;
   bool selectedFeaturesOnly = false;
@@ -581,7 +584,7 @@ QgsProcessingFeatureSource *QgsProcessingUtils::variantToSource( const QVariant 
     auto source = std::make_unique< QgsProcessingFeatureSource >( layer, context, false, featureLimit, filterExpression );
     if ( overrideGeometryCheck )
       source->setInvalidGeometryCheck( geometryCheck );
-    return source.release();
+    return source;
   }
 
   QString layerRef;
@@ -597,7 +600,7 @@ QgsProcessingFeatureSource *QgsProcessingUtils::variantToSource( const QVariant 
       auto source = std::make_unique< QgsProcessingFeatureSource >( layer, context, false, featureLimit, filterExpression );
       if ( overrideGeometryCheck )
         source->setInvalidGeometryCheck( geometryCheck );
-      return source.release();
+      return source;
     }
 
     layerRef = fallbackValue.toString();
@@ -626,7 +629,7 @@ QgsProcessingFeatureSource *QgsProcessingUtils::variantToSource( const QVariant 
 
   if ( overrideGeometryCheck )
     source->setInvalidGeometryCheck( geometryCheck );
-  return source.release();
+  return source;
 }
 
 QgsCoordinateReferenceSystem QgsProcessingUtils::variantToCrs( const QVariant &value, QgsProcessingContext &context, const QVariant &fallbackValue )
@@ -957,7 +960,7 @@ void QgsProcessingUtils::parseDestinationString(
   }
 }
 
-QgsFeatureSink *QgsProcessingUtils::createFeatureSink(
+std::unique_ptr<QgsFeatureSink> QgsProcessingUtils::createFeatureSink(
   QString &destination,
   QgsProcessingContext &context,
   const QgsFields &fields,
@@ -1014,7 +1017,7 @@ QgsFeatureSink *QgsProcessingUtils::createFeatureSink(
     auto sink = std::make_unique<QgsProcessingFeatureSink>( layer->dataProvider(), destination, context );
     context.temporaryLayerStore()->addMapLayer( layer.release() );
 
-    return sink.release();
+    return sink;
   }
   else
   {
@@ -1086,10 +1089,10 @@ QgsFeatureSink *QgsProcessingUtils::createFeatureSink(
         auto remapSink = std::make_unique< QgsRemappingProxyFeatureSink >( *remappingDefinition, writer.release(), true );
         remapSink->setExpressionContext( context.expressionContext() );
         remapSink->setTransformContext( context.transformContext() );
-        return new QgsProcessingFeatureSink( remapSink.release(), destination, context, true );
+        return std::make_unique<QgsProcessingFeatureSink>( remapSink.release(), destination, context, true );
       }
       else
-        return new QgsProcessingFeatureSink( writer.release(), destination, context, true );
+        return std::make_unique<QgsProcessingFeatureSink>( writer.release(), destination, context, true );
     }
     else
     {
@@ -1134,7 +1137,7 @@ QgsFeatureSink *QgsProcessingUtils::createFeatureSink(
         remapSink->setExpressionContext( context.expressionContext() );
         remapSink->setTransformContext( context.transformContext() );
         context.expressionContext().setFields( fields );
-        return new QgsProcessingFeatureSink( remapSink.release(), destination, context, true );
+        return std::make_unique<QgsProcessingFeatureSink>( remapSink.release(), destination, context, true );
       }
       else
       {
@@ -1164,7 +1167,7 @@ QgsFeatureSink *QgsProcessingUtils::createFeatureSink(
           }
         }
 
-        return new QgsProcessingFeatureSink( exporter.release(), destination, context, true );
+        return std::make_unique<QgsProcessingFeatureSink>( exporter.release(), destination, context, true );
       }
     }
   }
@@ -1174,7 +1177,7 @@ void QgsProcessingUtils::createFeatureSinkPython(
   QgsFeatureSink **sink, QString &destination, QgsProcessingContext &context, const QgsFields &fields, Qgis::WkbType geometryType, const QgsCoordinateReferenceSystem &crs, const QVariantMap &options
 )
 {
-  *sink = createFeatureSink( destination, context, fields, geometryType, crs, options );
+  *sink = createFeatureSink( destination, context, fields, geometryType, crs, options ).release();
 }
 
 
@@ -1362,6 +1365,18 @@ QString QgsProcessingUtils::formatHelpMapAsHtml( const QVariantMap &map, const Q
 
   s += "</body></html>"_L1;
   return s;
+}
+
+int QgsProcessingUtils::parameterDefinitionIndex( const QgsProcessingAlgorithm *algorithm, const QString &name )
+{
+  int index = 0;
+  for ( const QgsProcessingParameterDefinition *def : algorithm->parameterDefinitions() )
+  {
+    if ( def->name().compare( name, Qt::CaseInsensitive ) == 0 )
+      return index;
+    index++;
+  }
+  return -1;
 }
 
 int QgsProcessingUtils::outputDefinitionIndex( const QgsProcessingAlgorithm *algorithm, const QString &name )
@@ -1580,7 +1595,6 @@ QgsFields QgsProcessingUtils::combineFields( const QgsFields &fieldsA, const Qgs
   return outFields;
 }
 
-
 QList<int> QgsProcessingUtils::fieldNamesToIndices( const QStringList &fieldNames, const QgsFields &fields )
 {
   QList<int> indices;
@@ -1602,7 +1616,6 @@ QList<int> QgsProcessingUtils::fieldNamesToIndices( const QStringList &fieldName
   }
   return indices;
 }
-
 
 QgsFields QgsProcessingUtils::indicesToFields( const QList<int> &indices, const QgsFields &fields )
 {
@@ -1788,6 +1801,184 @@ QString QgsProcessingUtils::resolveDefaultEncoding( const QString &defaultEncodi
   }
 
   return defaultEncoding;
+}
+
+QStringList QgsProcessingUtils::supportedImageFormats()
+{
+  const QList<QByteArray> supportedFormats = QImageWriter::supportedImageFormats();
+  QStringList formats;
+  formats.reserve( supportedFormats.size() );
+
+  for ( const QByteArray &format : supportedFormats )
+  {
+    if ( format == "svg" )
+    {
+      continue;
+    }
+    formats.append( QString::fromUtf8( format ).toUpper() );
+  }
+
+  std::sort( formats.begin(), formats.end(), []( const QString &a, const QString &b ) -> bool {
+    if ( a == "PNG"_L1 )
+    {
+      return true;
+    }
+    if ( b == "PNG"_L1 )
+    {
+      return false;
+    }
+    return a.localeAwareCompare( b ) < 0;
+  } );
+
+  return formats;
+}
+
+QString QgsProcessingUtils::supportedImageFileFilters()
+{
+  const QStringList formats = supportedImageFormats();
+  QStringList fileFilters;
+  fileFilters.reserve( formats.size() );
+
+  for ( const QString &format : formats )
+  {
+    const QString longName = format + QObject::tr( " format" );
+    const QString glob = u"*."_s + format;
+
+    fileFilters.append( u"%1 (%2 %3)"_s.arg( longName, glob.toLower(), glob ) );
+  }
+
+  return fileFilters.join( ";;"_L1 );
+}
+
+QString QgsProcessingUtils::userFolder()
+{
+  const QDir settingsDir = QDir( QgsApplication::qgisSettingsDirPath() );
+  const QDir userDir = QDir( settingsDir.filePath( u"processing"_s ) );
+  if ( !userDir.exists() )
+  {
+    userDir.mkpath( u"."_s );
+  }
+
+  return userDir.absolutePath();
+}
+
+QString QgsProcessingUtils::defaultOutputFolder()
+{
+  return QDir( QDir::homePath() ).absoluteFilePath( u"processing"_s );
+}
+
+QString QgsProcessingUtils::defaultModelFolder()
+{
+  QDir modelFolder = QDir( userFolder() ).filePath( u"models"_s );
+  if ( !modelFolder.exists() )
+  {
+    modelFolder.mkpath( u"."_s );
+  }
+  return modelFolder.absolutePath();
+}
+
+QStringList QgsProcessingUtils::modelFolders()
+{
+  // NOTE -- deliberately NOT a settings entry, we need to maintain compatibility with processing GUI
+  // class for configuring settings for now
+  const QString settingValue = QgsSettings().value( u"Processing/Configuration/MODELS_FOLDER"_s ).toString();
+  if ( !settingValue.trimmed().isEmpty() )
+  {
+    return settingValue.split( ';' );
+  }
+  else
+  {
+    return { defaultModelFolder() };
+  }
+}
+
+bool QgsProcessingUtils::executeIterating(
+  QgsProcessingAlgorithm *algorithm, const QVariantMap &inputParameters, const QString &parameterToIterate, QgsProcessingContext &context, QgsProcessingFeedback *feedback
+)
+{
+  if ( !algorithm )
+    return false;
+
+  QVariantMap parameters = inputParameters;
+
+  const QgsProcessingParameterDefinition *parameterDefinition = algorithm->parameterDefinition( parameterToIterate );
+  if ( !parameterDefinition )
+    return false;
+
+  std::unique_ptr<QgsProcessingFeatureSource> iterSource = QgsProcessingParameters::parameterAsSource( parameterDefinition, parameters, context );
+  if ( !iterSource )
+    return false;
+
+  if ( iterSource->hasFeatures() == Qgis::FeatureAvailability::NoFeaturesAvailable )
+    return false;
+
+  QStringList sinkList;
+
+  QgsFeatureIterator features = iterSource->getFeatures();
+  const double step = iterSource->featureCount() > 0 ? 100 / iterSource->featureCount() : 0;
+  QgsFeature f;
+  long long i = 0;
+  while ( features.nextFeature( f ) )
+  {
+    if ( feedback->isCanceled() )
+      return false;
+
+    QString dest = u"memory:"_s;
+    std::unique_ptr<QgsFeatureSink> sink = QgsProcessingUtils::createFeatureSink( dest, context, iterSource->fields(), iterSource->wkbType(), iterSource->sourceCrs() );
+
+    sinkList.append( dest );
+    sink->addFeature( f, QgsFeatureSink::Flag::FastInsert );
+
+    i++;
+    feedback->setProgress( i * step );
+  }
+
+  // store output values to use them later as basenames for all outputs
+  QVariantMap outputs;
+  const QList< const QgsProcessingParameterDefinition * > destinations = algorithm->destinationParameterDefinitions();
+  for ( const QgsProcessingParameterDefinition *out : destinations )
+  {
+    if ( parameters.contains( out->name() ) )
+    {
+      outputs[out->name()] = parameters.value( out->name() );
+    }
+  }
+
+  // now run all the algorithms
+  i = 0;
+  for ( const QString &f : sinkList )
+  {
+    if ( feedback->isCanceled() )
+      return false;
+
+    // clear any model result stored in the last iteration
+    context.clearModelResult();
+
+    parameters.insert( parameterToIterate, f );
+    for ( const QgsProcessingParameterDefinition *out : destinations )
+    {
+      if ( !outputs.contains( out->name() ) )
+        continue;
+
+      const QVariant output = outputs.value( out->name() );
+      parameters.insert( out->name(), QgsProcessingUtils::generateIteratingDestination( output, i, context ) );
+    }
+
+    feedback->setProgressText( QObject::tr( "Executing iteration %1/%2…" ).arg( i + 1 ).arg( sinkList.count() ) );
+
+    feedback->setProgress( 100 * static_cast< double >( i + 1 ) / sinkList.count() );
+
+    bool ok = false;
+    algorithm->run( parameters, context, feedback, &ok );
+    if ( !ok )
+    {
+      return false;
+    }
+
+    i++;
+  }
+
+  return QgsApplication::processingRegistry()->handleAlgorithmResults( algorithm, context, {}, feedback );
 }
 
 //
@@ -2017,13 +2208,13 @@ Qgis::SpatialIndexPresence QgsProcessingFeatureSource::hasSpatialIndex() const
   return mSourceSpatialIndexPresence;
 }
 
-QgsExpressionContextScope *QgsProcessingFeatureSource::createExpressionContextScope() const
+std::unique_ptr<QgsExpressionContextScope> QgsProcessingFeatureSource::createExpressionContextScope() const
 {
-  QgsExpressionContextScope *expressionContextScope = nullptr;
+  std::unique_ptr<QgsExpressionContextScope> expressionContextScope;
   QgsExpressionContextScopeGenerator *generator = dynamic_cast<QgsExpressionContextScopeGenerator *>( mSource );
   if ( generator )
   {
-    expressionContextScope = generator->createExpressionContextScope();
+    expressionContextScope = std::unique_ptr<QgsExpressionContextScope>( generator->createExpressionContextScope() );
   }
   return expressionContextScope;
 }

@@ -19,6 +19,7 @@
 
 #include <memory>
 
+#include "qgsacademicreference.h"
 #include "qgsapplication.h"
 #include "qgsexception.h"
 #include "qgsexpressioncontextutils.h"
@@ -40,6 +41,15 @@
 #include <QString>
 
 using namespace Qt::StringLiterals;
+
+#define EXCLUDE_CPPCHECK
+#ifdef EXCLUDE_CPPCHECK
+std::unordered_map<std::type_index, QString> &algorithmSourceRegistry()
+{
+  static std::unordered_map<std::type_index, QString> registry;
+  return registry;
+}
+#endif
 
 QgsProcessingAlgorithm::~QgsProcessingAlgorithm()
 {
@@ -88,6 +98,53 @@ QString QgsProcessingAlgorithm::helpUrl() const
 Qgis::ProcessingAlgorithmDocumentationFlags QgsProcessingAlgorithm::documentationFlags() const
 {
   return Qgis::ProcessingAlgorithmDocumentationFlags();
+}
+
+QList<QgsAcademicReference> QgsProcessingAlgorithm::academicReferences() const
+{
+  return {};
+}
+
+QList<QgsProcessingAlgorithm::ExternalLink> QgsProcessingAlgorithm::externalLinks() const
+{
+  return {};
+}
+
+QString QgsProcessingAlgorithm::implementationSourceUri() const
+{
+#ifdef EXCLUDE_CPPCHECK
+  const std::unordered_map<std::type_index, QString> &registry = algorithmSourceRegistry();
+  auto it = registry.find( std::type_index( typeid( *this ) ) );
+  if ( it == registry.end() )
+    return QString();
+
+  const QString baseSourceLocation = it->second;
+
+  // split file from line number
+  const qsizetype colonPos = baseSourceLocation.lastIndexOf( ':' );
+  if ( colonPos == -1 )
+    return QString();
+
+  const QString filePath = baseSourceLocation.left( colonPos ).replace( '\\', '/' );
+  const QString lineNumber = baseSourceLocation.mid( colonPos + 1 );
+
+  // determine the git branch name corresponding to THIS qgis build
+  QString branch;
+  if ( QStringLiteral( RELEASE_NAME ).compare( u"Master"_s, Qt::CaseInsensitive ) == 0 )
+  {
+    branch = u"master"_s;
+  }
+  else
+  {
+    const int major = _QGIS_VERSION_INT / 10000;
+    const int minor = ( _QGIS_VERSION_INT % 10000 ) / 100;
+    branch = u"release-%1_%2"_s.arg( major ).arg( minor );
+  }
+
+  // construct GitHub blob URL pointing to the source
+  // TODO: not be GitHub ;)
+  return u"https://github.com/qgis/QGIS/blob/%1/%2#L%3"_s.arg( branch, filePath, lineNumber );
+#endif
 }
 
 QIcon QgsProcessingAlgorithm::icon() const
@@ -183,9 +240,9 @@ QgsExpressionContext QgsProcessingAlgorithm::createExpressionContext( const QVar
   // If there's a source capable of generating a context scope, use it
   if ( source )
   {
-    QgsExpressionContextScope *scope = source->createExpressionContextScope();
+    std::unique_ptr<QgsExpressionContextScope> scope = source->createExpressionContextScope();
     if ( scope )
-      c << scope;
+      c << std::move( scope );
   }
   else if ( c.scopeCount() == 0 )
   {
@@ -770,7 +827,7 @@ bool QgsProcessingAlgorithm::parameterAsBoolean( const QVariantMap &parameters, 
   return QgsProcessingParameters::parameterAsBool( parameterDefinition( name ), parameters, context );
 }
 
-QgsFeatureSink *QgsProcessingAlgorithm::parameterAsSink(
+std::unique_ptr<QgsFeatureSink> QgsProcessingAlgorithm::parameterAsSink(
   const QVariantMap &parameters,
   const QString &name,
   QgsProcessingContext &context,
@@ -790,7 +847,7 @@ QgsFeatureSink *QgsProcessingAlgorithm::parameterAsSink(
   return QgsProcessingParameters::parameterAsSink( parameterDefinition( name ), parameters, fields, geometryType, crs, context, destinationIdentifier, sinkFlags, createOptions, datasourceOptions, layerOptions );
 }
 
-QgsProcessingFeatureSource *QgsProcessingAlgorithm::parameterAsSource( const QVariantMap &parameters, const QString &name, QgsProcessingContext &context ) const
+std::unique_ptr<QgsProcessingFeatureSource> QgsProcessingAlgorithm::parameterAsSource( const QVariantMap &parameters, const QString &name, QgsProcessingContext &context ) const
 {
   return QgsProcessingParameters::parameterAsSource( parameterDefinition( name ), parameters, context );
 }
@@ -953,6 +1010,11 @@ QgsLayoutItem *QgsProcessingAlgorithm::parameterAsLayoutItem( const QVariantMap 
 QColor QgsProcessingAlgorithm::parameterAsColor( const QVariantMap &parameters, const QString &name, QgsProcessingContext &context ) const
 {
   return QgsProcessingParameters::parameterAsColor( parameterDefinition( name ), parameters, context );
+}
+
+std::unique_ptr<QgsSymbol> QgsProcessingAlgorithm::parameterAsSymbol( const QVariantMap &parameters, const QString &name, QgsProcessingContext &context ) const
+{
+  return QgsProcessingParameters::parameterAsSymbol( parameterDefinition( name ), parameters, context );
 }
 
 QString QgsProcessingAlgorithm::parameterAsConnectionName( const QVariantMap &parameters, const QString &name, QgsProcessingContext &context ) const
@@ -1257,6 +1319,10 @@ QVariantMap QgsProcessingFeatureBasedAlgorithm::processAlgorithm( const QVariant
       {
         throw QgsProcessingException( writeFeatureError( sink.get(), parameters, QString() ) );
       }
+      else
+      {
+        feedback->featureAddedToSink( u"OUTPUT"_s );
+      }
     }
 
     feedback->setProgress( current * step );
@@ -1264,6 +1330,7 @@ QVariantMap QgsProcessingFeatureBasedAlgorithm::processAlgorithm( const QVariant
   }
 
   sink->finalize();
+  feedback->featureSinkFinalized( u"OUTPUT"_s );
 
   mSource.reset();
 
@@ -1313,7 +1380,7 @@ void QgsProcessingFeatureBasedAlgorithm::prepareSource( const QVariantMap &param
 {
   if ( !mSource )
   {
-    mSource.reset( parameterAsSource( parameters, inputParameterName(), context ) );
+    mSource = parameterAsSource( parameters, inputParameterName(), context );
     if ( !mSource )
       throw QgsProcessingException( invalidSourceError( parameters, inputParameterName() ) );
   }

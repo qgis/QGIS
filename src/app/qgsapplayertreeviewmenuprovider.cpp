@@ -72,7 +72,7 @@ QgsAppLayerTreeViewMenuProvider::QgsAppLayerTreeViewMenuProvider( QgsLayerTreeVi
 
 QMenu *QgsAppLayerTreeViewMenuProvider::createContextMenu()
 {
-  QMenu *menu = new QMenu;
+  QMenu *menu = new QMenu( mView );
 
   QgsLayerTreeViewDefaultActions *actions = mView->defaultActions();
 
@@ -146,6 +146,9 @@ QMenu *QgsAppLayerTreeViewMenuProvider::createContextMenu()
 
       if ( !mView->selectedNodes( true ).empty() )
         menu->addAction( actions->actionGroupSelected( menu ) );
+
+      if ( mView->selectedNodes( true ).count() == 1 )
+        menu->addAction( actions->actionRemoveGroupPromoteLayers( menu ) );
 
       if ( QgisApp::instance()->clipboard()->hasFormat( QGSCLIPBOARD_STYLE_MIME ) )
       {
@@ -265,7 +268,7 @@ QMenu *QgsAppLayerTreeViewMenuProvider::createContextMenu()
 
                 QgsQueryResultDialog dialog( conn2.release() );
                 dialog.setObjectName( u"SqlUpdateDialog"_s );
-                dialog.setStyleSheet( QgisApp::instance()->styleSheet() );
+                dialog.setStyleSheet( QgsGui::applicationStyleSheet() );
 
                 const QString layerName = layer->name();
                 dialog.setWindowTitle( tr( "%1 — Update SQL" ).arg( layerName ) );
@@ -345,7 +348,7 @@ QMenu *QgsAppLayerTreeViewMenuProvider::createContextMenu()
 
                   QgsQueryResultMainWindow *dialog = new QgsQueryResultMainWindow( conn2.release(), layerName );
                   dialog->setAttribute( Qt::WA_DeleteOnClose );
-                  dialog->setStyleSheet( QgisApp::instance()->styleSheet() );
+                  dialog->setStyleSheet( QgsGui::applicationStyleSheet() );
                   dialog->resultWidget()->setSqlVectorLayerOptions( options );
 
                   connect( dialog->resultWidget(), &QgsQueryResultWidget::requestDialogTitleUpdate, dialog, [dialog]( const QString &fileName ) {
@@ -446,7 +449,7 @@ QMenu *QgsAppLayerTreeViewMenuProvider::createContextMenu()
         if ( vlayer && mView->selectedLayerNodes().count() == 1 )
         {
           QgsSettings settings;
-          const QgsAttributeTableFilterModel::FilterMode initialMode = settings.enumValue( u"qgis/attributeTableBehavior"_s, QgsAttributeTableFilterModel::ShowAll );
+          const Qgis::AttributeTableFilterMode initialMode = settings.enumValue( u"qgis/attributeTableBehavior"_s, Qgis::AttributeTableFilterMode::ShowAll );
           const auto lambdaOpenAttributeTable = [initialMode] { QgisApp::instance()->attributeTable( initialMode ); };
           QAction *attributeTableAction = menu->addAction( QgsApplication::getThemeIcon( u"/mActionOpenTable.svg"_s ), tr( "Open &Attribute Table" ), QgisApp::instance(), lambdaOpenAttributeTable );
           attributeTableAction->setEnabled( vlayer->isValid() );
@@ -885,6 +888,16 @@ QMenu *QgsAppLayerTreeViewMenuProvider::createContextMenu()
         menuStyleManager->addAction( tr( "Load Style…" ), app, [layer] { QgsAppLayerHandling::loadStyleFromFile( layer ); } );
         menuStyleManager->addAction( tr( "Save Style…" ), app, [layer] { QgsAppLayerHandling::saveStyleFile( layer ); } );
 
+        if ( QgsMapLayerStyleGuiUtils::supportsDefaultStyle( layer ) )
+        {
+          if ( layer->dataProvider() )
+          {
+            menuStyleManager->addSeparator()->setObjectName( u"DefaultStyleSeparator"_s );
+            menuStyleManager->addAction( tr( "Save as Default" ), app, [layer] { QgsMapLayerStyleGuiUtils::saveStyleAsDefault( layer ); } );
+            menuStyleManager->addAction( tr( "Restore Default" ), app, [layer] { QgsMapLayerStyleGuiUtils::loadDefaultStyle( layer ); } );
+          }
+        }
+
         menu->addMenu( menuStyleManager );
       }
       else
@@ -949,6 +962,14 @@ QMenu *QgsAppLayerTreeViewMenuProvider::createContextMenu()
       menu->addSeparator()->setObjectName( "UserCheckableSeparator"_L1 );
     }
 
+    if ( node->flags() & Qt::ItemIsEditable )
+    {
+      QAction *renameAction = new QAction( tr( "Rename Item…" ), menu );
+      connect( renameAction, &QAction::triggered, this, [this] { mView->edit( mView->currentIndex() ); } );
+      menu->addAction( renameAction );
+      menu->addSeparator()->setObjectName( "RenameItemSeparator"_L1 );
+    }
+
     if ( QgsSymbolLegendNode *symbolNode = qobject_cast<QgsSymbolLegendNode *>( node ) )
     {
       // symbology item
@@ -999,7 +1020,7 @@ QMenu *QgsAppLayerTreeViewMenuProvider::createContextMenu()
             QString filterExp = layer->renderer() ? layer->renderer()->legendKeyToExpression( ruleKey, layer, ok ) : QString();
             if ( ok )
             {
-              QgisApp::instance()->attributeTable( QgsAttributeTableFilterModel::ShowFilteredList, filterExp );
+              QgisApp::instance()->attributeTable( Qgis::AttributeTableFilterMode::ShowFilteredList, filterExp );
             }
           }
         } );
@@ -1268,7 +1289,7 @@ void QgsAppLayerTreeViewMenuProvider::copyVectorSymbol( const QString &layerId )
 
   if ( singleRenderer )
   {
-    QApplication::clipboard()->setMimeData( QgsSymbolLayerUtils::symbolToMimeData( singleRenderer->symbol() ) );
+    QApplication::clipboard()->setMimeData( QgsSymbolLayerUtils::symbolToMimeData( singleRenderer->symbol() ).release() );
   }
 }
 
@@ -1403,7 +1424,7 @@ void QgsAppLayerTreeViewMenuProvider::copySymbolLegendNodeSymbol( const QString 
   if ( !originalSymbol )
     return;
 
-  QApplication::clipboard()->setMimeData( QgsSymbolLayerUtils::symbolToMimeData( originalSymbol ) );
+  QApplication::clipboard()->setMimeData( QgsSymbolLayerUtils::symbolToMimeData( originalSymbol ).release() );
 }
 
 void QgsAppLayerTreeViewMenuProvider::pasteSymbolLegendNodeSymbol( const QString &layerId, const QString &ruleKey )
@@ -1529,7 +1550,7 @@ void QgsAppLayerTreeViewMenuProvider::toggleLabels( bool enabled )
       if ( enabled && !rasterLayer->labeling() )
       {
         // no labeling setup - create default labeling for layer
-        rasterLayer->setLabeling( QgsAbstractRasterLayerLabeling::defaultLabelingForLayer( rasterLayer ) );
+        rasterLayer->setLabeling( QgsAbstractRasterLayerLabeling::defaultLabelingForLayer( rasterLayer ).release() );
         rasterLayer->setLabelsEnabled( true );
       }
       else

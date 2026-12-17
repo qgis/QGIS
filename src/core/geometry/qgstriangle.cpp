@@ -256,9 +256,9 @@ void QgsTriangle::addInteriorRing( QgsCurve *ring )
   delete ring;
 }
 
-bool QgsTriangle::deleteVertex( QgsVertexId position )
+bool QgsTriangle::deleteVertices( const QSet<QgsVertexId> &positions )
 {
-  Q_UNUSED( position )
+  Q_UNUSED( positions )
   return false;
 }
 

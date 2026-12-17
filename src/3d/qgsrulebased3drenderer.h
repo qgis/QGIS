@@ -217,7 +217,7 @@ class _3D_EXPORT QgsRuleBased3DRenderer : public QgsAbstractVectorLayer3DRendere
         QgsRuleBased3DRenderer::Rule *findRuleByKey( const QString &key ) SIP_SKIP;
 
         //! clone this rule, return new instance
-        QgsRuleBased3DRenderer::Rule *clone() const SIP_FACTORY;
+        std::unique_ptr<QgsRuleBased3DRenderer::Rule> clone() const;
 
         // load / save
 
@@ -227,7 +227,7 @@ class _3D_EXPORT QgsRuleBased3DRenderer : public QgsAbstractVectorLayer3DRendere
          * \param context reading context
          * \returns A new rule
          */
-        static QgsRuleBased3DRenderer::Rule *create( const QDomElement &ruleElem, const QgsReadWriteContext &context ) SIP_FACTORY;
+        static std::unique_ptr<QgsRuleBased3DRenderer::Rule> create( const QDomElement &ruleElem, const QgsReadWriteContext &context );
 
         //! store labeling info to XML element
         QDomElement save( QDomDocument &doc, const QgsReadWriteContext &context ) const;
@@ -297,9 +297,9 @@ class _3D_EXPORT QgsRuleBased3DRenderer : public QgsAbstractVectorLayer3DRendere
     ~QgsRuleBased3DRenderer() override;
 
     //! Returns pointer to the root rule
-    QgsRuleBased3DRenderer::Rule *rootRule() { return mRootRule; }
+    QgsRuleBased3DRenderer::Rule *rootRule() { return mRootRule.get(); }
     //! Returns pointer to the root rule
-    const Rule *rootRule() const SIP_SKIP { return mRootRule; }
+    const Rule *rootRule() const SIP_SKIP { return mRootRule.get(); }
 
     QString type() const override { return "rulebased"; }
     QgsRuleBased3DRenderer *clone() const override SIP_FACTORY;
@@ -318,7 +318,7 @@ class _3D_EXPORT QgsRuleBased3DRenderer : public QgsAbstractVectorLayer3DRendere
     static std::unique_ptr< QgsRuleBased3DRenderer > convertFromRenderer( const QgsAbstractVectorLayer3DRenderer *renderer, QgsVectorLayer *layer = nullptr );
 
   private:
-    Rule *mRootRule = nullptr;
+    std::unique_ptr<Rule> mRootRule;
 };
 
 #endif // QGSRULEBASED3DRENDERER_H

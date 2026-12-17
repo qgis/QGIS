@@ -119,7 +119,7 @@ used.
 #include "qgsnetworkaccessmanager.h"
 %End
   public:
-    static QgsNetworkAccessManager *instance( Qt::ConnectionType connectionType = Qt::BlockingQueuedConnection );
+    static QgsNetworkAccessManager *instance( Qt::ConnectionType connectionType = Qt::BlockingQueuedConnection ) /DisallowNone/;
 %Docstring
 Returns a pointer to the active QgsNetworkAccessManager for the current
 thread.
@@ -147,6 +147,13 @@ thread. See in-depth discussion below.
 %End
 
     QgsNetworkAccessManager( QObject *parent = 0 );
+
+    static QString userAgent();
+%Docstring
+Returns the user agent string used by QGIS for network requests.
+
+.. versionadded:: 4.4
+%End
 
 
     void insertProxyFactory( QNetworkProxyFactory *factory /Transfer/ );

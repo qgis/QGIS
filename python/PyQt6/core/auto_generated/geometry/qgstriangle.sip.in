@@ -85,7 +85,7 @@ Inherited method not used. You cannot add an interior ring into a
 triangle.
 %End
 
-    virtual bool deleteVertex( QgsVertexId position );
+    virtual bool deleteVertices( const QSet<QgsVertexId> &positions );
 
 %Docstring
 Inherited method not used. You cannot delete or insert a vertex

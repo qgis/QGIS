@@ -111,6 +111,8 @@ void QgsServiceAreaFromLayerAlgorithm::initAlgorithm( const QVariantMap & )
 
 QVariantMap QgsServiceAreaFromLayerAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   loadCommonParams( parameters, context, feedback );
 
   std::unique_ptr<QgsProcessingFeatureSource> startPoints( parameterAsSource( parameters, u"START_POINTS"_s, context ) );
@@ -139,7 +141,7 @@ QVariantMap QgsServiceAreaFromLayerAlgorithm::processAlgorithm( const QVariantMa
   }
 
   QVector<QgsPointXY> points;
-  QHash<int, QgsFeature> sourceFeatures;
+  QHash<qsizetype, QgsFeature> sourceFeatures;
   loadPoints( startPoints.get(), &points, nullptr, context, feedback, &sourceFeatures );
 
   feedback->pushInfo( QObject::tr( "Building graph…" ) );
@@ -165,20 +167,19 @@ QVariantMap QgsServiceAreaFromLayerAlgorithm::processAlgorithm( const QVariantMa
 
   const double pointDistanceThreshold = parameters.value( u"POINT_TOLERANCE"_s ).isValid() ? parameterAsDouble( parameters, u"POINT_TOLERANCE"_s, context ) : -1;
 
-  int idxStart;
-  QVector<int> tree;
+  qsizetype idxStart;
+  QVector<qsizetype> tree;
   QVector<double> costs;
 
-  int inboundEdgeIndex;
+  qsizetype inboundEdgeIndex;
   double startVertexCost, endVertexCost;
   QgsPointXY startPoint, endPoint;
-  QgsGraphEdge edge;
 
   QgsFeature feat;
   QgsAttributes attributes;
 
   const double step = snappedPoints.size() > 0 ? 100.0 / snappedPoints.size() : 1;
-  for ( int i = 0; i < snappedPoints.size(); i++ )
+  for ( qsizetype i = 0; i < snappedPoints.size(); i++ )
   {
     if ( feedback->isCanceled() )
     {
@@ -218,6 +219,8 @@ QVariantMap QgsServiceAreaFromLayerAlgorithm::processAlgorithm( const QVariantMa
           feat.setAttributes( attributes );
           if ( !nonRoutableSink->addFeature( feat, QgsFeatureSink::FastInsert ) )
             throw QgsProcessingException( writeFeatureError( nonRoutableSink.get(), parameters, u"OUTPUT_NON_ROUTABLE"_s ) );
+          else
+            feedback->featureAddedToSink( u"OUTPUT_NON_ROUTABLE"_s );
         }
 
         feedback->setProgress( i * step );
@@ -233,9 +236,9 @@ QVariantMap QgsServiceAreaFromLayerAlgorithm::processAlgorithm( const QVariantMa
 
     QgsMultiPointXY areaPoints;
     QgsMultiPolylineXY lines;
-    QSet<int> vertices;
+    QSet<qsizetype> vertices;
 
-    for ( int j = 0; j < costs.size(); j++ )
+    for ( qsizetype j = 0; j < costs.size(); j++ )
     {
       inboundEdgeIndex = tree.at( j );
 
@@ -253,19 +256,18 @@ QVariantMap QgsServiceAreaFromLayerAlgorithm::processAlgorithm( const QVariantMa
       }
 
       vertices.insert( j );
-      startPoint = graph->vertex( j ).point();
+      startPoint = graph->vertexPoint( j );
 
       // find all edges coming from this vertex
-      const QList<int> outgoingEdges = graph->vertex( j ).outgoingEdges();
-      for ( int edgeId : outgoingEdges )
+      const QgsGraph::VertexEdgeList &outgoingEdges = graph->outgoingEdges( j );
+      for ( qsizetype edgeId : outgoingEdges )
       {
-        edge = graph->edge( edgeId );
-        endVertexCost = startVertexCost + edge.cost( 0 ).toDouble();
-        endPoint = graph->vertex( edge.toVertex() ).point();
+        endVertexCost = startVertexCost + graph->edgeCost( edgeId, 0 ).toDouble();
+        endPoint = graph->vertexPoint( graph->edgeToVertex( edgeId ) );
         if ( endVertexCost <= travelCost )
         {
           // end vertex is cheap enough to include
-          vertices.insert( edge.toVertex() );
+          vertices.insert( graph->edgeToVertex( edgeId ) );
           lines.push_back( QgsPolylineXY() << startPoint << endPoint );
         }
         else
@@ -280,12 +282,12 @@ QVariantMap QgsServiceAreaFromLayerAlgorithm::processAlgorithm( const QVariantMa
     } // costs
 
     // convert to list and sort to maintain same order of points between algorithm runs
-    QList<int> verticesList = qgis::setToList( vertices );
+    QList<qsizetype> verticesList = qgis::setToList( vertices );
     areaPoints.reserve( verticesList.size() );
     std::sort( verticesList.begin(), verticesList.end() );
-    for ( int v : verticesList )
+    for ( qsizetype v : std::as_const( verticesList ) )
     {
-      areaPoints.push_back( graph->vertex( v ).point() );
+      areaPoints.push_back( graph->vertexPoint( v ) );
     }
 
     if ( pointsSink )
@@ -297,19 +299,21 @@ QVariantMap QgsServiceAreaFromLayerAlgorithm::processAlgorithm( const QVariantMa
       feat.setAttributes( attributes );
       if ( !pointsSink->addFeature( feat, QgsFeatureSink::FastInsert ) )
         throw QgsProcessingException( writeFeatureError( pointsSink.get(), parameters, u"OUTPUT"_s ) );
+      else
+        feedback->featureAddedToSink( u"OUTPUT"_s );
 
       if ( includeBounds )
       {
         QgsMultiPointXY upperBoundary, lowerBoundary;
-        QVector<int> nodes;
+        QVector<qsizetype> nodes;
         nodes.reserve( costs.size() );
 
-        int vertexId;
-        for ( int v = 0; v < costs.size(); v++ )
+        qsizetype vertexId;
+        for ( qsizetype v = 0; v < costs.size(); v++ )
         {
           if ( costs.at( v ) > travelCost && tree.at( v ) != -1 )
           {
-            vertexId = graph->edge( tree.at( v ) ).fromVertex();
+            vertexId = graph->edgeFromVertex( tree.at( v ) );
             if ( costs.at( vertexId ) <= travelCost )
             {
               nodes.push_back( v );
@@ -319,10 +323,10 @@ QVariantMap QgsServiceAreaFromLayerAlgorithm::processAlgorithm( const QVariantMa
 
         upperBoundary.reserve( nodes.size() );
         lowerBoundary.reserve( nodes.size() );
-        for ( int n : std::as_const( nodes ) )
+        for ( qsizetype n : std::as_const( nodes ) )
         {
-          upperBoundary.push_back( graph->vertex( graph->edge( tree.at( n ) ).toVertex() ).point() );
-          lowerBoundary.push_back( graph->vertex( graph->edge( tree.at( n ) ).fromVertex() ).point() );
+          upperBoundary.push_back( graph->vertexPoint( graph->edgeToVertex( tree.at( n ) ) ) );
+          lowerBoundary.push_back( graph->vertexPoint( graph->edgeFromVertex( tree.at( n ) ) ) );
         } // nodes
 
         QgsGeometry geomUpper = QgsGeometry::fromMultiPointXY( upperBoundary );
@@ -334,6 +338,8 @@ QVariantMap QgsServiceAreaFromLayerAlgorithm::processAlgorithm( const QVariantMa
         feat.setAttributes( attributes );
         if ( !pointsSink->addFeature( feat, QgsFeatureSink::FastInsert ) )
           throw QgsProcessingException( writeFeatureError( pointsSink.get(), parameters, u"OUTPUT"_s ) );
+        else
+          feedback->featureAddedToSink( u"OUTPUT"_s );
 
         feat.setGeometry( geomLower );
         attributes = sourceFeatures.value( i + 1 ).attributes();
@@ -341,6 +347,8 @@ QVariantMap QgsServiceAreaFromLayerAlgorithm::processAlgorithm( const QVariantMa
         feat.setAttributes( attributes );
         if ( !pointsSink->addFeature( feat, QgsFeatureSink::FastInsert ) )
           throw QgsProcessingException( writeFeatureError( pointsSink.get(), parameters, u"OUTPUT"_s ) );
+        else
+          feedback->featureAddedToSink( u"OUTPUT"_s );
       } // includeBounds
     }
 
@@ -353,6 +361,8 @@ QVariantMap QgsServiceAreaFromLayerAlgorithm::processAlgorithm( const QVariantMa
       feat.setAttributes( attributes );
       if ( !linesSink->addFeature( feat, QgsFeatureSink::FastInsert ) )
         throw QgsProcessingException( writeFeatureError( linesSink.get(), parameters, u"OUTPUT_LINES"_s ) );
+      else
+        feedback->featureAddedToSink( u"OUTPUT_LINES"_s );
     }
 
     feedback->setProgress( i * step );
@@ -362,16 +372,19 @@ QVariantMap QgsServiceAreaFromLayerAlgorithm::processAlgorithm( const QVariantMa
   if ( pointsSink )
   {
     pointsSink->finalize();
+    feedback->featureSinkFinalized( u"OUTPUT"_s );
     outputs.insert( u"OUTPUT"_s, pointsSinkId );
   }
   if ( linesSink )
   {
     linesSink->finalize();
+    feedback->featureSinkFinalized( linesSinkId );
     outputs.insert( u"OUTPUT_LINES"_s, linesSinkId );
   }
   if ( nonRoutableSink )
   {
     nonRoutableSink->finalize();
+    feedback->featureSinkFinalized( nonRoutableSinkId );
     outputs.insert( u"OUTPUT_NON_ROUTABLE"_s, nonRoutableSinkId );
   }
 

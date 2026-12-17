@@ -45,9 +45,7 @@ QgsPythonUtilsImpl::QgsPythonUtilsImpl()
 
 QgsPythonUtilsImpl::~QgsPythonUtilsImpl()
 {
-#if SIP_VERSION >= 0x40e06
   exitPython();
-#endif
 }
 
 bool QgsPythonUtilsImpl::checkSystemImports()
@@ -724,7 +722,7 @@ QString QgsPythonUtilsImpl::getTypeAsString( PyObject *obj )
   if ( PyType_Check( obj ) )
   {
     QgsDebugMsgLevel( u"got type"_s, 2 );
-    return QString( ( ( PyTypeObject * ) obj )->tp_name );
+    return QString( reinterpret_cast< PyTypeObject * >( obj )->tp_name );
   }
   else
   {

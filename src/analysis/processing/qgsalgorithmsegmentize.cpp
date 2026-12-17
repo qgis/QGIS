@@ -87,6 +87,7 @@ void QgsSegmentizeByMaximumDistanceAlgorithm::initParameters( const QVariantMap 
   tolerance->setIsDynamic( true );
   tolerance->setDynamicPropertyDefinition( QgsPropertyDefinition( u"DISTANCE"_s, QObject::tr( "Maximum offset distance" ), QgsPropertyDefinition::DoublePositive ) );
   tolerance->setDynamicLayerParameterName( u"INPUT"_s );
+  tolerance->setHelp( QObject::tr( "Maximum allowed offset distance between the original curve and the segmentized representation." ) );
   addParameter( tolerance.release() );
 }
 
@@ -108,6 +109,8 @@ bool QgsSegmentizeByMaximumDistanceAlgorithm::prepareAlgorithm( const QVariantMa
 
 QgsFeatureList QgsSegmentizeByMaximumDistanceAlgorithm::processFeature( const QgsFeature &feature, QgsProcessingContext &context, QgsProcessingFeedback * )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   QgsFeature f = feature;
   if ( f.hasGeometry() )
   {
@@ -187,6 +190,7 @@ void QgsSegmentizeByMaximumAngleAlgorithm::initParameters( const QVariantMap & )
   tolerance->setIsDynamic( true );
   tolerance->setDynamicPropertyDefinition( QgsPropertyDefinition( u"ANGLE"_s, QObject::tr( "Maximum angle between vertices (degrees)" ), QgsPropertyDefinition::DoublePositive ) );
   tolerance->setDynamicLayerParameterName( u"INPUT"_s );
+  tolerance->setHelp( QObject::tr( "Maximum allowed radius angle between vertices on the straightened geometry." ) );
   addParameter( tolerance.release() );
 }
 
@@ -208,6 +212,8 @@ bool QgsSegmentizeByMaximumAngleAlgorithm::prepareAlgorithm( const QVariantMap &
 
 QgsFeatureList QgsSegmentizeByMaximumAngleAlgorithm::processFeature( const QgsFeature &feature, QgsProcessingContext &context, QgsProcessingFeedback * )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   QgsFeature f = feature;
   if ( f.hasGeometry() )
   {

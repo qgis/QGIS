@@ -495,12 +495,12 @@ QDomElement QgsGeometryCollection::asGml3( QDomDocument &doc, int precision, con
   return elemMultiGeometry;
 }
 
-json QgsGeometryCollection::asJsonObject( int precision ) const
+json QgsGeometryCollection::asJsonObject( int precision, Qgis::GeoJsonProfile profile ) const
 {
   json coordinates( json::array() );
   for ( const QgsAbstractGeometry *geom : std::as_const( mGeometries ) )
   {
-    coordinates.push_back( geom->asJsonObject( precision ) );
+    coordinates.push_back( geom->asJsonObject( precision, profile ) );
   }
   return { { "type", "GeometryCollection" }, { "geometries", coordinates } };
 }
@@ -651,32 +651,60 @@ bool QgsGeometryCollection::moveVertex( QgsVertexId position, const QgsPoint &ne
   return success;
 }
 
-bool QgsGeometryCollection::deleteVertex( QgsVertexId position )
+bool QgsGeometryCollection::deleteVertices( const QSet<QgsVertexId> &positions )
 {
-  if ( position.part < 0 || position.part >= mGeometries.size() )
+  QMap<int, QSet<QgsVertexId>> partVertices;
+  for ( QgsVertexId pos : positions )
   {
-    return false;
+    if ( !hasVertex( pos ) )
+      return false;
+
+    partVertices[pos.part].insert( QgsVertexId( 0, pos.ring, pos.vertex ) );
   }
 
-  QgsAbstractGeometry *geom = mGeometries.at( position.part );
+  QMapIterator<int, QSet<QgsVertexId>> partVerticesIt( partVertices );
+  partVerticesIt.toBack();
+  while ( partVerticesIt.hasPrevious() )
+  {
+    partVerticesIt.previous();
+    int part = partVerticesIt.key();
+    QSet<QgsVertexId> partVertices = partVerticesIt.value();
+    QgsAbstractGeometry *geom = mGeometries.at( part );
+
+    if ( QgsWkbTypes::flatType( geom->wkbType() ) == Qgis::WkbType::Point )
+    {
+      removeGeometry( part );
+      continue;
+    }
+
+    // quit if any vertex on any part fails to be deleted
+    if ( !geom->deleteVertices( partVertices ) )
+    {
+      Q_ASSERT( false );
+      return false;
+    }
+
+    // remove geometry if no vertices left
+    if ( geom->isEmpty() )
+    {
+      removeGeometry( part );
+    }
+  }
+  clearCache(); // set bounding box invalid
+  return true;
+}
+
+bool QgsGeometryCollection::hasVertex( QgsVertexId id ) const
+{
+  size_t parts = mGeometries.size();
+  if ( id.part < 0 || static_cast<size_t>( id.part ) >= parts )
+    return false;
+
+  QgsAbstractGeometry *geom = mGeometries.at( id.part );
   if ( !geom )
-  {
     return false;
-  }
 
-  bool success = geom->deleteVertex( position );
-
-  //remove geometry if no vertices left
-  if ( geom->isEmpty() )
-  {
-    removeGeometry( position.part );
-  }
-
-  if ( success )
-  {
-    clearCache(); //set bounding box invalid
-  }
-  return success;
+  return geom->hasVertex( QgsVertexId( 0, id.ring, id.vertex ) );
 }
 
 double QgsGeometryCollection::length() const
@@ -990,7 +1018,7 @@ void QgsGeometryCollection::transformVertices( const std::function<QgsPoint( con
   clearCache();
 }
 
-QgsGeometryCollection *QgsGeometryCollection::extractPartsByType( Qgis::WkbType type, bool useFlatType ) const
+std::unique_ptr<QgsGeometryCollection> QgsGeometryCollection::extractPartsByType( Qgis::WkbType type, bool useFlatType ) const
 {
   // be tolerant if caller passed a multi type as type argument
   const Qgis::WkbType filterSinglePartType = useFlatType ? QgsWkbTypes::flatType( QgsWkbTypes::singleType( type ) ) : QgsWkbTypes::singleType( type );
@@ -1004,7 +1032,7 @@ QgsGeometryCollection *QgsGeometryCollection::extractPartsByType( Qgis::WkbType 
       {
         // potential shortcut if we're already a matching subclass of QgsGeometryCollection
         if ( const QgsMultiPoint *mp = qgsgeometry_cast< const QgsMultiPoint *>( this ) )
-          return mp->clone();
+          return std::unique_ptr<QgsGeometryCollection>( mp->clone() );
       }
 
       res = std::make_unique< QgsMultiPoint >();
@@ -1016,7 +1044,7 @@ QgsGeometryCollection *QgsGeometryCollection::extractPartsByType( Qgis::WkbType 
       {
         // potential shortcut if we're already a matching subclass of QgsGeometryCollection
         if ( const QgsMultiLineString *ml = qgsgeometry_cast< const QgsMultiLineString *>( this ) )
-          return ml->clone();
+          return std::unique_ptr<QgsGeometryCollection>( ml->clone() );
       }
 
       res = std::make_unique< QgsMultiLineString >();
@@ -1028,7 +1056,7 @@ QgsGeometryCollection *QgsGeometryCollection::extractPartsByType( Qgis::WkbType 
       {
         // potential shortcut if we're already a matching subclass of QgsGeometryCollection
         if ( const QgsMultiPolygon *mp = qgsgeometry_cast< const QgsMultiPolygon *>( this ) )
-          return mp->clone();
+          return std::unique_ptr<QgsGeometryCollection>( mp->clone() );
       }
 
       res = std::make_unique< QgsMultiPolygon>();
@@ -1057,7 +1085,7 @@ QgsGeometryCollection *QgsGeometryCollection::extractPartsByType( Qgis::WkbType 
     }
   }
 
-  return res.release();
+  return res;
 }
 
 void QgsGeometryCollection::swapXy()

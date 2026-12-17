@@ -22,7 +22,9 @@
 #include "qgs3dutils.h"
 #include "qgscrosssection.h"
 #include "qgseventtracing.h"
+#include "qgsgui.h"
 #include "qgslogger.h"
+#include "qgsnative.h"
 #include "qgsray3d.h"
 #include "qgsraycastcontext.h"
 #include "qgsraycasthit.h"
@@ -50,6 +52,19 @@ QgsCameraController::QgsCameraController( Qgs3DMapScene *scene )
   , mKeyboardHandler( new Qt3DInput::QKeyboardHandler )
   , mOrigin( scene->mapSettings()->origin() )
 {
+  if ( QgsGui::nativePlatformInterface()->capabilities() & QgsNative::Capability::NativePointerLock )
+  {
+    mPointerLocker = QgsGui::nativePlatformInterface()->createPointerLocker( window(), this );
+    if ( mPointerLocker )
+    {
+      connect( mPointerLocker, &QgsPointerLocker::pointerMoved, this, [this]( double dx, double dy ) {
+        if ( !mCaptureFpsMouseMovements || !mInputHandlersEnabled )
+          return;
+        applyRelativePointerRotation( dx, dy );
+      } );
+    }
+  }
+
   mMouseHandler->setSourceDevice( new Qt3DInput::QMouseDevice() );
   connect( mMouseHandler, &Qt3DInput::QMouseHandler::positionChanged, this, &QgsCameraController::onPositionChanged );
   connect( mMouseHandler, &Qt3DInput::QMouseHandler::wheel, this, &QgsCameraController::onWheel );
@@ -102,7 +117,7 @@ void QgsCameraController::setCameraMovementSpeed( double movementSpeed )
   emit cameraMovementSpeedChanged( mCameraMovementSpeed );
 }
 
-void QgsCameraController::setVerticalAxisInversion( Qgis::VerticalAxisInversion inversion )
+void QgsCameraController::setVerticalAxisInversion( Qgis::VerticalAxisInversionFlags inversion )
 {
   mVerticalAxisInversion = inversion;
 }
@@ -412,6 +427,16 @@ QgsVector3D QgsCameraController::moveGeocentricPoint( const QgsVector3D &point, 
   }
 }
 
+void QgsCameraController::applyRelativePointerRotation( double dx, double dy )
+{
+  float diffPitch = -0.2f * static_cast<float>( dy );
+  if ( mVerticalAxisInversion & Qgis::VerticalAxisInversion::WhenRotatingCaptured )
+    diffPitch *= -1;
+
+  const float diffYaw = -0.2f * static_cast<float>( dx );
+  rotateCamera( diffPitch, diffYaw );
+}
+
 void QgsCameraController::globeMoveCenterPoint( double latDiff, double lonDiff )
 {
   const QgsVector3D viewCenter = mCameraPose.centerPoint() + mOrigin;
@@ -461,7 +486,7 @@ void QgsCameraController::updateOrthographicProjectionPlane()
 {
   // When using orthographic projection, reuse the distance to center (which
   // ordinarily wouldn't do anything) to set the viewport size in the world.
-  if ( mScene->mapSettings()->projectionType() == Qt3DRender::QCameraLens::OrthographicProjection )
+  if ( mScene->mapSettings()->projectionType() == Qgis::Map3DProjectionType::Orthographic )
   {
     const QSize viewportRect = mScene->engine()->size();
     const float viewWidthFromCenter = distance();
@@ -513,7 +538,7 @@ void QgsCameraController::onPositionChanged( Qt3DInput::QMouseEvent *mouse )
   if ( !mInputHandlersEnabled )
     return;
 
-  QgsEventTracing::ScopedEvent traceEvent( u"3D"_s, u"QgsCameraController::onPositionChanged"_s );
+  QgsScopedEvent traceEvent( u"3D"_s, u"QgsCameraController::onPositionChanged"_s );
 
   switch ( mCameraNavigationMode )
   {
@@ -576,8 +601,11 @@ void QgsCameraController::onPositionChangedTerrainNavigation( Qt3DInput::QMouseE
     setMouseParameters( MouseOperation::RotationCenter, mMousePos );
 
     float scale = static_cast<float>( std::max( mScene->engine()->size().width(), mScene->engine()->size().height() ) );
-    float pitchDiff = 180.0f * static_cast<float>( mouse->y() - mClickPoint.y() ) / scale;
+    float pitchDiff = -180.0f * static_cast<float>( mouse->y() - mClickPoint.y() ) / scale;
     float yawDiff = -180.0f * static_cast<float>( mouse->x() - mClickPoint.x() ) / scale;
+
+    if ( mVerticalAxisInversion & Qgis::VerticalAxisInversion::WhenPivoting )
+      pitchDiff *= -1;
 
     if ( !mDepthBufferIsReady )
       return;
@@ -601,9 +629,7 @@ void QgsCameraController::onPositionChangedTerrainNavigation( Qt3DInput::QMouseE
   {
     setMouseParameters( MouseOperation::RotationCamera );
     // rotate/tilt using mouse (camera stays at one position as it rotates)
-    const float diffPitch = 0.2f * dy;
-    const float diffYaw = -0.2f * dx;
-    rotateCamera( diffPitch, diffYaw );
+    applyRelativePointerRotation( dx, dy );
   }
   else if ( hasLeftButton && !hasShift && !hasCtrl )
   {
@@ -636,10 +662,10 @@ void QgsCameraController::onPositionChangedTerrainNavigation( Qt3DInput::QMouseE
     // Choose threshold angle based on projection type so it "feels right".
     switch ( mScene->mapSettings()->projectionType() )
     {
-      case Qt3DRender::QCameraLens::PerspectiveProjection:
+      case Qgis::Map3DProjectionType::Perspective:
         changeAltitude = angle < M_PI / 30;
         break;
-      case Qt3DRender::QCameraLens::OrthographicProjection:
+      case Qgis::Map3DProjectionType::Orthographic:
         changeAltitude = angle < M_PI / 3;
         break;
       default:
@@ -651,7 +677,7 @@ void QgsCameraController::onPositionChangedTerrainNavigation( Qt3DInput::QMouseE
     else
       switch ( mScene->mapSettings()->projectionType() )
       {
-        case Qt3DRender::QCameraLens::OrthographicProjection:
+        case Qgis::Map3DProjectionType::Orthographic:
         {
           // Project change to XY plane.
           // This isn't quite accurate at higher angles, "desyncing" the mouse
@@ -659,7 +685,7 @@ void QgsCameraController::onPositionChangedTerrainNavigation( Qt3DInput::QMouseE
           shiftVector = { mDragPoint.x() - moveToPosition.x(), mDragPoint.y() - moveToPosition.y(), 0 };
           break;
         }
-        case Qt3DRender::QCameraLens::PerspectiveProjection:
+        case Qgis::Map3DProjectionType::Perspective:
         {
           QVector3D cameraBeforeToMoveToPos = ( moveToPosition - mCameraBefore->position() ).normalized();
           QVector3D cameraBeforeToDragPointPos = ( mDragPoint - mCameraBefore->position() ).normalized();
@@ -766,8 +792,11 @@ void QgsCameraController::onPositionChangedGlobeTerrainNavigation( Qt3DInput::QM
     setMouseParameters( MouseOperation::RotationCenter, mMousePos );
 
     const float scale = static_cast<float>( std::max( mScene->engine()->size().width(), mScene->engine()->size().height() ) );
-    const float pitchDiff = 180.0f * static_cast<float>( mouse->y() - mClickPoint.y() ) / scale;
+    float pitchDiff = -180.0f * static_cast<float>( mouse->y() - mClickPoint.y() ) / scale;
     const float yawDiff = -180.0f * static_cast<float>( mouse->x() - mClickPoint.x() ) / scale;
+
+    if ( mVerticalAxisInversion & Qgis::VerticalAxisInversion::WhenPivoting )
+      pitchDiff *= -1;
 
     mCameraPose.setPitchAngle( mRotationPitch + pitchDiff );
     mCameraPose.setHeadingAngle( mRotationYaw + yawDiff );
@@ -1115,12 +1144,21 @@ bool QgsCameraController::onKeyPressedFlyNavigation( QKeyEvent *event )
       // toggle mouse lock mode
       mCaptureFpsMouseMovements = !mCaptureFpsMouseMovements;
       mIgnoreNextMouseMove = true;
+
       if ( mCaptureFpsMouseMovements )
       {
+        if ( mPointerLocker )
+        {
+          mPointerLocker->lock();
+        }
         qApp->setOverrideCursor( QCursor( Qt::BlankCursor ) );
       }
       else
       {
+        if ( mPointerLocker )
+        {
+          mPointerLocker->unlock();
+        }
         qApp->restoreOverrideCursor();
       }
       event->accept();
@@ -1134,6 +1172,11 @@ bool QgsCameraController::onKeyPressedFlyNavigation( QKeyEvent *event )
       {
         mCaptureFpsMouseMovements = false;
         mIgnoreNextMouseMove = true;
+        if ( mPointerLocker )
+        {
+          mPointerLocker->unlock();
+        }
+
         qApp->restoreOverrideCursor();
         event->accept();
         return true;
@@ -1273,45 +1316,26 @@ void QgsCameraController::onPositionChangedFlyNavigation( Qt3DInput::QMouseEvent
   {
     if ( mCaptureFpsMouseMovements )
     {
-      float diffPitch = -0.2f * dy;
-      switch ( mVerticalAxisInversion )
+      // if we have a pointer locker this is handled elsewhere
+      if ( !mPointerLocker )
       {
-        case Qgis::VerticalAxisInversion::Always:
-          diffPitch *= -1;
-          break;
-
-        case Qgis::VerticalAxisInversion::WhenDragging:
-        case Qgis::VerticalAxisInversion::Never:
-          break;
+        applyRelativePointerRotation( dx, dy );
       }
-
-      const float diffYaw = -0.2f * dx;
-      rotateCamera( diffPitch, diffYaw );
     }
     else if ( mouse->buttons() & Qt::LeftButton )
     {
-      float diffPitch = -0.2f * dy;
-      switch ( mVerticalAxisInversion )
-      {
-        case Qgis::VerticalAxisInversion::Always:
-        case Qgis::VerticalAxisInversion::WhenDragging:
-          diffPitch *= -1;
-          break;
-
-        case Qgis::VerticalAxisInversion::Never:
-          break;
-      }
-      const float diffYaw = -0.2f * dx;
-      rotateCamera( diffPitch, diffYaw );
+      applyRelativePointerRotation( dx, dy );
     }
   }
 
   if ( mCaptureFpsMouseMovements )
   {
-    mIgnoreNextMouseMove = true;
-
-    // reset cursor back to center of map widget
-    emit setCursorPosition( QPoint( mScene->engine()->size().width() / 2, mScene->engine()->size().height() / 2 ) );
+    if ( !mPointerLocker )
+    {
+      // reset cursor back to center of map widget
+      mIgnoreNextMouseMove = true;
+      emit setCursorPosition( QPoint( mScene->engine()->size().width() / 2, mScene->engine()->size().height() / 2 ) );
+    }
   }
 }
 
@@ -1454,6 +1478,8 @@ void QgsCameraController::depthBufferCaptured( const QImage &depthImage )
   // place to save them, though I have no idea if they can't be changed
   // between the rendering and now anyway...
   mDepthBufferCamera = Qgs3DUtils::copyCamera( mCamera );
+
+  emit depthBufferReady();
 
   if ( mCurrentOperation == MouseOperation::ZoomWheel )
   {

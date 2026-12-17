@@ -38,9 +38,17 @@ QString QgsVectorizeAlgorithmBase::groupId() const
 
 void QgsVectorizeAlgorithmBase::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterRasterLayer( u"INPUT_RASTER"_s, QObject::tr( "Raster layer" ) ) );
-  addParameter( new QgsProcessingParameterBand( u"RASTER_BAND"_s, QObject::tr( "Band number" ), 1, u"INPUT_RASTER"_s ) );
-  addParameter( new QgsProcessingParameterString( u"FIELD_NAME"_s, QObject::tr( "Field name" ), u"VALUE"_s ) );
+  auto inputRasterParam = std::make_unique<QgsProcessingParameterRasterLayer>( u"INPUT_RASTER"_s, QObject::tr( "Raster layer" ) );
+  inputRasterParam->setHelp( QObject::tr( "Raster layer to convert." ) );
+  addParameter( inputRasterParam.release() );
+
+  auto rasterBandParam = std::make_unique<QgsProcessingParameterBand>( u"RASTER_BAND"_s, QObject::tr( "Band number" ), 1, u"INPUT_RASTER"_s );
+  rasterBandParam->setHelp( QObject::tr( "Raster band to extract data from." ) );
+  addParameter( rasterBandParam.release() );
+
+  auto fieldNameParam = std::make_unique<QgsProcessingParameterString>( u"FIELD_NAME"_s, QObject::tr( "Field name" ), u"VALUE"_s );
+  fieldNameParam->setHelp( QObject::tr( "Name of the field to store the raster band value." ) );
+  addParameter( fieldNameParam.release() );
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, outputName(), outputType() ) );
 }
@@ -115,6 +123,8 @@ QVariantMap QgsVectorizeAlgorithmBase::processAlgorithm( const QVariantMap &para
           f.setAttributes( QgsAttributes() << value );
           if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
             throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+          else
+            feedback->featureAddedToSink( u"OUTPUT"_s );
         }
         currentX += mRasterUnitsPerPixelX;
       }
@@ -123,6 +133,7 @@ QVariantMap QgsVectorizeAlgorithmBase::processAlgorithm( const QVariantMap &para
   }
 
   sink->finalize();
+  feedback->featureSinkFinalized( u"OUTPUT"_s );
 
   QVariantMap outputs;
   outputs.insert( u"OUTPUT"_s, dest );
@@ -184,6 +195,8 @@ Qgis::WkbType QgsRasterPixelsToPolygonsAlgorithm::sinkType() const
 
 QgsGeometry QgsRasterPixelsToPolygonsAlgorithm::createGeometryForPixel( double centerX, double centerY, double pixelWidthX, double pixelWidthY ) const
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   const double hCellSizeX = pixelWidthX / 2.0;
   const double hCellSizeY = pixelWidthY / 2.0;
   return QgsGeometry::fromRect( QgsRectangle( centerX - hCellSizeX, centerY - hCellSizeY, centerX + hCellSizeX, centerY + hCellSizeY ) );
@@ -245,6 +258,8 @@ Qgis::WkbType QgsRasterPixelsToPointsAlgorithm::sinkType() const
 
 QgsGeometry QgsRasterPixelsToPointsAlgorithm::createGeometryForPixel( double centerX, double centerY, double, double ) const
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   return QgsGeometry( new QgsPoint( centerX, centerY ) );
 }
 

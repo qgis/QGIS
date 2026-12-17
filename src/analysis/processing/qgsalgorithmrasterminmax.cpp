@@ -105,6 +105,8 @@ bool QgsRasterMinMaxAlgorithm::prepareAlgorithm( const QVariantMap &parameters, 
 
 QVariantMap QgsRasterMinMaxAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   QString dest;
   std::unique_ptr<QgsFeatureSink> sink;
   if ( parameters.value( u"OUTPUT"_s ).isValid() )
@@ -112,7 +114,7 @@ QVariantMap QgsRasterMinMaxAlgorithm::processAlgorithm( const QVariantMap &param
     QgsFields outFields;
     outFields.append( QgsField( u"value"_s, QMetaType::Type::Double, QString(), 20, 8 ) );
     outFields.append( QgsField( u"extremum_type"_s, QMetaType::Type::QString ) );
-    sink.reset( parameterAsSink( parameters, u"OUTPUT"_s, context, dest, outFields, Qgis::WkbType::Point, mCrs ) );
+    sink = parameterAsSink( parameters, u"OUTPUT"_s, context, dest, outFields, Qgis::WkbType::Point, mCrs );
     if ( !sink )
       throw QgsProcessingException( invalidSinkError( parameters, u"OUTPUT"_s ) );
   }
@@ -210,6 +212,8 @@ QVariantMap QgsRasterMinMaxAlgorithm::processAlgorithm( const QVariantMap &param
       f.setGeometry( QgsGeometry::fromPointXY( rasterMinPoint ) );
       if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
         throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+      else
+        feedback->featureAddedToSink( u"OUTPUT"_s );
     }
     if ( !std::isnan( rasterMaximum ) )
     {
@@ -217,7 +221,11 @@ QVariantMap QgsRasterMinMaxAlgorithm::processAlgorithm( const QVariantMap &param
       f.setGeometry( QgsGeometry::fromPointXY( rasterMaxPoint ) );
       if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
         throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+      else
+        feedback->featureAddedToSink( u"OUTPUT"_s );
     }
+    sink->finalize();
+    feedback->featureSinkFinalized( u"OUTPUT"_s );
     outputs.insert( u"OUTPUT"_s, dest );
   }
   outputs.insert( u"MINIMUM"_s, !std::isnan( rasterMinimum ) ? QVariant::fromValue( rasterMinimum ) : QVariant() );

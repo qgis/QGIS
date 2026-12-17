@@ -37,7 +37,7 @@ QgsLayerTreeGroupPropertiesWidget::QgsLayerTreeGroupPropertiesWidget( QgsMapCanv
 {
   setupUi( this );
 
-  mPaintEffect.reset( QgsPaintEffectRegistry::defaultStack() );
+  mPaintEffect = QgsPaintEffectRegistry::defaultStack();
   mPaintEffect->setEnabled( false );
   mEffectWidget->setPaintEffect( mPaintEffect.get() );
 
@@ -99,7 +99,7 @@ void QgsLayerTreeGroupPropertiesWidget::apply()
   else if ( !groupLayer && mRenderAsGroupCheckBox->isChecked() )
   {
     QgsGroupLayer::LayerOptions options( QgsProject::instance()->transformContext() );
-    groupLayer = mLayerTreeGroup->convertToGroupLayer( options );
+    groupLayer = mLayerTreeGroup->convertToGroupLayer( options ).release();
     QgsProject::instance()->addMapLayer( groupLayer, false );
   }
 
@@ -124,7 +124,7 @@ void QgsLayerTreeGroupPropertiesWidget::onLayerPropertyChanged()
   if ( mBlockLayerUpdates )
     return;
 
-  emit widgetChanged();
+  emit changed();
 }
 
 

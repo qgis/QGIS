@@ -306,9 +306,9 @@ bool QgsTriangulatedSurface::insertVertex( QgsVertexId vId, const QgsPoint &vert
   return false;
 }
 
-bool QgsTriangulatedSurface::deleteVertex( QgsVertexId vId )
+bool QgsTriangulatedSurface::deleteVertices( const QSet<QgsVertexId> &positions )
 {
-  Q_UNUSED( vId )
+  Q_UNUSED( positions )
   return false;
 }
 

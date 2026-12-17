@@ -78,6 +78,8 @@ const QString QgsAuthManager::AUTH_CFG_REGEX = u"authcfg=([a-z]|[A-Z]|[0-9]){7}"
 const QLatin1String QgsAuthManager::AUTH_PASSWORD_HELPER_KEY_NAME_BASE( "QGIS-Master-Password" );
 const QLatin1String QgsAuthManager::AUTH_PASSWORD_HELPER_FOLDER_NAME( "QGIS" );
 
+const QgsSettingsEntryString *QgsAuthManager::settingsKeyNameBaseForPasswordHelper
+  = new QgsSettingsEntryString( u"key-name-base-for-keychain"_s, QgsSettingsTree::sTreeAuthentication, QgsAuthManager::AUTH_PASSWORD_HELPER_KEY_NAME_BASE, u"The key name base used when storing password in the system keychain."_s );
 const QgsSettingsEntryBool *QgsAuthManager::settingsGenerateRandomPasswordForPasswordHelper
   = new QgsSettingsEntryBool( u"generate-random-password-for-keychain"_s, QgsSettingsTree::sTreeAuthentication, true, u"Whether a random password should be automatically generated for the authentication database and stored in the system keychain."_s );
 const QgsSettingsEntryBool *QgsAuthManager::settingsUsingGeneratedRandomPassword
@@ -1509,7 +1511,26 @@ bool QgsAuthManager::loadAuthenticationConfig( const QString &authcfg, QgsAuthMe
       {
         if ( storage->isEncrypted() )
         {
-          payload = QgsAuthCrypto::decrypt( mMasterPass, masterPasswordCiv(), payload );
+          QMap<QString, QVariant> storageSettings = storage->settings();
+          QString masterPassword;
+          QString masterPwCiv;
+          if ( storageSettings.contains( "masterPassword" ) )
+          {
+            masterPassword = storageSettings.value( "masterPassword" ).toString();
+          }
+          else
+          {
+            masterPassword = mMasterPass;
+          }
+          if ( storageSettings.contains( "masterPasswordCiv" ) )
+          {
+            masterPwCiv = storageSettings.value( "masterPasswordCiv" ).toString();
+          }
+          else
+          {
+            masterPwCiv = masterPasswordCiv();
+          }
+          payload = QgsAuthCrypto::decrypt( masterPassword, masterPwCiv, payload );
         }
         config.loadConfigString( payload );
       }
@@ -4729,7 +4750,12 @@ QString QgsAuthManager::authPasswordHelperKeyName() const
   }
 
   // if not running from the default profile, ensure that a different key is used
-  return AUTH_PASSWORD_HELPER_KEY_NAME_BASE + ( dbProfilePath.compare( "default"_L1, Qt::CaseInsensitive ) == 0 ? QString() : dbProfilePath );
+  QString keyNameBase = settingsKeyNameBaseForPasswordHelper->value().trimmed();
+  if ( keyNameBase.isEmpty() )
+  {
+    keyNameBase = AUTH_PASSWORD_HELPER_KEY_NAME_BASE;
+  }
+  return keyNameBase + ( dbProfilePath.compare( "default"_L1, Qt::CaseInsensitive ) == 0 ? QString() : dbProfilePath );
 #else
   return QString();
 #endif

@@ -17,6 +17,7 @@
 
 #include "qgsactionmenu.h"
 #include "qgsapplication.h"
+#include "qgsattributetablemodel.h"
 #include "qgsexpression.h"
 #include "qgsexpressionbuilderdialog.h"
 #include "qgsexpressioncontextutils.h"
@@ -291,7 +292,7 @@ void QgsRelationEditorWidget::setEditorContext( const QgsAttributeEditorContext 
 
   if ( context.mapCanvas() && context.cadDockWidget() )
   {
-    mMapToolDigitize.reset( new QgsMapToolDigitizeFeature( context.mapCanvas(), context.cadDockWidget() ) );
+    mMapToolDigitize = make_qobject_unique<QgsMapToolDigitizeFeature>( context.mapCanvas(), context.cadDockWidget() );
     mMapToolDigitize->setButton( mAddFeatureGeometryButton );
   }
 
@@ -448,8 +449,11 @@ void QgsRelationEditorWidget::addFeatureGeometry()
 
 void QgsRelationEditorWidget::onDigitizingCompleted( const QgsFeature &feature )
 {
-  QgsAbstractRelationEditorWidget::addFeature( feature.geometry() );
+  // we have to cleanup the digitizing first, before showing the attribute form for the
+  // new feature
   digitizingFinished();
+
+  QgsAbstractRelationEditorWidget::addFeature( feature.geometry() );
 }
 
 void QgsRelationEditorWidget::multiEditItemSelectionChanged()

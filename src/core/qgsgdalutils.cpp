@@ -477,30 +477,75 @@ QImage QgsGdalUtils::resampleImage( const QImage &image, QSize outputSize, GDALR
 QString QgsGdalUtils::helpCreationOptionsFormat( const QString &format )
 {
   QString message;
+
   GDALDriverH myGdalDriver = GDALGetDriverByName( format.toLocal8Bit().constData() );
   if ( myGdalDriver )
   {
     // first report details and help page
     CSLConstList GDALmetadata = GDALGetMetadata( myGdalDriver, nullptr );
-    message += "Format Details:\n"_L1;
-    message += u"  Extension: %1\n"_s.arg( CSLFetchNameValue( GDALmetadata, GDAL_DMD_EXTENSION ) );
-    message += u"  Short Name: %1"_s.arg( GDALGetDriverShortName( myGdalDriver ) );
-    message += u"  /  Long Name: %1\n"_s.arg( GDALGetDriverLongName( myGdalDriver ) );
+    message += "<h3>" + QCoreApplication::translate( "QgsGdalUtils", "Format Details" ) + "</h3>";
+    message += "<b>" + QCoreApplication::translate( "QgsGdalUtils", "Extension:" ) + u"</b> %1<br>"_s.arg( CSLFetchNameValue( GDALmetadata, GDAL_DMD_EXTENSION ) );
+    message += "<b>"
+               + QCoreApplication::translate( "QgsGdalUtils", "Short Name:" )
+               + u"</b> %1 / <b>"_s.arg( GDALGetDriverShortName( myGdalDriver ) )
+               + QCoreApplication::translate( "QgsGdalUtils", "Long Name:" )
+               + u"</b> %2<br>"_s.arg( GDALGetDriverLongName( myGdalDriver ) );
     const QString helpUrl = gdalDocumentationUrlForDriver( myGdalDriver );
     if ( !helpUrl.isEmpty() )
-      message += u"  Help page:  %1\n\n"_s.arg( helpUrl );
+    {
+      message += "<b>" + QCoreApplication::translate( "QgsGdalUtils", "Help page:" ) + u"</b> <a href=\"%1\">%1</a>"_s.arg( helpUrl );
+    }
 
     // next get creation options
-    // need to serialize xml to get newlines, should we make the basic xml prettier?
+    // serialize xml and convert it to html
     CPLXMLNode *psCOL = CPLParseXMLString( GDALGetMetadataItem( myGdalDriver, GDAL_DMD_CREATIONOPTIONLIST, "" ) );
     char *pszFormattedXML = CPLSerializeXMLTree( psCOL );
     if ( pszFormattedXML )
-      message += QString( pszFormattedXML );
+    {
+      QDomDocument doc;
+      if ( doc.setContent( QString( pszFormattedXML ) ) )
+      {
+        message += "<h3>" + QCoreApplication::translate( "QgsGdalUtils", "Creation Options" ) + "</h3>";
+        message += "<dl>";
+        QDomNodeList options = doc.elementsByTagName( u"Option"_s );
+        for ( int i = 0; i < options.count(); ++i )
+        {
+          QDomElement element = options.at( i ).toElement();
+
+          const QString optionName = element.attribute( u"name"_s );
+          const QString optionType = element.attribute( u"type"_s );
+          const QString optionDefault = element.attribute( u"default"_s );
+          const QString optionDescription = element.attribute( u"description"_s );
+          message
+            += u"<dt><b>%1</b> (%2%3)</dt>"_s
+                 .arg( optionName.toHtmlEscaped(), optionType.toHtmlEscaped(), optionDefault.isEmpty() ? QString() : ", " + QCoreApplication::translate( "QgsGdalUtils", "default: " ) + optionDefault.toHtmlEscaped() );
+          if ( !optionDescription.isEmpty() )
+          {
+            message += u"<dd>%1</dd>"_s.arg( optionDescription.toHtmlEscaped() );
+          }
+
+          // supported values for option
+          QDomNodeList nodes = element.elementsByTagName( u"Value"_s );
+          if ( !nodes.isEmpty() )
+          {
+            QStringList values;
+            for ( int j = 0; j < nodes.count(); ++j )
+            {
+              values << nodes.at( j ).toElement().text().toHtmlEscaped();
+            }
+            message += "<dd><i>" + QCoreApplication::translate( "QgsGdalUtils", "Possible values:" ) + u"</i> %1</dd>"_s.arg( values.join( ", " ) );
+          }
+        }
+
+        message += "</dl>";
+      }
+    }
     if ( psCOL )
       CPLDestroyXMLNode( psCOL );
     if ( pszFormattedXML )
       CPLFree( pszFormattedXML );
   }
+
   return message;
 }
 
@@ -664,16 +709,14 @@ GDALResampleAlg QgsGdalUtils::gdalResamplingAlgorithm( Qgis::RasterResamplingMet
 #ifndef QT_NO_NETWORKPROXY
 void QgsGdalUtils::setupProxy()
 {
-  // Check proxy configuration, they are application level but
-  // instead of adding an API and complex signal/slot connections
-  // given the limited cost of checking them on every provider instantiation
-  // we can do it here so that new settings are applied whenever a new layer
-  // is created.
+  // Check proxy configuration, this is set as GDAL environment variables
+  // This configuration has precedence over manually set variables
+
   // Check that proxy is enabled
   if ( QgsNetworkAccessManager::settingsProxyEnabled->value() )
   {
     // Get the first configured proxy
-    QList<QNetworkProxy> proxies( QgsNetworkAccessManager::instance()->proxyFactory()->queryProxy() );
+    QList<QNetworkProxy> proxies( QgsNetworkAccessManager::instance()->proxyFactory()->queryProxy( QNetworkProxyQuery( QUrl( "http://qgis.org" ) ) ) );
     if ( !proxies.isEmpty() )
     {
       const QNetworkProxy proxy( proxies.first() );
@@ -692,7 +735,7 @@ void QgsGdalUtils::setupProxy()
         {
           connection += ':' + QString::number( proxyPort );
         }
-        CPLSetConfigOption( "GDAL_HTTP_PROXY", connection.toUtf8() );
+        qputenv( "GDAL_HTTP_PROXY", connection.toUtf8() );
         if ( !proxyUser.isEmpty() )
         {
           QString credentials( proxyUser );
@@ -700,10 +743,16 @@ void QgsGdalUtils::setupProxy()
           {
             credentials += ':' + proxyPassword;
           }
-          CPLSetConfigOption( "GDAL_HTTP_PROXYUSERPWD", credentials.toUtf8() );
+          qputenv( "GDAL_HTTP_PROXYUSERPWD", credentials.toUtf8() );
         }
       }
     }
+  }
+  else
+  {
+    // clean up gdal environment variables
+    qunsetenv( "GDAL_HTTP_PROXY" );
+    qunsetenv( "GDAL_HTTP_PROXYUSERPWD" );
   }
 }
 

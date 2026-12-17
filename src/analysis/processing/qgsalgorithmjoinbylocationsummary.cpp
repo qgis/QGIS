@@ -23,7 +23,6 @@
 #include "qgsfeature.h"
 #include "qgsfeaturesource.h"
 #include "qgsgeometryengine.h"
-#include "qgsprocessing.h"
 #include "qgsstringstatisticalsummary.h"
 #include "qgsvectorlayer.h"
 
@@ -45,13 +44,22 @@ void QgsJoinByLocationSummaryAlgorithm::initAlgorithm( const QVariantMap & )
   widgetMetadata.insert( u"columns"_s, 2 );
   predicateMetadata.insert( u"widget_wrapper"_s, widgetMetadata );
   predicateParam->setMetadata( predicateMetadata );
+  predicateParam->setHelp(
+    QObject::tr(
+      "Type of spatial relation the source feature should have with the target feature so that they could be joined. If more than one condition is chosen, at least one of them (OR operation) "
+      "has to be met for a feature to be joined."
+    )
+  );
   addParameter( predicateParam.release() );
 
-  addParameter( new QgsProcessingParameterFeatureSource( u"JOIN"_s, QObject::tr( "By comparing to" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) ) );
+  auto joinParam = std::make_unique<QgsProcessingParameterFeatureSource>( u"JOIN"_s, QObject::tr( "By comparing to" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) );
+  joinParam->setHelp( QObject::tr( "The join layer. Features of this vector layer will add summaries of their attributes to the source layer attribute table if they satisfy the spatial relationship." ) );
+  addParameter( joinParam.release() );
 
-  addParameter(
-    new QgsProcessingParameterField( u"JOIN_FIELDS"_s, QObject::tr( "Fields to summarise (leave empty to use all fields)" ), QVariant(), u"JOIN"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true )
-  );
+  auto joinFieldsParam = std::make_unique<
+    QgsProcessingParameterField>( u"JOIN_FIELDS"_s, QObject::tr( "Fields to summarise (leave empty to use all fields)" ), QVariant(), u"JOIN"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true );
+  joinFieldsParam->setHelp( QObject::tr( "Specific fields to summarize from the join layer. By default all the fields are summarized." ) );
+  addParameter( joinFieldsParam.release() );
 
   mAllSummaries
     << QObject::tr( "count" )
@@ -75,9 +83,13 @@ void QgsJoinByLocationSummaryAlgorithm::initAlgorithm( const QVariantMap & )
     << QObject::tr( "mean_length" );
 
   auto summaryParam = std::make_unique<QgsProcessingParameterEnum>( u"SUMMARIES"_s, QObject::tr( "Summaries to calculate (leave empty to use all available)" ), mAllSummaries, true, QVariant(), true );
+  summaryParam->setHelp( QObject::tr( "Statistics to calculate for each input feature on the joined fields of its matching features. By default all the available statistics are calculated." ) );
   addParameter( summaryParam.release() );
 
-  addParameter( new QgsProcessingParameterBoolean( u"DISCARD_NONMATCHING"_s, QObject::tr( "Discard records which could not be joined" ), false ) );
+  auto discardNonMatchingParam = std::make_unique<QgsProcessingParameterBoolean>( u"DISCARD_NONMATCHING"_s, QObject::tr( "Discard records which could not be joined" ), false );
+  discardNonMatchingParam->setHelp( QObject::tr( "If checked, the input layer's features which could not be joined are removed from the output." ) );
+  addParameter( discardNonMatchingParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Joined layer" ) ) );
 }
 
@@ -143,6 +155,8 @@ QgsJoinByLocationSummaryAlgorithm *QgsJoinByLocationSummaryAlgorithm::createInst
 
 QVariantMap QgsJoinByLocationSummaryAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   std::unique_ptr<QgsProcessingFeatureSource> baseSource( parameterAsSource( parameters, u"INPUT"_s, context ) );
   if ( !baseSource )
     throw QgsProcessingException( invalidSourceError( parameters, u"INPUT"_s ) );
@@ -253,6 +267,8 @@ QVariantMap QgsJoinByLocationSummaryAlgorithm::processAlgorithm( const QVariantM
     FieldStatistic( 18, u"mean_length"_s, QMetaType::Type::Double ),
   };
 
+  QgsAttributes nonMatchingJoinAttributes;
+
   for ( const QString &field : std::as_const( joinedFieldNames ) )
   {
     const int fieldIndex = joinSource->fields().lookupField( field );
@@ -286,6 +302,17 @@ QVariantMap QgsJoinByLocationSummaryAlgorithm::processAlgorithm( const QVariantM
             addFieldWithType( joinField, statistic.name, statistic.type );
           else
             addFieldKeepType( joinField, statistic.name );
+
+          // count, unique, empty and filled values should be 0
+          // see https://github.com/qgis/QGIS/issues/40108
+          if ( statistic.enumIndex == 0 || statistic.enumIndex == 1 || statistic.enumIndex == 14 || statistic.enumIndex == 15 )
+          {
+            nonMatchingJoinAttributes.append( QVariant( 0 ) );
+          }
+          else
+          {
+            nonMatchingJoinAttributes.append( QVariant() );
+          }
         }
       }
     }
@@ -305,7 +332,7 @@ QVariantMap QgsJoinByLocationSummaryAlgorithm::processAlgorithm( const QVariantM
 
   QgsFeatureIterator sourceIter = baseSource->getFeatures();
   QgsFeature f;
-  const double step = baseSource->featureCount() > 0 ? 100.0 / baseSource->featureCount() : 1;
+  const double step = baseSource->featureCount() > 0 ? 100.0 / static_cast<double>( baseSource->featureCount() ) : 1;
   long long i = 0;
   while ( sourceIter.nextFeature( f ) )
   {
@@ -319,9 +346,13 @@ QVariantMap QgsJoinByLocationSummaryAlgorithm::processAlgorithm( const QVariantM
         // ensure consistent count of attributes - otherwise non matching
         // features will have incorrect attribute length
         // and provider may reject them
-        f.resizeAttributes( outputFields.size() );
+        QgsAttributes outputAttributes = f.attributes();
+        outputAttributes.append( nonMatchingJoinAttributes );
+        f.setAttributes( outputAttributes );
         if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
           throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+        else
+          feedback->featureAddedToSink( destId );
       }
       continue;
     }
@@ -343,11 +374,11 @@ QVariantMap QgsJoinByLocationSummaryAlgorithm::processAlgorithm( const QVariantM
 
       if ( !engine )
       {
-        engine.reset( QgsGeometry::createGeometryEngine( f.geometry().constGet() ) );
+        engine = QgsGeometry::createGeometryEngine( f.geometry().constGet() );
         engine->prepareGeometry();
       }
 
-      if ( QgsJoinByLocationAlgorithm::featureFilter( testJoinFeature, engine.get(), true, predicates ) )
+      if ( QgsJoinByLocationAlgorithm::featureFilter( testJoinFeature, engine.get(), true, predicates, feedback ) )
       {
         QgsAttributes joinAttributes;
         joinAttributes.reserve( joinFieldIndices.size() );
@@ -360,7 +391,7 @@ QVariantMap QgsJoinByLocationSummaryAlgorithm::processAlgorithm( const QVariantM
     }
 
     i++;
-    feedback->setProgress( i * step );
+    feedback->setProgress( static_cast<double>( i ) * step );
 
     if ( feedback->isCanceled() )
       break;
@@ -376,9 +407,13 @@ QVariantMap QgsJoinByLocationSummaryAlgorithm::processAlgorithm( const QVariantM
         // ensure consistent count of attributes - otherwise non matching
         // features will have incorrect attribute length
         // and provider may reject them
-        f.resizeAttributes( outputFields.size() );
+        QgsAttributes outputAttributes = f.attributes();
+        outputAttributes.append( nonMatchingJoinAttributes );
+        f.setAttributes( outputAttributes );
         if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
           throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+        else
+          feedback->featureAddedToSink( destId );
       }
     }
     else
@@ -558,10 +593,13 @@ QVariantMap QgsJoinByLocationSummaryAlgorithm::processAlgorithm( const QVariantM
       f.setAttributes( outputAttributes );
       if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
         throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+      else
+        feedback->featureAddedToSink( u"OUTPUT"_s );
     }
   }
 
   sink->finalize();
+  feedback->featureSinkFinalized( u"OUTPUT"_s );
   sink.reset();
 
   QVariantMap results;

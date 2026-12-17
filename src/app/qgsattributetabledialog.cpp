@@ -21,7 +21,6 @@
 #include "qgsactionmenu.h"
 #include "qgsaddattrdialog.h"
 #include "qgsapplication.h"
-#include "qgsattributetablefiltermodel.h"
 #include "qgsattributetablemodel.h"
 #include "qgsattributetableview.h"
 #include "qgsclipboard.h"
@@ -67,6 +66,9 @@ const QgsSettingsEntryBool *QgsAttributeTableDialog::settingsAttributeTableDefau
   = new QgsSettingsEntryBool( u"attribute-table-default-docked"_s, QgsSettingsTree::sTreeAttributeTable, false, u"If true, attribute tables will be docked by default."_s );
 
 const QgsSettingsEntryBool *QgsAttributeTableDialog::settingsAutosizeAttributeTable = new QgsSettingsEntryBool( u"autosize-attribute-table"_s, QgsSettingsTree::sTreeAttributeTable, false );
+
+const QgsSettingsEntryEnumFlag<QgsAttributeTableDialog::InitialView> *QgsAttributeTableDialog::settingsAttributeTableInitialView = new QgsSettingsEntryEnumFlag<
+  QgsAttributeTableDialog::InitialView>( u"attribute-table-initial-view"_s, QgsSettingsTree::sTreeAttributeTable, QgsAttributeTableDialog::RememberLast, u"Initial attribute table view (or remember last used view)"_s );
 
 const QgsSettingsEntryEnumFlag<QgsAttributeTableConfig::AddFeatureMethod> *QgsAttributeTableDialog::settingsDefaultAddFeatureMethod = new QgsSettingsEntryEnumFlag<
   QgsAttributeTableConfig::AddFeatureMethod>( u"default-add-feature-method"_s, QgsSettingsTree::sTreeAttributeTable, QgsAttributeTableConfig::AddFeatureMethod::Table, u"Default method used to add a new feature from the attribute table when no per-layer method is set."_s );
@@ -120,7 +122,7 @@ void QgsAttributeTableDialog::updateMultiEditButtonState()
 }
 
 QgsAttributeTableDialog::QgsAttributeTableDialog(
-  QgsVectorLayer *layer, QgsAttributeTableFilterModel::FilterMode initialMode, QWidget *parent, Qt::WindowFlags flags, bool *initiallyDocked, const QString &filterExpression
+  QgsVectorLayer *layer, Qgis::AttributeTableFilterMode initialMode, QWidget *parent, Qt::WindowFlags flags, bool *initiallyDocked, const QString &filterExpression
 )
   : QDialog( parent, flags )
   , mLayer( layer )
@@ -153,6 +155,7 @@ QgsAttributeTableDialog::QgsAttributeTableDialog(
   connect( mActionAddFeature, &QAction::triggered, this, &QgsAttributeTableDialog::mActionAddFeatureViaAttributeTable_triggered );
   connect( mActionAddFeatureViaAttributeForm, &QAction::triggered, this, &QgsAttributeTableDialog::mActionAddFeatureViaAttributeForm_triggered );
   connect( mActionExpressionSelect, &QAction::triggered, this, &QgsAttributeTableDialog::mActionExpressionSelect_triggered );
+  connect( mActionHelp, &QAction::triggered, this, &QgsAttributeTableDialog::mActionHelp_triggered );
   connect( mMainView, &QgsDualView::showContextMenuExternally, this, &QgsAttributeTableDialog::showContextMenu );
 
   // Connect double-click zoom functionality
@@ -191,7 +194,7 @@ QgsAttributeTableDialog::QgsAttributeTableDialog(
   mAddFeatureButton->setDefaultAction( ( method == QgsAttributeTableConfig::AddFeatureMethod::Form ) ? mActionAddFeatureViaAttributeForm : mActionAddFeature );
 
   // Fix selection color on losing focus (Windows)
-  setStyleSheet( QgisApp::instance()->styleSheet() );
+  setStyleSheet( QgsGui::applicationStyleSheet() );
 
   setAttribute( Qt::WA_DeleteOnClose );
 
@@ -226,18 +229,18 @@ QgsAttributeTableDialog::QgsAttributeTableDialog(
 
   QgsFeatureRequest request;
   bool needsGeom = false;
-  if ( mLayer && mLayer->geometryType() != Qgis::GeometryType::Null && initialMode == QgsAttributeTableFilterModel::ShowVisible )
+  if ( mLayer && mLayer->geometryType() != Qgis::GeometryType::Null && initialMode == Qgis::AttributeTableFilterMode::ShowVisible )
   {
     QgsMapCanvas *mc = QgisApp::instance()->mapCanvas();
     QgsRectangle extent( mc->mapSettings().mapToLayerCoordinates( layer, mc->extent() ) );
     request.setFilterRect( extent );
     needsGeom = true;
   }
-  else if ( initialMode == QgsAttributeTableFilterModel::ShowSelected )
+  else if ( initialMode == Qgis::AttributeTableFilterMode::ShowSelected )
   {
     request.setFilterFids( layer->selectedFeatureIds() );
   }
-  else if ( initialMode == QgsAttributeTableFilterModel::ShowEdited )
+  else if ( initialMode == Qgis::AttributeTableFilterMode::ShowEdited )
   {
     request.setFilterFids( layer->editBuffer() ? layer->editBuffer()->allAddedOrEditedFeatures() : QgsFeatureIds() );
   }
@@ -309,11 +312,17 @@ QgsAttributeTableDialog::QgsAttributeTableDialog(
   // info from table to application
   connect( this, &QgsAttributeTableDialog::saveEdits, this, [] { QgisApp::instance()->saveEdits(); } );
 
+  QgsDockableWidgetHelper::Options dockableOptions;
   Qgis::DockableWidgetInitialState openingMode = QgsAttributeTableDialog::settingsAttributeTableDefaultDocked->value() ? Qgis::DockableWidgetInitialState::ForceDocked
                                                                                                                        : Qgis::DockableWidgetInitialState::ForceDialog;
   if ( initiallyDocked )
     openingMode = *initiallyDocked ? Qgis::DockableWidgetInitialState::ForceDocked : Qgis::DockableWidgetInitialState::ForceDialog;
-  mDockableWidgetHelper = new QgsDockableWidgetHelper( windowTitle(), this, QgisApp::instance(), u"attribute-table"_s, QStringList(), openingMode, false, Qt::BottomDockWidgetArea );
+
+  if ( openingMode == Qgis::DockableWidgetInitialState::ForceDocked )
+  {
+    dockableOptions.setFlag( QgsDockableWidgetHelper::Option::RaiseTab );
+  }
+  mDockableWidgetHelper = new QgsDockableWidgetHelper( windowTitle(), this, QgisApp::instance(), u"attribute-table"_s, QStringList(), openingMode, false, Qt::BottomDockWidgetArea, dockableOptions );
   toggleShortcuts( !mDockableWidgetHelper->isDocked() );
   connect( mDockableWidgetHelper, &QgsDockableWidgetHelper::closed, this, [this]() { close(); } );
   connect( mDockableWidgetHelper, &QgsDockableWidgetHelper::dockModeToggled, this, [this]( bool docked ) {
@@ -393,25 +402,28 @@ QgsAttributeTableDialog::QgsAttributeTableDialog(
 
   switch ( initialMode )
   {
-    case QgsAttributeTableFilterModel::ShowVisible:
+    case Qgis::AttributeTableFilterMode::ShowVisible:
       mFeatureFilterWidget->filterVisible();
       break;
 
-    case QgsAttributeTableFilterModel::ShowSelected:
+    case Qgis::AttributeTableFilterMode::ShowSelected:
       mFeatureFilterWidget->filterSelected();
       break;
 
-    case QgsAttributeTableFilterModel::ShowEdited:
+    case Qgis::AttributeTableFilterMode::ShowEdited:
       mFeatureFilterWidget->filterEdited();
       break;
 
-    case QgsAttributeTableFilterModel::ShowFilteredList:
+    case Qgis::AttributeTableFilterMode::ShowFilteredList:
       mFeatureFilterWidget->setFilterExpression( filterExpression );
       break;
 
-    case QgsAttributeTableFilterModel::ShowAll:
-    default:
+    case Qgis::AttributeTableFilterMode::ShowAll:
       mFeatureFilterWidget->filterShowAll();
+      break;
+
+    case Qgis::AttributeTableFilterMode::ShowInvalid:
+      mFeatureFilterWidget->filterInvalid();
       break;
   }
 
@@ -428,10 +440,15 @@ QgsAttributeTableDialog::QgsAttributeTableDialog(
     mUpdateExpressionText->setLayer( mLayer );
     mUpdateExpressionText->setLeftHandButtonStyle( true );
 
-    int initialView = settings.value( u"qgis/attributeTableView"_s, -1 ).toInt();
-    if ( initialView < 0 )
+    int initialView;
+    const QgsAttributeTableDialog::InitialView configuredView = QgsAttributeTableDialog::settingsAttributeTableInitialView->value();
+    if ( configuredView == QgsAttributeTableDialog::RememberLast )
     {
       initialView = settings.value( u"qgis/attributeTableLastView"_s, QgsDualView::AttributeTable ).toInt();
+    }
+    else
+    {
+      initialView = static_cast<int>( configuredView );
     }
     mMainView->setView( static_cast<QgsDualView::ViewMode>( initialView ) );
     mMainViewButtonGroup->button( initialView )->setChecked( true );
@@ -482,7 +499,7 @@ void QgsAttributeTableDialog::updateTitle()
                           .arg( mLayer->selectedFeatureCount() );
   mDockableWidgetHelper->setWindowTitle( title );
 
-  if ( mMainView->filterMode() == QgsAttributeTableFilterModel::ShowAll )
+  if ( mMainView->filterMode() == Qgis::AttributeTableFilterMode::ShowAll )
     mRunFieldCalc->setText( tr( "Update All" ) );
   else
     mRunFieldCalc->setText( tr( "Update Filtered" ) );
@@ -517,7 +534,7 @@ void QgsAttributeTableDialog::keyPressEvent( QKeyEvent *event )
 
 void QgsAttributeTableDialog::updateFieldFromExpression()
 {
-  bool filtered = mMainView->filterMode() != QgsAttributeTableFilterModel::ShowAll;
+  bool filtered = mMainView->filterMode() != Qgis::AttributeTableFilterMode::ShowAll;
   QgsFeatureIds filteredIds = filtered ? mMainView->filteredFeatures() : QgsFeatureIds();
   runFieldCalculation( mLayer, mFieldCombo->currentField(), mUpdateExpressionText->asExpression(), filteredIds );
 }
@@ -641,7 +658,10 @@ void QgsAttributeTableDialog::runFieldCalculation( QgsVectorLayer *layer, const 
     // fixes https://github.com/qgis/QGIS/issues/25210
     QgsAttributeTableModel *masterModel = mMainView->masterModel();
     int modelColumn = masterModel->fieldCol( fieldindex );
-    masterModel->reload( masterModel->index( 0, modelColumn ), masterModel->index( masterModel->rowCount() - 1, modelColumn ) );
+    if ( masterModel->rowCount() > 0 )
+    {
+      masterModel->reload( masterModel->index( 0, modelColumn ), masterModel->index( masterModel->rowCount() - 1, modelColumn ) );
+    }
   }
 }
 
@@ -706,7 +726,7 @@ void QgsAttributeTableDialog::mActionOpenFieldCalculator_triggered()
   {
     int col = masterModel->fieldCol( calc.changedAttributeId() );
 
-    if ( col >= 0 )
+    if ( col >= 0 && masterModel->rowCount() > 0 )
     {
       masterModel->reload( masterModel->index( 0, col ), masterModel->index( masterModel->rowCount() - 1, col ) );
     }
@@ -750,12 +770,17 @@ void QgsAttributeTableDialog::mActionAddFeatureViaAttributeTable_triggered()
   QgsFeatureAction action( tr( "Geometryless feature added" ), f, mLayer, QUuid(), -1, this );
   action.setForceSuppressFormPopup( true ); // we're already showing the table, allowing users to enter the new feature's attributes directly
 
-  const QgsFeatureAction::AddFeatureResult result = action.addFeature();
+  QgsVectorLayerToolsContext context;
+
+  const QgsFeatureAction::AddFeatureResult result = action.addFeature( context );
   switch ( result )
   {
     case QgsFeatureAction::AddFeatureResult::Success:
     case QgsFeatureAction::AddFeatureResult::Pending:
-      masterModel->reload( masterModel->index( 0, 0 ), masterModel->index( masterModel->rowCount() - 1, masterModel->columnCount() - 1 ) );
+      if ( masterModel->rowCount() > 0 )
+      {
+        masterModel->reload( masterModel->index( 0, 0 ), masterModel->index( masterModel->rowCount() - 1, masterModel->columnCount() - 1 ) );
+      }
       mMainView->setCurrentEditSelection( QgsFeatureIds() << action.feature().id() );
       mMainView->tableView()->scrollToFeature( action.feature().id(), 0 );
       break;
@@ -785,12 +810,18 @@ void QgsAttributeTableDialog::mActionAddFeatureViaAttributeForm_triggered()
   QgsFeatureAction action( tr( "Feature Added" ), f, mLayer, QUuid(), -1, this );
   QgsAttributeTableModel *masterModel = mMainView->masterModel();
 
-  const QgsFeatureAction::AddFeatureResult result = action.addFeature();
+  QgsVectorLayerToolsContext context;
+  context.setParentWidget( this );
+
+  const QgsFeatureAction::AddFeatureResult result = action.addFeature( context );
   switch ( result )
   {
     case QgsFeatureAction::AddFeatureResult::Success:
     case QgsFeatureAction::AddFeatureResult::Pending:
-      masterModel->reload( masterModel->index( 0, 0 ), masterModel->index( masterModel->rowCount() - 1, masterModel->columnCount() - 1 ) );
+      if ( masterModel->rowCount() > 0 )
+      {
+        masterModel->reload( masterModel->index( 0, 0 ), masterModel->index( masterModel->rowCount() - 1, masterModel->columnCount() - 1 ) );
+      }
       mMainView->setCurrentEditSelection( QgsFeatureIds() << action.feature().id() );
       mMainView->tableView()->scrollToFeature( action.feature().id(), 0 );
       break;
@@ -809,6 +840,11 @@ void QgsAttributeTableDialog::mActionExpressionSelect_triggered()
   dlg->setMessageBar( QgisApp::instance()->messageBar() );
   dlg->setAttribute( Qt::WA_DeleteOnClose );
   dlg->show();
+}
+
+void QgsAttributeTableDialog::mActionHelp_triggered()
+{
+  QgsHelp::openHelp( u"working_with_vector/attribute_table.html#introducing-the-attribute-table-interface"_s );
 }
 
 void QgsAttributeTableDialog::mActionCutSelectedRows_triggered()
@@ -977,7 +1013,7 @@ void QgsAttributeTableDialog::editingToggled()
   }
   else
   {
-    QMenu *actionMenu = new QMenu();
+    QMenu *actionMenu = new QMenu( mActionFeatureActions );
     const auto constActions = actions;
     for ( const QgsAction &action : constActions )
     {
@@ -1013,7 +1049,10 @@ void QgsAttributeTableDialog::addAttribute( const QgsField &field )
   }
 
   // update model - a field has been added or updated
-  masterModel->reload( masterModel->index( 0, 0 ), masterModel->index( masterModel->rowCount() - 1, masterModel->columnCount() - 1 ) );
+  if ( masterModel->rowCount() > 0 )
+  {
+    masterModel->reload( masterModel->index( 0, 0 ), masterModel->index( masterModel->rowCount() - 1, masterModel->columnCount() - 1 ) );
+  }
 }
 
 void QgsAttributeTableDialog::mActionAddAttribute_triggered()

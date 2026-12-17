@@ -16,23 +16,28 @@
 #include "qgsrubberband3d.h"
 
 #include "qgs3d.h"
+#include "qgs3dmapscene.h"
 #include "qgs3dmapsettings.h"
 #include "qgs3dutils.h"
 #include "qgsabstract3dengine.h"
 #include "qgsbillboardgeometry.h"
+#include "qgsframegraph.h"
 #include "qgsgeotransform.h"
 #include "qgslinematerial_p.h"
 #include "qgslinestring.h"
 #include "qgslinevertexdata_p.h"
 #include "qgsmarkersymbol.h"
+#include "qgsmarkersymbollayer.h"
 #include "qgsmaterial3dhandler.h"
 #include "qgsmessagelog.h"
 #include "qgspoint3dbillboardmaterial.h"
 #include "qgspolygon.h"
+#include "qgsrubberbandrenderview.h"
 #include "qgssymbollayer.h"
 #include "qgssymbollayerutils.h"
 #include "qgstessellatedpolygongeometry.h"
 #include "qgstessellator.h"
+#include "qgsunlitmaterial.h"
 #include "qgsvertexid.h"
 
 #include <QColor>
@@ -48,11 +53,13 @@ using namespace Qt::StringLiterals;
 /// @cond PRIVATE
 
 
-QgsRubberBand3D::QgsRubberBand3D( Qgs3DMapSettings &map, QgsAbstract3DEngine *engine, Qt3DCore::QEntity *parentEntity, const Qgis::GeometryType geometryType )
-  : mMapSettings( &map )
-  , mEngine( engine )
+QgsRubberBand3D::QgsRubberBand3D( Qgs3DMapScene *scene, const Qgis::GeometryType geometryType )
+  : mMapSettings( scene->mapSettings() )
+  , mEngine( scene->engine() )
   , mGeometryType( geometryType )
 {
+  Qt3DCore::QEntity *parentEntity = mEngine->frameGraph()->rubberBandRenderView().rubberBandEntity();
+
   switch ( mGeometryType )
   {
     case Qgis::GeometryType::Point:
@@ -76,14 +83,15 @@ QgsRubberBand3D::QgsRubberBand3D( Qgs3DMapSettings &map, QgsAbstract3DEngine *en
 
 void QgsRubberBand3D::setupMarker( Qt3DCore::QEntity *parentEntity )
 {
-  mMarkerEntity.reset( new Qt3DCore::QEntity( parentEntity ) );
+  mMarkerEntity = make_qobject_unique<Qt3DCore::QEntity>( parentEntity );
   mMarkerGeometry = new QgsBillboardGeometry();
   mMarkerGeometryRenderer = new Qt3DRender::QGeometryRenderer;
-  mMarkerGeometryRenderer->setPrimitiveType( Qt3DRender::QGeometryRenderer::Points );
+  mMarkerGeometryRenderer->setPrimitiveType( Qt3DRender::QGeometryRenderer::TriangleStrip );
   mMarkerGeometryRenderer->setGeometry( mMarkerGeometry );
-  mMarkerGeometryRenderer->setVertexCount( mMarkerGeometry->count() );
+  mMarkerGeometryRenderer->setVertexCount( 4 );
+  mMarkerGeometryRenderer->setInstanceCount( 0 );
 
-  setMarkerType( mMarkerType );
+  setMarkerShape( mMarkerShape );
   mMarkerEntity->addComponent( mMarkerGeometryRenderer );
 
   mMarkerTransform = new QgsGeoTransform;
@@ -93,20 +101,22 @@ void QgsRubberBand3D::setupMarker( Qt3DCore::QEntity *parentEntity )
 
 void QgsRubberBand3D::setupLine( Qt3DCore::QEntity *parentEntity )
 {
-  mLineEntity.reset( new Qt3DCore::QEntity( parentEntity ) );
+  mLineEntity = make_qobject_unique<Qt3DCore::QEntity>( parentEntity );
 
   QgsLineVertexData dummyLineData;
   mLineGeometry = dummyLineData.createGeometry( mLineEntity );
 
-  Q_ASSERT( mLineGeometry->attributes().count() == 2 );
-  mPositionAttribute = mLineGeometry->attributes().at( 0 );
-  mIndexAttribute = mLineGeometry->attributes().at( 1 );
+  Q_ASSERT( mLineGeometry->attributes().count() == 5 );
+  mPointAAttribute = mLineGeometry->attributes().at( 1 );
+  mPointBAttribute = mLineGeometry->attributes().at( 2 );
+  mPointPrevAttribute = mLineGeometry->attributes().at( 3 );
+  mPointNextAttribute = mLineGeometry->attributes().at( 4 );
 
   mLineGeometryRenderer = new Qt3DRender::QGeometryRenderer;
-  mLineGeometryRenderer->setPrimitiveType( Qt3DRender::QGeometryRenderer::LineStripAdjacency );
+  mLineGeometryRenderer->setPrimitiveType( Qt3DRender::QGeometryRenderer::Triangles );
   mLineGeometryRenderer->setGeometry( mLineGeometry );
-  mLineGeometryRenderer->setPrimitiveRestartEnabled( true );
-  mLineGeometryRenderer->setRestartIndexValue( 0 );
+  mLineGeometryRenderer->setVertexCount( 6 );
+  mLineGeometryRenderer->setInstanceCount( 0 );
 
   mLineEntity->addComponent( mLineGeometryRenderer );
 
@@ -122,11 +132,40 @@ void QgsRubberBand3D::setupLine( Qt3DCore::QEntity *parentEntity )
   mLineTransform = new QgsGeoTransform;
   mLineTransform->setOrigin( mMapSettings->origin() );
   mLineEntity->addComponent( mLineTransform );
+
+  mJoinEntity = make_qobject_unique<Qt3DCore::QEntity>( parentEntity );
+
+  mJoinGeometry = dummyLineData.createJoinGeometry( mJoinEntity );
+
+  mJoinPointAAttribute = mJoinGeometry->attributes().at( 1 );
+  mJoinPointBAttribute = mJoinGeometry->attributes().at( 2 );
+  mJoinPointCAttribute = mJoinGeometry->attributes().at( 3 );
+
+  mJoinGeometryRenderer = new Qt3DRender::QGeometryRenderer;
+  mJoinGeometryRenderer->setPrimitiveType( Qt3DRender::QGeometryRenderer::Triangles );
+  mJoinGeometryRenderer->setGeometry( mJoinGeometry );
+  mJoinGeometryRenderer->setVertexCount( 6 );
+  mJoinGeometryRenderer->setInstanceCount( 0 );
+
+  mJoinEntity->addComponent( mJoinGeometryRenderer );
+
+  mJoinMaterial = new QgsLineMaterial( QgsLineMaterial::LinePart::Join );
+  mJoinMaterial->setLineWidth( mWidth );
+  mJoinMaterial->setLineColor( mColor );
+
+  QObject::connect( mEngine, &QgsAbstract3DEngine::sizeChanged, mJoinMaterial, [this] { mJoinMaterial->setViewportSize( mEngine->size() ); } );
+  mJoinMaterial->setViewportSize( mEngine->size() );
+
+  mJoinEntity->addComponent( mJoinMaterial );
+
+  mJoinTransform = new QgsGeoTransform;
+  mJoinTransform->setOrigin( mMapSettings->origin() );
+  mJoinEntity->addComponent( mJoinTransform );
 }
 
 void QgsRubberBand3D::setupPolygon( Qt3DCore::QEntity *parentEntity )
 {
-  mPolygonEntity.reset( new Qt3DCore::QEntity( parentEntity ) );
+  mPolygonEntity = make_qobject_unique<Qt3DCore::QEntity>( parentEntity );
 
   mPolygonGeometry = new QgsTessellatedPolygonGeometry();
 
@@ -135,12 +174,11 @@ void QgsRubberBand3D::setupPolygon( Qt3DCore::QEntity *parentEntity )
   polygonGeometryRenderer->setGeometry( mPolygonGeometry );
   mPolygonEntity->addComponent( polygonGeometryRenderer );
 
-  QgsPhongMaterialSettings polygonMaterialSettings = QgsPhongMaterialSettings();
-  polygonMaterialSettings.setAmbient( mColor );
-  polygonMaterialSettings.setDiffuse( mColor );
-  polygonMaterialSettings.setOpacity( DEFAULT_POLYGON_OPACITY );
-  QgsMaterialContext materialContext = QgsMaterialContext::fromRenderContext( Qgs3DRenderContext::fromMapSettings( mMapSettings ) );
-  mPolygonMaterial = Qgs3D::toMaterial( &polygonMaterialSettings, Qgis::MaterialRenderingTechnique::Triangles, materialContext );
+  QColor color = mColor;
+  color.setAlphaF( DEFAULT_POLYGON_OPACITY );
+  mPolygonMaterial = new QgsUnlitMaterial();
+  mPolygonMaterial->setColor( color );
+
   mPolygonEntity->addComponent( mPolygonMaterial );
 
   mPolygonTransform = new QgsGeoTransform;
@@ -184,6 +222,10 @@ QgsRubberBand3D::~QgsRubberBand3D()
   {
     mLineEntity.reset();
   }
+  if ( mJoinEntity )
+  {
+    mJoinEntity.reset();
+  }
   if ( mMarkerEntity )
   {
     mMarkerEntity.reset();
@@ -201,10 +243,11 @@ void QgsRubberBand3D::setWidth( float width )
   const bool isLineOrPolygon = mGeometryType == Qgis::GeometryType::Line || mGeometryType == Qgis::GeometryType::Polygon;
   mWidth = width;
 
-  if ( isLineOrPolygon && mEdgesEnabled )
+  if ( isLineOrPolygon && mEdgesVisible )
   {
     // when highlighting lines, the vertex markers should be wider
     mLineMaterial->setLineWidth( width );
+    mJoinMaterial->setLineWidth( width );
     width *= 3;
   }
 
@@ -222,9 +265,10 @@ void QgsRubberBand3D::setColor( const QColor color )
   const bool isLineOrPolygon = mGeometryType == Qgis::GeometryType::Line || mGeometryType == Qgis::GeometryType::Polygon;
   mColor = color;
 
-  if ( mEdgesEnabled && isLineOrPolygon )
+  if ( mEdgesVisible && isLineOrPolygon )
   {
     mLineMaterial->setLineColor( color );
+    mJoinMaterial->setLineColor( color );
   }
 
   if ( isLineOrPolygon )
@@ -247,14 +291,12 @@ void QgsRubberBand3D::setColor( const QColor color )
     if ( mPolygonMaterial )
       mPolygonEntity->removeComponent( mPolygonMaterial );
 
-    if ( mPolygonFillEnabled )
+    if ( mPolygonFillVisible )
     {
-      QgsPhongMaterialSettings polygonMaterialSettings;
-      polygonMaterialSettings.setAmbient( mColor );
-      polygonMaterialSettings.setDiffuse( mColor );
-      polygonMaterialSettings.setOpacity( DEFAULT_POLYGON_OPACITY );
-      QgsMaterialContext materialContext = QgsMaterialContext::fromRenderContext( Qgs3DRenderContext::fromMapSettings( mMapSettings ) );
-      mPolygonMaterial = Qgs3D::toMaterial( &polygonMaterialSettings, Qgis::MaterialRenderingTechnique::Triangles, materialContext );
+      QColor color = mColor;
+      color.setAlphaF( DEFAULT_POLYGON_OPACITY );
+      mPolygonMaterial = new QgsUnlitMaterial();
+      mPolygonMaterial->setColor( color );
       mPolygonEntity->addComponent( mPolygonMaterial );
     }
   }
@@ -268,43 +310,46 @@ QColor QgsRubberBand3D::outlineColor() const
 void QgsRubberBand3D::setOutlineColor( const QColor color )
 {
   mOutlineColor = color;
+  const bool shapeIsFilled = QgsSimpleMarkerSymbolLayerBase::shapeIsFilled( mMarkerShape );
 
-  if ( mMarkerSymbol->symbolLayerCount() > 0 && mMarkerSymbol->symbolLayer( 0 )->layerType() == "SimpleMarker"_L1 )
+  if ( shapeIsFilled && mMarkerSymbol->symbolLayerCount() > 0 && mMarkerSymbol->symbolLayer( 0 )->layerType() == "SimpleMarker"_L1 )
   {
     mMarkerSymbol->symbolLayer( 0 )->setStrokeColor( color );
   }
   updateMarkerMaterial();
 }
 
-void QgsRubberBand3D::setMarkerType( const MarkerType marker )
+void QgsRubberBand3D::setMarkerShape( Qgis::MarkerShape shape )
 {
-  mMarkerType = marker;
+  mMarkerShape = shape;
 
   const bool lineOrPolygon = mGeometryType == Qgis::GeometryType::Line || mGeometryType == Qgis::GeometryType::Polygon;
+
+  const bool shapeIsFilled = QgsSimpleMarkerSymbolLayerBase::shapeIsFilled( mMarkerShape );
 
   const QVariantMap props {
     { u"color"_s, lineOrPolygon ? mColor.lighter( 130 ).name() : mColor.name() },
     { u"size_unit"_s, u"pixel"_s },
     { u"size"_s, QString::number( lineOrPolygon ? mWidth * 3.f : mWidth ) },
-    { u"outline_color"_s, mOutlineColor.value() ? mOutlineColor.name() : mColor.name() },
+    { u"outline_color"_s, shapeIsFilled && mOutlineColor.value() ? mOutlineColor.name() : mColor.name() },
     { u"outline_style"_s, QgsSymbolLayerUtils::encodePenStyle( mMarkerOutlineStyle ) },
     { u"outline_width"_s, QString::number( lineOrPolygon ? 0.5 : 1 ) },
-    { u"name"_s, mMarkerType == Square ? u"square"_s : u"circle"_s }
+    { u"name"_s, QgsSimpleMarkerSymbolLayerBase::encodeShape( mMarkerShape ) }
   };
 
   mMarkerSymbol = QgsMarkerSymbol::createSimple( props );
   updateMarkerMaterial();
 }
 
-QgsRubberBand3D::MarkerType QgsRubberBand3D::markerType() const
+Qgis::MarkerShape QgsRubberBand3D::markerShape() const
 {
-  return mMarkerType;
+  return mMarkerShape;
 }
 
 void QgsRubberBand3D::setMarkerOutlineStyle( const Qt::PenStyle style )
 {
   mMarkerOutlineStyle = style;
-  setMarkerType( markerType() );
+  setMarkerShape( markerShape() );
 }
 
 Qt::PenStyle QgsRubberBand3D::markerOutlineStyle() const
@@ -312,37 +357,37 @@ Qt::PenStyle QgsRubberBand3D::markerOutlineStyle() const
   return mMarkerOutlineStyle;
 }
 
-void QgsRubberBand3D::setMarkersEnabled( const bool enable )
+void QgsRubberBand3D::setMarkersVisible( const bool visible )
 {
-  mMarkerEnabled = enable;
+  mMarkerVisible = visible;
   updateMarkerMaterial();
 }
 
-bool QgsRubberBand3D::hasMarkersEnabled() const
+bool QgsRubberBand3D::hasMarkersVisible() const
 {
-  return mMarkerEnabled;
+  return mMarkerVisible;
 }
 
-void QgsRubberBand3D::setEdgesEnabled( const bool enable )
+void QgsRubberBand3D::setEdgesVisible( const bool visible )
 {
-  mEdgesEnabled = enable;
+  mEdgesVisible = visible;
   setColor( mColor );
 }
 
-bool QgsRubberBand3D::hasEdgesEnabled() const
+bool QgsRubberBand3D::hasEdgesVisible() const
 {
-  return mEdgesEnabled;
+  return mEdgesVisible;
 }
 
-void QgsRubberBand3D::setFillEnabled( const bool enable )
+void QgsRubberBand3D::setFillVisible( const bool visible )
 {
-  mPolygonFillEnabled = enable;
+  mPolygonFillVisible = visible;
   setColor( mColor );
 }
 
-bool QgsRubberBand3D::hasFillEnabled() const
+bool QgsRubberBand3D::hasFillVisible() const
 {
-  return mPolygonFillEnabled;
+  return mPolygonFillVisible;
 }
 
 void QgsRubberBand3D::reset()
@@ -421,10 +466,13 @@ void QgsRubberBand3D::updateGeometry()
   const QgsBox3D box = mGeometry.constGet() ? mGeometry.constGet()->boundingBox3D() : QgsBox3D();
   const QgsVector3D dataOrigin = box.isNull() ? mMapSettings->origin() : box.center();
 
+  const Qgs3DRenderContext renderContext = Qgs3DRenderContext::fromMapSettings( mMapSettings );
+  const bool localMode = mMapSettings->sceneMode() == Qgis::SceneMode::Local;
+
   QgsLineVertexData lineData;
-  lineData.withAdjacency = true;
-  lineData.geocentricCoordinates = mMapSettings->sceneMode() == Qgis::SceneMode::Globe;
-  lineData.init( Qgis::AltitudeClamping::Absolute, Qgis::AltitudeBinding::Vertex, 0, Qgs3DRenderContext::fromMapSettings( mMapSettings ), dataOrigin );
+  lineData.geocentricCoordinates = !localMode;
+  // QgsLineVertexData::addLineString() applies the vertical scale in local mode
+  lineData.init( Qgis::AltitudeClamping::Absolute, Qgis::AltitudeBinding::Vertex, 0, renderContext, dataOrigin );
   if ( const QgsPolygon *polygon = qgsgeometry_cast<const QgsPolygon *>( mGeometry.constGet() ) )
   {
     std::unique_ptr< QgsLineString > lineString( qgsgeometry_cast<QgsLineString *>( polygon->exteriorRing()->clone() ) );
@@ -438,33 +486,46 @@ void QgsRubberBand3D::updateGeometry()
   }
 
 
-  if ( mEdgesEnabled && ( mGeometryType == Qgis::GeometryType::Line || mGeometryType == Qgis::GeometryType::Polygon ) )
+  if ( mEdgesVisible && ( mGeometryType == Qgis::GeometryType::Line || mGeometryType == Qgis::GeometryType::Polygon ) )
   {
-    mPositionAttribute->buffer()->setData( lineData.createVertexBuffer() );
-    mIndexAttribute->buffer()->setData( lineData.createIndexBuffer() );
-    mLineGeometryRenderer->setVertexCount( static_cast<int>( lineData.indexes.count() ) );
+    mPointAAttribute->buffer()->setData( lineData.createPointABuffer() );
+    mPointBAttribute->buffer()->setData( lineData.createPointBBuffer() );
+    mPointPrevAttribute->buffer()->setData( lineData.createPointPrevBuffer() );
+    mPointNextAttribute->buffer()->setData( lineData.createPointNextBuffer() );
+    mLineGeometryRenderer->setInstanceCount( lineData.pointsA.size() );
     mLineTransform->setGeoTranslation( dataOrigin );
-  }
 
-  // first entry is empty for primitive restart
-  lineData.vertices.pop_front();
+    mJoinPointAAttribute->buffer()->setData( lineData.createJoinPointABuffer() );
+    mJoinPointBAttribute->buffer()->setData( lineData.createJoinPointBBuffer() );
+    mJoinPointCAttribute->buffer()->setData( lineData.createJoinPointCBuffer() );
+    mJoinGeometryRenderer->setInstanceCount( lineData.joinPointA.size() );
+    mJoinTransform->setGeoTranslation( dataOrigin );
+  }
 
   // we may not want a marker on the last point as it's tracked by the mouse cursor
   if ( mHideLastMarker && !lineData.vertices.isEmpty() )
     lineData.vertices.pop_back();
 
   mMarkerGeometry->setPositions( lineData.vertices );
-  mMarkerGeometryRenderer->setVertexCount( static_cast<int>( lineData.vertices.count() ) );
+  mMarkerGeometryRenderer->setVertexCount( 4 );
+  mMarkerGeometryRenderer->setInstanceCount( lineData.vertices.count() );
   mMarkerTransform->setGeoTranslation( dataOrigin );
 
   if ( mGeometryType == Qgis::GeometryType::Polygon )
   {
     if ( const QgsPolygon *polygon = qgsgeometry_cast<const QgsPolygon *>( mGeometry.constGet() ) )
     {
+      // apply the vertical scale in local mode
+      std::unique_ptr<QgsPolygon> clampedPolygon( polygon->clone() );
+      if ( localMode )
+      {
+        Qgs3DUtils::clampAltitudes( clampedPolygon.get(), Qgis::AltitudeClamping::Absolute, Qgis::AltitudeBinding::Vertex, 0, renderContext );
+      }
+
       QgsTessellator tessellator;
       tessellator.setOrigin( mMapSettings->origin() );
       tessellator.setAddNormals( true );
-      tessellator.addPolygon( *polygon, 0 );
+      tessellator.addPolygon( *clampedPolygon, 0 );
       if ( !tessellator.error().isEmpty() )
       {
         QgsMessageLog::logMessage( tessellator.error(), QObject::tr( "3D" ) );
@@ -489,20 +550,20 @@ void QgsRubberBand3D::updateGeometry()
 
 void QgsRubberBand3D::updateMarkerMaterial()
 {
-  if ( mMarkerEnabled )
+  if ( mMarkerVisible )
   {
     if ( !mMarkerMaterial )
     {
       mMarkerMaterial = new QgsPoint3DBillboardMaterial();
       mMarkerEntity->addComponent( mMarkerMaterial );
       //TODO: QgsAbstract3DEngine::sizeChanged should have const QSize &size param
-      QObject::connect( mEngine, &QgsAbstract3DEngine::sizeChanged, mMarkerMaterial, [this] { mMarkerMaterial->setViewportSize( mEngine->size() ); } );
+      QObject::connect( mEngine, &QgsAbstract3DEngine::sizeChanged, mMarkerMaterial, [material = mMarkerMaterial, engine = mEngine] { material->setViewportSize( engine->size() ); } );
     }
 
     mMarkerMaterial->setTexture2DFromSymbol( mMarkerSymbol.get(), Qgs3DRenderContext::fromMapSettings( mMapSettings ) );
     mMarkerMaterial->setViewportSize( mEngine->size() );
   }
-  else if ( !mMarkerEnabled && mMarkerMaterial )
+  else if ( !mMarkerVisible && mMarkerMaterial )
   {
     mMarkerEntity->removeComponent( mMarkerMaterial );
     mMarkerMaterial->setParent( static_cast<Qt3DCore::QEntity *>( nullptr ) );
@@ -510,4 +571,33 @@ void QgsRubberBand3D::updateMarkerMaterial()
     mMarkerMaterial = nullptr;
   }
 }
+
+bool QgsRubberBand3D::isEnabled() const
+{
+  return mMarkerEntity && mMarkerEntity->isEnabled();
+}
+
+void QgsRubberBand3D::setEnabled( bool enabled )
+{
+  if ( mJoinEntity )
+  {
+    mJoinEntity->setEnabled( enabled );
+  }
+
+  if ( mLineEntity )
+  {
+    mLineEntity->setEnabled( enabled );
+  }
+
+  if ( mMarkerEntity )
+  {
+    mMarkerEntity->setEnabled( enabled );
+  }
+
+  if ( mPolygonEntity )
+  {
+    mPolygonEntity->setEnabled( enabled );
+  }
+}
+
 /// @endcond

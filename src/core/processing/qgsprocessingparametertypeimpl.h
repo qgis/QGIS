@@ -20,6 +20,7 @@
 
 #include "qgis.h"
 #include "qgis_sip.h"
+#include "qgsprocessingoutputs.h"
 #include "qgsprocessingparametertype.h"
 
 #include <QCoreApplication>
@@ -234,6 +235,7 @@ class CORE_EXPORT QgsProcessingParameterTypeMapLayer : public QgsProcessingParam
              << QgsProcessingOutputString::typeName()
              << QgsProcessingOutputRasterLayer::typeName()
              << QgsProcessingOutputVectorLayer::typeName()
+             << QgsProcessingOutputPointCloudLayer::typeName()
              << QgsProcessingOutputMapLayer::typeName()
              << QgsProcessingOutputFile::typeName()
              << QgsProcessingOutputVariant::typeName();
@@ -293,7 +295,9 @@ class CORE_EXPORT QgsProcessingParameterTypeBoolean : public QgsProcessingParame
              << QgsProcessingParameterRasterLayer::typeName()
              << QgsProcessingParameterVectorLayer::typeName()
              << QgsProcessingParameterMeshLayer::typeName()
+             << QgsProcessingParameterPointCloudLayer::typeName()
              << QgsProcessingParameterExpression::typeName()
+             << QgsProcessingParameterProviderConnectionType::typeName()
              << QgsProcessingParameterProviderConnection::typeName()
              << QgsProcessingParameterPointCloudLayer::typeName()
              << QgsProcessingParameterAnnotationLayer::typeName();
@@ -306,6 +310,7 @@ class CORE_EXPORT QgsProcessingParameterTypeBoolean : public QgsProcessingParame
              << QgsProcessingOutputFile::typeName()
              << QgsProcessingOutputRasterLayer::typeName()
              << QgsProcessingOutputVectorLayer::typeName()
+             << QgsProcessingOutputPointCloudLayer::typeName()
              << QgsProcessingOutputString::typeName()
              << QgsProcessingOutputVariant::typeName()
              << QgsProcessingOutputBoolean::typeName();
@@ -349,6 +354,7 @@ class CORE_EXPORT QgsProcessingParameterTypeExpression : public QgsProcessingPar
              << QgsProcessingParameterArea::typeName()
              << QgsProcessingParameterVolume::typeName()
              << QgsProcessingParameterScale::typeName()
+             << QgsProcessingParameterProviderConnectionType::typeName()
              << QgsProcessingParameterProviderConnection::typeName();
     }
 
@@ -415,6 +421,7 @@ class CORE_EXPORT QgsProcessingParameterTypeCrs : public QgsProcessingParameterT
              << QgsProcessingParameterRasterLayer::typeName()
              << QgsProcessingParameterVectorLayer::typeName()
              << QgsProcessingParameterMeshLayer::typeName()
+             << QgsProcessingParameterPointCloudLayer::typeName()
              << QgsProcessingParameterFeatureSource::typeName()
              << QgsProcessingParameterPointCloudLayer::typeName()
              << QgsProcessingParameterAnnotationLayer::typeName();
@@ -425,6 +432,7 @@ class CORE_EXPORT QgsProcessingParameterTypeCrs : public QgsProcessingParameterT
       return QStringList()
              << QgsProcessingOutputVectorLayer::typeName()
              << QgsProcessingOutputRasterLayer::typeName()
+             << QgsProcessingOutputPointCloudLayer::typeName()
              << QgsProcessingOutputMapLayer::typeName()
              << QgsProcessingOutputString::typeName()
              << QgsProcessingOutputVariant::typeName();
@@ -641,6 +649,7 @@ class CORE_EXPORT QgsProcessingParameterTypeExtent : public QgsProcessingParamet
              << QgsProcessingOutputString::typeName()
              << QgsProcessingOutputRasterLayer::typeName()
              << QgsProcessingOutputVectorLayer::typeName()
+             << QgsProcessingOutputPointCloudLayer::typeName()
              << QgsProcessingOutputMapLayer::typeName()
              << QgsProcessingOutputVariant::typeName();
     }
@@ -768,6 +777,7 @@ class CORE_EXPORT QgsProcessingParameterTypeDestination : public QgsProcessingPa
              << QgsProcessingParameterRasterLayer::typeName()
              << QgsProcessingParameterMeshLayer::typeName()
              << QgsProcessingParameterVectorLayer::typeName()
+             << QgsProcessingParameterPointCloudLayer::typeName()
              << QgsProcessingParameterMapLayer::typeName()
              << QgsProcessingParameterString::typeName()
              << QgsProcessingParameterExpression::typeName();
@@ -990,6 +1000,7 @@ class CORE_EXPORT QgsProcessingParameterTypeString : public QgsProcessingParamet
              << QgsProcessingParameterField::typeName()
              << QgsProcessingParameterExpression::typeName()
              << QgsProcessingParameterCoordinateOperation::typeName()
+             << QgsProcessingParameterProviderConnectionType::typeName()
              << QgsProcessingParameterProviderConnection::typeName();
     }
 
@@ -1079,6 +1090,7 @@ class CORE_EXPORT QgsProcessingParameterTypeMultipleLayers : public QgsProcessin
              << QgsProcessingParameterMeshLayer::typeName()
              << QgsProcessingParameterFeatureSource::typeName()
              << QgsProcessingParameterRasterLayer::typeName()
+             << QgsProcessingParameterPointCloudLayer::typeName()
              << QgsProcessingParameterFile::typeName()
              << QgsProcessingParameterString::typeName();
     }
@@ -1088,6 +1100,8 @@ class CORE_EXPORT QgsProcessingParameterTypeMultipleLayers : public QgsProcessin
              << QgsProcessingOutputMapLayer::typeName()
              << QgsProcessingOutputRasterLayer::typeName()
              << QgsProcessingOutputVectorLayer::typeName()
+             << QgsProcessingOutputVectorTileLayer::typeName()
+             << QgsProcessingOutputPointCloudLayer::typeName()
              << QgsProcessingOutputMultipleLayers::typeName()
              << QgsProcessingOutputFile::typeName()
              << QgsProcessingOutputString::typeName()
@@ -1641,6 +1655,40 @@ class CORE_EXPORT QgsProcessingParameterTypeDateTime : public QgsProcessingParam
     QColor modelColor() const override { return QColor( 255, 131, 23 ); /* orange */ };
 };
 
+
+/**
+ * \brief A provider connection type parameter for processing algorithms.
+ *
+ * \ingroup core
+ * \note No Python bindings available. Get your copy from QgsApplication.processingRegistry().parameterType('providerconnectiontype')
+ * \since QGIS 4.6
+ */
+class CORE_EXPORT QgsProcessingParameterTypeProviderConnectionType : public QgsProcessingParameterType
+{
+    QgsProcessingParameterDefinition *create( const QString &name ) const override SIP_FACTORY { return new QgsProcessingParameterProviderConnectionType( name, QString() ); }
+
+    QString description() const override { return QCoreApplication::translate( "Processing", "A connection type parameter, for available database types." ); }
+
+    QString name() const override { return QCoreApplication::translate( "Processing", "Connection Type" ); }
+
+    QString id() const override { return u"providerconnectiontype"_s; }
+
+    QString pythonImportString() const override { return u"from qgis.core import QgsProcessingParameterProviderConnectionType"_s; }
+
+    QString className() const override { return u"QgsProcessingParameterProviderConnectionType"_s; }
+
+    QStringList acceptedPythonTypes() const override { return QStringList() << u"str"_s << u"QgsProperty"_s; }
+
+    QStringList acceptedStringValues() const override { return QStringList() << QObject::tr( "Database connection type" ); }
+
+    QStringList acceptedParameterTypes() const override
+    {
+      return QStringList() << QgsProcessingParameterProviderConnectionType::typeName() << QgsProcessingParameterString::typeName() << QgsProcessingParameterExpression::typeName();
+    }
+
+    QStringList acceptedOutputTypes() const override { return QStringList() << QgsProcessingOutputString::typeName() << QgsProcessingOutputVariant::typeName(); }
+};
+
 /**
  * \brief A provider connection name parameter for processing algorithms.
  *
@@ -1935,6 +1983,27 @@ class CORE_EXPORT QgsProcessingParameterTypeVectorTileDestination : public QgsPr
     QStringList acceptedStringValues() const override { return QStringList() << QObject::tr( "Path for new vector tile layer" ); }
 
     QColor modelColor() const override { return QColor( 80, 80, 80 ); /* dark gray */ };
+};
+
+/**
+ * \brief A symbol parameter, for specifying the QGIS symbols.
+ *
+ * \ingroup core
+ * \note No Python bindings available. Get your copy from QgsApplication.processingRegistry().parameterType('symbol')
+ * \since QGIS 4.6
+ */
+class CORE_EXPORT QgsProcessingParameterTypeSymbol : public QgsProcessingParameterType
+{
+    QgsProcessingParameterDefinition *create( const QString &name ) const override SIP_FACTORY { return new QgsProcessingParameterSymbol( name ); }
+    QString description() const override { return QCoreApplication::translate( "Processing", "A map symbol parameter." ); }
+    QString name() const override { return QCoreApplication::translate( "Processing", "Symbol" ); }
+    QString id() const override { return u"symbol"_s; }
+    QString pythonImportString() const override { return u"from qgis.core import QgsProcessingParameterSymbol"_s; }
+    QString className() const override { return u"QgsProcessingParameterSymbol"_s; }
+    QStringList acceptedPythonTypes() const override { return QStringList() << u"str"_s << u"dict"_s; }
+    QStringList acceptedStringValues() const override { return QStringList() << QObject::tr( "QML encoded symbol definition" ); }
+    QStringList acceptedParameterTypes() const override { return QStringList() << QgsProcessingParameterSymbol::typeName() << QgsProcessingParameterString::typeName(); }
+    QStringList acceptedOutputTypes() const override { return QStringList() << QgsProcessingOutputString::typeName() << QgsProcessingOutputVariant::typeName(); }
 };
 
 #endif // QGSPROCESSINGPARAMETERTYPEIMPL_H

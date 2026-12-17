@@ -355,7 +355,7 @@ QDomElement QgsPoint::asGml3( QDomDocument &doc, int precision, const QString &n
 }
 
 
-json QgsPoint::asJsonObject( int precision ) const
+json QgsPoint::asJsonObject( int precision, Qgis::GeoJsonProfile profile ) const
 {
   json j {
     { "type", "Point" },
@@ -368,6 +368,10 @@ json QgsPoint::asJsonObject( int precision ) const
     if ( is3D() )
     {
       j["coordinates"].push_back( qgsRound( mZ, precision ) );
+    }
+    if ( isMeasure() && ( profile == Qgis::GeoJsonProfile::JsonFg || profile == Qgis::GeoJsonProfile::JsonFgPlus ) )
+    {
+      j["coordinates"].push_back( qgsRound( mM, precision ) );
     }
   }
   return j;
@@ -488,10 +492,15 @@ bool QgsPoint::moveVertex( QgsVertexId position, const QgsPoint &newPos )
   return true;
 }
 
-bool QgsPoint::deleteVertex( QgsVertexId position )
+bool QgsPoint::deleteVertices( const QSet<QgsVertexId> &positions )
 {
-  Q_UNUSED( position )
+  Q_UNUSED( positions )
   return false;
+}
+
+bool QgsPoint::hasVertex( QgsVertexId position ) const
+{
+  return position.part == 0 && position.ring == 0 && position.vertex == 0;
 }
 
 double QgsPoint::closestSegment( const QgsPoint &pt, QgsPoint &segmentPt, QgsVertexId &vertexAfter, int *leftOf, double epsilon ) const

@@ -436,6 +436,7 @@ class QgsOracleProviderMetadata final : public QgsProviderMetadata
   public:
     QgsOracleProviderMetadata();
     QgsProviderMetadata::ProviderMetadataCapabilities capabilities() const override;
+    ProviderCapabilities providerCapabilities() const override;
     QIcon icon() const override;
     QString getStyleById( const QString &uri, const QString &styleId, QString &errCause ) override;
     int listStyles( const QString &uri, QStringList &ids, QStringList &names, QStringList &descriptions, QString &errCause ) override;
@@ -447,6 +448,8 @@ class QgsOracleProviderMetadata final : public QgsProviderMetadata
     ) override;
     void cleanupProvider() override;
     void initProvider() override;
+
+    using QgsProviderMetadata::createEmptyLayer;
     Qgis::VectorExportResult createEmptyLayer(
       const QString &uri,
       const QgsFields &fields,

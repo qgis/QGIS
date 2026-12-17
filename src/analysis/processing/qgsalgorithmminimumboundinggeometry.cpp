@@ -75,19 +75,26 @@ QgsMinimumBoundingGeometryAlgorithm *QgsMinimumBoundingGeometryAlgorithm::create
 void QgsMinimumBoundingGeometryAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) ) );
-  addParameter(
-    new QgsProcessingParameterField( u"FIELD"_s, QObject::tr( "Field (optional, set if features should be grouped by class)" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, false, true )
+  auto fieldParam = std::make_unique<
+    QgsProcessingParameterField>( u"FIELD"_s, QObject::tr( "Field (optional, set if features should be grouped by class)" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, false, true );
+  fieldParam->setHelp(
+    QObject::tr( "Features can be grouped by a field. If set, this causes the output layer to contain one feature per grouped value with a minimal geometry covering only the features with matching values." )
   );
+  addParameter( fieldParam.release() );
 
   QStringList geometryTypes
     = QStringList() << QObject::tr( "Envelope (Bounding Box)" ) << QObject::tr( "Minimum Oriented Rectangle" ) << QObject::tr( "Minimum Enclosing Circle" ) << QObject::tr( "Convex Hull" );
 
-  addParameter( new QgsProcessingParameterEnum( u"TYPE"_s, QObject::tr( "Geometry type" ), geometryTypes ) );
+  auto typeParam = std::make_unique<QgsProcessingParameterEnum>( u"TYPE"_s, QObject::tr( "Geometry type" ), geometryTypes );
+  typeParam->setHelp( QObject::tr( "Enclosing geometry types." ) );
+  addParameter( typeParam.release() );
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Bounding geometry" ), Qgis::ProcessingSourceType::VectorPolygon ) );
 }
 
 QVariantMap QgsMinimumBoundingGeometryAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   std::unique_ptr<QgsProcessingFeatureSource> source( parameterAsSource( parameters, u"INPUT"_s, context ) );
   if ( !source )
   {
@@ -214,6 +221,8 @@ QVariantMap QgsMinimumBoundingGeometryAlgorithm::processAlgorithm( const QVarian
         feature.setAttributes( QgsAttributes() << i << it.key() << rect.width() << rect.height() << rect.area() << rect.perimeter() );
         if ( !sink->addFeature( feature, QgsFeatureSink::FastInsert ) )
           throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+        else
+          feedback->featureAddedToSink( u"OUTPUT"_s );
         i++;
         feedback->setProgress( 50 + i * step );
       }
@@ -230,6 +239,8 @@ QVariantMap QgsMinimumBoundingGeometryAlgorithm::processAlgorithm( const QVarian
         QgsFeature feature = createFeature( feedback, i, geometryType, it.value(), it.key() );
         if ( !sink->addFeature( feature, QgsFeatureSink::FastInsert ) )
           throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+        else
+          feedback->featureAddedToSink( u"OUTPUT"_s );
         i++;
         feedback->setProgress( 50 + i * step );
       }
@@ -282,9 +293,12 @@ QVariantMap QgsMinimumBoundingGeometryAlgorithm::processAlgorithm( const QVarian
 
       if ( !sink->addFeature( feature, QgsFeatureSink::FastInsert ) )
         throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+      else
+        feedback->featureAddedToSink( u"OUTPUT"_s );
     }
   }
   sink->finalize();
+  feedback->featureSinkFinalized( u"OUTPUT"_s );
 
   QVariantMap results;
   results.insert( u"OUTPUT"_s, dest );

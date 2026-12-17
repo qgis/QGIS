@@ -83,7 +83,7 @@ The ``options`` argument specifies generic provider options and since
 QGIS 3.16 creation flags are specified within the ``flags`` value.
 %End
 
-    virtual QgsRasterDataProvider *clone() const = 0;
+    virtual QgsRasterDataProvider *clone() const = 0 /Factory/;
 
 
 
@@ -456,7 +456,7 @@ editing mode in order to allow write operations.
 %End
 
 
-    static QgsRasterDataProvider *create(
+    static std::unique_ptr<QgsRasterDataProvider> create(
       const QString &providerKey,
       const QString &uri,
       const QString &format,

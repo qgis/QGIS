@@ -34,6 +34,7 @@
 #include "qgsconditionalstyle.h"
 #include "qgscoordinatereferencesystem.h"
 #include "qgscurve.h"
+#include "qgscurvepolygon.h"
 #include "qgsdatasourceuri.h"
 #include "qgsdiagramrenderer.h"
 #include "qgsexpressioncontext.h"
@@ -48,6 +49,7 @@
 #include "qgsgeometry.h"
 #include "qgsgeometryoptions.h"
 #include "qgslayermetadataformatter.h"
+#include "qgslayerrenderingsettings.h"
 #include "qgslogger.h"
 #include "qgsmaplayerfactory.h"
 #include "qgsmaplayerlegend.h"
@@ -79,6 +81,7 @@
 #include "qgstaskmanager.h"
 #include "qgsthreadingutils.h"
 #include "qgstransaction.h"
+#include "qgstransactiongroup.h"
 #include "qgsvectordataprovider.h"
 #include "qgsvectorlayereditbuffer.h"
 #include "qgsvectorlayereditpassthrough.h"
@@ -165,6 +168,7 @@ QgsVectorLayer::QgsVectorLayer( const QString &vectorLayerPath, const QString &b
 
   mGeometryOptions = std::make_unique<QgsGeometryOptions>();
   mActions = new QgsActionManager( this );
+  mActions->setParent( this );
   mConditionalStyles = new QgsConditionalLayerStyles( this );
   mStoredExpressionManager = new QgsStoredExpressionManager();
   mStoredExpressionManager->setParent( this );
@@ -173,7 +177,7 @@ QgsVectorLayer::QgsVectorLayer( const QString &vectorLayerPath, const QString &b
   mJoinBuffer->setParent( this );
   connect( mJoinBuffer, &QgsVectorLayerJoinBuffer::joinedFieldsChanged, this, &QgsVectorLayer::onJoinedFieldsChanged );
 
-  mExpressionFieldBuffer = new QgsExpressionFieldBuffer();
+  mExpressionFieldBuffer = std::make_unique<QgsExpressionFieldBuffer>();
   // if we're given a provider type, try to create and bind one to this layer
   if ( !vectorLayerPath.isEmpty() && !mProviderKey.isEmpty() )
   {
@@ -232,20 +236,6 @@ QgsVectorLayer::~QgsVectorLayer()
   emit willBeDeleted();
 
   setValid( false );
-
-  delete mDataProvider;
-  delete mEditBuffer;
-  delete mJoinBuffer;
-  delete mExpressionFieldBuffer;
-  delete mLabeling;
-  delete mDiagramLayerSettings;
-  delete mDiagramRenderer;
-
-  delete mActions;
-
-  delete mRenderer;
-  delete mConditionalStyles;
-  delete mStoredExpressionManager;
 
   if ( mFeatureCounter )
     mFeatureCounter->cancel();
@@ -795,8 +785,7 @@ void QgsVectorLayer::setDiagramRenderer( QgsDiagramRenderer *r )
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
-  delete mDiagramRenderer;
-  mDiagramRenderer = r;
+  mDiagramRenderer.reset( r );
   emit rendererChanged();
   emit styleChanged();
 }
@@ -1488,19 +1477,23 @@ bool QgsVectorLayer::moveVertex( const QgsPoint &p, QgsFeatureId atFeatureId, in
 
 Qgis::VectorEditResult QgsVectorLayer::deleteVertex( QgsFeatureId featureId, int vertex )
 {
+  return deleteVertices( featureId, { vertex } );
+}
+
+Qgis::VectorEditResult QgsVectorLayer::deleteVertices( QgsFeatureId featureId, const QSet<int> &vertices )
+{
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
   if ( !isValid() || !mEditBuffer || !mDataProvider )
     return Qgis::VectorEditResult::InvalidLayer;
 
   QgsVectorLayerEditUtils utils( this );
-  Qgis::VectorEditResult result = utils.deleteVertex( featureId, vertex );
+  Qgis::VectorEditResult result = utils.deleteVertices( featureId, vertices );
 
-  if ( result == Qgis::VectorEditResult::Success )
+  if ( result == Qgis::VectorEditResult::Success || result == Qgis::VectorEditResult::EmptyGeometry )
     updateExtents();
   return result;
 }
-
 
 bool QgsVectorLayer::deleteSelectedFeatures( int *deletedCount, QgsVectorLayer::DeleteContext *context )
 {
@@ -1584,22 +1577,16 @@ Qgis::GeometryOperationResult QgsVectorLayer::addRing( QgsCurve *ring, QgsFeatur
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
+  std::unique_ptr<QgsCurve> uniquePtrRing( ring );
+
   if ( !isValid() || !mEditBuffer || !mDataProvider )
-  {
-    delete ring;
     return Qgis::GeometryOperationResult::LayerNotEditable;
-  }
 
-  if ( !ring )
-  {
+  if ( !uniquePtrRing )
     return Qgis::GeometryOperationResult::InvalidInputGeometryType;
-  }
 
-  if ( !ring->isClosed() )
-  {
-    delete ring;
+  if ( !uniquePtrRing->isClosed() )
     return Qgis::GeometryOperationResult::AddRingNotClosed;
-  }
 
   QgsVectorLayerEditUtils utils( this );
   Qgis::GeometryOperationResult result = Qgis::GeometryOperationResult::AddRingNotInExistingFeature;
@@ -1607,16 +1594,15 @@ Qgis::GeometryOperationResult QgsVectorLayer::addRing( QgsCurve *ring, QgsFeatur
   //first try with selected features
   if ( !mSelectedFeatureIds.isEmpty() )
   {
-    result = utils.addRing( static_cast< QgsCurve * >( ring->clone() ), mSelectedFeatureIds, featureId );
+    result = utils.addRing( static_cast< QgsCurve * >( uniquePtrRing->clone() ), mSelectedFeatureIds, featureId );
   }
 
   if ( result != Qgis::GeometryOperationResult::Success )
   {
     //try with all intersecting features
-    result = utils.addRing( static_cast< QgsCurve * >( ring->clone() ), QgsFeatureIds(), featureId );
+    result = utils.addRing( static_cast< QgsCurve * >( uniquePtrRing.release() ), QgsFeatureIds(), featureId );
   }
 
-  delete ring;
   return result;
 }
 
@@ -1665,6 +1651,8 @@ Qgis::GeometryOperationResult QgsVectorLayer::addPart( QgsCurve *ring )
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
+  std::unique_ptr<QgsCurve> uniquePtrRing( ring );
+
   if ( !isValid() || !mEditBuffer || !mDataProvider )
     return Qgis::GeometryOperationResult::LayerNotEditable;
 
@@ -1682,7 +1670,37 @@ Qgis::GeometryOperationResult QgsVectorLayer::addPart( QgsCurve *ring )
   }
 
   QgsVectorLayerEditUtils utils( this );
-  Qgis::GeometryOperationResult result = utils.addPart( ring, *mSelectedFeatureIds.constBegin() );
+  Qgis::GeometryOperationResult result = utils.addPart( uniquePtrRing.release(), *mSelectedFeatureIds.constBegin() );
+
+  if ( result == Qgis::GeometryOperationResult::Success )
+    updateExtents();
+  return result;
+}
+
+Qgis::GeometryOperationResult QgsVectorLayer::addPart( QgsCurvePolygon *polygon )
+{
+  QGIS_PROTECT_QOBJECT_THREAD_ACCESS
+
+  std::unique_ptr<QgsCurvePolygon> uniquePtrPolygon( polygon );
+
+  if ( !isValid() || !mEditBuffer || !mDataProvider )
+    return Qgis::GeometryOperationResult::LayerNotEditable;
+
+  //number of selected features must be 1
+
+  if ( mSelectedFeatureIds.empty() )
+  {
+    QgsDebugMsgLevel( u"Number of selected features <1"_s, 3 );
+    return Qgis::GeometryOperationResult::SelectionIsEmpty;
+  }
+  else if ( mSelectedFeatureIds.size() > 1 )
+  {
+    QgsDebugMsgLevel( u"Number of selected features >1"_s, 3 );
+    return Qgis::GeometryOperationResult::SelectionIsGreaterThanOne;
+  }
+
+  QgsVectorLayerEditUtils utils( this );
+  Qgis::GeometryOperationResult result = utils.addPart( uniquePtrPolygon.release(), *mSelectedFeatureIds.constBegin() );
 
   if ( result == Qgis::GeometryOperationResult::Success )
     updateExtents();
@@ -1795,11 +1813,10 @@ void QgsVectorLayer::setLabeling( QgsAbstractVectorLayerLabeling *labeling )
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
-  if ( mLabeling == labeling )
+  if ( mLabeling.get() == labeling )
     return;
 
-  delete mLabeling;
-  mLabeling = labeling;
+  mLabeling.reset( labeling );
 }
 
 bool QgsVectorLayer::startEditing()
@@ -2139,6 +2156,8 @@ void QgsVectorLayer::setDataSourcePrivate( const QString &dataSource, const QStr
       {
         defaultLoadedFlag = true;
         setRenderer( defaultRenderer.release() );
+
+        applyRendererSettings();
       }
     }
 
@@ -2146,7 +2165,7 @@ void QgsVectorLayer::setDataSourcePrivate( const QString &dataSource, const QStr
     if ( !defaultLoadedFlag )
     {
       // add single symbol renderer for spatial layers
-      setRenderer( isSpatial() ? QgsFeatureRenderer::defaultRenderer( geometryType() ) : nullptr );
+      setRenderer( isSpatial() ? QgsFeatureRenderer::defaultRenderer( geometryType() ).release() : nullptr );
     }
 
     if ( !mSetLegendFromStyle )
@@ -2214,6 +2233,9 @@ QString QgsVectorLayer::loadDefaultStyle( bool &resultFlag )
     {
       resultFlag = true;
       setRenderer( defaultRenderer.release() );
+
+      applyRendererSettings();
+
       return QString();
     }
   }
@@ -2333,32 +2355,6 @@ bool QgsVectorLayer::setDataProvider( QString const &provider, const QgsDataProv
   {
     // update datasource from data provider computed one
     mDataSource = mDataProvider->dataSourceUri( false );
-
-    QgsDebugMsgLevel( u"Beautifying layer name %1"_s.arg( name() ), 3 );
-
-    // adjust the display name for postgres layers
-    const thread_local QRegularExpression reg( R"lit("[^"]+"\."([^"] + )"( \([^)]+\))?)lit" );
-    const QRegularExpressionMatch match = reg.match( name() );
-    if ( match.hasMatch() )
-    {
-      QStringList stuff = match.capturedTexts();
-      QString lName = stuff[1];
-
-      const QMap<QString, QgsMapLayer *> &layers = QgsProject::instance()->mapLayers(); // skip-keyword-check
-
-      QMap<QString, QgsMapLayer *>::const_iterator it;
-      for ( it = layers.constBegin(); it != layers.constEnd() && ( *it )->name() != lName; ++it )
-        ;
-
-      if ( it != layers.constEnd() && stuff.size() > 2 )
-      {
-        lName += '.' + stuff[2].mid( 2, stuff[2].length() - 3 );
-      }
-
-      if ( !lName.isEmpty() )
-        setName( lName );
-    }
-    QgsDebugMsgLevel( u"Beautified layer name %1"_s.arg( name() ), 3 );
   }
   else if ( mProviderKey == "osm"_L1 )
   {
@@ -2505,7 +2501,7 @@ bool QgsVectorLayer::readSymbology( const QDomNode &layerNode, QString &errorMes
   if ( categories.testFlag( Fields ) )
   {
     if ( !mExpressionFieldBuffer )
-      mExpressionFieldBuffer = new QgsExpressionFieldBuffer();
+      mExpressionFieldBuffer = std::make_unique<QgsExpressionFieldBuffer>();
     mExpressionFieldBuffer->readXml( layerNode );
 
     updateFields();
@@ -2642,8 +2638,14 @@ bool QgsVectorLayer::readSymbology( const QDomNode &layerNode, QString &errorMes
         const QString field = customCommentEntryElem.attribute( u"field"_s );
 
         //empty values are important as well (to override provider comments with nothing)
-        const QString customComment = customCommentEntryElem.attribute( u"value"_s );
-
+        const QString customCommentEntryValue = customCommentEntryElem.attribute( u"value"_s );
+        QString customComment = customCommentEntryValue;
+        if ( !customCommentEntryValue.isEmpty() )
+        {
+          //translate comment if it's not empty
+          customComment = context.projectTranslator()->translate( u"project:layers:%1:fieldcustomcomments"_s.arg( layerNode.namedItem( u"id"_s ).toElement().text() ), customCommentEntryValue );
+          QgsDebugMsgLevel( "context" + u"project:layers:%1:fieldcustomcomments"_s.arg( layerNode.namedItem( u"id"_s ).toElement().text() ) + " source " + customCommentEntryValue, 3 );
+        }
         if ( fields().lookupField( field ) < 0 )
         {
           QgsDebugMsgLevel( u"Warning: Field %1 not found in layer %2 to load custom comment from setting "_s.arg( field, name() ), 2 );
@@ -2912,10 +2914,10 @@ bool QgsVectorLayer::readStyle( const QDomNode &node, QString &errorMessage, Qgs
       QDomElement rendererElement = node.firstChildElement( RENDERER_TAG_NAME );
       if ( !rendererElement.isNull() )
       {
-        QgsFeatureRenderer *r = QgsFeatureRenderer::load( rendererElement, context );
+        std::unique_ptr<QgsFeatureRenderer> r = QgsFeatureRenderer::load( rendererElement, context );
         if ( r )
         {
-          setRenderer( r );
+          setRenderer( r.release() );
         }
         else
         {
@@ -2925,7 +2927,7 @@ bool QgsVectorLayer::readStyle( const QDomNode &node, QString &errorMessage, Qgs
       // make sure layer has a renderer - if none exists, fallback to a default renderer
       if ( isSpatial() && !renderer() )
       {
-        setRenderer( QgsFeatureRenderer::defaultRenderer( geometryType() ) );
+        setRenderer( QgsFeatureRenderer::defaultRenderer( geometryType() ).release() );
       }
 
       if ( mSelectionProperties )
@@ -2938,7 +2940,7 @@ bool QgsVectorLayer::readStyle( const QDomNode &node, QString &errorMessage, Qgs
       QgsReadWriteContextCategoryPopper p = context.enterCategory( tr( "Labeling" ) );
 
       QDomElement labelingElement = node.firstChildElement( u"labeling"_s );
-      QgsAbstractVectorLayerLabeling *labeling = nullptr;
+      std::unique_ptr<QgsAbstractVectorLayerLabeling> labeling;
       if ( labelingElement.isNull() || ( labelingElement.attribute( u"type"_s ) == "simple"_L1 && labelingElement.firstChildElement( u"settings"_s ).isNull() ) )
       {
         // make sure we have custom properties for labeling for 2.x projects
@@ -2953,7 +2955,7 @@ bool QgsVectorLayer::readStyle( const QDomNode &node, QString &errorMessage, Qgs
       {
         labeling = QgsAbstractVectorLayerLabeling::create( labelingElement, context );
       }
-      setLabeling( labeling );
+      setLabeling( labeling.release() );
 
       if ( node.toElement().hasAttribute( u"labelsEnabled"_s ) )
         mLabelsEnabled = node.toElement().attribute( u"labelsEnabled"_s ).toInt();
@@ -3028,12 +3030,11 @@ bool QgsVectorLayer::readStyle( const QDomNode &node, QString &errorMessage, Qgs
     {
       QgsReadWriteContextCategoryPopper p = context.enterCategory( tr( "Diagrams" ) );
 
-      delete mDiagramRenderer;
-      mDiagramRenderer = nullptr;
+      mDiagramRenderer.reset();
       QDomElement singleCatDiagramElem = node.firstChildElement( u"SingleCategoryDiagramRenderer"_s );
       if ( !singleCatDiagramElem.isNull() )
       {
-        mDiagramRenderer = new QgsSingleCategoryDiagramRenderer();
+        mDiagramRenderer = std::make_unique<QgsSingleCategoryDiagramRenderer>();
         mDiagramRenderer->readXml( singleCatDiagramElem, context );
       }
       QDomElement linearDiagramElem = node.firstChildElement( u"LinearlyInterpolatedDiagramRenderer"_s );
@@ -3047,13 +3048,13 @@ bool QgsVectorLayer::readStyle( const QDomNode &node, QString &errorMessage, Qgs
             linearDiagramElem.setAttribute( u"classificationField"_s, mFields.at( idx ).name() );
         }
 
-        mDiagramRenderer = new QgsLinearlyInterpolatedDiagramRenderer();
+        mDiagramRenderer = std::make_unique<QgsLinearlyInterpolatedDiagramRenderer>();
         mDiagramRenderer->readXml( linearDiagramElem, context );
       }
       QDomElement stackedDiagramElem = node.firstChildElement( u"StackedDiagramRenderer"_s );
       if ( !stackedDiagramElem.isNull() )
       {
-        mDiagramRenderer = new QgsStackedDiagramRenderer();
+        mDiagramRenderer = std::make_unique<QgsStackedDiagramRenderer>();
         mDiagramRenderer->readXml( stackedDiagramElem, context );
       }
 
@@ -3097,8 +3098,7 @@ bool QgsVectorLayer::readStyle( const QDomNode &node, QString &errorMessage, Qgs
             diagramSettingsElem.appendChild( propertiesElem );
           }
 
-          delete mDiagramLayerSettings;
-          mDiagramLayerSettings = new QgsDiagramLayerSettings();
+          mDiagramLayerSettings = std::make_unique<QgsDiagramLayerSettings>();
           mDiagramLayerSettings->readXml( diagramSettingsElem );
         }
       }
@@ -3496,7 +3496,7 @@ bool QgsVectorLayer::readSld( const QDomNode &node, QString &errorMessage )
 
   if ( isSpatial() )
   {
-    QgsFeatureRenderer *r = QgsFeatureRenderer::loadSld( node, geometryType(), errorMessage );
+    std::unique_ptr<QgsFeatureRenderer> r = QgsFeatureRenderer::loadSld( node, geometryType(), errorMessage );
     if ( !r )
       return false;
 
@@ -3504,7 +3504,7 @@ bool QgsVectorLayer::readSld( const QDomNode &node, QString &errorMessage )
     // we don't want multiple signals!
     ScopedIntIncrementor styleChangedSignalBlocker( &mBlockStyleChangedSignal );
 
-    setRenderer( r );
+    setRenderer( r.release() );
 
     // labeling
     readSldLabeling( node );
@@ -4170,18 +4170,36 @@ bool QgsVectorLayer::commitChanges( bool stopEditing )
     return false;
   }
 
-  emit beforeCommitChanges( stopEditing );
+  if ( project() && project()->transactionMode() == Qgis::TransactionMode::AutomaticGroups )
+  {
+    QSet<QgsVectorLayer *> otherTransactionLayers;
+    otherTransactionLayers = transactionLayers();
 
-  if ( !mAllowCommit )
-    return false;
+    emit beforeCommitChanges( stopEditing );
+
+    if ( !otherTransactionLayers.isEmpty() )
+    {
+      // if it's in a transaction group we cannot continue, when one layer does not allow commits (yet)
+      for ( const QgsVectorLayer *layer : otherTransactionLayers )
+      {
+        if ( !layer->allowCommit() )
+          return false;
+      }
+    }
+  }
+  else
+  {
+    // trigger the checks (on transaction groups they are triggered in the specific functions via beforeCommitChanges)
+    emit beforeCommitChecks( stopEditing );
+    // as well as the beforeCommitChanges (for individual provider implementations e.g. grassprovider)
+    emit beforeCommitChanges( stopEditing );
+    if ( !mAllowCommit )
+      return false;
+  }
 
   mCommitChangesActive = true;
 
-  bool success = false;
-  if ( mEditBuffer->editBufferGroup() )
-    success = mEditBuffer->editBufferGroup()->commitChanges( mCommitErrors, stopEditing );
-  else
-    success = mEditBuffer->commitChanges( mCommitErrors );
+  bool success = mEditBuffer->commitChanges( mCommitErrors );
 
   mCommitChangesActive = false;
 
@@ -4522,17 +4540,16 @@ void QgsVectorLayer::setRenderer( QgsFeatureRenderer *r )
   if ( r && !isSpatial() && mWkbType != Qgis::WkbType::Unknown )
     return;
 
-  if ( r != mRenderer )
+  if ( r != mRenderer.get() )
   {
-    delete mRenderer;
-    mRenderer = r;
+    mRenderer.reset( r );
     mSymbolFeatureCounted = false;
     mSymbolFeatureCountMap.clear();
     mSymbolFeatureIdMap.clear();
 
     if ( mRenderer )
     {
-      const double refreshRate = QgsSymbolLayerUtils::rendererFrameRate( mRenderer );
+      const double refreshRate = QgsSymbolLayerUtils::rendererFrameRate( mRenderer.get() );
       if ( refreshRate <= 0 )
       {
         mRefreshRendererTimer->stop();
@@ -4686,6 +4703,9 @@ void QgsVectorLayer::removeExpressionField( int index )
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
+  if ( mFields.fieldOrigin( index ) != Qgis::FieldOrigin::Expression )
+    return;
+
   emit beforeRemovingExpressionField( index );
   int oi = mFields.fieldOriginIndex( index );
   mExpressionFieldBuffer->removeExpression( oi );
@@ -4710,6 +4730,9 @@ QString QgsVectorLayer::expressionField( int index ) const
 void QgsVectorLayer::updateExpressionField( int index, const QString &exp )
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
+
+  if ( mFields.fieldOrigin( index ) != Qgis::FieldOrigin::Expression )
+    return;
 
   int oi = mFields.fieldOriginIndex( index );
   mExpressionFieldBuffer->updateExpression( oi, exp );
@@ -5309,13 +5332,15 @@ void QgsVectorLayer::createEditBuffer()
   if ( mDataProvider->transaction() )
   {
     mEditBuffer = new QgsVectorLayerEditPassthrough( this );
-
     connect( mDataProvider->transaction(), &QgsTransaction::dirtied, this, &QgsVectorLayer::onDirtyTransaction, Qt::UniqueConnection );
   }
   else
   {
     mEditBuffer = new QgsVectorLayerEditBuffer( this );
   }
+
+  mEditBuffer->setParent( this );
+
   // forward signals
   connect( mEditBuffer, &QgsVectorLayerEditBuffer::layerModified, this, &QgsVectorLayer::invalidateSymbolCountedFlag );
   connect( mEditBuffer, &QgsVectorLayerEditBuffer::layerModified, this, &QgsVectorLayer::layerModified ); // TODO[MD]: necessary?
@@ -5340,6 +5365,44 @@ void QgsVectorLayer::clearEditBuffer()
 
   delete mEditBuffer;
   mEditBuffer = nullptr;
+}
+
+void QgsVectorLayer::applyRendererSettings()
+{
+  const QgsLayerRenderingSettings *providerRenderingSettings = mDataProvider->renderingSettings();
+
+  if ( !providerRenderingSettings )
+    return;
+
+  if ( providerRenderingSettings->hasLayerOpacity() )
+    setOpacity( providerRenderingSettings->layerOpacity() );
+  if ( providerRenderingSettings->hasMaximumScale() )
+    setMaximumScale( providerRenderingSettings->maximumScale() );
+  if ( providerRenderingSettings->hasMinimumScale() )
+    setMinimumScale( providerRenderingSettings->minimumScale() );
+  if ( providerRenderingSettings->hasMaximumScale() || providerRenderingSettings->hasMinimumScale() )
+    setScaleBasedVisibility(
+      ( providerRenderingSettings->hasMaximumScale() && providerRenderingSettings->maximumScale() != 0 )
+      || ( providerRenderingSettings->hasMinimumScale() && providerRenderingSettings->minimumScale() != 0 )
+    );
+}
+
+QSet<QgsVectorLayer *> QgsVectorLayer::transactionLayers()
+{
+  QSet<QgsVectorLayer *> transactionLayers;
+  if ( project() )
+  {
+    QString connString = QgsTransaction::connectionString( source() );
+    QString key = providerType();
+
+    QMap<QPair<QString, QString>, QgsTransactionGroup *> transactionGroups = project()->transactionGroups();
+    QMap<QPair<QString, QString>, QgsTransactionGroup *>::iterator tIt = transactionGroups.find( qMakePair( key, connString ) );
+    QgsTransactionGroup *tg = ( tIt != transactionGroups.end() ? tIt.value() : nullptr );
+
+    if ( tg && tg->layers().contains( this ) )
+      transactionLayers = tg->layers();
+  }
+  return transactionLayers;
 }
 
 QVariant QgsVectorLayer::aggregate(
@@ -5573,7 +5636,7 @@ void QgsVectorLayer::readSldLabeling( const QDomNode &node )
         }
         else if ( childElem.localName() == "Filter"_L1 )
         {
-          QgsExpression *filter = QgsOgcUtils::expressionFromOgcFilter( childElem );
+          std::unique_ptr<QgsExpression> filter = QgsOgcUtils::expressionFromOgcFilter( childElem );
           if ( filter )
           {
             if ( filter->hasParserError() )
@@ -5584,7 +5647,6 @@ void QgsVectorLayer::readSldLabeling( const QDomNode &node )
             {
               filterExp = filter->expression();
             }
-            delete filter;
           }
         }
         else if ( childElem.localName() == "MinScaleDenominator"_L1 )
@@ -5828,26 +5890,63 @@ bool QgsVectorLayer::readSldTextSymbolizer( const QDomNode &node, QgsPalLayerSet
       QDomElement anchorPointElem = pointPlacementElem.firstChildElement( u"AnchorPoint"_s );
       if ( !anchorPointElem.isNull() )
       {
+        bool xOffsetOk = false;
+        double xOffset = 0.0;
+        bool yOffsetOk = false;
+        double yOffset = 0.0;
+
         QDomElement anchorPointXElem = anchorPointElem.firstChildElement( u"AnchorPointX"_s );
         if ( !anchorPointXElem.isNull() )
         {
-          bool ok;
-          double xOffset = anchorPointXElem.text().toDouble( &ok );
-          if ( ok )
-          {
-            settings.xOffset = xOffset;
-            settings.offsetUnits = sldUnitSize;
-          }
+          xOffset = anchorPointXElem.text().toDouble( &xOffsetOk );
         }
         QDomElement anchorPointYElem = anchorPointElem.firstChildElement( u"AnchorPointY"_s );
         if ( !anchorPointYElem.isNull() )
         {
-          bool ok;
-          double yOffset = anchorPointYElem.text().toDouble( &ok );
-          if ( ok )
+          yOffset = anchorPointYElem.text().toDouble( &yOffsetOk );
+        }
+
+        if ( xOffsetOk & yOffsetOk )
+        {
+          // Round values in increments of 0.5
+          xOffset = std::round( xOffset * 2.0 ) / 2.0;
+          yOffset = std::round( yOffset * 2.0 ) / 2.0;
+
+          if ( xOffset == 1.0 && yOffset == 0.0 )
           {
-            settings.yOffset = yOffset;
-            settings.offsetUnits = sldUnitSize;
+            settings.pointSettings().setQuadrant( Qgis::LabelQuadrantPosition::AboveLeft );
+          }
+          else if ( xOffset == 0.5 && yOffset == 0.0 )
+          {
+            settings.pointSettings().setQuadrant( Qgis::LabelQuadrantPosition::Above );
+          }
+          else if ( xOffset == 0.0 && yOffset == 0.0 )
+          {
+            settings.pointSettings().setQuadrant( Qgis::LabelQuadrantPosition::AboveRight );
+          }
+          else if ( xOffset == 1.0 && yOffset == 0.5 )
+          {
+            settings.pointSettings().setQuadrant( Qgis::LabelQuadrantPosition::Left );
+          }
+          else if ( xOffset == 0.5 && yOffset == 0.5 )
+          {
+            settings.pointSettings().setQuadrant( Qgis::LabelQuadrantPosition::Over );
+          }
+          else if ( xOffset == 0.0 && yOffset == 0.5 )
+          {
+            settings.pointSettings().setQuadrant( Qgis::LabelQuadrantPosition::Right );
+          }
+          else if ( xOffset == 1.0 && yOffset == 1.0 )
+          {
+            settings.pointSettings().setQuadrant( Qgis::LabelQuadrantPosition::BelowLeft );
+          }
+          else if ( xOffset == 0.5 && yOffset == 1.0 )
+          {
+            settings.pointSettings().setQuadrant( Qgis::LabelQuadrantPosition::Below );
+          }
+          else
+          {
+            settings.pointSettings().setQuadrant( Qgis::LabelQuadrantPosition::BelowRight );
           }
         }
       }
@@ -6023,7 +6122,7 @@ QgsExpressionContextScope *QgsVectorLayer::createExpressionContextScope() const
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
-  return QgsExpressionContextUtils::layerScope( this );
+  return QgsExpressionContextUtils::layerScope( this ).release();
 }
 
 void QgsVectorLayer::setDiagramLayerSettings( const QgsDiagramLayerSettings &s )
@@ -6031,7 +6130,7 @@ void QgsVectorLayer::setDiagramLayerSettings( const QgsDiagramLayerSettings &s )
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
   if ( !mDiagramLayerSettings )
-    mDiagramLayerSettings = new QgsDiagramLayerSettings();
+    mDiagramLayerSettings = std::make_unique<QgsDiagramLayerSettings>();
   *mDiagramLayerSettings = s;
 }
 
@@ -6643,11 +6742,11 @@ QgsEditorWidgetSetup QgsVectorLayer::editorWidgetSetup( int index ) const
   return mFields.at( index ).editorWidgetSetup();
 }
 
-QgsAbstractVectorLayerLabeling *QgsVectorLayer::readLabelingFromCustomProperties()
+std::unique_ptr<QgsAbstractVectorLayerLabeling> QgsVectorLayer::readLabelingFromCustomProperties()
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
-  QgsAbstractVectorLayerLabeling *labeling = nullptr;
+  std::unique_ptr<QgsAbstractVectorLayerLabeling> labeling;
   if ( customProperty( u"labeling"_s ).toString() == "pal"_L1 )
   {
     if ( customProperty( u"labeling/enabled"_s, QVariant( false ) ).toBool() )
@@ -6655,7 +6754,7 @@ QgsAbstractVectorLayerLabeling *QgsVectorLayer::readLabelingFromCustomProperties
       // try to load from custom properties
       QgsPalLayerSettings settings;
       settings.readFromLayerCustomProperties( this );
-      labeling = new QgsVectorLayerSimpleLabeling( settings );
+      labeling = std::make_unique<QgsVectorLayerSimpleLabeling>( settings );
     }
 
     // also clear old-style labeling config

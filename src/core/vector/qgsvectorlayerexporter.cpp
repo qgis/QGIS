@@ -133,8 +133,6 @@ QgsVectorLayerExporter::QgsVectorLayerExporter(
   QgsFeatureSink::SinkFlags sinkFlags
 )
 {
-  mProvider = nullptr;
-
   QMap<QString, QVariant> modifiedOptions( options );
 
   if ( providerKey == "ogr"_L1
@@ -180,8 +178,7 @@ QgsVectorLayerExporter::QgsVectorLayerExporter(
   // create an empty layer
   QString errMsg;
   QgsProviderRegistry *pReg = QgsProviderRegistry::instance();
-  QString uriUpdated;
-  mError = pReg->createEmptyLayer( providerKey, uri, fields, geometryType, crs, overwrite, mOldToNewAttrIdx, errMsg, !modifiedOptions.isEmpty() ? &modifiedOptions : nullptr, uriUpdated );
+  mError = pReg->createEmptyLayer( providerKey, uri, fields, geometryType, crs, overwrite, mOldToNewAttrIdx, errMsg, !modifiedOptions.isEmpty() ? &modifiedOptions : nullptr, mLayerUri );
 
   if ( errorCode() != Qgis::VectorExportResult::Success )
   {
@@ -204,17 +201,15 @@ QgsVectorLayerExporter::QgsVectorLayerExporter(
   // to force it in the uri
   if ( providerKey == "oracle"_L1 )
   {
-    uriUpdated += u" type=%1"_s.arg( QgsWkbTypes::displayString( geometryType ) );
+    mLayerUri += u" type=%1"_s.arg( QgsWkbTypes::displayString( geometryType ) );
   }
 
   const QgsDataProvider::ProviderOptions providerOptions;
-  QgsVectorDataProvider *vectorProvider = qobject_cast< QgsVectorDataProvider * >( pReg->createProvider( providerKey, uriUpdated, providerOptions ) );
+  auto vectorProvider = std::unique_ptr<QgsVectorDataProvider>( qobject_cast< QgsVectorDataProvider * >( pReg->createProvider( providerKey, mLayerUri, providerOptions ) ) );
   if ( !vectorProvider || !vectorProvider->isValid() || ( vectorProvider->capabilities() & Qgis::VectorProviderCapability::AddFeatures ) == 0 )
   {
     mError = Qgis::VectorExportResult::ErrorInvalidLayer;
     mErrorMessage = QObject::tr( "Loading of layer failed" );
-
-    delete vectorProvider;
     return;
   }
 
@@ -234,7 +229,7 @@ QgsVectorLayerExporter::QgsVectorLayerExporter(
     }
   }
 
-  mProvider = vectorProvider;
+  mProvider = std::move( vectorProvider );
   mError = Qgis::VectorExportResult::Success;
 }
 
@@ -246,8 +241,6 @@ QgsVectorLayerExporter::~QgsVectorLayerExporter()
   {
     createSpatialIndex();
   }
-
-  delete mProvider;
 }
 
 Qgis::VectorExportResult QgsVectorLayerExporter::errorCode() const

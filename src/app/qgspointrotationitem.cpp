@@ -18,6 +18,8 @@
 #include <cmath>
 
 #include "qgsguiutils.h"
+#include "qgspainting.h"
+#include "qgsrendercontext.h"
 
 #include <QLocale>
 #include <QPainter>
@@ -37,6 +39,16 @@ QgsPointRotationItem::QgsPointRotationItem( QgsMapCanvas *canvas )
   setSymbol( im );
 }
 
+void QgsPointRotationItem::setOrientation( Qgis::AngularDirection o )
+{
+  mOrientation = o;
+  if ( mOrientation == Qgis::AngularDirection::NoOrientation )
+  {
+    mOrientation = Qgis::AngularDirection::Clockwise;
+  }
+}
+
+
 void QgsPointRotationItem::paint( QPainter *painter )
 {
   if ( !painter )
@@ -44,7 +56,7 @@ void QgsPointRotationItem::paint( QPainter *painter )
     return;
   }
   painter->setRenderHint( QPainter::Antialiasing, true );
-  painter->save();
+  QgsScopedQPainterState painterState( painter );
 
   //do a bit of trigonometry to find out how to transform a rotated item such that the center point is at the point feature
   double x = 0;
@@ -72,17 +84,17 @@ void QgsPointRotationItem::paint( QPainter *painter )
   pen.setColor( QColor( Qt::red ) );
   painter->setPen( pen );
   painter->drawPath( mArrowPath );
-  painter->restore();
+  painterState.restore();
 
   //draw numeric value beside the symbol
-  painter->save();
+  painterState.save();
 
   QPen bufferPen;
   bufferPen.setColor( Qt::white );
   bufferPen.setWidthF( QgsGuiUtils::scaleIconSize( 4 ) );
   const QFontMetricsF fm( mFont );
   QPainterPath label;
-  const double rotationText = mRotation * QgsUnitTypes::fromUnitToUnitFactor( Qgis::AngleUnit::Degrees, mRotationUnit );
+  const double rotationText = mRotationValue ? *mRotationValue : mRotation * QgsUnitTypes::fromUnitToUnitFactor( Qgis::AngleUnit::Degrees, mRotationUnit );
   label.addText( mPixmap.width(), mPixmap.height() / 2.0 + fm.height() / 2.0, mFont, QgsUnitTypes::formatAngle( rotationText, -1, mRotationUnit ) );
   painter->setPen( bufferPen );
   painter->setBrush( Qt::NoBrush );
@@ -90,8 +102,6 @@ void QgsPointRotationItem::paint( QPainter *painter )
   painter->setPen( Qt::NoPen );
   painter->setBrush( QBrush( Qt::black ) );
   painter->drawPath( label );
-
-  painter->restore();
 }
 
 void QgsPointRotationItem::setPointLocation( const QgsPointXY &p )
@@ -134,7 +144,7 @@ void QgsPointRotationItem::setSymbol( const QImage &symbolImage )
 
 int QgsPointRotationItem::painterRotation( int rotation ) const
 {
-  if ( mOrientation == Clockwise )
+  if ( mOrientation == Qgis::AngularDirection::Clockwise )
   {
     return rotation;
   }

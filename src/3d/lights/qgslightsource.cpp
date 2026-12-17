@@ -20,17 +20,23 @@
 
 #include "qgsdirectionallightsettings.h"
 #include "qgspointlightsettings.h"
+#include "qgssunlightsettings.h"
 
 #include <QString>
+#include <QUuid>
 
 using namespace Qt::StringLiterals;
+
+QgsLightSource::QgsLightSource()
+  : mId( QUuid::createUuid().toString( QUuid::StringFormat::WithoutBraces ) )
+{}
 
 QgsLightSource::~QgsLightSource() = default;
 
 void QgsLightSource::resolveReferences( const QgsProject & )
 {}
 
-QgsLightSource *QgsLightSource::createFromXml( const QDomElement &element, const QgsReadWriteContext &context )
+std::unique_ptr<QgsLightSource> QgsLightSource::createFromXml( const QDomElement &element, const QgsReadWriteContext &context )
 {
   std::unique_ptr<QgsLightSource> res;
   if ( element.nodeName() == "point-light"_L1 )
@@ -41,9 +47,13 @@ QgsLightSource *QgsLightSource::createFromXml( const QDomElement &element, const
   {
     res = std::make_unique<QgsDirectionalLightSettings>();
   }
+  else if ( element.nodeName() == "sun-light"_L1 )
+  {
+    res = std::make_unique<QgsSunLightSettings>();
+  }
 
   if ( res )
     res->readXml( element, context );
 
-  return res.release();
+  return res;
 }

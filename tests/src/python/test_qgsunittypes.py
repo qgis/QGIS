@@ -1752,6 +1752,37 @@ class TestQgsUnitTypes(unittest.TestCase):
             "1.00",
         )
 
+    def testRemoveAngularSuffix(self):
+        """Test removing angular unit suffixes"""
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix("45.000°", Qgis.AngleUnit.AngleDegrees), "45.000"
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix("1 gon", Qgis.AngleUnit.AngleGon), "1"
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix("1.1111′", Qgis.AngleUnit.AngleMinutesOfArc),
+            "1.1111",
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix("2.00″", Qgis.AngleUnit.AngleSecondsOfArc), "2.00"
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix("1.00 tr", Qgis.AngleUnit.AngleTurn), "1.00"
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix(
+                "1.00 millirad", Qgis.AngleUnit.AngleMilliradiansSI
+            ),
+            "1.00",
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix("1.00 mil", Qgis.AngleUnit.AngleMilNATO), "1.00"
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix("1.00", Qgis.AngleUnit.AngleUnknownUnit), "1.00"
+        )
+
     def testFormatDistance(self):
         """Test formatting distances"""
         # keep base unit
@@ -1960,6 +1991,70 @@ class TestQgsUnitTypes(unittest.TestCase):
                 0.05, 2, QgsUnitTypes.DistanceUnit.DistanceMiles, False
             ),
             "264,00 ft",
+        )
+
+    def testRemoveDistanceSuffix(self):
+        """Test removing distance unit suffix"""
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix(
+                "100.000 m", QgsUnitTypes.DistanceUnit.DistanceMeters
+            ),
+            "100.000",
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix(
+                "10.00 km", QgsUnitTypes.DistanceUnit.DistanceKilometers
+            ),
+            "10.00",
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix("1 ft", QgsUnitTypes.DistanceUnit.DistanceFeet),
+            "1",
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix(
+                "1.1111 NM", QgsUnitTypes.DistanceUnit.DistanceNauticalMiles
+            ),
+            "1.1111",
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix(
+                "2.00 yd", QgsUnitTypes.DistanceUnit.DistanceYards
+            ),
+            "2.00",
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix(
+                "1.00 mi", QgsUnitTypes.DistanceUnit.DistanceMiles
+            ),
+            "1.00",
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix(
+                "1.00 deg", QgsUnitTypes.DistanceUnit.DistanceDegrees
+            ),
+            "1.00",
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix(
+                "1.00 cm", QgsUnitTypes.DistanceUnit.DistanceCentimeters
+            ),
+            "1.00",
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix(
+                "1.00 mm", QgsUnitTypes.DistanceUnit.DistanceMillimeters
+            ),
+            "1.00",
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix("1.00 in", Qgis.DistanceUnit.Inches), "1.00"
+        )
+        self.assertEqual(
+            QgsUnitTypes.removeSuffix(
+                "1.00", QgsUnitTypes.DistanceUnit.DistanceUnknownUnit
+            ),
+            "1.00",
         )
 
     def testFormatArea(self):

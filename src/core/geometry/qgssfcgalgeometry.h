@@ -17,7 +17,9 @@
  *                                                                         *
  ***************************************************************************/
 
-#ifdef WITH_SFCGAL
+#include "qgsconfig.h"
+
+#ifdef HAVE_SFCGAL
 #ifndef QGSSGCGAL_GEOMETRY_H
 #define QGSSGCGAL_GEOMETRY_H
 
@@ -826,15 +828,9 @@ class CORE_EXPORT QgsSfcgalGeometry
     sfcgal::shared_geom mSfcgalGeom;
     bool mIsPrimitive = false;
 
-#if SFCGAL_VERSION_NUM >= SFCGAL_MAKE_VERSION( 2, 3, 0 )
-    void setPrimitiveTranslate( const QgsVector3D &translation );
-    void setPrimitiveScale( const QgsVector3D &scaleFactor, const QgsPoint &center );
-    //!The rotation angle is in radians.
-    void setPrimitiveRotation( double angle, const QgsVector3D &axisVector, const QgsPoint &center );
-
+#if SFCGAL_VERSION_NUM >= SFCGAL_COMPUTE_VERSION( 2, 3, 0 )
     sfcgal::shared_prim mSfcgalPrim;
     sfcgal::primitiveType mPrimType;
-    QgsMatrix4x4 mPrimTransform;
 #endif
 };
 

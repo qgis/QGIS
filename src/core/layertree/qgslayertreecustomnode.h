@@ -63,13 +63,17 @@ class CORE_EXPORT QgsLayerTreeCustomNode : public QgsLayerTreeNode
 // clang-format on
 #endif
 
-        /**
-     * Returns the node's unique identifier.
-     */
-        QString nodeId() const
+        QString id() const override
     {
       return mId;
-    };
+    }
+
+    /**
+     * Returns the node's unique identifier.
+     *
+     * \deprecated QGIS 4.4. Use id() instead.
+     */
+    Q_DECL_DEPRECATED QString nodeId() const SIP_DEPRECATED { return mId; }
 
     /**
      * Returns the node's name.
@@ -84,7 +88,7 @@ class CORE_EXPORT QgsLayerTreeCustomNode : public QgsLayerTreeNode
     /**
      * Read custom node from XML element <layer-tree-custom-node> and return the newly created node (or NULLPTR on error).
      */
-    static QgsLayerTreeCustomNode *readXml( const QDomElement &element, const QgsReadWriteContext &context ) SIP_FACTORY; // cppcheck-suppress duplInheritedMember
+    static std::unique_ptr<QgsLayerTreeCustomNode> readXml( const QDomElement &element, const QgsReadWriteContext &context ); // cppcheck-suppress duplInheritedMember
 
     /**
      * Write custom node as XML element <layer-tree-custom-node> and add it to the given parent element.

@@ -38,6 +38,7 @@
 #include "qgsprovidersublayerdetails.h"
 #include "qgsquantizedmeshdataprovider.h"
 #include "qgstiledsceneprovidermetadata.h"
+#include "qgstransaction.h"
 #include "qgsvectortileprovidermetadata.h"
 #include "qgsvtpkvectortiledataprovider.h"
 #include "qgsxyzvectortiledataprovider.h"
@@ -689,6 +690,19 @@ QString QgsProviderRegistry::relativeToAbsoluteUri( const QString &providerKey, 
     return uri;
 }
 
+QgsEmptyLayerCreationResult QgsProviderRegistry::createEmptyLayer(
+  const QString &providerKey, const QString &uri, const QgsFields &fields, Qgis::WkbType wkbType, const QgsCoordinateReferenceSystem &crs, Qgis::CreateLayerActionOnExisting actionOnExisting
+)
+{
+  QgsProviderMetadata *meta = findMetadata_( mProviders, providerKey );
+  if ( meta )
+    return meta->createEmptyLayer( uri, fields, wkbType, crs, actionOnExisting );
+  else
+  {
+    return QgsEmptyLayerCreationResult( Qgis::VectorExportResult::ErrorInvalidProvider, QString(), QObject::tr( "Unable to load %1 provider" ).arg( providerKey ), {} );
+  }
+}
+
 Qgis::VectorExportResult QgsProviderRegistry::createEmptyLayer(
   const QString &providerKey,
   const QString &uri,
@@ -712,7 +726,7 @@ Qgis::VectorExportResult QgsProviderRegistry::createEmptyLayer(
   }
 }
 
-QgsRasterDataProvider *QgsProviderRegistry::createRasterDataProvider(
+std::unique_ptr<QgsRasterDataProvider> QgsProviderRegistry::createRasterDataProvider(
   const QString &providerKey,
   const QString &uri,
   const QString &format,
@@ -727,7 +741,7 @@ QgsRasterDataProvider *QgsProviderRegistry::createRasterDataProvider(
 {
   QgsProviderMetadata *meta = findMetadata_( mProviders, providerKey );
   if ( meta )
-    return meta->createRasterDataProvider( uri, format, nBands, type, width, height, geoTransform, crs, creationOptions );
+    return std::unique_ptr<QgsRasterDataProvider>( meta->createRasterDataProvider( uri, format, nBands, type, width, height, geoTransform, crs, creationOptions ) );
   else
     return nullptr;
 }
@@ -881,11 +895,11 @@ bool QgsProviderRegistry::createDb( const QString &providerKey, const QString &d
   }
 }
 
-QgsTransaction *QgsProviderRegistry::createTransaction( const QString &providerKey, const QString &connString )
+std::unique_ptr<QgsTransaction> QgsProviderRegistry::createTransaction( const QString &providerKey, const QString &connString )
 {
   QgsProviderMetadata *meta = findMetadata_( mProviders, providerKey );
   if ( meta )
-    return meta->createTransaction( connString );
+    return std::unique_ptr<QgsTransaction>( meta->createTransaction( connString ) );
   else
     return nullptr;
 }
@@ -923,7 +937,7 @@ QFunctionPointer QgsProviderRegistry::function( QString const &providerKey, QStr
   }
 }
 
-QLibrary *QgsProviderRegistry::createProviderLibrary( QString const &providerKey ) const
+std::unique_ptr<QLibrary> QgsProviderRegistry::createProviderLibrary( QString const &providerKey ) const
 {
   Q_NOWARN_DEPRECATED_PUSH
   const QString lib = library( providerKey );
@@ -936,7 +950,7 @@ QLibrary *QgsProviderRegistry::createProviderLibrary( QString const &providerKey
   QgsDebugMsgLevel( "Library name is " + myLib->fileName(), 2 );
 
   if ( myLib->load() )
-    return myLib.release();
+    return myLib;
 
   QgsDebugError( "Cannot load library: " + myLib->errorString() );
 

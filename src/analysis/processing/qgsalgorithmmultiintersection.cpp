@@ -90,6 +90,8 @@ void QgsMultiIntersectionAlgorithm::initAlgorithm( const QVariantMap & )
 
 QVariantMap QgsMultiIntersectionAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   std::unique_ptr<QgsFeatureSource> sourceA( parameterAsSource( parameters, u"INPUT"_s, context ) );
   if ( !sourceA )
     throw QgsProcessingException( invalidSourceError( parameters, u"INPUT"_s ) );
@@ -134,15 +136,16 @@ QVariantMap QgsMultiIntersectionAlgorithm::processAlgorithm( const QVariantMap &
       combineFields( QgsProcessingUtils::indicesToFields( fieldIndicesA, sourceA->fields() ), QgsProcessingUtils::indicesToFields( fieldIndicesB, overlayLayer->fields() ), overlayFieldsPrefix );
 
     QString dest;
-    sink.reset( parameterAsSink( parameters, u"OUTPUT"_s, context, dest, outputFields, geometryType, crs, QgsFeatureSink::RegeneratePrimaryKey ) );
+    sink = parameterAsSink( parameters, u"OUTPUT"_s, context, dest, outputFields, geometryType, crs, QgsFeatureSink::RegeneratePrimaryKey );
     if ( !sink )
       throw QgsProcessingException( invalidSinkError( parameters, u"OUTPUT"_s ) );
 
     outputs.insert( u"OUTPUT"_s, dest );
 
     const long total = sourceA->featureCount();
-    QgsOverlayUtils::intersection( *sourceA, *overlayLayer, *sink, context, feedback, count, total, fieldIndicesA, fieldIndicesB );
+    QgsOverlayUtils::intersection( *sourceA, *overlayLayer, *sink, u"OUTPUT"_s, context, feedback, count, total, fieldIndicesA, fieldIndicesB );
 
+    feedback->featureSinkFinalized( u"OUTPUT"_s );
     sink->finalize();
   }
   else
@@ -175,8 +178,8 @@ QVariantMap QgsMultiIntersectionAlgorithm::processAlgorithm( const QVariantMap &
           combineFields( QgsProcessingUtils::indicesToFields( fieldIndicesA, sourceA->fields() ), QgsProcessingUtils::indicesToFields( fieldIndicesB, overlayLayer->fields() ), overlayFieldsPrefix );
 
         QString id = u"memory:"_s;
-        sink.reset( QgsProcessingUtils::createFeatureSink( id, context, outputFields, geometryType, crs ) );
-        QgsOverlayUtils::intersection( *sourceA, *overlayLayer, *sink, context, &multiStepFeedback, count, sourceA->featureCount(), fieldIndicesA, fieldIndicesB );
+        sink = QgsProcessingUtils::createFeatureSink( id, context, outputFields, geometryType, crs );
+        QgsOverlayUtils::intersection( *sourceA, *overlayLayer, *sink, QString(), context, &multiStepFeedback, count, sourceA->featureCount(), fieldIndicesA, fieldIndicesB );
 
         intersectionLayer = qobject_cast<QgsVectorLayer *>( QgsProcessingUtils::mapLayerFromString( id, context ) );
       }
@@ -195,7 +198,9 @@ QVariantMap QgsMultiIntersectionAlgorithm::processAlgorithm( const QVariantMap &
 
         outputs.insert( u"OUTPUT"_s, dest );
 
-        QgsOverlayUtils::intersection( *intersectionLayer, *overlayLayer, *sink, context, &multiStepFeedback, count, intersectionLayer->featureCount(), fieldIndicesA, fieldIndicesB );
+        QgsOverlayUtils::intersection( *intersectionLayer, *overlayLayer, *sink, u"OUTPUT"_s, context, &multiStepFeedback, count, intersectionLayer->featureCount(), fieldIndicesA, fieldIndicesB );
+        sink->finalize();
+        feedback->featureSinkFinalized( u"OUTPUT"_s );
       }
       else
       {
@@ -206,8 +211,8 @@ QVariantMap QgsMultiIntersectionAlgorithm::processAlgorithm( const QVariantMap &
           combineFields( QgsProcessingUtils::indicesToFields( fieldIndicesA, intersectionLayer->fields() ), QgsProcessingUtils::indicesToFields( fieldIndicesB, overlayLayer->fields() ), overlayFieldsPrefix );
 
         QString id = u"memory:"_s;
-        sink.reset( QgsProcessingUtils::createFeatureSink( id, context, outputFields, geometryType, crs ) );
-        QgsOverlayUtils::intersection( *intersectionLayer, *overlayLayer, *sink, context, &multiStepFeedback, count, intersectionLayer->featureCount(), fieldIndicesA, fieldIndicesB );
+        sink = QgsProcessingUtils::createFeatureSink( id, context, outputFields, geometryType, crs );
+        QgsOverlayUtils::intersection( *intersectionLayer, *overlayLayer, *sink, QString(), context, &multiStepFeedback, count, intersectionLayer->featureCount(), fieldIndicesA, fieldIndicesB );
 
         intersectionLayer = qobject_cast<QgsVectorLayer *>( QgsProcessingUtils::mapLayerFromString( id, context ) );
       }

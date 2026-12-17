@@ -24,6 +24,8 @@
 #include <QGraphicsRectItem>
 #include <QGraphicsView>
 
+#define SIP_NO_FILE
+
 class QgsModelViewTool;
 class QgsModelViewToolTemporaryKeyPan;
 class QgsModelViewToolTemporaryKeyZoom;
@@ -31,13 +33,15 @@ class QgsModelViewToolTemporaryMousePan;
 class QgsModelComponentGraphicItem;
 class QgsModelGraphicsScene;
 class QgsModelViewSnapMarker;
+class QgsModelGroupBoxGraphicItem;
 
 ///@cond NOT_STABLE
+
 
 /**
  * \ingroup gui
  * \brief QGraphicsView subclass representing the model designer.
- * \warning Not stable API
+ * \warning Not available in Python bindings
  * \since QGIS 3.14
  */
 class GUI_EXPORT QgsModelGraphicsView : public QGraphicsView
@@ -164,6 +168,29 @@ class GUI_EXPORT QgsModelGraphicsView : public QGraphicsView
      */
     void pasteItems( PasteMode mode );
 
+    /**
+     * Returns the parent group box for an \a item.
+     *
+     * The parent group box is the smallest group box which completely encloses the \a item.
+     *
+     * Returns NULLPTR if the item has no parent group box.
+     *
+     * \since QGIS 4.6
+     */
+    QgsModelGroupBoxGraphicItem *parentGroupBoxForItem( QgsModelComponentGraphicItem *item );
+
+    /**
+     * Returns the child belonging to a parent group box item.
+     *
+     * The parent group box is the smallest group box which completely encloses each item.
+     *
+     * If an item falls within multiple candidate group boxes, it is considered as being a child
+     * of the smallest group box only.
+     *
+     * \since QGIS 4.6
+     */
+    QList< QgsModelComponentGraphicItem * > groupBoxChildren( QgsModelGroupBoxGraphicItem *groupBox );
+
   public slots:
 
     /**
@@ -186,7 +213,7 @@ class GUI_EXPORT QgsModelGraphicsView : public QGraphicsView
      * Emitted when the current \a tool is changed.
      * \see setTool()
      */
-    void toolSet( QgsModelViewTool *tool ) SIP_SKIP;
+    void toolSet( QgsModelViewTool *tool );
 
     /**
      * Emitted when an \a item is "focused" in the view, i.e. it becomes the active

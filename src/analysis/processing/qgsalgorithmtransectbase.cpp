@@ -61,6 +61,7 @@ void QgsTransectAlgorithmBase::initAlgorithm( const QVariantMap & )
   length->setIsDynamic( true );
   length->setDynamicPropertyDefinition( QgsPropertyDefinition( u"LENGTH"_s, QObject::tr( "Length of the transect" ), QgsPropertyDefinition::DoublePositive ) );
   length->setDynamicLayerParameterName( u"INPUT"_s );
+  length->setHelp( QObject::tr( "Total length of each transect line." ) );
   addParameter( length.release() );
 
   auto angle
@@ -68,15 +69,18 @@ void QgsTransectAlgorithmBase::initAlgorithm( const QVariantMap & )
   angle->setIsDynamic( true );
   angle->setDynamicPropertyDefinition( QgsPropertyDefinition( u"ANGLE"_s, QObject::tr( "Angle in degrees" ), QgsPropertyDefinition::Double ) );
   angle->setDynamicLayerParameterName( u"INPUT"_s );
+  angle->setHelp( QObject::tr( "Angle in degrees from the original line. A value of 90° creates perpendicular transects." ) );
   addParameter( angle.release() );
 
-  addParameter(
-    new QgsProcessingParameterEnum( u"SIDE"_s, QObject::tr( "Side to create the transects" ), QStringList() << QObject::tr( "Left" ) << QObject::tr( "Right" ) << QObject::tr( "Both" ), false, 2 )
-  );
+  auto side = std::make_unique<
+    QgsProcessingParameterEnum>( u"SIDE"_s, QObject::tr( "Side to create the transects" ), QStringList() << QObject::tr( "Left" ) << QObject::tr( "Right" ) << QObject::tr( "Both" ), false, 2 );
+  side->setHelp( QObject::tr( "Which side of the line to create transects on (relative to the line digitizing direction)." ) );
+  addParameter( side.release() );
 
   auto direction
     = std::make_unique<QgsProcessingParameterEnum>( u"DIRECTION"_s, QObject::tr( "Direction" ), QStringList() << QObject::tr( "Right to Left" ) << QObject::tr( "Left to Right" ), false, 0, true );
   direction->setGuiDefaultValueOverride( 1 );
+  direction->setHelp( QObject::tr( "Orientation direction for transects." ) );
   addParameter( direction.release() );
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Transect" ), Qgis::ProcessingSourceType::VectorLine ) );
@@ -94,9 +98,6 @@ QVariantMap QgsTransectAlgorithmBase::processAlgorithm( const QVariantMap &param
   mDynamicLength = QgsProcessingParameters::isDynamic( parameters, u"LENGTH"_s );
   if ( mDynamicLength )
     mLengthProperty = parameters.value( u"LENGTH"_s ).value<QgsProperty>();
-
-  if ( mOrientation == QgsTransectAlgorithmBase::Both )
-    mLength /= 2.0;
 
   mDirection = static_cast<QgsTransectAlgorithmBase::Direction>( parameterAsInt( parameters, u"DIRECTION"_s, context ) );
 
@@ -158,10 +159,13 @@ QVariantMap QgsTransectAlgorithmBase::processAlgorithm( const QVariantMap &param
 
     double evaluatedLength = mLength;
     if ( mDynamicLength )
-      evaluatedLength = mLengthProperty.valueAsDouble( context.expressionContext(), mLength );
+      evaluatedLength = mLengthProperty.valueAsDouble( expressionContext, mLength );
+    if ( mOrientation == QgsTransectAlgorithmBase::Both )
+      evaluatedLength /= 2.0;
+
     double evaluatedAngle = mAngle;
     if ( mDynamicAngle )
-      evaluatedAngle = mAngleProperty.valueAsDouble( context.expressionContext(), mAngle );
+      evaluatedAngle = mAngleProperty.valueAsDouble( expressionContext, mAngle );
 
     // Segmentize curved geometries to convert them to straight line segments
     if ( QgsWkbTypes::isCurvedType( inputGeometry.wkbType() ) )
@@ -195,12 +199,15 @@ QVariantMap QgsTransectAlgorithmBase::processAlgorithm( const QVariantMap &param
         outFeat.setGeometry( calcTransect( pt, azimuth, evaluatedLength, mOrientation, evaluatedAngle, mDirection ) );
         if ( !sink->addFeature( outFeat, QgsFeatureSink::FastInsert ) )
           throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+        else
+          feedback->featureAddedToSink( u"OUTPUT"_s );
         number++;
       }
     }
   }
 
   sink->finalize();
+  feedback->featureSinkFinalized( u"OUTPUT"_s );
 
   QVariantMap outputs;
   outputs.insert( u"OUTPUT"_s, dest );

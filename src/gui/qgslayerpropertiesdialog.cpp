@@ -15,6 +15,7 @@
 
 #include "qgslayerpropertiesdialog.h"
 
+#include "qgsfilefiltergenerator.h"
 #include "qgsfileutils.h"
 #include "qgsmapcanvas.h"
 #include "qgsmaplayer.h"
@@ -22,6 +23,7 @@
 #include "qgsmaplayerconfigwidgetfactory.h"
 #include "qgsmaplayerloadstyledialog.h"
 #include "qgsmaplayersavestyledialog.h"
+#include "qgsmaplayerstyleguiutils.h"
 #include "qgsmaplayerstylemanager.h"
 #include "qgsmetadatawidget.h"
 #include "qgsnative.h"
@@ -168,7 +170,7 @@ void QgsLayerPropertiesDialog::loadStyleFromFile()
   QgsSettings settings;
   const QString lastUsedDir = settings.value( u"style/lastStyleDir"_s, QDir::homePath() ).toString();
 
-  QString fileName = QFileDialog::getOpenFileName( this, tr( "Load layer properties from style file" ), lastUsedDir, tr( "QGIS Layer Style File" ) + " (*.qml)" );
+  QString fileName = QFileDialog::getOpenFileName( this, tr( "Load layer properties from style file" ), lastUsedDir, QgsFileFilterGenerator::fileFilter( QgsFileFilterGenerator::StandardFileFormat::QML ) );
   if ( fileName.isEmpty() )
     return;
 
@@ -200,7 +202,8 @@ void QgsLayerPropertiesDialog::saveStyleToFile()
   QgsSettings settings;
   const QString lastUsedDir = settings.value( u"style/lastStyleDir"_s, QDir::homePath() ).toString();
 
-  QString outputFileName = QFileDialog::getSaveFileName( this, tr( "Save layer properties as style file" ), lastUsedDir, tr( "QGIS Layer Style File" ) + " (*.qml)" );
+  QString outputFileName
+    = QFileDialog::getSaveFileName( this, tr( "Save layer properties as style file" ), lastUsedDir, QgsFileFilterGenerator::fileFilter( QgsFileFilterGenerator::StandardFileFormat::QML ) );
   // return dialog focus on Mac
   activateWindow();
   raise();
@@ -234,21 +237,8 @@ void QgsLayerPropertiesDialog::saveStyleAsDefault()
 
   apply(); // make sure the style to save is up-to-date
 
-  // a flag passed by reference
-  bool defaultSavedFlag = false;
-  // TODO Once the deprecated `saveDefaultStyle()` method is gone, just
-  // remove the NOWARN_DEPRECATED tags
-  Q_NOWARN_DEPRECATED_PUSH
-  // after calling this the above flag will be set true for success
-  // or false if the save operation failed
-  const QString message = mLayer->saveDefaultStyle( defaultSavedFlag );
-  Q_NOWARN_DEPRECATED_POP
-  if ( !defaultSavedFlag )
-  {
-    // let the user know what went wrong
-    QMessageBox::information( this, tr( "Default Style" ), message );
+  if ( !QgsMapLayerStyleGuiUtils::saveStyleAsDefault( mLayer ) )
     refocusDialog();
-  }
 }
 
 void QgsLayerPropertiesDialog::initialize()
@@ -263,12 +253,18 @@ void QgsLayerPropertiesDialog::refocusDialog()
 
 void QgsLayerPropertiesDialog::addPropertiesPageFactory( const QgsMapLayerConfigWidgetFactory *factory )
 {
-  if ( !factory->supportsLayer( mLayer ) || !factory->supportLayerPropertiesDialog() )
+  if ( !factory || !factory->supportsLayer( mLayer ) || !factory->supportLayerPropertiesDialog() )
   {
     return;
   }
 
   QgsMapLayerConfigWidget *page = factory->createWidget( mLayer, mCanvas, false, this );
+  if ( !page )
+  {
+    QgsDebugError( u"Failed to create widget from factory '%1'"_s.arg( factory->title() ) );
+    return;
+  }
+
   mConfigWidgets << page;
 
   const QString beforePage = factory->layerPropertiesPagePositionHint();
@@ -282,115 +278,16 @@ void QgsLayerPropertiesDialog::addPropertiesPageFactory( const QgsMapLayerConfig
 
 void QgsLayerPropertiesDialog::loadDefaultStyle()
 {
-  QString msg;
-  bool defaultLoadedFlag = false;
-
-  const QgsDataProvider *provider = mLayer->dataProvider();
-  if ( !provider )
-    return;
-  if ( provider->styleStorageCapabilities().testFlag( Qgis::ProviderStyleStorageCapability::LoadFromDatabase ) )
+  if ( QgsMapLayerStyleGuiUtils::loadDefaultStyle( mLayer ) )
   {
-    QMessageBox askToUser;
-    askToUser.setText( tr( "Load default style from: " ) );
-    askToUser.setIcon( QMessageBox::Question );
-    askToUser.addButton( tr( "Cancel" ), QMessageBox::RejectRole );
-    askToUser.addButton( tr( "Local Database" ), QMessageBox::NoRole );
-    askToUser.addButton( tr( "Datasource Database" ), QMessageBox::YesRole );
-
-    switch ( askToUser.exec() )
-    {
-      case 0:
-        return;
-      case 2:
-        msg = mLayer->loadNamedStyle( mLayer->styleURI(), defaultLoadedFlag, false );
-        if ( !defaultLoadedFlag )
-        {
-          //something went wrong - let them know why
-          QMessageBox::information( this, tr( "Default Style" ), msg );
-        }
-        if ( msg.compare( tr( "Loaded from Provider" ) ) )
-        {
-          QMessageBox::information( this, tr( "Default Style" ), tr( "No default style was found for this layer." ) );
-        }
-        else
-        {
-          syncToLayer();
-          apply();
-        }
-
-        return;
-      default:
-        break;
-    }
-  }
-
-  QString myMessage = mLayer->loadNamedStyle( mLayer->styleURI(), defaultLoadedFlag, true );
-  //  QString myMessage = layer->loadDefaultStyle( defaultLoadedFlag );
-  //reset if the default style was loaded OK only
-  if ( defaultLoadedFlag )
-  {
-    // all worked OK so no need to inform user
     syncToLayer();
     apply();
-  }
-  else
-  {
-    //something went wrong - let them know why
-    QMessageBox::information( this, tr( "Default Style" ), myMessage );
   }
 }
 
 void QgsLayerPropertiesDialog::saveDefaultStyle()
 {
-  QString errorMsg;
-  const QgsDataProvider *provider = mLayer->dataProvider();
-  if ( !provider )
-    return;
-  if ( provider->styleStorageCapabilities().testFlag( Qgis::ProviderStyleStorageCapability::SaveToDatabase ) )
-  {
-    QMessageBox askToUser;
-    askToUser.setText( tr( "Save default style to: " ) );
-    askToUser.setIcon( QMessageBox::Question );
-    askToUser.addButton( tr( "Cancel" ), QMessageBox::RejectRole );
-    askToUser.addButton( tr( "Local Database" ), QMessageBox::NoRole );
-    askToUser.addButton( tr( "Datasource Database" ), QMessageBox::YesRole );
-
-    switch ( askToUser.exec() )
-    {
-      case 0:
-        return;
-      case 2:
-      {
-        apply();
-        QString errorMessage;
-        if ( QgsProviderRegistry::instance()->styleExists( mLayer->providerType(), mLayer->source(), QString(), errorMessage ) )
-        {
-          if ( QMessageBox::
-                 question( nullptr, QObject::tr( "Save style in database" ), QObject::tr( "A matching style already exists in the database for this layer. Do you want to overwrite it?" ), QMessageBox::Yes | QMessageBox::No )
-               == QMessageBox::No )
-          {
-            return;
-          }
-        }
-        else if ( !errorMessage.isEmpty() )
-        {
-          QMessageBox::warning( nullptr, QObject::tr( "Save style in database" ), errorMessage );
-          return;
-        }
-
-        mLayer->saveStyleToDatabaseV2( QString(), QString(), true, QString(), errorMsg );
-        if ( errorMsg.isNull() )
-        {
-          return;
-        }
-        break;
-      }
-      default:
-        break;
-    }
-  }
-
-  QgsLayerPropertiesDialog::saveStyleAsDefault();
+  saveStyleAsDefault();
 }
 
 void QgsLayerPropertiesDialog::saveStyleAs()

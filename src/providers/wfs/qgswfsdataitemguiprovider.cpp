@@ -96,8 +96,7 @@ void QgsWfsDataItemGuiProvider::editConnection( QgsDataItem *item )
 
   if ( nc.exec() )
   {
-    // the parent should be updated
-    item->parent()->refreshConnections();
+    refreshConnection( item );
   }
 }
 
@@ -130,6 +129,7 @@ void QgsWfsDataItemGuiProvider::duplicateConnection( QgsDataItem *item )
   QgsOwsConnection::settingsAuthCfg->setValue( QgsOwsConnection::settingsAuthCfg->value( detailsParameters ), newDetailsParameters );
 
   QgsOwsConnection::settingsHeaders->setValue( QgsOwsConnection::settingsHeaders->value( detailsParameters ), newDetailsParameters );
+  QgsOwsConnection::settingsDisableDecompressedSafetyCheckThreshold->setValue( QgsOwsConnection::settingsDisableDecompressedSafetyCheckThreshold->value( detailsParameters ), newDetailsParameters );
 
   QgsOwsConnection::settingsWfsFeatureMode->setValue( QgsOwsConnection::settingsWfsFeatureMode->value( detailsParameters ), newDetailsParameters );
 

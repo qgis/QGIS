@@ -52,6 +52,7 @@ class TestQgsRubberBand3DRendering : public QgsTest
     void testRubberBandHiddenLastMarker();
     void testRubberBandHiddenEdges();
     void testRubberBandHiddenPolygonFill();
+    void testRubberBandMarkerShape();
 
   private:
     std::unique_ptr<QgsProject> mProject;
@@ -109,7 +110,7 @@ void TestQgsRubberBand3DRendering::testRubberBandPoint()
   Qgs3DMapScene *scene = new Qgs3DMapScene( *map, &engine );
   engine.setRootEntity( scene );
 
-  QgsRubberBand3D pointRubberBand( *map, &engine, engine.frameGraph()->rubberBandsRootEntity(), Qgis::GeometryType::Point );
+  QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Point );
   pointRubberBand.addPoint( QgsPoint( fullExtent.center().x() - 25, fullExtent.center().y() - 25, 0 ) );
   pointRubberBand.addPoint( QgsPoint( fullExtent.center().x() + 25, fullExtent.center().y() - 25, 0 ) );
   pointRubberBand.addPoint( QgsPoint( fullExtent.center().x() - 25, fullExtent.center().y() + 25, 0 ) );
@@ -142,7 +143,7 @@ void TestQgsRubberBand3DRendering::testRubberBandLine()
   Qgs3DMapScene *scene = new Qgs3DMapScene( *map, &engine );
   engine.setRootEntity( scene );
 
-  QgsRubberBand3D pointRubberBand( *map, &engine, engine.frameGraph()->rubberBandsRootEntity(), Qgis::GeometryType::Line );
+  QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Line );
   pointRubberBand.setGeometry( QgsGeometry( mPoints->clone() ) );
 
   scene->cameraController()->resetView( 90 );
@@ -172,7 +173,7 @@ void TestQgsRubberBand3DRendering::testRubberBandPolygon()
   Qgs3DMapScene *scene = new Qgs3DMapScene( *map, &engine );
   engine.setRootEntity( scene );
 
-  QgsRubberBand3D pointRubberBand( *map, &engine, engine.frameGraph()->rubberBandsRootEntity(), Qgis::GeometryType::Polygon );
+  QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Polygon );
   pointRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
 
   scene->cameraController()->resetView( 90 );
@@ -202,11 +203,11 @@ void TestQgsRubberBand3DRendering::testRubberBandHiddenMarker()
   Qgs3DMapScene *scene = new Qgs3DMapScene( *map, &engine );
   engine.setRootEntity( scene );
 
-  QgsRubberBand3D pointRubberBand( *map, &engine, engine.frameGraph()->rubberBandsRootEntity(), Qgis::GeometryType::Polygon );
-  pointRubberBand.setMarkersEnabled( false );
+  QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Polygon );
+  pointRubberBand.setMarkersVisible( false );
   pointRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
 
-  QVERIFY( !pointRubberBand.hasMarkersEnabled() );
+  QVERIFY( !pointRubberBand.hasMarkersVisible() );
 
   scene->cameraController()->resetView( 90 );
   Qgs3DUtils::captureSceneImage( engine, scene );
@@ -235,7 +236,7 @@ void TestQgsRubberBand3DRendering::testRubberBandHiddenLastMarker()
   Qgs3DMapScene *scene = new Qgs3DMapScene( *map, &engine );
   engine.setRootEntity( scene );
 
-  QgsRubberBand3D pointRubberBand( *map, &engine, engine.frameGraph()->rubberBandsRootEntity(), Qgis::GeometryType::Line );
+  QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Line );
   pointRubberBand.setHideLastMarker( true );
   pointRubberBand.setGeometry( QgsGeometry( mPoints->clone() ) );
 
@@ -266,11 +267,11 @@ void TestQgsRubberBand3DRendering::testRubberBandHiddenEdges()
   Qgs3DMapScene *scene = new Qgs3DMapScene( *map, &engine );
   engine.setRootEntity( scene );
 
-  QgsRubberBand3D pointRubberBand( *map, &engine, engine.frameGraph()->rubberBandsRootEntity(), Qgis::GeometryType::Polygon );
-  pointRubberBand.setEdgesEnabled( false );
+  QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Polygon );
+  pointRubberBand.setEdgesVisible( false );
   pointRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
 
-  QVERIFY( !pointRubberBand.hasEdgesEnabled() );
+  QVERIFY( !pointRubberBand.hasEdgesVisible() );
 
   scene->cameraController()->resetView( 90 );
   Qgs3DUtils::captureSceneImage( engine, scene );
@@ -299,11 +300,11 @@ void TestQgsRubberBand3DRendering::testRubberBandHiddenPolygonFill()
   Qgs3DMapScene *scene = new Qgs3DMapScene( *map, &engine );
   engine.setRootEntity( scene );
 
-  QgsRubberBand3D pointRubberBand( *map, &engine, engine.frameGraph()->rubberBandsRootEntity(), Qgis::GeometryType::Polygon );
-  pointRubberBand.setFillEnabled( false );
+  QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Polygon );
+  pointRubberBand.setFillVisible( false );
   pointRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
 
-  QVERIFY( !pointRubberBand.hasFillEnabled() );
+  QVERIFY( !pointRubberBand.hasFillVisible() );
 
   scene->cameraController()->resetView( 90 );
   Qgs3DUtils::captureSceneImage( engine, scene );
@@ -315,5 +316,44 @@ void TestQgsRubberBand3DRendering::testRubberBandHiddenPolygonFill()
   QGSVERIFYIMAGECHECK( "rubberband_3d_hidden_fill", "rubberband_3d_hidden_fill", img, QString(), 80, QSize( 0, 0 ), 15 );
 }
 
+void TestQgsRubberBand3DRendering::testRubberBandMarkerShape()
+{
+  const QgsRectangle fullExtent = mLayer->extent();
+
+  Qgs3DMapSettings *map = new Qgs3DMapSettings;
+  map->setCrs( mProject->crs() );
+  map->setExtent( fullExtent );
+  map->setLayers( QList<QgsMapLayer *>() << mLayer );
+  QgsPointLightSettings defaultLight;
+  defaultLight.setIntensity( 0.5 );
+  defaultLight.setPosition( map->origin() + QgsVector3D( 0, 1000, 0 ) );
+  map->setLightSources( { defaultLight.clone() } );
+
+  QgsOffscreen3DEngine engine;
+  Qgs3DMapScene *scene = new Qgs3DMapScene( *map, &engine );
+  engine.setRootEntity( scene );
+
+  QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Point );
+  pointRubberBand.setMarkerShape( Qgis::MarkerShape::Triangle );
+  QCOMPARE( pointRubberBand.markerShape(), Qgis::MarkerShape::Triangle );
+
+  pointRubberBand.setOutlineColor( Qt::white );
+  pointRubberBand.setColor( Qt::red );
+  pointRubberBand.setWidth( 20 );
+
+  pointRubberBand.addPoint( QgsPoint( fullExtent.center().x() - 25, fullExtent.center().y() - 25, 0 ) );
+  pointRubberBand.addPoint( QgsPoint( fullExtent.center().x() + 25, fullExtent.center().y() - 25, 0 ) );
+  pointRubberBand.addPoint( QgsPoint( fullExtent.center().x() - 25, fullExtent.center().y() + 25, 0 ) );
+  pointRubberBand.addPoint( QgsPoint( fullExtent.center().x() + 25, fullExtent.center().y() + 25, 0 ) );
+
+  scene->cameraController()->resetView( 90 );
+  Qgs3DUtils::captureSceneImage( engine, scene );
+  // When running the test on Travis, it would initially return empty rendered image.
+  // Capturing the initial image and throwing it away fixes that. Hopefully we will
+  // find a better fix in the future.
+  const QImage img = Qgs3DUtils::captureSceneImage( engine, scene );
+
+  QGSVERIFYIMAGECHECK( "rubberband_3d_marker_shape", "rubberband_3d_marker_shape", img, QString(), 80, QSize( 0, 0 ), 15 );
+}
 QGSTEST_MAIN( TestQgsRubberBand3DRendering )
 #include "testqgsrubberband3drendering.moc"

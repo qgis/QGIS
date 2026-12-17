@@ -30,7 +30,10 @@ QString QgsPointToLayerAlgorithm::name() const
 
 void QgsPointToLayerAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterPoint( u"INPUT"_s, QObject::tr( "Point" ) ) );
+  auto inputParam = std::make_unique<QgsProcessingParameterPoint>( u"INPUT"_s, QObject::tr( "Point" ) );
+  inputParam->setHelp( QObject::tr( "Input point, including CRS info. If the CRS is not provided, the Project CRS will be used. The point can be specified by clicking on the map canvas." ) );
+  addParameter( inputParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Point" ), Qgis::ProcessingSourceType::VectorPoint ) );
 }
 
@@ -55,6 +58,8 @@ QgsPointToLayerAlgorithm *QgsPointToLayerAlgorithm::createInstance() const
 
 QVariantMap QgsPointToLayerAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   const QgsCoordinateReferenceSystem crs = parameterAsPointCrs( parameters, u"INPUT"_s, context );
   const QgsGeometry geom = QgsGeometry::fromPointXY( parameterAsPoint( parameters, u"INPUT"_s, context ) );
 
@@ -71,8 +76,11 @@ QVariantMap QgsPointToLayerAlgorithm::processAlgorithm( const QVariantMap &param
   f.setGeometry( geom );
   if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
     throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+  else
+    feedback->featureAddedToSink( u"OUTPUT"_s );
 
   sink->finalize();
+  feedback->featureSinkFinalized( u"OUTPUT"_s );
 
   feedback->setProgress( 100 );
 

@@ -19,11 +19,14 @@
 #include "qgis.h"
 #include "qgis_gui.h"
 #include "qgsprocessingcontext.h"
+#include "qgsprocessingwidgetcontext.h"
 
 #include <QFont>
 #include <QGraphicsObject>
 #include <QPicture>
 #include <QPointer>
+
+#define SIP_NO_FILE
 
 class QgsProcessingModelComponent;
 class QgsProcessingModelParameter;
@@ -37,16 +40,18 @@ class QgsModelDesignerSocketGraphicItem;
 class QgsModelGraphicsView;
 class QgsModelViewMouseEvent;
 class QgsProcessingModelGroupBox;
+class QgsModelArrowItem;
+class QgsProcessingParameterDefinition;
 
 ///@cond NOT_STABLE
 
 /**
  * \ingroup gui
  * \brief Base class for graphic items representing model components in the model designer.
- * \warning Not stable API
+ * \warning Not available in Python bindings
  * \since QGIS 3.14
  */
-class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
+class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject, public QgsProcessingWidgetContextGenerator
 {
     Q_OBJECT
 
@@ -54,13 +59,14 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
     //! Available item states
     enum State
     {
-      Normal,   //!< Normal state
-      Selected, //!< Item is selected
-      Hover,    //!< Cursor is hovering over an deselected item
+      Normal,      //!< Normal state
+      Selected,    //!< Item is selected
+      Hover,       //!< Cursor is hovering over an deselected item
+      Highlighted, //!< Component is being highlighted, eg to draw attention to it. \since QGIS 4.6
     };
 
     //! Available flags
-    enum Flag SIP_ENUM_BASETYPE( IntFlag )
+    enum Flag
     {
       // For future API flexibility only and to avoid sip issues, remove when real entries are added to flags.
       Unused = 1 << 0, //!< Temporary unused entry
@@ -75,7 +81,7 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
      *
      * Ownership of \a component is transferred to the item.
      */
-    QgsModelComponentGraphicItem( QgsProcessingModelComponent *component SIP_TRANSFER, QgsProcessingModelAlgorithm *model, QGraphicsItem *parent SIP_TRANSFERTHIS );
+    QgsModelComponentGraphicItem( QgsProcessingModelComponent *component, QgsProcessingModelAlgorithm *model, QGraphicsItem *parent );
 
     ~QgsModelComponentGraphicItem() override;
 
@@ -92,7 +98,7 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
     /**
      * Returns the model component associated with this item.
      */
-    const QgsProcessingModelComponent *component() const SIP_SKIP;
+    const QgsProcessingModelComponent *component() const;
 
     /**
      * Returns the model associated with this item.
@@ -102,7 +108,7 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
     /**
      * Returns the model associated with this item.
      */
-    const QgsProcessingModelAlgorithm *model() const SIP_SKIP;
+    const QgsProcessingModelAlgorithm *model() const;
 
     /**
      * Returns the associated view.
@@ -126,19 +132,17 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
      *
      * \warning Call this method, not QGraphicsItem::moveBy!
      */
-    void moveComponentBy( qreal dx, qreal dy );
+    virtual void moveComponentBy( qreal dx, qreal dy, const QList<QGraphicsItem *> &selectedItems );
 
     /**
      * Shows a preview of moving the item from its stored position by \a dx, \a dy.
      */
-    void previewItemMove( qreal dx, qreal dy );
+    virtual void previewItemMove( qreal dx, qreal dy, const QList<QGraphicsItem *> &selectedItems );
 
     /**
      * Sets a new scene \a rect for the item.
      */
     void setItemRect( QRectF rect );
-
-#ifndef SIP_RUN
 
     /**
      * Returns the color of the link at the specified \a index on the specified \a edge.
@@ -176,7 +180,7 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
      * Handles a model double-click \a event.
      */
     virtual void modelDoubleClickEvent( QgsModelViewMouseEvent *event );
-#endif
+
     void mouseDoubleClickEvent( QGraphicsSceneMouseEvent *event ) override;
     void hoverEnterEvent( QGraphicsSceneHoverEvent *event ) override;
     void hoverMoveEvent( QGraphicsSceneHoverEvent *event ) override;
@@ -211,6 +215,13 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
     State state() const;
 
     /**
+     * Sets whether the component should be shown in a highlighted state.
+     *
+     * \since QGIS 4.6
+     */
+    void setHighlighted( bool highlighted );
+
+    /**
      * Returns the number of link points associated with the component on the specified \a edge.
      */
     virtual int linkPointCount( Qt::Edge edge ) const;
@@ -219,6 +230,14 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
      * Returns the text to use for the link point with the specified \a index on the specified \a edge.
      */
     virtual QString linkPointText( Qt::Edge edge, int index ) const;
+
+    /**
+     * Returns TRUE if the link point with the specified \a index on the specified \a edge should be shown
+     * in a highlighted state.
+     *
+     * \since QGIS 4.6
+     */
+    virtual bool shouldHighlightLinkPoint( Qt::Edge edge, int index ) const;
 
     /**
      * Returns the location of the link point with the specified \a index on the specified \a edge.
@@ -232,7 +251,7 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
      * \param edge item edge for calculated best link point
      * \returns calculated link point in item coordinates.
      */
-    QPointF calculateAutomaticLinkPoint( QgsModelComponentGraphicItem *other, Qt::Edge &edge SIP_OUT ) const;
+    QPointF calculateAutomaticLinkPoint( QgsModelComponentGraphicItem *other, Qt::Edge &edge ) const;
 
     /**
      * Returns the best link point to use for a link originating at a specified \a other point.
@@ -241,7 +260,7 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
      * \param edge item edge for calculated best link point
      * \returns calculated link point in item coordinates.
      */
-    QPointF calculateAutomaticLinkPoint( const QPointF &point, Qt::Edge &edge SIP_OUT ) const;
+    QPointF calculateAutomaticLinkPoint( const QPointF &point, Qt::Edge &edge ) const;
 
     /**
      * Returns the output socket graphics items at the specified \a index.
@@ -270,6 +289,31 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
      * The default implementation does nothing.
      */
     virtual void deleteComponent() {}
+
+    /**
+     * Returns the list of incoming arrow items terminating at this item.
+     *
+     * \see outgoingArrows()
+     * \since QGIS 4.2
+     */
+    QList< QgsModelArrowItem * > incomingArrows();
+
+    /**
+     * Returns the list of outgoing arrow items originating at this item.
+     *
+     * \see incomingArrows()
+     * \since QGIS 4.2
+     */
+    QList< QgsModelArrowItem * > outgoingArrows();
+
+    /**
+     * Register a Processing widget context generator class that will be used to retrieve
+     * a widget context for the item when required.
+     * \since QGIS 4.4
+     */
+    void registerWidgetContextGenerator( QgsProcessingWidgetContextGenerator *generator );
+
+    QgsProcessingParameterWidgetContext createWidgetContext() override;
 
   signals:
 
@@ -395,7 +439,7 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
      *
      * \since QGIS 4.0
      */
-    SIP_SKIP static constexpr QColor FALLBACK_COLOR = QColor( 128, 128, 128 ); /* mid gray */
+    static constexpr QColor FALLBACK_COLOR = QColor( 128, 128, 128 ); /* mid gray */
 
   private:
     QSizeF itemSize() const;
@@ -403,6 +447,8 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
     void updateToolTip( const QPointF &pos );
 
     void fold( Qt::Edge edge, bool folded );
+
+    void paintHighlight( QPainter *painter );
 
     std::unique_ptr<QgsProcessingModelComponent> mComponent;
     QgsProcessingModelAlgorithm *mModel = nullptr;
@@ -419,6 +465,7 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
     QList< QgsModelDesignerSocketGraphicItem * > mInSockets;
     QList< QgsModelDesignerSocketGraphicItem * > mOutSockets;
 
+    QgsProcessingWidgetContextGenerator *mWidgetContextGenerator = nullptr;
 
     static constexpr double MIN_COMPONENT_WIDTH = 70;
     static constexpr double MIN_COMPONENT_HEIGHT = 30;
@@ -426,14 +473,17 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject
     static constexpr double DEFAULT_BUTTON_WIDTH = 16;
     static constexpr double DEFAULT_BUTTON_HEIGHT = 16;
     static constexpr double BUTTON_MARGIN = 2;
+    static constexpr double SOCKET_MARGIN = 25; //! Margin from the edge of the component to socket
     static constexpr double TEXT_MARGIN = 4;
     static constexpr double RECT_PEN_SIZE = 2;
     static constexpr double RECT_OUTLINE_SIZE = 10;
+    static constexpr double HIGHLIGHT_SIZE = 14.0;
     QSizeF mButtonSize { DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_HEIGHT };
 
     QFont mFont;
 
     bool mIsHovering = false;
+    bool mIsHighlighted = false;
     QSizeF mTempSize;
 };
 Q_DECLARE_OPERATORS_FOR_FLAGS( QgsModelComponentGraphicItem::Flags )
@@ -441,7 +491,7 @@ Q_DECLARE_OPERATORS_FOR_FLAGS( QgsModelComponentGraphicItem::Flags )
 /**
  * \ingroup gui
  * \brief A graphic item representing a model parameter (input) in the model designer.
- * \warning Not stable API
+ * \warning Not available in Python bindings
  * \since QGIS 3.14
  */
 class GUI_EXPORT QgsModelParameterGraphicItem : public QgsModelComponentGraphicItem
@@ -457,12 +507,20 @@ class GUI_EXPORT QgsModelParameterGraphicItem : public QgsModelComponentGraphicI
      *
      * Ownership of \a parameter is transferred to the item.
      */
-    QgsModelParameterGraphicItem( QgsProcessingModelParameter *parameter SIP_TRANSFER, QgsProcessingModelAlgorithm *model, QGraphicsItem *parent SIP_TRANSFERTHIS );
+    QgsModelParameterGraphicItem( QgsProcessingModelParameter *parameter, QgsProcessingModelAlgorithm *model, QGraphicsItem *parent );
 
     void contextMenuEvent( QGraphicsSceneContextMenuEvent *event ) override;
     bool canDeleteComponent() override;
-
+    void editComponent() override;
+    void editComment() override;
     QColor linkColor( Qt::Edge edge, int index ) const override;
+
+    /**
+     * Applies edits to the item, using an updated \a parameter definition.
+     *
+     * \since QGIS 4.4
+     */
+    QString applyEdit( std::unique_ptr< QgsProcessingParameterDefinition > newParameter, const QString &oldDescription, const QString &oldName, const QString &comment, const QColor &commentColor );
 
   protected:
     QColor fillColor( State state ) const override;
@@ -472,6 +530,8 @@ class GUI_EXPORT QgsModelParameterGraphicItem : public QgsModelComponentGraphicI
 
     int linkPointCount( Qt::Edge edge ) const override;
     QString linkPointText( Qt::Edge edge, int index ) const override;
+    bool shouldHighlightLinkPoint( Qt::Edge edge, int index ) const override;
+
     void updateStoredComponentPosition( const QPointF &pos, const QSizeF &size ) override;
 
   protected slots:
@@ -479,13 +539,20 @@ class GUI_EXPORT QgsModelParameterGraphicItem : public QgsModelComponentGraphicI
     void deleteComponent() override;
 
   private:
+    /**
+     * Opens the dialog to edit the parameter definition or comments.
+     *
+     * \param editComment set to TRUE to focus the comments tab
+     */
+    void edit( bool editComment = false );
+
     QPicture mPicture;
 };
 
 /**
  * \ingroup gui
  * \brief A graphic item representing a child algorithm in the model designer.
- * \warning Not stable API
+ * \warning Not available in Python bindings
  * \since QGIS 3.14
  */
 class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGraphicItem
@@ -501,7 +568,7 @@ class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGra
      *
      * Ownership of \a child is transferred to the item.
      */
-    QgsModelChildAlgorithmGraphicItem( QgsProcessingModelChildAlgorithm *child SIP_TRANSFER, QgsProcessingModelAlgorithm *model, QGraphicsItem *parent SIP_TRANSFERTHIS );
+    QgsModelChildAlgorithmGraphicItem( QgsProcessingModelChildAlgorithm *child, QgsProcessingModelAlgorithm *model, QGraphicsItem *parent );
     void contextMenuEvent( QGraphicsSceneContextMenuEvent *event ) override;
     bool canDeleteComponent() override;
 
@@ -511,11 +578,29 @@ class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGra
     void setResults( const QgsProcessingModelChildAlgorithmResult &results );
 
     /**
+     * Sets the feature count for the source attached to the specified input.
+     *
+     * This can be used to dynamically update the feature count badge for the matching arrow item.
+     *
+     * \since QGIS 4.2
+     */
+    void setSourceFeatureCount( const QString &parameterName, long long featureCount );
+
+    /**
+     * Sets the feature count for the sink attached to the specified output.
+     *
+     * This can be used to dynamically update the feature count badge for the matching arrow item.
+     *
+     * \since QGIS 4.2
+     */
+    void setSinkFeatureCount( const QString &outputName, long long featureCount );
+
+    /**
      * Returns the \a results for this child algorithm for the last model execution through the dialog.
      *
      * \since QGIS 4.0
      */
-    QgsProcessingModelChildAlgorithmResult results() { return mResults; };
+    QgsProcessingModelChildAlgorithmResult results() const { return mResults; };
 
     /**
      * Sets the child's \a progress.
@@ -528,6 +613,46 @@ class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGra
      * \since QGIS 4.2
      */
     void setStarted();
+
+    /**
+     * Flags the algorithm as possibly being outdated (i.e. previous results are invalid due to changes elsewhere in the model).
+     *
+     * \since QGIS 4.2
+     */
+    void setOutdated();
+
+    /**
+     * Returns the index for the input with the specified parameter name, or -1 if the parameter could not be matched.
+     *
+     * \see indexForOutput()
+     * \since QGIS 4.2
+     */
+    int indexForInput( const QString &parameterName ) const;
+
+    /**
+     * Returns the index for the output with the specified name, or -1 if the output could not be matched.
+     *
+     * \see indexForInput()
+     * \since QGIS 4.2
+     */
+    int indexForOutput( const QString &output ) const;
+
+    void editComponent() override;
+    void editComment() override;
+
+    /**
+     * Applies edits to the item, using an updated child \a algorithm definition.
+     *
+     * \since QGIS 4.4
+     */
+    void applyEdit( const QgsProcessingModelChildAlgorithm &algorithm );
+
+    /**
+     * Sets the output name to highlight, or an empty string to remove the highlight.
+     *
+     * \since QGIS 4.6
+     */
+    void setHighlightedOutput( const QString &outputName );
 
   signals:
 
@@ -559,6 +684,14 @@ class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGra
     */
     void showLog();
 
+    /**
+     * Requests that any associated configuration dock widget is rebuilt to reflect the
+     * current state of the child algorithm.
+     *
+     * \since QGIS 4.2
+     */
+    void rebuildConfigurationDockWidget();
+
   protected:
     void paintBackground( QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget = nullptr ) override;
 
@@ -571,6 +704,7 @@ class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGra
 
     int linkPointCount( Qt::Edge edge ) const override;
     QString linkPointText( Qt::Edge edge, int index ) const override;
+    bool shouldHighlightLinkPoint( Qt::Edge edge, int index ) const override;
     void updateStoredComponentPosition( const QPointF &pos, const QSizeF &size ) override;
 
   protected slots:
@@ -582,19 +716,27 @@ class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGra
     void activateAlgorithm();
 
   private:
+    /**
+     * Opens the dialog to edit the child algorithm parameters or comments.
+     *
+     * \param editComment set to TRUE to focus the comments tab
+     */
+    void edit( bool editComment = false );
+
     QPicture mPicture;
     QPixmap mPixmap;
     bool mStarted = false;
+    bool mOutdated = false;
     QgsProcessingModelChildAlgorithmResult mResults;
     double mProgress = -1;
     bool mIsValid = true;
+    QString mHighlightedOutputName;
 };
-
 
 /**
  * \ingroup gui
  * \brief A graphic item representing a model output in the model designer.
- * \warning Not stable API
+ * \warning Not available in Python bindings
  * \since QGIS 3.14
  */
 class GUI_EXPORT QgsModelOutputGraphicItem : public QgsModelComponentGraphicItem
@@ -610,9 +752,17 @@ class GUI_EXPORT QgsModelOutputGraphicItem : public QgsModelComponentGraphicItem
      *
      * Ownership of \a output is transferred to the item.
      */
-    QgsModelOutputGraphicItem( QgsProcessingModelOutput *output SIP_TRANSFER, QgsProcessingModelAlgorithm *model, QGraphicsItem *parent SIP_TRANSFERTHIS );
+    QgsModelOutputGraphicItem( QgsProcessingModelOutput *output, QgsProcessingModelAlgorithm *model, QGraphicsItem *parent );
 
     bool canDeleteComponent() override;
+    void editComponent() override;
+    void editComment() override;
+
+    /**
+     * Applies edits to the model output item.
+     * \since QGIS 4.4
+     */
+    void applyEdit( const QString &name, const QString &description, const QVariant &defaultValue, bool mandatory, const QString &comment, const QColor &commentColor );
 
   protected:
     QColor fillColor( State state ) const override;
@@ -626,14 +776,15 @@ class GUI_EXPORT QgsModelOutputGraphicItem : public QgsModelComponentGraphicItem
     void deleteComponent() override;
 
   private:
+    void edit( bool editComment = false );
+
     QPicture mPicture;
 };
-
 
 /**
  * \ingroup gui
  * \brief A graphic item representing a model comment in the model designer.
- * \warning Not stable API
+ * \warning Not available in Python bindings
  * \since QGIS 3.14
  */
 class GUI_EXPORT QgsModelCommentGraphicItem : public QgsModelComponentGraphicItem
@@ -649,7 +800,7 @@ class GUI_EXPORT QgsModelCommentGraphicItem : public QgsModelComponentGraphicIte
      *
      * Ownership of \a output is transferred to the item.
      */
-    QgsModelCommentGraphicItem( QgsProcessingModelComment *comment SIP_TRANSFER, QgsModelComponentGraphicItem *parentItem, QgsProcessingModelAlgorithm *model, QGraphicsItem *parent SIP_TRANSFERTHIS );
+    QgsModelCommentGraphicItem( QgsProcessingModelComment *comment, QgsModelComponentGraphicItem *parentItem, QgsProcessingModelAlgorithm *model, QGraphicsItem *parent );
     ~QgsModelCommentGraphicItem() override;
     void contextMenuEvent( QGraphicsSceneContextMenuEvent *event ) override;
     bool canDeleteComponent() override;
@@ -678,11 +829,10 @@ class GUI_EXPORT QgsModelCommentGraphicItem : public QgsModelComponentGraphicIte
     QPointer<QgsModelComponentGraphicItem> mParentItem;
 };
 
-
 /**
  * \ingroup gui
  * \brief A graphic item representing a group box in the model designer.
- * \warning Not stable API
+ * \warning Not available in Python bindings
  * \since QGIS 3.14
  */
 class GUI_EXPORT QgsModelGroupBoxGraphicItem : public QgsModelComponentGraphicItem
@@ -698,11 +848,12 @@ class GUI_EXPORT QgsModelGroupBoxGraphicItem : public QgsModelComponentGraphicIt
      *
      * Ownership of \a output is transferred to the item.
      */
-    QgsModelGroupBoxGraphicItem( QgsProcessingModelGroupBox *box SIP_TRANSFER, QgsProcessingModelAlgorithm *model, QGraphicsItem *parent SIP_TRANSFERTHIS );
+    QgsModelGroupBoxGraphicItem( QgsProcessingModelGroupBox *box, QgsProcessingModelAlgorithm *model, QGraphicsItem *parent );
     ~QgsModelGroupBoxGraphicItem() override;
     void contextMenuEvent( QGraphicsSceneContextMenuEvent *event ) override;
     bool canDeleteComponent() override;
-
+    void moveComponentBy( qreal dx, qreal dy, const QList<QGraphicsItem *> &selectedItems ) override;
+    void previewItemMove( qreal dx, qreal dy, const QList<QGraphicsItem *> &selectedItems ) override;
     /**
      * Applies edits to the item, using an updated \a groupBox definition.
      *

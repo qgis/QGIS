@@ -242,7 +242,7 @@ class CORE_EXPORT QgsPointCloudLayerExporter SIP_NODEFAULTCTORS
      * Gets a pointer to the exported layer.
      * Caller takes ownership of the returned object.
      */
-    QgsMapLayer *takeExportedLayer() SIP_FACTORY;
+    std::unique_ptr<QgsMapLayer> takeExportedLayer();
 
     /**
      * Gets the last error that occurred during the exporting operation.
@@ -277,9 +277,9 @@ class CORE_EXPORT QgsPointCloudLayerExporter SIP_NODEFAULTCTORS
     int mPointRecordFormat;
     QgsVectorFileWriter::ActionOnExistingFile mActionOnExistingFile = QgsVectorFileWriter::ActionOnExistingFile::CreateOrOverwriteFile;
 
-    QgsMapLayer *mMemoryLayer = nullptr;
-    QgsFeatureSink *mVectorSink = nullptr;
-    QgsCoordinateTransform *mTransform = nullptr;
+    std::unique_ptr<QgsMapLayer> mMemoryLayer;
+    std::unique_ptr<QgsFeatureSink> mVectorSink;
+    QgsCoordinateTransform mTransform;
 
 
     class ExporterBase

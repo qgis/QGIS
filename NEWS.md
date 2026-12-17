@@ -1,5 +1,126 @@
 Change history for the QGIS Project
 
+# What's new in Version 4.4 'Auckland'?
+
+This release has following new features:
+
+- Documentation: Add a Help button to the attribute table
+- User Interface: Disassociate welcome page visibility at startup from handling of project at startup
+- Symbology: "Opaque Fill" option in color menu
+- Symbology: Add checkboxes to quickly enable or disable a symbol layer
+- Annotations: Annotation rotation (part 3): rotation aware map tools
+- Annotations: Support text alignment for text on line annotation item types
+- Labelling: Render labels for selected features in a visible state
+- Labelling: Support rotation for line horizontal labels
+- Rendering: Elevation controller improvements
+- Rendering: Vector Field renderer for raster layers
+- 3D Features: Add single color, unlit material type
+- 3D Features: Add support for picture annotation items in 3d maps
+- 3D Features: 3d symbology widgets: simplify main panel and introduce an advanced panel
+- 3D Features: Add support for creating 3D symbology from 2D symbology
+- Print Layouts: Add control over layout scale bar unit position
+- Expressions: Add version argument for uuid expression function
+- Expressions: Add optional deflection angles to extend expression function
+- Digitising: Show dynamic label preview while editing vector features
+- Data Management: GeoJSON profiles support (RFC7946,  JSON-FG JSON-FG-PLUS  core support)
+- Data Management: Drop db manager
+- Forms and Widgets: Implement attribute form QML editor widget's editing capabilities
+- Processing: Optional "Maximum zoom extents" for XYZ algorithms
+- Processing: New algorithm to create XYZ raster tiles GeoPackage
+- Processing: Allow webp as image format option for generate XYZ tiles algorithms
+- Processing: Option to skip empty tiles in xyz tile algorithms
+- Processing: Add native ports of SAGA's 'Channel Network and Drainage Basins'
+- Processing: Port SAGA D8 flow direction, connectivity, and Strahler order tools to native processing algorithms
+- Processing: Port SAGA Upslope Area tool to native processing algorithm
+- Processing: Native SAGA's thin plate spline interpolation tools
+- Processing: Model designer "autocomplete"
+- Processing: Add profile selection options to qgis_process
+- Processing: Expose GEOS Coverage Cleaner functionality and add a processing algorithm for it
+- Application and Project Options: Handle multi-directories for project templates
+- Profile Plots: "Fixed scale" mode for layout elevation profile ranges
+- QGIS Server: Expose JSON-FG and time to QGIS server OAPIF
+- QGIS Server: QEP 414 - Various enhancements including feature schema
+- QGIS Server: Support "default" value for Time dimension in WMS GetCapabilities
+- Programmability: Port SAGA 'Raster grid cell index' algorithm to new QgsSortedRasterBlockIndex API
+- Programmability: Remove deprecated Processing WidgetWrapper subclasses
+- Notable Fixes: Bug fixes by Alessandro Pasotti (QCooperative)
+- Notable Fixes: Bug fixes by Julien Cabieces (Oslandia)
+- Notable Fixes: Bug fixes by Jean Felder (Oslandia)
+- Notable Fixes: Bug fixes by Loïc Bartoletti (Oslandia)
+- Notable Fixes: Bug fixes by Germán Carrillo (OPENGIS.ch)
+- Notable Fixes: Bug fixes by Alexander Bruy (QCooperative)
+- Notable Fixes: Bug fixes by Celia Buira (OPENGIS.ch)
+- Notable Fixes: Bug fixes by Stefanos Natsis (Lutra Consulting)
+- Notable Fixes: Bug fixes by Jan Caha (Lutra Consulting)
+-
+
+
+# What's new in Version 4.2 'Belém do Pará'?
+
+This release has following new features:
+
+- Breaking Changes: Move QGIS4 settings storage location with automated migration from QGIS3
+- User Interface: Add layer menu to load and save styles
+- Symbology: Add categorized renderer for 3D Symbols
+- Symbology: Add physically based material with texture support
+- Symbology: Add trim distance start and end to Hashes/Markers line symbol layer
+- Symbology: Add data-defined control for metal rough base, emission color
+- Symbology: Data defined control over phong/metal rough texture scale, rotation and offset
+- Symbology: Add optional solid emission color to metal rough material
+- Symbology: Add opacity support to metal rough materials
+- Symbology: Add 3d material settings to style database
+- Symbology: Allow choice of up/forward axis for 3d point model symbols
+- Symbology: Add extra items for templated line symbol layer
+- 3D Features: Generate environmental lighting from skybox
+- 3D Features: Support 3D model instancing
+- 3D Features: Allow control over 3d map color grading effects
+- 3D Features: Optional light bloom effects
+- 3D Features: Add multisample anti aliasing (MSAA)
+- 3D Features: Add gradient background to 3D scene
+- 3D Features: 3D Tiles: add instancing support
+- 3D Features: Add implicit tiling for 3D Tiles
+- 3D Features: Add camera controls dialog to control the 3D camera in map coordinates
+- 3D Features: Add support for 3D composite tiles ("cmpt")
+- 3D Features: Improve 3D map view "Invert vertical axis" setting.
+- 3D Features: 3d export stl
+- Point Clouds: Add overview-length optional parameter to build vpc algorithm
+- Point Clouds: Add reading support for multi-overview VPC files
+- Point Clouds: Add support for a vpc-in-zip (.vpz) virtual point cloud format
+- Point Clouds: Add per layer elevation shading
+- Point Clouds: Support arithmetic operators on color objects in expressions
+- Point Clouds: Modify renderer color by expression
+- Print Layouts: Add new layout chart item functionality to derive plot data and styling from the source vector layer renderer
+- Print Layouts: Add new option to clip a picture item by a shape-based item
+- Print Layouts: Geospatial PDF layer management enhancement
+- Expressions: Add scale_cubic_bezier expression function, handle bezier-cubic interpolation when converting MapBox styles
+- Expressions: Add concat_ws expression function
+- Data Management: Adding "Field Calculator" menu item to the attribute table header
+- Processing: Dynamically show child step feature counts as model progresses
+- Processing: Add an area threshold parameter
+- Processing: Add support for the SFCGAL extend to edges parameter in medial axis algorithm
+- Processing: Add processing in user defined menu or toolbar
+- Processing: Random subset algorithms ported to C++
+- Application and Project Options: Topocentric projection
+- Sensors: Add support for SensorThings 2.0, including Sensing, Sampling and Relations extensions
+- Profile Plots: Display elevation profile curve in 3D
+- Browser: Rework how ESRI REST services are exposed in the browser
+- Data Providers: Greatly speed up the FeatureServer provider for map viewing
+- Data Providers: Enable parallel provider load for AFS, AMS providers, and some related fixes
+- Data Providers: Support STAC assets from other cloud optimized data types and blob stores
+- QGIS Server: Add support for HIGHLIGHT_LABELFRAME options WMS params
+- QGIS Server: FlatGeobuf OAPIF export plus various fixes
+- Programmability: Expose concave hull of polygons functionality
+- Notable Fixes: Bug fixes by Even Rouault (Spatialys)
+- Notable Fixes: Bug fixes by Denis Rouzaud (OPENGIS.ch)
+- Notable Fixes: Bug fixes by Alessandro Pasotti (QCooperative)
+- Notable Fixes: Bug fixes by Julien Cabieces (Oslandia)
+- Notable Fixes: Bug fixes by Germán Carrillo (OPENGIS.ch)
+- Notable Fixes: Bug fixes by David Signer (OPENGIS.ch)
+- Notable Fixes: Bug fixes by Stefanos Natsis (Lutra Consulting)
+- Notable Fixes: Bug fixes by Loïc Bartoletti (Oslandia)
+-
+
+
 # What's new in Version 4.0 'Norrköping'?
 
 This release has following new features:

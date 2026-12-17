@@ -45,7 +45,7 @@ gdal|ogr|postgres it will load only providers gdal, ogr and postgres.
       Manager,
     };
 
-    static QgsProviderRegistry *instance( const QString &pluginPath = QString() );
+    static QgsProviderRegistry *instance( const QString &pluginPath = QString() ) /DisallowNone/;
 %Docstring
 Means of accessing canonical single instance
 %End
@@ -110,9 +110,34 @@ Returns the provider capabilities
    Use instead :py:func:`~QgsProviderRegistry.capabilities` method of individual data item provider.
 %End
 
+    QgsEmptyLayerCreationResult createEmptyLayer(
+      const QString &providerKey,
+      const QString &uri,
+      const QgsFields &fields,
+      Qgis::WkbType wkbType = Qgis::WkbType::NoGeometry,
+      const QgsCoordinateReferenceSystem &crs = QgsCoordinateReferenceSystem(),
+      Qgis::CreateLayerActionOnExisting actionOnExisting = Qgis::CreateLayerActionOnExisting::Abort
+    );
+%Docstring
+Creates new empty vector layer.
+
+:param providerKey: Destination provider key
+:param uri: Destination for new layer
+:param fields: New layer fields
+:param wkbType: New layer geometry WKB type
+:param crs: New layer coordinate reference system
+:param actionOnExisting: Action to take when attempting to overwrite any
+                         existing layer in the same location
+
+:return: An object encapsulating the properties of the newly created
+         layer.
+
+.. versionadded:: 4.2
+%End
 
 
-    QgsRasterDataProvider *createRasterDataProvider(
+
+    std::unique_ptr<QgsRasterDataProvider> createRasterDataProvider(
       const QString &providerKey,
       const QString &uri,
       const QString &format,
@@ -123,7 +148,7 @@ Returns the provider capabilities
       double *geoTransform,
       const QgsCoordinateReferenceSystem &crs,
       const QStringList &createOptions = QStringList()
-    ) /Factory/;
+    );
 %Docstring
 Creates new instance of raster data provider
 
@@ -350,7 +375,7 @@ Creates database by the provider on the path
 .. versionadded:: 3.10
 %End
 
-    QgsTransaction *createTransaction( const QString &providerKey, const QString &connString ) /Factory/;
+    std::unique_ptr<QgsTransaction> createTransaction( const QString &providerKey, const QString &connString );
 %Docstring
 Returns new instance of transaction. Ownership is transferred to the
 caller
@@ -374,7 +399,7 @@ Gets pointer to provider function
    Any provider functionality should be accessed through :py:class:`QgsProviderMetadata`.
 %End
 
- QLibrary *createProviderLibrary( const QString &providerKey ) const /Factory,Deprecated="Since 3.10. Providers may not need to be loaded from a library."/;
+ std::unique_ptr<QLibrary> createProviderLibrary( const QString &providerKey ) const /Deprecated="Since 3.10. Providers may not need to be loaded from a library."/;
 %Docstring
 Returns a new QLibrary for the specified ``providerKey``. Ownership of
 the returned object is transferred to the caller and the caller is

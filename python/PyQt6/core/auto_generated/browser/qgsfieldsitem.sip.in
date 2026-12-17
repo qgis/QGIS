@@ -70,7 +70,7 @@ Returns the table name
 Returns the connection URI
 %End
 
-    QgsVectorLayer *layer() /Factory/;
+    std::unique_ptr<QgsVectorLayer> layer();
 %Docstring
 Creates and returns a (possibly ``None``) layer from the connection URI
 and schema/table information
@@ -149,6 +149,14 @@ Returns the field definition.
 
     virtual bool equal( const QgsDataItem *other );
 
+
+    void setDomain( QgsFieldDomain *domain /Transfer/ );
+%Docstring
+Sets the domain for the field. The item will take ownership of the
+domain.
+
+.. versionadded:: 4.4
+%End
 
 };
 

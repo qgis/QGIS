@@ -121,9 +121,56 @@ void QgsModelGraphicsScene::setupFeedbackConnections( QgsProcessingModelFeedback
       item->setResults( result );
     }
   } );
+
+  connect( feedback, &QgsProcessingModelFeedback::childSinkFeatureCountChanged, this, [this]( const QString &childId, const QString &outputName, long long featureCount ) {
+    if ( QgsModelChildAlgorithmGraphicItem *item = childAlgorithmItem( childId ) )
+    {
+      item->setSinkFeatureCount( outputName, featureCount );
+    }
+  } );
+
+  connect( feedback, &QgsProcessingModelFeedback::childSourceLoaded, this, [this]( const QString &childId, const QString &parameterName, long long featureCount ) {
+    if ( QgsModelChildAlgorithmGraphicItem *item = childAlgorithmItem( childId ) )
+    {
+      item->setSourceFeatureCount( parameterName, featureCount );
+    }
+  } );
 }
 
-QgsModelComponentGraphicItem *QgsModelGraphicsScene::createParameterGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelParameter *param ) const
+void QgsModelGraphicsScene::flagChildrenAsOutdated( const QSet<QString> &children )
+{
+  for ( const QString &child : children )
+  {
+    if ( QgsModelChildAlgorithmGraphicItem *item = childAlgorithmItem( child ) )
+    {
+      item->setOutdated();
+    }
+  }
+}
+
+void QgsModelGraphicsScene::registerWidgetContextGenerator( QgsProcessingWidgetContextGenerator *generator )
+{
+  mWidgetContextGenerator = generator;
+}
+
+void QgsModelGraphicsScene::highlightInputParameter( const QString &parameterName )
+{
+  for ( auto it = mParameterItems.constBegin(); it != mParameterItems.constEnd(); ++it )
+  {
+    it.value()->setHighlighted( it.key() == parameterName && !parameterName.isEmpty() );
+  }
+}
+
+void QgsModelGraphicsScene::highlightChildAlgorithmOutput( const QString &childId, const QString &outputName )
+{
+  for ( auto it = mChildAlgorithmItems.constBegin(); it != mChildAlgorithmItems.constEnd(); ++it )
+  {
+    it.value()->setHighlighted( it.key() == childId && !childId.isEmpty() );
+    it.value()->setHighlightedOutput( outputName );
+  }
+}
+
+QgsModelParameterGraphicItem *QgsModelGraphicsScene::createParameterGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelParameter *param ) const
 {
   return new QgsModelParameterGraphicItem( param, model, nullptr );
 }
@@ -133,17 +180,17 @@ QgsModelChildAlgorithmGraphicItem *QgsModelGraphicsScene::createChildAlgGraphicI
   return new QgsModelChildAlgorithmGraphicItem( child, model, nullptr );
 }
 
-QgsModelComponentGraphicItem *QgsModelGraphicsScene::createOutputGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelOutput *output ) const
+QgsModelOutputGraphicItem *QgsModelGraphicsScene::createOutputGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelOutput *output ) const
 {
   return new QgsModelOutputGraphicItem( output, model, nullptr );
 }
 
-QgsModelComponentGraphicItem *QgsModelGraphicsScene::createCommentGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelComment *comment, QgsModelComponentGraphicItem *parentItem ) const
+QgsModelCommentGraphicItem *QgsModelGraphicsScene::createCommentGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelComment *comment, QgsModelComponentGraphicItem *parentItem ) const
 {
   return new QgsModelCommentGraphicItem( comment, parentItem, model, nullptr );
 }
 
-QgsModelComponentGraphicItem *QgsModelGraphicsScene::createGroupBoxGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelGroupBox *box ) const
+QgsModelGroupBoxGraphicItem *QgsModelGraphicsScene::createGroupBoxGraphicItem( QgsProcessingModelAlgorithm *model, QgsProcessingModelGroupBox *box ) const
 {
   return new QgsModelGroupBoxGraphicItem( box, model, nullptr );
 }
@@ -155,7 +202,8 @@ void QgsModelGraphicsScene::createItems( QgsProcessingModelAlgorithm *model, Qgs
   mGroupBoxItems.clear();
   for ( const QgsProcessingModelGroupBox &box : boxes )
   {
-    QgsModelComponentGraphicItem *item = createGroupBoxGraphicItem( model, box.clone() );
+    QgsModelGroupBoxGraphicItem *item = createGroupBoxGraphicItem( model, box.clone() );
+    item->registerWidgetContextGenerator( mWidgetContextGenerator );
     addItem( item );
     item->setPos( box.position().x(), box.position().y() );
     mGroupBoxItems.insert( box.uuid(), item );
@@ -168,7 +216,8 @@ void QgsModelGraphicsScene::createItems( QgsProcessingModelAlgorithm *model, Qgs
   const QMap<QString, QgsProcessingModelParameter> params = model->parameterComponents();
   for ( auto it = params.constBegin(); it != params.constEnd(); ++it )
   {
-    QgsModelComponentGraphicItem *item = createParameterGraphicItem( model, it.value().clone() );
+    QgsModelParameterGraphicItem *item = createParameterGraphicItem( model, it.value().clone() );
+    item->registerWidgetContextGenerator( mWidgetContextGenerator );
     addItem( item );
     item->setPos( it.value().position().x(), it.value().position().y() );
     mParameterItems.insert( it.value().parameterName(), item );
@@ -200,11 +249,11 @@ void QgsModelGraphicsScene::createItems( QgsProcessingModelAlgorithm *model, Qgs
   for ( auto it = childAlgs.constBegin(); it != childAlgs.constEnd(); ++it )
   {
     QgsModelChildAlgorithmGraphicItem *item = createChildAlgGraphicItem( model, it.value().clone() );
+    item->registerWidgetContextGenerator( mWidgetContextGenerator );
     addItem( item );
     item->setPos( it.value().position().x(), it.value().position().y() );
 
     const QString childId = it.value().childId();
-    item->setResults( mLastResult.childResults().value( childId ) );
     mChildAlgorithmItems.insert( childId, item );
     connect( item, &QgsModelComponentGraphicItem::requestModelRepaint, this, &QgsModelGraphicsScene::rebuildRequired );
     connect( item, &QgsModelComponentGraphicItem::changed, this, &QgsModelGraphicsScene::componentChanged );
@@ -269,11 +318,8 @@ void QgsModelGraphicsScene::createItems( QgsProcessingModelAlgorithm *model, Qgs
             }
             addItem( arrow );
 
-            if ( QgsModelChildAlgorithmGraphicItem *childAlgItem = mChildAlgorithmItems.value( it.value().childId() ) )
-            {
-              QString layerId = childAlgItem->results().inputs().value( parameter->name() ).toString();
-              addFeatureCountItemForArrow( arrow, layerId );
-            }
+            const QString layerId = mLastResult.childResults().value( it.value().childId() ).inputs().value( parameter->name() ).toString();
+            addFeatureCountItemForArrow( arrow, layerId );
           }
         }
         if ( parameter->isDestination() )
@@ -285,16 +331,16 @@ void QgsModelGraphicsScene::createItems( QgsProcessingModelAlgorithm *model, Qgs
     const QList<QgsProcessingModelChildDependency> dependencies = it.value().dependencies();
     for ( const QgsProcessingModelChildDependency &depend : dependencies )
     {
-      if ( depend.conditionalBranch.isEmpty() || !model->childAlgorithm( depend.childId ).algorithm() )
+      if ( depend.conditionalBranch.isEmpty() || !model->childAlgorithm( depend.fromChildId ).algorithm() )
       {
         addItem(
-          new QgsModelArrowItem( mChildAlgorithmItems.value( depend.childId ), QgsModelArrowItem::Marker::Circle, mChildAlgorithmItems.value( it.value().childId() ), QgsModelArrowItem::Marker::ArrowHead )
+          new QgsModelArrowItem( mChildAlgorithmItems.value( depend.fromChildId ), QgsModelArrowItem::Marker::Circle, mChildAlgorithmItems.value( it.value().childId() ), QgsModelArrowItem::Marker::ArrowHead )
         );
       }
       else
       {
         // find branch link point
-        const QgsProcessingOutputDefinitions outputs = model->childAlgorithm( depend.childId ).algorithm()->outputDefinitions();
+        const QgsProcessingOutputDefinitions outputs = model->childAlgorithm( depend.fromChildId ).algorithm()->outputDefinitions();
         int i = 0;
         bool found = false;
         for ( const QgsProcessingOutputDefinition *output : outputs )
@@ -308,7 +354,7 @@ void QgsModelGraphicsScene::createItems( QgsProcessingModelAlgorithm *model, Qgs
         }
         if ( found )
           addItem(
-            new QgsModelArrowItem( mChildAlgorithmItems.value( depend.childId ), Qt::BottomEdge, i, QgsModelArrowItem::Marker::Circle, mChildAlgorithmItems.value( it.value().childId() ), QgsModelArrowItem::Marker::ArrowHead )
+            new QgsModelArrowItem( mChildAlgorithmItems.value( depend.fromChildId ), Qt::BottomEdge, i, QgsModelArrowItem::Marker::Circle, mChildAlgorithmItems.value( it.value().childId() ), QgsModelArrowItem::Marker::ArrowHead )
           );
       }
     }
@@ -318,7 +364,7 @@ void QgsModelGraphicsScene::createItems( QgsProcessingModelAlgorithm *model, Qgs
   for ( auto it = childAlgs.constBegin(); it != childAlgs.constEnd(); ++it )
   {
     const QMap<QString, QgsProcessingModelOutput> outputs = it.value().modelOutputs();
-    QMap<QString, QgsModelComponentGraphicItem *> outputItems;
+    QMap<QString, QgsModelOutputGraphicItem *> outputItems;
 
     // offsets from algorithm item needed to correctly place output items
     // which does not have valid position assigned (https://github.com/qgis/QGIS/issues/48132)
@@ -328,7 +374,8 @@ void QgsModelGraphicsScene::createItems( QgsProcessingModelAlgorithm *model, Qgs
 
     for ( auto outputIt = outputs.constBegin(); outputIt != outputs.constEnd(); ++outputIt )
     {
-      QgsModelComponentGraphicItem *item = createOutputGraphicItem( model, outputIt.value().clone() );
+      QgsModelOutputGraphicItem *item = createOutputGraphicItem( model, outputIt.value().clone() );
+      item->registerWidgetContextGenerator( mWidgetContextGenerator );
       addItem( item );
       connect( item, &QgsModelComponentGraphicItem::requestModelRepaint, this, &QgsModelGraphicsScene::rebuildRequired );
       connect( item, &QgsModelComponentGraphicItem::changed, this, &QgsModelGraphicsScene::componentChanged );
@@ -366,15 +413,22 @@ void QgsModelGraphicsScene::createItems( QgsProcessingModelAlgorithm *model, Qgs
       QgsModelArrowItem *arrow = new QgsModelArrowItem( mChildAlgorithmItems[it.value().childId()], Qt::BottomEdge, idx, QgsModelArrowItem::Marker::Circle, item, QgsModelArrowItem::Marker::Circle );
       addItem( arrow );
 
-      if ( QgsModelChildAlgorithmGraphicItem *childItem = mChildAlgorithmItems.value( it.value().childId() ) )
-      {
-        QString layerId = childItem->results().outputs().value( outputIt.value().childOutputName() ).toString();
-        addFeatureCountItemForArrow( arrow, layerId );
-      }
+      QString layerId = mLastResult.childResults().value( it.value().childId() ).outputs().value( outputIt.value().childOutputName() ).toString();
+      addFeatureCountItemForArrow( arrow, layerId );
 
       addCommentItemForComponent( model, outputIt.value(), item );
     }
     mOutputItems.insert( it.value().childId(), outputItems );
+  }
+
+  // update last results -- this MUST happen after all arrows have been created
+  for ( auto it = childAlgs.constBegin(); it != childAlgs.constEnd(); ++it )
+  {
+    const QString childId = it.value().childId();
+    if ( QgsModelChildAlgorithmGraphicItem *item = childAlgorithmItem( it.key() ) )
+    {
+      item->setResults( mLastResult.childResults().value( childId ) );
+    }
   }
 }
 
@@ -409,7 +463,7 @@ QgsModelComponentGraphicItem *QgsModelGraphicsScene::componentItemAt( QPointF po
   return nullptr;
 }
 
-QgsModelComponentGraphicItem *QgsModelGraphicsScene::groupBoxItem( const QString &uuid )
+QgsModelGroupBoxGraphicItem *QgsModelGraphicsScene::groupBoxItem( const QString &uuid )
 {
   return mGroupBoxItems.value( uuid );
 }
@@ -440,12 +494,12 @@ void QgsModelGraphicsScene::resetChildAlgorithmItems( const QSet<QString> &child
   }
 }
 
-QgsModelComponentGraphicItem *QgsModelGraphicsScene::parameterItem( const QString &name )
+QgsModelParameterGraphicItem *QgsModelGraphicsScene::parameterItem( const QString &name )
 {
   return mParameterItems.value( name );
 }
 
-QgsModelComponentGraphicItem *QgsModelGraphicsScene::outputItem( const QString &childId, const QString &childOutputName )
+QgsModelOutputGraphicItem *QgsModelGraphicsScene::outputItem( const QString &childId, const QString &childOutputName )
 {
   auto it = mOutputItems.constFind( childId );
   if ( it == mOutputItems.constEnd() )
@@ -649,6 +703,7 @@ void QgsModelGraphicsScene::addCommentItemForComponent( QgsProcessingModelAlgori
     return;
 
   QgsModelComponentGraphicItem *commentItem = createCommentGraphicItem( model, component.comment()->clone(), parentItem );
+  commentItem->registerWidgetContextGenerator( mWidgetContextGenerator );
   commentItem->setPos( component.comment()->position().x(), component.comment()->position().y() );
   addItem( commentItem );
   connect( commentItem, &QgsModelComponentGraphicItem::requestModelRepaint, this, &QgsModelGraphicsScene::rebuildRequired );
@@ -664,16 +719,22 @@ void QgsModelGraphicsScene::addCommentItemForComponent( QgsProcessingModelAlgori
 void QgsModelGraphicsScene::addFeatureCountItemForArrow( QgsModelArrowItem *arrow, const QString &layerId )
 {
   if ( mFlags & FlagHideFeatureCount )
-    return;
-
-  if ( !mLastResultCount.contains( layerId ) )
   {
+    arrow->setShowBadge( false );
     return;
   }
 
-  QString numberFeatureText = u"[%1]"_s.arg( mLastResultCount.value( layerId ) );
-  QgsModelDesignerFeatureCountGraphicItem *featureCount = new QgsModelDesignerFeatureCountGraphicItem( arrow, numberFeatureText );
-  addItem( featureCount );
+  if ( !mLastResultCount.contains( layerId ) )
+  {
+    arrow->setShowBadge( false );
+    return;
+  }
+
+  arrow->setShowBadge( true );
+  if ( QgsModelDesignerArrowBadgeItem *badge = arrow->badgeItem() )
+  {
+    badge->setValue( mLastResultCount.value( layerId ) );
+  }
 }
 
 

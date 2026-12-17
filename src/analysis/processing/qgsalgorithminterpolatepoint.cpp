@@ -103,6 +103,7 @@ void QgsInterpolatePointAlgorithm::initParameters( const QVariantMap & )
   distance->setIsDynamic( true );
   distance->setDynamicPropertyDefinition( QgsPropertyDefinition( u"DISTANCE"_s, QObject::tr( "Distance" ), QgsPropertyDefinition::DoublePositive ) );
   distance->setDynamicLayerParameterName( u"INPUT"_s );
+  distance->setHelp( QObject::tr( "Distance from the beginning of the line." ) );
   addParameter( distance.release() );
 }
 
@@ -124,6 +125,8 @@ bool QgsInterpolatePointAlgorithm::prepareAlgorithm( const QVariantMap &paramete
 
 QgsFeatureList QgsInterpolatePointAlgorithm::processFeature( const QgsFeature &feature, QgsProcessingContext &context, QgsProcessingFeedback * )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   QgsFeature f = feature;
   if ( f.hasGeometry() )
   {

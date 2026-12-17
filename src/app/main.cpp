@@ -85,6 +85,7 @@ typedef SInt32 SRefCon;
 
 #include "qgscustomization.h"
 #include "qgssettings.h"
+#include "qgssettingsentry.h"
 #include "qgsfontutils.h"
 #include "qgsmessagelog.h"
 #include "qgspythonrunner.h"
@@ -115,6 +116,10 @@ typedef SInt32 SRefCon;
 
 #ifdef HAVE_OPENCL
 #include "qgsopenclutils.h"
+#endif
+
+#ifdef HAVE_TRACY
+#include "tracy/Tracy.hpp"
 #endif
 
 /**
@@ -425,15 +430,22 @@ void qgisCrash( int signal )
  * somehow (especially when zoomed in)
  * and it would be useful for the user to know why their picture turned up blank
  *
+ * Also sends messages to Tracy, if that's compiled in.
+ *
  * Based on qInstallMsgHandler example code in the Qt documentation.
  *
  */
 void myMessageOutput( QtMsgType type, const QMessageLogContext &, const QString &msg )
 {
+  const QByteArray encodedMsg = msg.toLocal8Bit();
   switch ( type )
   {
     case QtDebugMsg:
-      myPrint( "%s\n", msg.toLocal8Bit().constData() );
+
+      myPrint( "%s\n", encodedMsg.constData() );
+#ifdef HAVE_TRACY
+      TracyMessageC( encodedMsg.constData(), encodedMsg.size(), 0xEEEEEE );
+#endif
       if ( msg.startsWith( "Backtrace"_L1 ) )
       {
         const QString trace = msg.mid( 9 );
@@ -441,7 +453,10 @@ void myMessageOutput( QtMsgType type, const QMessageLogContext &, const QString 
       }
       break;
     case QtCriticalMsg:
-      myPrint( "Critical: %s\n", msg.toLocal8Bit().constData() );
+      myPrint( "Critical: %s\n", encodedMsg.constData() );
+#ifdef HAVE_TRACY
+      TracyMessageC( encodedMsg.constData(), encodedMsg.size(), 0xFF0000 );
+#endif
 
 #ifdef QGISDEBUG
       dumpBacktrace( 20 );
@@ -510,6 +525,9 @@ void myMessageOutput( QtMsgType type, const QMessageLogContext &, const QString 
       {
         myPrint( "Warning: %s\n", msg.toLocal8Bit().constData() );
       }
+#ifdef HAVE_TRACY
+      TracyMessageC( encodedMsg.constData(), encodedMsg.size(), 0xEEEE00 );
+#endif
 
 #ifdef QGISDEBUG
       // Print all warnings except setNamedColor.
@@ -547,6 +565,9 @@ void myMessageOutput( QtMsgType type, const QMessageLogContext &, const QString 
     case QtFatalMsg:
     {
       myPrint( "Fatal: %s\n", msg.toLocal8Bit().constData() );
+#ifdef HAVE_TRACY
+      TracyMessageC( encodedMsg.constData(), encodedMsg.size(), 0xEE0000 );
+#endif
 #ifdef QGIS_CRASH
       qgisCrash( -1 );
 #else
@@ -558,6 +579,9 @@ void myMessageOutput( QtMsgType type, const QMessageLogContext &, const QString 
 
     case QtInfoMsg:
       myPrint( "Info: %s\n", msg.toLocal8Bit().constData() );
+#ifdef HAVE_TRACY
+      TracyMessageC( encodedMsg.constData(), encodedMsg.size(), 0xFFFFFF );
+#endif
       break;
   }
 }
@@ -1008,7 +1032,7 @@ int main( int argc, char *argv[] )
 
 
 #if defined( Q_OS_UNIX ) && !defined( Q_OS_MACOS ) && !defined( ANDROID )
-  bool myUseGuiFlag = nullptr != getenv( "DISPLAY" );
+  bool myUseGuiFlag = nullptr != getenv( "DISPLAY" ) || nullptr != getenv( "WAYLAND_DISPLAY" );
 #else
   bool myUseGuiFlag = true;
 #endif
@@ -1017,7 +1041,7 @@ int main( int argc, char *argv[] )
     std::cerr << QObject::tr(
                    "QGIS starting in non-interactive mode not supported.\n"
                    "You are seeing this message most likely because you "
-                   "have no DISPLAY environment variable set.\n"
+                   "have no DISPLAY or WAYLAND_DISPLAY environment variable set.\n"
     )
                    .toUtf8()
                    .constData();
@@ -1091,9 +1115,10 @@ int main( int argc, char *argv[] )
 
   if ( !globalsettingsfile.isEmpty() )
   {
-    bool ok = QgsSettings::setGlobalSettingsPath( globalsettingsfile );
+    const bool ok1 = QgsSettingsEntryBase::setGlobalSettingsPath( globalsettingsfile );
+    const bool ok2 = QgsSettings::setGlobalSettingsPath( globalsettingsfile );
 
-    if ( !ok )
+    if ( !ok1 || !ok2 )
     {
       preApplicationWarningMessages << QObject::tr( "Invalid globalsettingsfile path: %1" ).arg( globalsettingsfile ), u"QGIS"_s;
     }
@@ -1219,6 +1244,41 @@ int main( int argc, char *argv[] )
   profileName = profile->name();
   profile.reset();
 
+  const QDir qgisConfigRootPath = QDir( configLocalStorageLocation );
+  const QDir qgis3ProfilePath = QDir( QDir::cleanPath( qgisConfigRootPath.filePath( u"../QGIS3/profiles/%1"_s.arg( profileName ) ) ) );
+  const QDir qgis4ProfilePath = QDir( QDir::cleanPath( qgisConfigRootPath.filePath( u"../QGIS4/profiles/%1"_s.arg( profileName ) ) ) );
+  if ( !preventSettingsMigration && qgis3ProfilePath.exists() )
+  {
+    QgsDebugMsgLevel( u"Considering migration from %1 to %2"_s.arg( qgis3ProfilePath.path(), qgis4ProfilePath.path() ), 2 );
+    QgsSettings migSettings;
+    // don't show dialog for settings migration from 3->4
+#if 0
+    const int firstRunVersion = migSettings.value( u"migration/firstRunVersionFlag"_s, 0 ).toInt();
+    const bool showWelcome = ( firstRunVersion == 0 || Qgis::versionInt() > firstRunVersion );
+#else
+    constexpr bool showWelcome = false;
+#endif
+    std::unique_ptr<QgsVersionMigration> migration( QgsVersionMigration::canMigrate( 30000, Qgis::versionInt() ) );
+    if ( migration && ( settingsMigrationForce || migration->requiresMigration() ) )
+    {
+      QgsDebugMsgLevel( u"Migration required!"_s, 2 );
+      bool runMigration = true;
+      if ( !settingsMigrationForce && showWelcome )
+      {
+        QgsFirstRunDialog dlg;
+        dlg.exec();
+        runMigration = dlg.migrateSettings();
+        migSettings.setValue( u"migration/firstRunVersionFlag"_s, Qgis::versionInt() );
+      }
+
+      if ( runMigration )
+      {
+        QgsDebugMsgLevel( u"RUNNING MIGRATION"_s, 2 );
+        migration->runMigration( qgis3ProfilePath.path(), qgis4ProfilePath.path() );
+      }
+    }
+  }
+
   {
     // The profile is selected, we can now set up the translation file for QGIS.
     QString myUserTranslation = QgsApplication::settingsLocaleUserLocale->value();
@@ -1294,41 +1354,6 @@ int main( int argc, char *argv[] )
 
   for ( const QString &preApplicationLogMessage : std::as_const( preApplicationLogMessages ) )
     QgsMessageLog::logMessage( preApplicationLogMessage, QString(), Qgis::MessageLevel::Info );
-
-  const QDir qgisConfigRootPath = QDir( configLocalStorageLocation );
-  const QDir qgis3ProfilePath = QDir( QDir::cleanPath( qgisConfigRootPath.filePath( u"../QGIS3/profiles/%1"_s.arg( profileName ) ) ) );
-  const QDir qgis4ProfilePath = QDir( QDir::cleanPath( qgisConfigRootPath.filePath( u"../QGIS4/profiles/%1"_s.arg( profileName ) ) ) );
-  if ( !preventSettingsMigration && qgis3ProfilePath.exists() )
-  {
-    QgsDebugMsgLevel( u"Considering migration from %1 to %2"_s.arg( qgis3ProfilePath.path(), qgis4ProfilePath.path() ), 2 );
-    QgsSettings migSettings;
-    // don't show dialog for settings migration from 3->4
-#if 0
-    const int firstRunVersion = migSettings.value( u"migration/firstRunVersionFlag"_s, 0 ).toInt();
-    const bool showWelcome = ( firstRunVersion == 0 || Qgis::versionInt() > firstRunVersion );
-#else
-    constexpr bool showWelcome = false;
-#endif
-    std::unique_ptr<QgsVersionMigration> migration( QgsVersionMigration::canMigrate( 30000, Qgis::versionInt() ) );
-    if ( migration && ( settingsMigrationForce || migration->requiresMigration() ) )
-    {
-      QgsDebugMsgLevel( u"Migration required!"_s, 2 );
-      bool runMigration = true;
-      if ( !settingsMigrationForce && showWelcome )
-      {
-        QgsFirstRunDialog dlg;
-        dlg.exec();
-        runMigration = dlg.migrateSettings();
-        migSettings.setValue( u"migration/firstRunVersionFlag"_s, Qgis::versionInt() );
-      }
-
-      if ( runMigration )
-      {
-        QgsDebugMsgLevel( u"RUNNING MIGRATION"_s, 2 );
-        migration->runMigration( qgis3ProfilePath.path(), qgis4ProfilePath.path() );
-      }
-    }
-  }
 
   // We can't use QgsSettings until this point because the format and
   // folder isn't set until profile is fetch.
@@ -1424,7 +1449,15 @@ int main( int argc, char *argv[] )
   // Set hidpi icons; use SVG icons, as PNGs will be relatively too small
   QCoreApplication::setAttribute( Qt::AA_UseHighDpiPixmaps );
 #else
-  QgsApplication::setWindowIcon( QIcon( QgsApplication::appIconPath() ) );
+  if ( QgsApplication::platformName() == "wayland"_L1 )
+  {
+    // wayland requires a desktop file to correct set window icons
+    QgsApplication::setDesktopFileName( "org.qgis.qgis" );
+  }
+  else
+  {
+    QgsApplication::setWindowIcon( QIcon( QgsApplication::appIconPath() ) );
+  }
 #endif
 
 #ifdef Q_OS_MACOS
@@ -1607,7 +1640,7 @@ int main( int argc, char *argv[] )
     mypSplash->move( currentDesktopsCenter - mypSplash->rect().center() );
   }
 
-  if ( !takeScreenShots && !myHideSplash && !settings.value( u"qgis/hideSplash"_s ).toBool() )
+  if ( !takeScreenShots && !myHideSplash && !QgisApp::settingsHideSplash->value() )
   {
     //for win and linux we can just automask and png transparency areas will be used
     mypSplash->setMask( pixmap.mask() );
@@ -1616,11 +1649,11 @@ int main( int argc, char *argv[] )
 
   // optionally restore default window state
   // use restoreDefaultWindowState setting only if NOT using command line (then it is set already)
-  if ( myRestoreDefaultWindowState || settings.value( u"qgis/restoreDefaultWindowState"_s, false ).toBool() )
+  if ( myRestoreDefaultWindowState || QgisApp::settingsRestoreDefaultWindowState->value() )
   {
     QgsDebugMsgLevel( u"Resetting /UI/state settings!"_s, 2 );
     settings.remove( u"/UI/state"_s );
-    settings.remove( u"/qgis/restoreDefaultWindowState"_s );
+    QgisApp::settingsRestoreDefaultWindowState->remove();
   }
 
   if ( hideBrowser )
@@ -1659,9 +1692,8 @@ int main( int argc, char *argv[] )
     QApplication::setFont( defaultFont );
   }
 
-  QgisApp *qgis = new QgisApp( mypSplash, qgisAppOptions, rootProfileFolder, profileName ); // "QgisApp" used to find canonical instance
+  QgisApp *qgis = new QgisApp( mypSplash, qgisAppOptions, rootProfileFolder, profileName, nullptr, Qt::Window, std::move( customization ) ); // "QgisApp" used to find canonical instance
   qgis->setObjectName( u"QgisApp"_s );
-  qgis->setCustomization( std::move( customization ) );
 
   /////////////////////////////////////////////////////////////////////
   // Load a project file if one was specified
@@ -1856,6 +1888,10 @@ int main( int argc, char *argv[] )
 
       case QgsDxfExport::ExportResult::EmptyExtentError:
         std::cerr << "dxf output failed, the extent could not be determined" << std::endl;
+        break;
+
+      case QgsDxfExport::ExportResult::InvalidEncodingError:
+        std::cerr << "dxf output failed, the encoding \"" << dxfEncoding.toStdString() << "\" is not supported" << std::endl;
         break;
     }
 

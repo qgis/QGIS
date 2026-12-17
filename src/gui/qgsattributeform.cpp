@@ -140,7 +140,28 @@ void QgsAttributeForm::addInterface( QgsAttributeFormInterface *iface )
 
 bool QgsAttributeForm::editable()
 {
-  return mFeature.isValid() && mLayer->isEditable();
+  bool isEditable = false;
+  switch ( mMode )
+  {
+    case QgsAttributeEditorContext::SingleEditMode:
+    case QgsAttributeEditorContext::IdentifyMode:
+    case QgsAttributeEditorContext::FixAttributeMode:
+    case QgsAttributeEditorContext::SearchMode:
+    case QgsAttributeEditorContext::AggregateSearchMode:
+    case QgsAttributeEditorContext::MultiEditMode:
+      isEditable = mFeature.isValid() && mLayer->isEditable();
+      break;
+
+    case QgsAttributeEditorContext::AddFeatureMode:
+      isEditable = mLayer->isEditable();
+      break;
+
+    case QgsAttributeEditorContext::PreviewMode:
+      isEditable = true;
+      break;
+  }
+
+  return isEditable;
 }
 
 void QgsAttributeForm::setMode( QgsAttributeEditorContext::Mode mode )
@@ -315,7 +336,7 @@ void QgsAttributeForm::changeAttribute( const QString &field, const QVariant &va
 
 void QgsAttributeForm::changeGeometry( const QgsGeometry &geometry )
 {
-  mFeature.setGeometry( geometry );
+  mCurrentFormFeature.setGeometry( geometry );
 }
 
 void QgsAttributeForm::setFeature( const QgsFeature &feature )
@@ -367,6 +388,12 @@ bool QgsAttributeForm::saveEdits( QString *error )
   bool changedLayer = false;
 
   QgsFeature updatedFeature = QgsFeature( mFeature );
+  const bool updatedFeatureChangedGeometry = !mFeature.geometry().isExactlyEqual( mCurrentFormFeature.geometry() );
+  if ( updatedFeatureChangedGeometry )
+  {
+    mFeature.setGeometry( mCurrentFormFeature.geometry() );
+  }
+
   if ( mFeature.isValid() || mMode == QgsAttributeEditorContext::AddFeatureMode )
   {
     bool doUpdate = false;
@@ -453,16 +480,17 @@ bool QgsAttributeForm::saveEdits( QString *error )
           const QgsAttributes newValues = updatedFeature.attributes();
           const QVariant lastUsedValuesVariant = mLayer->property( "AttributeFormLastUsedValues" );
           QgsAttributeMap lastUsedValues = lastUsedValuesVariant.isValid() ? lastUsedValuesVariant.value<QgsAttributeMap>() : QgsAttributeMap();
+          const bool reuseAllLastValues = QgsSettingsRegistryCore::settingsDigitizingReuseLastValues->value();
           for ( int idx = 0; idx < fields.count(); ++idx )
           {
             const Qgis::AttributeFormReuseLastValuePolicy reusePolicy = mLayer->editFormConfig().reuseLastValuePolicy( idx );
-            if ( reusePolicy != Qgis::AttributeFormReuseLastValuePolicy::NotAllowed )
+            if ( reuseAllLastValues || reusePolicy != Qgis::AttributeFormReuseLastValuePolicy::NotAllowed )
             {
               const QVariant rememberLastUsedValuesVariant = mLayer->property( "AttributeFormRememberLastUsedValues" );
               QMap<int, bool> rememberLastUsedValues = rememberLastUsedValuesVariant.value<QMap<int, bool>>();
               if ( !rememberLastUsedValues.contains( idx ) )
               {
-                const bool remember = reusePolicy == Qgis::AttributeFormReuseLastValuePolicy::AllowedDefaultOn;
+                const bool remember = reuseAllLastValues || reusePolicy == Qgis::AttributeFormReuseLastValuePolicy::AllowedDefaultOn;
                 rememberLastUsedValues[idx] = remember;
                 mLayer->setProperty( "AttributeFormRememberLastUsedValues", QVariant::fromValue<QMap<int, bool>>( rememberLastUsedValues ) );
               }
@@ -490,7 +518,7 @@ bool QgsAttributeForm::saveEdits( QString *error )
         QgsAttributeMap newValues;
         QgsAttributeMap oldValues;
 
-        int n = 0;
+        int editedCount = 0;
         for ( int i = 0; i < dst.count(); ++i )
         {
           if ( qgsVariantEqual( dst.at( i ), src.at( i ) ) // If field is not changed...
@@ -507,18 +535,31 @@ bool QgsAttributeForm::saveEdits( QString *error )
           newValues[i] = dst.at( i );
           oldValues[i] = src.at( i );
 
-          n++;
+          editedCount++;
         }
 
         auto context = std::make_unique<QgsVectorLayerToolsContext>();
         QgsExpressionContext expressionContext = createExpressionContext( updatedFeature );
         context->setExpressionContext( &expressionContext );
-        success = mLayer->changeAttributeValues( mFeature.id(), newValues, oldValues, false, context.get() );
+        success = mLayer->changeAttributeValues( mFeature.id(), newValues, oldValues, false, context.get() ) && editedCount > 0;
+        if ( success )
+        {
+          mFeature.setAttributes( dst );
+        }
 
-        if ( success && n > 0 )
+        if ( updatedFeatureChangedGeometry && ( success || editedCount == 0 ) )
+        {
+          QgsGeometry geometry = updatedFeature.geometry();
+          success = success || mLayer->changeGeometry( mFeature.id(), geometry, false );
+          if ( success )
+          {
+            mFeature.setGeometry( geometry );
+          }
+        }
+
+        if ( success )
         {
           mLayer->endEditCommand();
-          mFeature.setAttributes( dst );
           changedLayer = true;
         }
         else
@@ -1527,7 +1568,7 @@ void QgsAttributeForm::onUpdatedFields()
         attrs[i] = mFeature.attributes().at( idx );
         if ( mFeature.attributes().at( idx ).userType() != layer()->fields().at( i ).type() )
         {
-          attrs[i].convert( layer()->fields().at( i ).type() );
+          attrs[i].convert( QMetaType( layer()->fields().at( i ).type() ) );
         }
       }
       else
@@ -1678,26 +1719,7 @@ bool QgsAttributeForm::needsGeometry() const
 
 void QgsAttributeForm::synchronizeState()
 {
-  bool isEditable = false;
-  switch ( mMode )
-  {
-    case QgsAttributeEditorContext::SingleEditMode:
-    case QgsAttributeEditorContext::IdentifyMode:
-    case QgsAttributeEditorContext::FixAttributeMode:
-    case QgsAttributeEditorContext::SearchMode:
-    case QgsAttributeEditorContext::AggregateSearchMode:
-    case QgsAttributeEditorContext::MultiEditMode:
-      isEditable = mFeature.isValid() && mLayer->isEditable();
-      break;
-
-    case QgsAttributeEditorContext::AddFeatureMode:
-      isEditable = mLayer->isEditable();
-      break;
-
-    case QgsAttributeEditorContext::PreviewMode:
-      isEditable = true;
-      break;
-  }
+  bool isEditable = editable();
 
   for ( QgsWidgetWrapper *ww : std::as_const( mWidgets ) )
   {
@@ -1772,6 +1794,8 @@ void QgsAttributeForm::synchronizeState()
   {
     okButton->setEnabled( isEditable );
   }
+
+  emit editableChanged();
 }
 
 void QgsAttributeForm::init()
@@ -1822,6 +1846,9 @@ void QgsAttributeForm::init()
 
   mFormEditorWidgets.clear();
   mFormWidgets.clear();
+  mEditableDataDefinedProperties.clear();
+  mLabelDataDefinedProperties.clear();
+  mCustomCommentDataDefinedProperties.clear();
 
   // a bar to warn the user with non-blocking messages
   setContentsMargins( 0, 0, 0, 0 );
@@ -2737,13 +2764,22 @@ QgsAttributeForm::WidgetInfo QgsAttributeForm::createWidgetFromDef( const QgsAtt
         newWidgetInfo.widget->setObjectName( fields.at( fldIdx ).name() );
         const QString customComment = fields.at( fldIdx ).customComment();
         newWidgetInfo.hint = customComment.isNull() ? fields.at( fldIdx ).comment() : customComment;
+
+        newWidgetInfo.labelOnTop = mLayer->editFormConfig().labelOnTop( fldIdx );
+        newWidgetInfo.labelText = mLayer->attributeDisplayName( fldIdx );
+        newWidgetInfo.labelText.replace( '&', "&&"_L1 ); // need to escape '&' or they'll be replace by _ in the label text
+
+        newWidgetInfo.toolTip = ( QgsFieldModel::fieldToolTipExtended( fields.at( fldIdx ), mLayer ) );
+      }
+      else
+      {
+        QgsDebugError( u"Attribute form references unknown field '%1' on layer '%2' - skipping widget"_s.arg( fieldDef->name(), mLayer ? mLayer->name() : QString() ) );
+        newWidgetInfo.labelOnTop = false;
+        newWidgetInfo.labelText = fieldDef->name();
+        newWidgetInfo.labelText.replace( '&', "&&"_L1 );
+        newWidgetInfo.toolTip.clear();
       }
 
-      newWidgetInfo.labelOnTop = mLayer->editFormConfig().labelOnTop( fldIdx );
-      newWidgetInfo.labelText = mLayer->attributeDisplayName( fldIdx );
-      newWidgetInfo.labelText.replace( '&', "&&"_L1 ); // need to escape '&' or they'll be replace by _ in the label text
-
-      newWidgetInfo.toolTip = ( QgsFieldModel::fieldToolTipExtended( fields.at( fldIdx ), mLayer ) );
       newWidgetInfo.showLabel = widgetDef->showLabel();
 
       break;
@@ -3522,7 +3558,7 @@ void QgsAttributeForm::updateFieldDependenciesDefaultValue( QgsEditorWidgetWrapp
 
     for ( const int id : allAttributeIds )
     {
-      mDefaultValueDependencies.insertMulti( id, eww );
+      mDefaultValueDependencies.insert( id, eww );
     }
   }
   else
@@ -3531,7 +3567,7 @@ void QgsAttributeForm::updateFieldDependenciesDefaultValue( QgsEditorWidgetWrapp
     const QSet<QString> referencedColumns = exp.referencedColumns();
     for ( const QString &referencedColumn : referencedColumns )
     {
-      mDefaultValueDependencies.insertMulti( mLayer->fields().lookupField( referencedColumn ), eww );
+      mDefaultValueDependencies.insert( mLayer->fields().lookupField( referencedColumn ), eww );
     }
   }
 }
@@ -3554,7 +3590,7 @@ void QgsAttributeForm::updateFieldDependenciesVirtualFields( QgsEditorWidgetWrap
 
     for ( const int id : allAttributeIds )
     {
-      mVirtualFieldsDependencies.insertMulti( id, eww );
+      mVirtualFieldsDependencies.insert( id, eww );
     }
   }
   else
@@ -3563,7 +3599,7 @@ void QgsAttributeForm::updateFieldDependenciesVirtualFields( QgsEditorWidgetWrap
     const QSet<QString> referencedColumns = exp.referencedColumns();
     for ( const QString &referencedColumn : referencedColumns )
     {
-      mVirtualFieldsDependencies.insertMulti( mLayer->fields().lookupField( referencedColumn ), eww );
+      mVirtualFieldsDependencies.insert( mLayer->fields().lookupField( referencedColumn ), eww );
     }
   }
 }
@@ -3680,7 +3716,7 @@ QgsFeature QgsAttributeForm::createFeature( QgsVectorLayer *layer, const QgsGeom
     {
       initialAttributeValues.insert( idx, attributes.value( idx ) );
     }
-    else if ( ( reuseAllLastValues || layer->editFormConfig().reuseLastValuePolicy( idx ) != Qgis::AttributeFormReuseLastValuePolicy::NotAllowed ) )
+    else if ( reuseAllLastValues || layer->editFormConfig().reuseLastValuePolicy( idx ) != Qgis::AttributeFormReuseLastValuePolicy::NotAllowed )
     {
       const QVariant lastUsedValuesVariant = layer->property( "AttributeFormLastUsedValues" );
       const QgsAttributeMap lastUsedValues = lastUsedValuesVariant.isValid() ? lastUsedValuesVariant.value<QgsAttributeMap>() : QgsAttributeMap();

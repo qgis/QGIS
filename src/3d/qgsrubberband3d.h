@@ -36,11 +36,12 @@
 
 #define SIP_NO_FILE
 
+class Qgs3DMapScene;
 class QgsGeometry;
 class QgsAbstract3DEngine;
 class QgsPoint;
 class QgsPhongMaterialSettings;
-class QgsMaterial;
+class QgsUnlitMaterial;
 class QgsTessellatedPolygonGeometry;
 class QgsLineMaterial;
 class Qgs3DMapSettings;
@@ -70,28 +71,15 @@ namespace Qt3DRender
  * class will be attached to the parentEntity given in the constructor (normally this
  * should be the root entity, i.e. map scene object).
  *
+ * The z values must not include the vertical scale: it is applied by the rubber band.
+ *
  * \note Currently only supports multi point, linestring and polygon geometry.
  * \since QGIS 3.20
  */
 class _3D_EXPORT QgsRubberBand3D
 {
   public:
-    //! Icons
-    enum MarkerType
-    {
-
-      /**
-       * A box is used to highlight points (□)
-       */
-      Square,
-
-      /**
-       * A circle is used to highlight points (○)
-       */
-      Circle
-    };
-
-    QgsRubberBand3D( Qgs3DMapSettings &map, QgsAbstract3DEngine *engine, Qt3DCore::QEntity *parentEntity, Qgis::GeometryType geometryType = Qgis::GeometryType::Line );
+    QgsRubberBand3D( Qgs3DMapScene *scene, Qgis::GeometryType geometryType = Qgis::GeometryType::Line );
     ~QgsRubberBand3D();
 
     //! Returns the rubber band width in pixels
@@ -119,14 +107,18 @@ class _3D_EXPORT QgsRubberBand3D
     void setOutlineColor( QColor color );
 
     /**
-     * Sets the \a marker type to highlight point geometries and line vertices.
+     * Sets the \a shape of the markers used to highlight point geometries and line vertices.
+     *
+     * \since QGIS 4.6
      */
-    void setMarkerType( MarkerType marker );
+    void setMarkerShape( Qgis::MarkerShape shape );
 
     /**
-     * Returns the current marker type to highlight point geometries and line vertices.
+     * Returns the shape of the markers used to highlight point geometries and line vertices.
+     *
+     * \since QGIS 4.6
      */
-    MarkerType markerType() const;
+    Qgis::MarkerShape markerShape() const;
 
     /**
      * Sets the marker outline style
@@ -145,37 +137,37 @@ class _3D_EXPORT QgsRubberBand3D
      * Sets whether to show markers on vertices
      * \since QGIS 3.44
      */
-    void setMarkersEnabled( bool enable );
+    void setMarkersVisible( bool visible );
 
     /**
      * Returns whether markers are being shown on vertices
      * \since QGIS 3.44
      */
-    bool hasMarkersEnabled() const;
+    bool hasMarkersVisible() const;
 
     /**
      * Sets whether to show edges
      * \since QGIS 3.44
      */
-    void setEdgesEnabled( bool enable );
+    void setEdgesVisible( bool visible );
 
     /**
        * Returns whether edges are shown
        * \since QGIS 3.44
        */
-    bool hasEdgesEnabled() const;
+    bool hasEdgesVisible() const;
 
     /**
        * Sets whether to show polygon fill
        * \since QGIS 3.44
        */
-    void setFillEnabled( bool enable );
+    void setFillVisible( bool visible );
 
     /**
        * Returns whether polygon fill is shown
        * \since QGIS 3.44
        */
-    bool hasFillEnabled() const;
+    bool hasFillVisible() const;
 
     void reset();
 
@@ -202,6 +194,21 @@ class _3D_EXPORT QgsRubberBand3D
 
     bool isEmpty() const { return mGeometry.isEmpty(); }
 
+    /**
+     * Returns whether the rubberband is rendered.
+     *
+     * \since QGIS 4.6
+     */
+    bool isEnabled() const;
+
+    /**
+     * Sets whether the rubberband will be rendered. When FALSE the underlying
+     * QEntities are disabled.
+     *
+     * \since QGIS 4.6
+     */
+    void setEnabled( bool enabled );
+
   private:
     void updateGeometry();
     void updateMarkerMaterial();
@@ -220,35 +227,47 @@ class _3D_EXPORT QgsRubberBand3D
     QgsAbstract3DEngine *mEngine = nullptr;
     Qgis::GeometryType mGeometryType = Qgis::GeometryType::Line;
 
-    //! point and vertex marker type
-    MarkerType mMarkerType = Circle;
+    //! point and vertex marker shape
+    Qgis::MarkerShape mMarkerShape = Qgis::MarkerShape::Circle;
     float mWidth = 3.f;
     QColor mColor = Qt::red;
     QColor mOutlineColor;
     Qt::PenStyle mMarkerOutlineStyle = Qt::PenStyle::SolidLine;
 
-    bool mMarkerEnabled = true;
-    bool mEdgesEnabled = true;
-    bool mPolygonFillEnabled = true;
+    bool mMarkerVisible = true;
+    bool mEdgesVisible = true;
+    bool mPolygonFillVisible = true;
 
-    QObjectUniquePtr<Qt3DCore::QEntity> mLineEntity = nullptr;    // owned by parentEntity (from constructor)
-    QObjectUniquePtr<Qt3DCore::QEntity> mPolygonEntity = nullptr; // owned by parentEntity (from constructor)
-    QObjectUniquePtr<Qt3DCore::QEntity> mMarkerEntity = nullptr;  // owned by parentEntity (from constructor)
+    QObjectUniquePtr<Qt3DCore::QEntity> mLineEntity;    // owned by parentEntity (from constructor)
+    QObjectUniquePtr<Qt3DCore::QEntity> mJoinEntity;    // owned by parentEntity (from constructor)
+    QObjectUniquePtr<Qt3DCore::QEntity> mPolygonEntity; // owned by parentEntity (from constructor)
+    QObjectUniquePtr<Qt3DCore::QEntity> mMarkerEntity;  // owned by parentEntity (from constructor)
 
     QgsGeoTransform *mLineTransform = nullptr;
+    QgsGeoTransform *mJoinTransform = nullptr;
     QgsGeoTransform *mPolygonTransform = nullptr;
     QgsGeoTransform *mMarkerTransform = nullptr;
 
     // all these are owned by mPolygonEntity
     QgsTessellatedPolygonGeometry *mPolygonGeometry = nullptr;
-    QgsMaterial *mPolygonMaterial = nullptr;
+    QgsUnlitMaterial *mPolygonMaterial = nullptr;
 
     // all these are owned by mLineEntity
     Qt3DRender::QGeometryRenderer *mLineGeometryRenderer = nullptr;
     Qt3DCore::QGeometry *mLineGeometry = nullptr;
-    Qt3DCore::QAttribute *mPositionAttribute = nullptr;
-    Qt3DCore::QAttribute *mIndexAttribute = nullptr;
+    Qt3DCore::QAttribute *mPointAAttribute = nullptr;
+    Qt3DCore::QAttribute *mPointBAttribute = nullptr;
+    Qt3DCore::QAttribute *mPointPrevAttribute = nullptr;
+    Qt3DCore::QAttribute *mPointNextAttribute = nullptr;
     QgsLineMaterial *mLineMaterial = nullptr;
+
+    // all these are owned by mJoinEntity
+    Qt3DRender::QGeometryRenderer *mJoinGeometryRenderer = nullptr;
+    Qt3DCore::QGeometry *mJoinGeometry = nullptr;
+    Qt3DCore::QAttribute *mJoinPointAAttribute = nullptr;
+    Qt3DCore::QAttribute *mJoinPointBAttribute = nullptr;
+    Qt3DCore::QAttribute *mJoinPointCAttribute = nullptr;
+    QgsLineMaterial *mJoinMaterial = nullptr;
 
     // and these are owned by mMarkerEntity
     Qt3DRender::QGeometryRenderer *mMarkerGeometryRenderer = nullptr;

@@ -53,6 +53,8 @@ Returns the group's name.
 Sets the group's name.
 %End
 
+    virtual QString id() const;
+
     QgsLayerTreeGroup *insertGroup( int index, const QString &name );
 %Docstring
 Insert a new group node with given name at specified position. The newly
@@ -259,7 +261,7 @@ Find group layer nodes. Searches recursively the whole sub-tree, if
 recursive is set.
 %End
 
-    static QgsLayerTreeGroup *readXml( const QDomElement &element, const QgsReadWriteContext &context ) /Factory/;
+    static std::unique_ptr<QgsLayerTreeGroup> readXml( const QDomElement &element, const QgsReadWriteContext &context );
 %Docstring
 Read group (tree) from XML element <layer-tree-group> and return the
 newly created group (or ``None`` on error). Does not resolve textual
@@ -267,7 +269,7 @@ references to layers. Call
 :py:func:`~QgsLayerTreeGroup.resolveReferences` afterwards to do it.
 %End
 
-    static QgsLayerTreeGroup *readXml( const QDomElement &element, const QgsProject *project, const QgsReadWriteContext &context ) /Factory/;
+    static std::unique_ptr<QgsLayerTreeGroup> readXml( const QDomElement &element, const QgsProject *project, const QgsReadWriteContext &context );
 %Docstring
 Read group (tree) from XML element <layer-tree-group> and return the
 newly created group (or ``None`` on error). Also resolves textual
@@ -356,7 +358,7 @@ reference to the layer is stored.
 .. versionadded:: 3.24
 %End
 
-    QgsGroupLayer *convertToGroupLayer( const QgsGroupLayer::LayerOptions &options ) /Factory/;
+    std::unique_ptr<QgsGroupLayer> convertToGroupLayer( const QgsGroupLayer::LayerOptions &options );
 %Docstring
 Converts the group to a :py:class:`QgsGroupLayer`.
 
@@ -383,7 +385,7 @@ Returns QGIS Server Properties for the layer tree group
 %End
 
 
-    void setHasWmsTimeDimension( const bool hasWmsTimeDimension );
+ void setHasWmsTimeDimension( const bool hasWmsTimeDimension ) /Deprecated="Since 4.4. Use serverProperties() to access TIME dimension instead."/;
 %Docstring
 Sets whether the WMS time dimension should be computed for this group or
 not
@@ -397,6 +399,10 @@ not
 .. seealso:: :py:func:`hasWmsTimeDimension`
 
 .. versionadded:: 3.44
+
+.. deprecated:: 4.4
+
+   Use :py:func:`~QgsLayerTreeGroup.serverProperties` to access TIME dimension instead.
 %End
 
     bool hasWmsTimeDimension() const;

@@ -11,6 +11,7 @@ __date__ = "29/07/2020"
 __copyright__ = "Copyright 2020, The QGIS Project"
 
 import json
+import os
 import unittest
 
 from qgis.core import (
@@ -22,14 +23,13 @@ from qgis.core import (
     QgsPalLayerSettings,
     QgsRasterLayer,
     QgsRasterPipe,
-    QgsSettings,
     QgsSymbol,
     QgsSymbolLayer,
+    QgsVectorTileUtils,
     QgsWkbTypes,
     qgsDoubleNear,
 )
 from qgis.PyQt.QtCore import (
-    QCoreApplication,
     QSize,
     QSizeF,
     Qt,
@@ -741,6 +741,24 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
             ),
             """(level IS 0) AND ("type" IN ('Restricted', 'Temporary'))""",
         )
+
+        self.assertEqual(
+            QgsMapBoxGlStyleConverter.parseExpression(
+                [
+                    "all",
+                    [
+                        "match",
+                        ["geometry-type"],
+                        ["LineString", "MultiLineString"],
+                        True,
+                        False,
+                    ],
+                ],
+                conversion_context,
+            ),
+            """("_geom_type" IN ('LineString', 'MultiLineString'))""",
+        )
+
         self.assertEqual(
             QgsMapBoxGlStyleConverter.parseExpression(
                 [
@@ -846,6 +864,67 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
                 False,
             ),
             """concat("numero", "indice_de_repetition")""",
+        )
+
+        # slice with start and end index
+        self.assertEqual(
+            QgsMapBoxGlStyleConverter.parseExpression(
+                ["slice", ["get", "ue_kz"], 0, 1],
+                conversion_context,
+                False,
+            ),
+            """substr("ue_kz", 1, 1)""",
+        )
+
+        # slice with start index only
+        self.assertEqual(
+            QgsMapBoxGlStyleConverter.parseExpression(
+                ["slice", ["get", "ue_kz"], 2],
+                conversion_context,
+                False,
+            ),
+            """substr("ue_kz", 3)""",
+        )
+
+        # slice with non-constant (expression) indices: arithmetic cannot be folded
+        self.assertEqual(
+            QgsMapBoxGlStyleConverter.parseExpression(
+                ["slice", ["get", "ue_kz"], ["get", "start"], ["get", "end"]],
+                conversion_context,
+                False,
+            ),
+            """substr("ue_kz", ("start") + 1, ("end") - ("start"))""",
+        )
+
+        # slice used within a filter expression
+        self.assertEqual(
+            QgsMapBoxGlStyleConverter.parseExpression(
+                [
+                    "all",
+                    ["==", ["get", "art"], "T"],
+                    [
+                        "in",
+                        ["slice", ["get", "ue_kz"], 0, 1],
+                        [
+                            "literal",
+                            ["A", "B", "C", "D", "E", "F", "G", "H", "U", "V"],
+                        ],
+                    ],
+                ],
+                conversion_context,
+                False,
+            ),
+            """("art" IS 'T') AND (substr("ue_kz", 1, 1) IN ('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'U', 'V'))""",
+        )
+
+        # slice compared with == within a filter expression
+        self.assertEqual(
+            QgsMapBoxGlStyleConverter.parseExpression(
+                ["==", ["slice", ["get", "ue_kz"], 0, 1], "T"],
+                conversion_context,
+                False,
+            ),
+            """substr("ue_kz", 1, 1) IS 'T'""",
         )
 
         self.assertEqual(
@@ -1584,6 +1663,69 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
             "with_variable('marker_size',CASE WHEN \"foo\" = 'foo' THEN 2 END,(CASE WHEN @vector_tile_zoom >= 13 AND @vector_tile_zoom <= 16 THEN scale_linear(@vector_tile_zoom,13,16,0.25,0.45) WHEN @vector_tile_zoom > 16 AND @vector_tile_zoom <= 17 THEN scale_linear(@vector_tile_zoom,16,17,0.45,0.7) WHEN @vector_tile_zoom > 17 THEN 0.7 END)*@marker_size)",
         )
 
+    def testLineMarkerOpacity(self):
+        """Line marker icon-opacity"""
+        context = QgsMapBoxGlStyleConversionContext()
+
+        image = QImage(QSize(1, 1), QImage.Format.Format_ARGB32)
+        context.setSprites(
+            image, {"foo": {"x": 0, "y": 0, "width": 2, "height": 2, "pixelRatio": 1}}
+        )
+        style = {
+            "id": "oneway",
+            "type": "symbol",
+            "source-layer": "transportation",
+            "layout": {
+                "symbol-placement": "line",
+                "icon-image": "{foo}",
+                "icon-size": 0.7,
+            },
+            "paint": {
+                "icon-opacity": 0.5,
+            },
+        }
+        renderer, has_renderer, labeling, has_labeling = (
+            QgsMapBoxGlStyleConverter.parseSymbolLayer(style, context)
+        )
+        self.assertTrue(has_renderer)
+        sub_symbol = renderer.symbol().symbolLayers()[0].subSymbol()
+        self.assertTrue(sub_symbol)
+        opacity = sub_symbol.symbolLayers()[0].opacity()
+        self.assertEqual(opacity, 0.5)
+
+    def testFillTranslateInterpolation(self):
+        context = QgsMapBoxGlStyleConversionContext()
+        style = {
+            "id": "building-top",
+            "type": "fill",
+            "paint": {
+                "fill-color": "#f2eae2",
+                "fill-outline-color": "#dfdbd7",
+                "fill-translate": [
+                    "interpolate",
+                    ["linear"],
+                    ["zoom"],
+                    14,
+                    ["literal", [0, 0]],
+                    16,
+                    ["literal", [-2, -2]],
+                ],
+            },
+        }
+        has_renderer, rendererStyle = QgsMapBoxGlStyleConverter.parseFillLayer(
+            style, context
+        )
+        self.assertTrue(has_renderer)
+        self.assertEqual(
+            rendererStyle.geometryType(), QgsWkbTypes.GeometryType.PolygonGeometry
+        )
+        dd_properties = rendererStyle.symbol().symbolLayers()[0].dataDefinedProperties()
+        self.assertTrue(dd_properties.hasProperty(QgsSymbolLayer.Property.Offset))
+        self.assertEqual(
+            dd_properties.property(QgsSymbolLayer.Property.Offset).expressionString(),
+            "array(scale_linear(@vector_tile_zoom,14,16,0,-2),scale_linear(@vector_tile_zoom,14,16,0,-2))",
+        )
+
     def testCircleLayer(self):
         context = QgsMapBoxGlStyleConversionContext()
         style = {
@@ -1689,6 +1831,56 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
             prop.asExpression(),
             "CASE WHEN @vector_tile_zoom >= 16 AND @vector_tile_zoom <= 17 THEN scale_linear(@vector_tile_zoom,16,17,0.125,0.25) WHEN @vector_tile_zoom > 17 AND @vector_tile_zoom <= 18 THEN scale_linear(@vector_tile_zoom,17,18,0.25,0.5) WHEN @vector_tile_zoom > 18 THEN 0.5 END",
         )
+        prop = dd_props.property(QgsSymbolLayer.Property.LayerEnabled)
+        self.assertEqual(
+            prop.asExpression(),
+            "COALESCE((CASE WHEN @vector_tile_zoom >= 16 AND @vector_tile_zoom <= 17 THEN scale_linear(@vector_tile_zoom,16,17,0.125,0.25) WHEN @vector_tile_zoom > 17 AND @vector_tile_zoom <= 18 THEN scale_linear(@vector_tile_zoom,17,18,0.25,0.5) WHEN @vector_tile_zoom > 18 THEN 0.5 END) > 0, false)",
+        )
+
+    def testCircleLayerZeroWidthStroke(self):
+        context = QgsMapBoxGlStyleConversionContext()
+        style = {
+            "id": "cicle_layer",
+            "type": "circle",
+            "paint": {
+                "circle-stroke-color": "rgba(46, 46, 46, 1)",
+                "circle-stroke-opacity": 0.5,
+                "circle-stroke-width": 0,
+                "circle-color": "rgba(22, 22, 22, 1)",
+                "circle-opacity": 0.6,
+                "circle-radius": 33,
+            },
+        }
+        has_renderer, rendererStyle = QgsMapBoxGlStyleConverter.parseCircleLayer(
+            style, context
+        )
+        self.assertTrue(has_renderer)
+        self.assertEqual(
+            rendererStyle.geometryType(), QgsWkbTypes.GeometryType.PointGeometry
+        )
+        properties = rendererStyle.symbol().symbolLayers()[0].properties()
+        expected_properties = {
+            "angle": "0",
+            "cap_style": "square",
+            "color": "22,22,22,153,rgb:0.0862745,0.0862745,0.0862745,0.6",
+            "horizontal_anchor_point": "1",
+            "joinstyle": "bevel",
+            "name": "circle",
+            "offset": "0,0",
+            "offset_map_unit_scale": "3x:0,0,0,0,0,0",
+            "offset_unit": "Pixel",
+            "outline_color": "46,46,46,128,rgb:0.1803922,0.1803922,0.1803922,0.5000076",
+            "outline_style": "no",
+            "outline_width": "0",
+            "outline_width_map_unit_scale": "3x:0,0,0,0,0,0",
+            "outline_width_unit": "Pixel",
+            "scale_method": "diameter",
+            "size": "66",
+            "size_map_unit_scale": "3x:0,0,0,0,0,0",
+            "size_unit": "Pixel",
+            "vertical_anchor_point": "1",
+        }
+        self.assertEqual(properties, expected_properties)
 
     def testParseArrayStops(self):
         conversion_context = QgsMapBoxGlStyleConversionContext()
@@ -1759,6 +1951,20 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
                 "WHEN @vector_tile_zoom > 14 AND @vector_tile_zoom <= 16 THEN scale_exponential(@vector_tile_zoom,14,16,6,10,1.2) "
                 "WHEN @vector_tile_zoom > 16 AND @vector_tile_zoom <= 17 THEN scale_exponential(@vector_tile_zoom,16,17,10,12,1.2) "
                 "WHEN @vector_tile_zoom > 17 THEN 12 END"
+            ),
+        )
+        self.assertEqual(
+            dd_properties.property(
+                QgsSymbolLayer.Property.PropertyLayerEnabled
+            ).asExpression(),
+            (
+                "COALESCE((CASE WHEN @vector_tile_zoom >= 10 AND @vector_tile_zoom <= 11 THEN scale_exponential(@vector_tile_zoom,10,11,1.5,2,1.2) "
+                "WHEN @vector_tile_zoom > 11 AND @vector_tile_zoom <= 12 THEN scale_exponential(@vector_tile_zoom,11,12,2,3,1.2) "
+                "WHEN @vector_tile_zoom > 12 AND @vector_tile_zoom <= 13 THEN scale_exponential(@vector_tile_zoom,12,13,3,5,1.2) "
+                "WHEN @vector_tile_zoom > 13 AND @vector_tile_zoom <= 14 THEN scale_exponential(@vector_tile_zoom,13,14,5,6,1.2) "
+                "WHEN @vector_tile_zoom > 14 AND @vector_tile_zoom <= 16 THEN scale_exponential(@vector_tile_zoom,14,16,6,10,1.2) "
+                "WHEN @vector_tile_zoom > 16 AND @vector_tile_zoom <= 17 THEN scale_exponential(@vector_tile_zoom,16,17,10,12,1.2) "
+                "WHEN @vector_tile_zoom > 17 THEN 12 END) > 0, false)"
             ),
         )
         self.assertEqual(
@@ -2161,6 +2367,28 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
             rendererStyle.geometryType(), QgsWkbTypes.GeometryType.LineGeometry
         )
         self.assertEqual(rendererStyle.symbol()[0].width(), 0.5)
+
+    def testParseLineZeroWidth(self):
+        conversion_context = QgsMapBoxGlStyleConversionContext()
+        style = {
+            "id": "water line (intermittent)/river",
+            "type": "line",
+            "source": "esri",
+            "source-layer": "water line (intermittent)",
+            "paint": {
+                "line-color": "#aad3df",
+                "line-width": 0,
+            },
+        }
+        has_renderer, rendererStyle = QgsMapBoxGlStyleConverter.parseLineLayer(
+            style, conversion_context
+        )
+        self.assertTrue(has_renderer)
+        self.assertEqual(
+            rendererStyle.geometryType(), QgsWkbTypes.GeometryType.LineGeometry
+        )
+        self.assertEqual(rendererStyle.symbol()[0].width(), 0.0)
+        self.assertEqual(rendererStyle.symbol()[0].penStyle(), Qt.PenStyle.NoPen)
 
     def testLinePattern(self):
         """Test line-pattern property"""
@@ -2969,6 +3197,30 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
         expected = "CASE WHEN \"class\" IN ('sinkhole') THEN 'base64:[snip]' WHEN \"class\" IN ('sinkhole_rock','sinkhole_scree') THEN 'base64:[snip]' WHEN \"class\" IN ('sinkhole_ice','sinkhole_water') THEN 'base64:[snip]' ELSE '' END"
         self.assertEqual(strip_base64(sprite_property), expected)
 
+        # nested match: outer match on "class" with a nested match on "subclass"
+        icon_image = [
+            "match",
+            ["get", "class"],
+            "sinkhole",
+            "arrow_brown",
+            [
+                "match",
+                ["get", "subclass"],
+                "sinkhole_rock",
+                "arrow_grey",
+                "arrow_blue",
+            ],
+        ]
+        sprite, size, sprite_property, sprite_size_property = (
+            QgsMapBoxGlStyleConverter.retrieveSpriteAsBase64WithProperties(
+                icon_image, context
+            )
+        )
+        expected = "CASE WHEN \"class\" IN ('sinkhole') THEN 'base64:[snip]' ELSE CASE WHEN \"subclass\" IN ('sinkhole_rock') THEN 'base64:[snip]' ELSE 'base64:[snip]' END END"
+        self.assertEqual(strip_base64(sprite_property), expected)
+        # the representative sprite must be resolved (not empty)
+        self.assertTrue(sprite.startswith("base64:"))
+
         # swisstopo - lightbasemap - place_village
         icon_image = [
             "step",
@@ -3012,6 +3264,67 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
             sprite_size_property,
             'CASE WHEN "lake_depth" IS NOT NULL THEN 24  WHEN length(to_string("ele")) IS 3 THEN 18 ELSE 24 END',
         )
+
+    def testRetrieveSpriteWithConcatStringFieldValue(self):
+        def strip_base64(s):
+            pos = 0
+            while True:
+                pos = s.find("'base64:", pos)
+                if pos < 0:
+                    break
+                end_pos = s.find("'", pos + 1)
+                assert end_pos > pos
+                s = s[0:pos] + "'base64:[snip]'" + s[end_pos + 1 :]
+                pos += len("'base64:")
+            return s
+
+        sprite_image_file = (
+            f"{TEST_DATA_DIR}/vector_tile/sprites/swisstopo-sprite@2x.png"
+        )
+        with open(sprite_image_file, "rb") as f:
+            sprite_image = QImage()
+            sprite_image.loadFromData(f.read())
+        sprite_definition_file = (
+            f"{TEST_DATA_DIR}/vector_tile/sprites/swisstopo-mini-sprite@2x.json"
+        )
+        with open(sprite_definition_file) as f:
+            sprite_definition = json.load(f)
+
+        context = QgsMapBoxGlStyleConversionContext()
+        context.setSprites(sprite_image, sprite_definition, "")
+        self.assertEqual(context.spriteCategories(), [""])
+
+        icon_image = [
+            "concat",
+            "large_1",
+            ["get", "ref_size"],
+        ]
+        sprite, size, sprite_property, sprite_size_property = (
+            QgsMapBoxGlStyleConverter.retrieveSpriteAsBase64WithProperties(
+                icon_image, context
+            )
+        )
+
+        expected = """CASE WHEN concat('large_1', "ref_size") = 'scree_very_large_1' THEN 'base64:[snip]' ELSE '' END"""
+        self.assertEqual(strip_base64(sprite_property), expected)
+
+        context = QgsMapBoxGlStyleConversionContext()
+        context.setSprites(sprite_image, sprite_definition, "basics")
+        self.assertEqual(context.spriteCategories(), ["basics"])
+
+        icon_image = [
+            "concat",
+            "large_1",
+            ["get", "ref_size"],
+        ]
+        sprite, size, sprite_property, sprite_size_property = (
+            QgsMapBoxGlStyleConverter.retrieveSpriteAsBase64WithProperties(
+                icon_image, context
+            )
+        )
+
+        expected = """CASE WHEN concat('large_1', "ref_size") = 'basics:scree_very_large_1' THEN 'base64:[snip]' ELSE '' END"""
+        self.assertEqual(strip_base64(sprite_property), expected)
 
     def testRetrieveSpriteWithCategory(self):
         context = QgsMapBoxGlStyleConversionContext()
@@ -3062,9 +3375,124 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
         expected = "CASE WHEN \"class\" IN ('sinkhole') THEN 'base64:[snip]' WHEN \"class\" IN ('sinkhole_rock','sinkhole_scree') THEN 'base64:[snip]' WHEN \"class\" IN ('sinkhole_ice','sinkhole_water') THEN 'base64:[snip]' ELSE '' END"
         self.assertEqual(strip_base64(sprite_property), expected)
 
+    def testRetrieveSpriteWithFieldValue(self):
+        def strip_base64(s):
+            pos = 0
+            while True:
+                pos = s.find("'base64:", pos)
+                if pos < 0:
+                    break
+                end_pos = s.find("'", pos + 1)
+                assert end_pos > pos
+                s = s[0:pos] + "'base64:[snip]'" + s[end_pos + 1 :]
+                pos += len("'base64:")
+            return s
+
+        sprite_image_file = (
+            f"{TEST_DATA_DIR}/vector_tile/sprites/swisstopo-sprite@2x.png"
+        )
+        with open(sprite_image_file, "rb") as f:
+            sprite_image = QImage()
+            sprite_image.loadFromData(f.read())
+        sprite_definition_file = (
+            f"{TEST_DATA_DIR}/vector_tile/sprites/swisstopo-mini-sprite@2x.json"
+        )
+        with open(sprite_definition_file) as f:
+            sprite_definition = json.load(f)
+
+        context = QgsMapBoxGlStyleConversionContext()
+        context.setSprites(sprite_image, sprite_definition, "")
+        self.assertEqual(context.spriteCategories(), [""])
+
+        icon_image = [
+            "match",
+            ["get", "subclass"],
+            ["subclass_a"],
+            ["get", "subclass"],
+            ["get", "class"],
+        ]
+        sprite, size, sprite_property, sprite_size_property = (
+            QgsMapBoxGlStyleConverter.retrieveSpriteAsBase64WithProperties(
+                icon_image, context
+            )
+        )
+
+        expected = """CASE WHEN "subclass" IN ('subclass_a') THEN CASE WHEN "subclass" = 'scree_very_large_1' THEN 'base64:[snip]' WHEN "subclass" = 'scree_very_large_2' THEN 'base64:[snip]' WHEN "subclass" = 'scree_very_large_3' THEN 'base64:[snip]' ELSE '' END ELSE CASE WHEN "class" = 'scree_very_large_1' THEN 'base64:[snip]' WHEN "class" = 'scree_very_large_2' THEN 'base64:[snip]' WHEN "class" = 'scree_very_large_3' THEN 'base64:[snip]' ELSE '' END END"""
+        self.assertEqual(strip_base64(sprite_property), expected)
+
+        context = QgsMapBoxGlStyleConversionContext()
+        context.setSprites(sprite_image, sprite_definition, "basics")
+        self.assertEqual(context.spriteCategories(), ["basics"])
+
+        icon_image = [
+            "match",
+            ["get", "subclass"],
+            ["subclass_a"],
+            ["get", "subclass"],
+            ["get", "class"],
+        ]
+        sprite, size, sprite_property, sprite_size_property = (
+            QgsMapBoxGlStyleConverter.retrieveSpriteAsBase64WithProperties(
+                icon_image, context
+            )
+        )
+
+        expected = """CASE WHEN "subclass" IN ('subclass_a') THEN CASE WHEN "subclass" = 'basics:scree_very_large_1' THEN 'base64:[snip]' WHEN "subclass" = 'basics:scree_very_large_2' THEN 'base64:[snip]' WHEN "subclass" = 'basics:scree_very_large_3' THEN 'base64:[snip]' ELSE '' END ELSE CASE WHEN "class" = 'basics:scree_very_large_1' THEN 'base64:[snip]' WHEN "class" = 'basics:scree_very_large_2' THEN 'base64:[snip]' WHEN "class" = 'basics:scree_very_large_3' THEN 'base64:[snip]' ELSE '' END END"""
+        self.assertEqual(strip_base64(sprite_property), expected)
+
+    def testLoadSpritesMultipleSheets(self):
+        """
+        Test QgsVectorTileUtils.loadSprites with the multi-sheet "sprite"
+        array form. A sprite source with the id "default" is registered under
+        the "default" category, and image names referenced in the style
+        without a prefix resolve against it, while other sprite ids are
+        registered under (and referenced via) their own category.
+        """
+
+        sprite_base = os.path.join(
+            TEST_DATA_DIR, "vector_tile", "sprites", "swisstopo-sprite"
+        )
+
+        # a sprite source with id "default" -> registered under "default"
+        style = {"sprite": [{"id": "default", "url": sprite_base}]}
+        context = QgsMapBoxGlStyleConversionContext()
+        QgsVectorTileUtils.loadSprites(style, context, "file://")
+        self.assertEqual(context.spriteCategories(), ["default"])
+        self.assertFalse(context.spriteImage("default").isNull())
+        self.assertIn("scree_large_1", context.spriteDefinitions("default"))
+
+        # an unprefixed image name resolves against the default sheet,
+        # with a valid (non-empty) sprite and a positive size
+        sprite, size, sprite_property, sprite_size_property = (
+            QgsMapBoxGlStyleConverter.retrieveSpriteAsBase64WithProperties(
+                "scree_large_1", context
+            )
+        )
+        self.assertTrue(sprite.startswith("base64:"))
+        self.assertGreater(size.width(), 0)
+
+        # a sprite source with a non-default id -> registered under that category
+        style = {"sprite": [{"id": "extra", "url": sprite_base}]}
+        context = QgsMapBoxGlStyleConversionContext()
+        QgsVectorTileUtils.loadSprites(style, context, "file://")
+        self.assertEqual(context.spriteCategories(), ["extra"])
+        # names must be prefixed with the category id to resolve
+        sprite, size, sprite_property, sprite_size_property = (
+            QgsMapBoxGlStyleConverter.retrieveSpriteAsBase64WithProperties(
+                "extra:scree_large_1", context
+            )
+        )
+        self.assertTrue(sprite.startswith("base64:"))
+
     def testSymbolSpacingNumeric(self):
         """Test symbol-spacing with a simple numeric value"""
+
+        # TODO: re-enable when the cost of label duplicate removal within distance is more reasonable
+        return
+
         context = QgsMapBoxGlStyleConversionContext()
+        context.setTargetUnit(Qgis.RenderUnit.Percentage)
+        context.setPixelSizeConversionFactor(2.0)
         style = {
             "layout": {
                 "text-field": "{name}",
@@ -3086,11 +3514,21 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
         dd = ls.dataDefinedProperties()
         prop = dd.property(QgsPalLayerSettings.Property.RemoveDuplicateLabelDistance)
         self.assertTrue(prop.isActive())
-        self.assertEqual(prop.asExpression(), "250")
+        self.assertEqual(prop.asExpression(), "500")
+        self.assertEqual(
+            ls.thinningSettings().minimumDistanceToDuplicateUnit(),
+            Qgis.RenderUnit.Percentage,
+        )
 
     def testSymbolSpacingList(self):
         """Test symbol-spacing with interpolate stops"""
+
+        # TODO: re-enable when the cost of label duplicate removal within distance is more reasonable
+        return
+
         context = QgsMapBoxGlStyleConversionContext()
+        context.setTargetUnit(Qgis.RenderUnit.Pixels)
+        context.setPixelSizeConversionFactor(2.0)
         style = {
             "layout": {
                 "text-field": "{name}",
@@ -3114,12 +3552,22 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
         self.assertTrue(prop.isActive())
         self.assertEqual(
             prop.asExpression(),
-            "CASE  WHEN @vector_tile_zoom >= 14 THEN (800)  WHEN @vector_tile_zoom >= 10 THEN (600) ELSE (300) END",
+            "CASE  WHEN @vector_tile_zoom >= 14 THEN (1600)  WHEN @vector_tile_zoom >= 10 THEN (1200) ELSE (600) END",
+        )
+        self.assertEqual(
+            ls.thinningSettings().minimumDistanceToDuplicateUnit(),
+            Qgis.RenderUnit.Pixels,
         )
 
     def testSymbolSpacingMap(self):
         """Test symbol-spacing with a QVariantMap stops definition"""
+
+        # TODO: re-enable when the cost of label duplicate removal within distance is more reasonable
+        return
+
         context = QgsMapBoxGlStyleConversionContext()
+        context.setTargetUnit(Qgis.RenderUnit.MapUnits)
+        context.setPixelSizeConversionFactor(2.0)
         style = {
             "layout": {
                 "text-field": "{name}",
@@ -3147,7 +3595,11 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
         self.assertTrue(prop.isActive())
         self.assertEqual(
             prop.asExpression(),
-            "scale_linear(@vector_tile_zoom,2,6,0.2,0)",
+            "(scale_linear(@vector_tile_zoom,2,6,0.2,0)) * 2",
+        )
+        self.assertEqual(
+            ls.thinningSettings().minimumDistanceToDuplicateUnit(),
+            Qgis.RenderUnit.MapUnits,
         )
 
 

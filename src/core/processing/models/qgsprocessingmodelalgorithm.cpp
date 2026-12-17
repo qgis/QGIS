@@ -119,7 +119,13 @@ QString QgsProcessingModelAlgorithm::helpUrl() const
 }
 
 QVariantMap QgsProcessingModelAlgorithm::parametersForChildAlgorithm(
-  const QgsProcessingModelChildAlgorithm &child, const QVariantMap &modelParameters, const QVariantMap &results, const QgsExpressionContext &expressionContext, QString &error, const QgsProcessingContext *context
+  const QgsProcessingModelChildAlgorithm &child,
+  const QVariantMap &modelParameters,
+  const QVariantMap &results,
+  const QgsExpressionContext &expressionContext,
+  QString &error,
+  QStringList &intermediateOutputParameters,
+  QgsProcessingContext *context
 ) const
 {
   error.clear();
@@ -159,7 +165,9 @@ QVariantMap QgsProcessingModelAlgorithm::parametersForChildAlgorithm(
         }
         case Qgis::ProcessingModelChildParameterSource::ExpressionText:
         {
+          Q_NOWARN_DEPRECATED_PUSH
           expressionText = QgsExpression::replaceExpressionText( source.expressionText(), &expressionContext );
+          Q_NOWARN_DEPRECATED_POP
           break;
         }
 
@@ -269,7 +277,11 @@ QVariantMap QgsProcessingModelAlgorithm::parametersForChildAlgorithm(
 
         // not optional, or required elsewhere in model
         if ( required )
-          childParams.insert( destParam->name(), destParam->generateTemporaryDestination( context ) );
+        {
+          const QString destId = destParam->generateTemporaryDestination( context );
+          childParams.insert( destParam->name(), destId );
+          intermediateOutputParameters.append( destParam->name() );
+        }
       }
     }
   }
@@ -436,6 +448,8 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
           break;
       }
 
+      childAlgorithmFeedback.resetFeatureSinkCounts();
+
       if ( feedback && !skipGenericLogging )
       {
         feedback->pushDebugInfo( QObject::tr( "Prepare algorithm: %1" ).arg( childId ) );
@@ -446,11 +460,14 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
       }
 
       QgsExpressionContext expContext = baseContext;
-      expContext << QgsExpressionContextUtils::processingAlgorithmScope( child.algorithm(), parameters, context ) << createExpressionContextScopeForChildAlgorithm( childId, context, parameters, childResults );
+      expContext
+        << QgsExpressionContextUtils::processingAlgorithmScope( child.algorithm(), parameters, context )
+        << createExpressionContextScopeForChildAlgorithm( childId, context, parameters, childResults ).release();
       context.setExpressionContext( expContext );
 
       QString error;
-      QVariantMap childParams = parametersForChildAlgorithm( child, parameters, childResults, expContext, error, &context );
+      QStringList intermediateOutputParameters;
+      QVariantMap childParams = parametersForChildAlgorithm( child, parameters, childResults, expContext, error, intermediateOutputParameters, &context );
       if ( !error.isEmpty() )
       {
         if ( modelFeedback )
@@ -542,21 +559,41 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
       try
       {
         QgsScopedConnection childProgressConnection;
+        QgsScopedConnection childSourceLoadedConnection;
+        QgsScopedConnection childSinkCountChangedConnection;
         if ( modelFeedback )
         {
-          // this is a scoped connection -- we only want it to exist for the duration that we're actually running THIS
+          // these are scoped connections -- we only want them to exist for the duration that we're actually running THIS
           // particular child algorithm
           childProgressConnection = QObject::connect( &childAlgorithmFeedback, &QgsFeedback::progressChanged, &childAlgorithmFeedback, [&modelFeedback, &childId]( double progress ) {
             modelFeedback->reportChildProgress( childId, progress );
+          } );
+          childSinkCountChangedConnection
+            = QObject::connect( &childAlgorithmFeedback, &QgsProcessingFeedback::sinkFeatureCountChanged, &childAlgorithmFeedback, [&modelFeedback, &childId]( const QString &sinkId, long long featureCount ) {
+                modelFeedback->reportChildSinkFeatureCountChanged( childId, sinkId, featureCount );
+              } );
+          // note -- this is INTENTIONALLY connected to feedback, not childAlgorithmFeedback!
+          childSourceLoadedConnection = QObject::connect( feedback, &QgsProcessingFeedback::sourceLoaded, feedback, [&modelFeedback, &childId]( const QString &parameterName, long long featureCount ) {
+            modelFeedback->reportChildSourceLoaded( childId, parameterName, featureCount );
           } );
         }
 
         if ( ( childAlg->flags() & Qgis::ProcessingAlgorithmFlag::NoThreading ) && ( QThread::currentThread() != qApp->thread() ) )
         {
           // child algorithm run step must be called on main thread
-          auto runOnMainThread = [modelThread, &context, &childAlgorithmFeedback, &results, &childAlg, &childParams] {
+          bool exceptionFromMainThread = false;
+          auto runOnMainThread = [modelThread, &context, &childAlgorithmFeedback, &results, &childAlg, &childParams, &exceptionFromMainThread, &child, &error, &childResult] {
             Q_ASSERT_X( QThread::currentThread() == qApp->thread(), "QgsProcessingModelAlgorithm::processAlgorithm", "childAlg->runPrepared() must be run on the main thread" );
-            results = childAlg->runPrepared( childParams, context, &childAlgorithmFeedback );
+            try
+            {
+              results = childAlg->runPrepared( childParams, context, &childAlgorithmFeedback );
+            }
+            catch ( QgsProcessingException &e )
+            {
+              error = ( childAlg->flags() & Qgis::ProcessingAlgorithmFlag::CustomException ) ? e.what() : QObject::tr( "Error encountered while running %1: %2" ).arg( child.description(), e.what() );
+              childResult.setExecutionStatus( Qgis::ProcessingModelChildAlgorithmExecutionStatus::Failed );
+              exceptionFromMainThread = true;
+            }
             context.pushToThread( modelThread );
           };
 
@@ -568,14 +605,19 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
 #ifndef __clang_analyzer__
           QMetaObject::invokeMethod( qApp, runOnMainThread, Qt::BlockingQueuedConnection );
 #endif
+          if ( !exceptionFromMainThread )
+          {
+            runResult = true;
+            childResult.setExecutionStatus( Qgis::ProcessingModelChildAlgorithmExecutionStatus::Success );
+          }
         }
         else
         {
           // safe to run on model thread
           results = childAlg->runPrepared( childParams, context, &childAlgorithmFeedback );
+          runResult = true;
+          childResult.setExecutionStatus( Qgis::ProcessingModelChildAlgorithmExecutionStatus::Success );
         }
-        runResult = true;
-        childResult.setExecutionStatus( Qgis::ProcessingModelChildAlgorithmExecutionStatus::Success );
       }
       catch ( QgsProcessingException &e )
       {
@@ -644,6 +686,11 @@ QVariantMap QgsProcessingModelAlgorithm::processAlgorithm( const QVariantMap &pa
           }
           feedback->pushInfo( QObject::tr( "Results:" ) );
           feedback->pushCommandInfo( u"{ %1 }"_s.arg( formattedOutputs.join( ", "_L1 ) ) );
+        }
+
+        for ( const QString &intermediateOutput : std::as_const( intermediateOutputParameters ) )
+        {
+          context.modelResult().addIntermediateOutput( results.value( intermediateOutput ).toString() );
         }
 
         // look through child alg's outputs to determine whether any of these should be copied
@@ -1398,7 +1445,7 @@ QMap<QString, QgsProcessingModelAlgorithm::VariableDefinition> QgsProcessingMode
   return variables;
 }
 
-QgsExpressionContextScope *QgsProcessingModelAlgorithm::createExpressionContextScopeForChildAlgorithm(
+std::unique_ptr<QgsExpressionContextScope> QgsProcessingModelAlgorithm::createExpressionContextScopeForChildAlgorithm(
   const QString &childId, QgsProcessingContext &context, const QVariantMap &modelParameters, const QVariantMap &results
 ) const
 {
@@ -1409,7 +1456,7 @@ QgsExpressionContextScope *QgsProcessingModelAlgorithm::createExpressionContextS
   {
     scope->addVariable( QgsExpressionContextScope::StaticVariable( varIt.key(), varIt->value, true, false, varIt->description ) );
   }
-  return scope.release();
+  return scope;
 }
 
 QgsProcessingModelChildParameterSources QgsProcessingModelAlgorithm::availableSourcesForChild( const QString &childId, const QgsProcessingParameterDefinition *param ) const
@@ -1783,6 +1830,7 @@ QVariant QgsProcessingModelAlgorithm::toVariant() const
   map.insert( u"model_group"_s, mModelGroup );
   map.insert( u"help"_s, mHelpContent );
   map.insert( u"internal_version"_s, qgsEnumValueToKey( mInternalVersion ) );
+  map.insert( u"qgis_version"_s, mModelQgisVersion );
 
   QVariantMap childMap;
   QMap< QString, QgsProcessingModelChildAlgorithm >::const_iterator childIt = mChildAlgorithms.constBegin();
@@ -1832,6 +1880,13 @@ bool QgsProcessingModelAlgorithm::loadVariant( const QVariant &model )
   mModelName = map.value( u"model_name"_s ).toString();
   mModelGroup = map.value( u"model_group"_s ).toString();
   mModelGroupId = map.value( u"model_group"_s ).toString();
+  mModelQgisVersion = map.value( u"qgis_version"_s, QString() ).toString();
+
+  if ( mModelQgisVersion == QString() )
+  {
+    mModelQgisVersion = QgsProjectVersion( 0, 0, 0 ).text();
+  }
+
   mHelpContent = map.value( u"help"_s ).toMap();
 
   mInternalVersion = qgsEnumKeyToValue( map.value( u"internal_version"_s ).toString(), InternalVersion::Version1 );
@@ -1962,7 +2017,9 @@ void QgsProcessingModelAlgorithm::reattachAlgorithms() const
 bool QgsProcessingModelAlgorithm::toFile( const QString &path ) const
 {
   QDomDocument doc = QDomDocument( u"model"_s );
-  QDomElement elem = QgsXmlUtils::writeVariant( toVariant(), doc );
+  QVariantMap map = toVariant().toMap();
+  map.insert( u"qgis_version"_s, Qgis::version() );
+  QDomElement elem = QgsXmlUtils::writeVariant( map, doc );
   doc.appendChild( elem );
 
   QFile file( path );
@@ -1996,6 +2053,21 @@ bool QgsProcessingModelAlgorithm::fromFile( const QString &path )
   QVariant props = QgsXmlUtils::readVariant( doc.firstChildElement() );
   return loadVariant( props );
 }
+
+std::unique_ptr< QgsProcessingModelAlgorithm > QgsProcessingModelAlgorithm::loadModel( const QString &path )
+{
+  auto alg = std::make_unique<QgsProcessingModelAlgorithm>();
+  if ( alg->fromFile( path ) )
+  {
+    alg->setProvider( QgsApplication::processingRegistry()->providerById( QgsProcessing::MODEL_PROVIDER_ID ) );
+    alg->setSourceFilePath( path );
+    return alg;
+  }
+
+  QgsMessageLog::logMessage( QObject::tr( "Could not load model %1" ).arg( path ), QObject::tr( "Processing" ), Qgis::MessageLevel::Critical );
+  return nullptr;
+}
+
 
 void QgsProcessingModelAlgorithm::setChildAlgorithms( const QMap<QString, QgsProcessingModelChildAlgorithm> &childAlgorithms )
 {
@@ -2218,7 +2290,7 @@ void QgsProcessingModelAlgorithm::dependentChildAlgorithmsRecursive( const QStri
     bool hasDependency = false;
     for ( const QgsProcessingModelChildDependency &dep : constDependencies )
     {
-      if ( dep.childId == childId && ( branch.isEmpty() || dep.conditionalBranch == branch ) )
+      if ( dep.fromChildId == childId && ( branch.isEmpty() || dep.conditionalBranch == branch ) )
       {
         hasDependency = true;
         break;
@@ -2276,10 +2348,10 @@ void QgsProcessingModelAlgorithm::dependsOnChildAlgorithmsRecursive( const QStri
   const QList< QgsProcessingModelChildDependency > constDependencies = alg.dependencies();
   for ( const QgsProcessingModelChildDependency &val : constDependencies )
   {
-    if ( !depends.contains( val.childId ) )
+    if ( !depends.contains( val.fromChildId ) )
     {
-      depends.insert( val.childId );
-      dependsOnChildAlgorithmsRecursive( val.childId, depends );
+      depends.insert( val.fromChildId );
+      dependsOnChildAlgorithmsRecursive( val.fromChildId, depends );
     }
   }
 
@@ -2376,19 +2448,19 @@ QList<QgsProcessingModelChildDependency> QgsProcessingModelAlgorithm::availableD
           if ( def->type() == QgsProcessingOutputConditionalBranch::typeName() )
           {
             hasBranches = true;
-            QgsProcessingModelChildDependency alg;
-            alg.childId = it->childId();
-            alg.conditionalBranch = def->name();
-            res << alg;
+            QgsProcessingModelChildDependency dep;
+            dep.fromChildId = it->childId();
+            dep.conditionalBranch = def->name();
+            res << dep;
           }
         }
       }
 
       if ( !hasBranches )
       {
-        QgsProcessingModelChildDependency alg;
-        alg.childId = it->childId();
-        res << alg;
+        QgsProcessingModelChildDependency dep;
+        dep.fromChildId = it->childId();
+        res << dep;
       }
     }
   }

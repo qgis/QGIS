@@ -37,6 +37,8 @@ using namespace Qt::StringLiterals;
 #include "qgscommandlineutils.h"
 #include "qgsconfig.h"
 #include "qgsserver.h"
+#include "qgssettings.h"
+#include "qgssettingsentry.h"
 #include "qgsbufferserverrequest.h"
 #include "qgsbufferserverresponse.h"
 #include "qgsapplication.h"
@@ -327,9 +329,7 @@ class TcpServerWorker : public QObject
                 clientConnection->write( "\r\n" );
                 clientConnection->write( ex.message().toUtf8() );
 
-                std::cout
-                  << u"\033[1;31m%1 [%2] \"%3\" - - 500\033[0m"_s.arg( clientConnection->peerAddress().toString() ).arg( QDateTime::currentDateTime().toString() ).arg( ex.message() ).toStdString()
-                  << std::endl;
+                std::cout << u"\033[1;31m%1 [%2] \"%3\" - - 500\033[0m"_s.arg( clientConnection->peerAddress().toString(), QDateTime::currentDateTime().toString(), ex.message() ).toStdString() << std::endl;
 
                 clientConnection->disconnectFromHost();
               }
@@ -369,10 +369,11 @@ class TcpServerWorker : public QObject
       }
 
       clientConnection->write( u"Server: QGIS\r\n"_s.toUtf8() );
-      const auto responseHeaders { response.headers() };
+      const auto responseHeaders { response.fullHeaders() };
       for ( auto it = responseHeaders.constBegin(); it != responseHeaders.constEnd(); ++it )
       {
-        clientConnection->write( u"%1: %2\r\n"_s.arg( it.key(), it.value() ).toUtf8() );
+        for ( const QString &headerValue : std::as_const( it.value() ) )
+          clientConnection->write( u"%1: %2\r\n"_s.arg( it.key(), headerValue ).toUtf8() );
       }
       clientConnection->write( "\r\n" );
       const QByteArray body { response.body() };
@@ -498,6 +499,13 @@ int main( int argc, char *argv[] )
 
   // since version 3.0 QgsServer now needs a qApp so initialize QgsApplication
   const QgsApplication app( argc, argv, withDisplay, QString(), u"QGIS Development Server"_s );
+
+  if ( const char *globalSettingsFile = getenv( "QGIS_GLOBAL_SETTINGS_FILE" ) )
+  {
+    const QString path = QString::fromLocal8Bit( globalSettingsFile );
+    QgsSettings::setGlobalSettingsPath( path );
+    QgsSettingsEntryBase::setGlobalSettingsPath( path );
+  }
 
   QCoreApplication::setOrganizationName( QgsApplication::QGIS_ORGANIZATION_NAME );
   QCoreApplication::setOrganizationDomain( QgsApplication::QGIS_ORGANIZATION_DOMAIN );

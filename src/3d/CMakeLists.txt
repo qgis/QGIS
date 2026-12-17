@@ -19,6 +19,7 @@ set(QGIS_3D_SRCS
   qgs3dmapsettings.cpp
   qgs3dmaptool.cpp
   qgs3dmapcanvas.cpp
+  qgscolorgradingsettings.cpp
   qgscrosssection.cpp
   qgs3drendercontext.cpp
   qgs3dsceneexporter.cpp
@@ -29,16 +30,19 @@ set(QGIS_3D_SRCS
   qgscamerapose.cpp
   qgscategorized3drenderer.cpp
   qgscategorizedchunkloader_p.cpp
+  qgsenvironmentlight.cpp
   qgsfeature3dhandler_p.cpp
   qgsfonttextureatlasgenerator.cpp
   qgsgeotransform.cpp
   qgsglobechunkedentity.cpp
+  qgsglobeutils_p.cpp
   qgsgltf3dutils.cpp
   qgsimagetexture.cpp
   qgslayoutitem3dmap.cpp
   qgslayerstylewatcher.cpp
   qgsmapoverlayentity.cpp
   qgsmapoverlaytexturegenerator_p.cpp
+  qgsobj3dutils.cpp
   qgsoffscreen3dengine.cpp
   qgsraycastingutils.cpp
   qgsraycastcontext.cpp
@@ -73,16 +77,15 @@ set(QGIS_3D_SRCS
   chunks/qgschunklist_p.cpp
   chunks/qgschunkloader.cpp
   chunks/qgschunknode.cpp
-  chunks/qgschunkqueuejob.cpp
 
   lights/qgsdirectionallightsettings.cpp
   lights/qgslightsource.cpp
   lights/qgspointlightsettings.cpp
+  lights/qgssunlightsettings.cpp
 
   materials/qgsglobematerial.cpp
   materials/qgsgoochmaterial.cpp
   materials/qgsgoochmaterial3dhandler.cpp
-  materials/qgshighlightmaterial.cpp
   materials/qgsmaterial.cpp
   materials/qgsmaterial3dhandler.cpp
   materials/qgsmetalroughmaterial.cpp
@@ -95,6 +98,8 @@ set(QGIS_3D_SRCS
   materials/qgsphongtexturedmaterial3dhandler.cpp
   materials/qgssimplelinematerial3dhandler.cpp
   materials/qgstexturematerial.cpp
+  materials/qgsunlitmaterial.cpp
+  materials/qgsunlitmaterial3dhandler.cpp
 
   processing/qgs3dalgorithms.cpp
   processing/qgsalgorithmtessellate.cpp
@@ -115,6 +120,8 @@ set(QGIS_3D_SRCS
   framegraph/qgsoverlaytexturerenderview.cpp
   framegraph/qgspostprocessingentity.cpp
   framegraph/qgsrenderpassquad.cpp
+  framegraph/qgsrubberbandrenderview.cpp
+  framegraph/qgspostprocessingrenderview.cpp
   framegraph/qgsshadowrenderview.cpp
   framegraph/qgsframegraph.cpp
   framegraph/qgsframegraphutils.cpp
@@ -152,7 +159,6 @@ set(QGIS_3D_SRCS
   terrain/qgsterraingenerator.cpp
   terrain/qgsterraintexturegenerator_p.cpp
   terrain/qgsterraintextureimage_p.cpp
-  terrain/qgsterraintileloader.cpp
 
   mesh/qgsmesh3dgeometry_p.cpp
   mesh/qgsmesh3dentity_p.cpp
@@ -176,6 +182,7 @@ set(QGIS_3D_HDRS
   qgs3dtypes.h
   qgs3dutils.h
   qgs3dmapcanvas.h
+  qgscolorgradingsettings.h
   qgscrosssection.h
   qgs3dwiredmesh_p.h
   qgsaabb.h
@@ -189,6 +196,7 @@ set(QGIS_3D_HDRS
   qgscamerapose.h
   qgscategorized3drenderer.h
   qgscategorizedchunkloader_p.h
+  qgsenvironmentlight.h
   qgsfonttextureatlasgenerator.h
   qgsgeotransform.h
   qgsglobechunkedentity.h
@@ -198,11 +206,13 @@ set(QGIS_3D_HDRS
   qgsmapoverlayentity.h
   qgsmapoverlaytexturegenerator_p.h
   qgsmeshlayer3drenderer.h
+  qgsobj3dutils.h
   qgsoffscreen3dengine.h
   qgsraycastingutils.h
   qgsraycastcontext.h
   qgsraycasthit.h
   qgsraycastresult.h
+  qgsrubberband3d.h
   qgsrulebased3drenderer.h
   qgstessellatedpolygongeometry.h
   qgstiledscenechunkloader_p.h
@@ -223,13 +233,13 @@ set(QGIS_3D_HDRS
   lights/qgsdirectionallightsettings.h
   lights/qgslightsource.h
   lights/qgspointlightsettings.h
+  lights/qgssunlightsettings.h
 
   materials/qgsglobematerial.h
   materials/qgsgoochmaterial.h
   materials/qgsgoochmaterial3dhandler.h
-  materials/qgshighlightmaterial.h
   materials/qgsmaterial.h
-  materials/qgsmaterial3dhandler.cpp
+  materials/qgsmaterial3dhandler.h
   materials/qgsmetalroughmaterial.h
   materials/qgsmetalroughmaterial3dhandler.h
   materials/qgsmetalroughtexturedmaterial3dhandler.h
@@ -240,6 +250,8 @@ set(QGIS_3D_HDRS
   materials/qgsphongtexturedmaterial3dhandler.h
   materials/qgssimplelinematerial3dhandler.h
   materials/qgstexturematerial.h
+  materials/qgsunlitmaterial.h
+  materials/qgsunlitmaterial3dhandler.h
 
   framegraph/qgsabstractrenderview.h
   framegraph/qgs3daxisrenderview.h
@@ -259,6 +271,8 @@ set(QGIS_3D_HDRS
   framegraph/qgsoverlaytexturerenderview.h
   framegraph/qgspostprocessingentity.h
   framegraph/qgsrenderpassquad.h
+  framegraph/qgspostprocessingrenderview.h
+  framegraph/qgsrubberbandrenderview.h
   framegraph/qgsshadowrenderview.h
 
   symbols/qgs3dsymbolutils.h
@@ -283,11 +297,9 @@ set(QGIS_3D_HDRS
   terrain/qgsquantizedmeshterrainsettings.h
   terrain/qgsterraindownloader.h
   terrain/qgsterraingenerator.h
-  terrain/qgsterraintileloader.h
   terrain/qgsterrainentity.h
 
   chunks/qgschunkloader.h
-  chunks/qgschunkqueuejob.h
   chunks/qgschunknode.h
   chunks/qgschunkedentity.h
 
@@ -295,6 +307,7 @@ set(QGIS_3D_HDRS
 )
 
 set(QGIS_3D_PRIVATE_HDRS
+  qgsglobeutils_p.h
   qgsrulebasedchunkloader_p.h
   qgsvectorlayerchunkloader_p.h
   qgspointcloudlayerchunkloader_p.h
@@ -315,7 +328,6 @@ set(QGIS_3D_PRIVATE_HDRS
   mesh/qgsmesh3dentity_p.h
   mesh/qgsmesh3dgeometry_p.h
   mesh/qgsmesh3dmaterial_p.h
-  mesh/qgsmeshterraintileloader_p.h
   qgscolorramptexture.h
 )
 
@@ -360,7 +372,21 @@ target_include_directories(qgis_3d PUBLIC
   ${CMAKE_SOURCE_DIR}/external/delaunator-cpp
   ${CMAKE_SOURCE_DIR}/external/tinygltf
   ${CMAKE_SOURCE_DIR}/external/rectpack2D
+  ${CMAKE_SOURCE_DIR}/external/tinyobj
+  ${CMAKE_SOURCE_DIR}/external/earcut
 )
+
+if (WIN32)
+  include_directories(${CMAKE_SOURCE_DIR}/src/native/win)
+elseif (APPLE)
+  include_directories(${CMAKE_SOURCE_DIR}/src/native/mac)
+elseif (UNIX)
+  include_directories(${CMAKE_SOURCE_DIR}/src/native/linux)
+endif()
+
+if(WITH_TBB)
+   target_link_libraries(qgis_3d TBB::tbb)
+endif()
 
 target_link_libraries(qgis_3d
   ${QT_VERSION_BASE}::3DCore
@@ -387,7 +413,7 @@ if (NOT ANDROID)
     )
 endif()
 
-target_link_libraries(qgis_3d qgis_core)
+target_link_libraries(qgis_3d qgis_core qgis_gui qgis_native)
 
 # clang-tidy
 if(CLANG_TIDY_EXE)

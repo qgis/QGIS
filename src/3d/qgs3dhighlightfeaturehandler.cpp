@@ -17,6 +17,7 @@
 
 #include "qgs3dmapscene.h"
 #include "qgs3dmapsceneentity.h"
+#include "qgs3dmapsettings.h"
 #include "qgs3dsymbolregistry.h"
 #include "qgsabstract3dengine.h"
 #include "qgsapplication.h"
@@ -188,16 +189,30 @@ void Qgs3DHighlightFeatureHandler::highlightFeature( QgsFeature feature, QgsMapL
     case Qgis::LayerType::PointCloud:
     {
       const QgsGeometry geom = feature.geometry();
-      const QgsPoint pt( geom.vertexAt( 0 ) );
+      QgsPoint pt( geom.vertexAt( 0 ) );
+
+      if ( mScene->mapSettings()->crs() != layer->crs3D() )
+      {
+        QgsCoordinateTransform ct( layer->crs3D(), mScene->mapSettings()->crs(), mScene->mapSettings()->transformContext() );
+        try
+        {
+          pt.transform( ct, Qgis::TransformDirection::Forward, true );
+        }
+        catch ( QgsCsException & )
+        {
+          QgsDebugError( u"Could not reproject identified feature to 3d view crs"_s );
+          return;
+        }
+      }
 
       if ( !mRubberBands.contains( layer ) )
       {
-        QgsRubberBand3D *band = new QgsRubberBand3D( *mScene->mapSettings(), mScene->engine(), mScene->engine()->frameGraph()->rubberBandsRootEntity(), Qgis::GeometryType::Point );
+        QgsRubberBand3D *band = new QgsRubberBand3D( mScene, Qgis::GeometryType::Point );
 
         const QgsSettings settings;
         const QColor color = QColor( settings.value( u"Map/highlight/color"_s, Qgis::DEFAULT_HIGHLIGHT_COLOR.name() ).toString() );
         band->setColor( color );
-        band->setMarkerType( QgsRubberBand3D::MarkerType::Square );
+        band->setMarkerShape( Qgis::MarkerShape::Square );
         if ( QgsPointCloudLayer3DRenderer *pcRenderer = dynamic_cast<QgsPointCloudLayer3DRenderer *>( layer->renderer3D() ) )
         {
           band->setWidth( pcRenderer->symbol()->pointSize() + 1 );

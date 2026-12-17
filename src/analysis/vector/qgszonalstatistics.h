@@ -20,6 +20,7 @@
 
 #include <cfloat>
 #include <limits>
+#include <map>
 
 #include "qgis_analysis.h"
 #include "qgscoordinatereferencesystem.h"
@@ -51,11 +52,19 @@ class ANALYSIS_EXPORT QgsZonalStatistics
      *
      * The raster layer must exist for the lifetime of the zonal statistics calculation.
      *
+     * The \a overwriteExistingFields argument controls whether existing fields should be
+     * updated instead of creating new fields with _1, _2, … _N appended to their names (since QGIS 4.4).
+     *
      * \warning Constructing QgsZonalStatistics using this method is not thread safe, and
      * the constructor which accepts a QgsRasterInterface should be used instead.
      */
     QgsZonalStatistics(
-      QgsVectorLayer *polygonLayer, QgsRasterLayer *rasterLayer, const QString &attributePrefix = QString(), int rasterBand = 1, Qgis::ZonalStatistics stats = Qgis::ZonalStatistic::Default
+      QgsVectorLayer *polygonLayer,
+      QgsRasterLayer *rasterLayer,
+      const QString &attributePrefix = QString(),
+      int rasterBand = 1,
+      Qgis::ZonalStatistics stats = Qgis::ZonalStatistic::Default,
+      bool overwriteExistingFields = false
     );
 
     /**
@@ -79,6 +88,9 @@ class ANALYSIS_EXPORT QgsZonalStatistics
      * Finally, the calculated statistics can be set via the \a stats argument. A new field will be
      * added to \a polygonLayer for each statistic calculated.
      *
+     * The \a overwriteExistingFields argument controls whether existing fields should be updated instead of
+     * creating new fields with _1, _2, … _N appended to their names (since QGIS 4.4).
+     *
      * \warning The raster interface must exist for the lifetime of the zonal statistics calculation. For thread
      * safe use, always use a cloned raster interface.
      *
@@ -92,7 +104,8 @@ class ANALYSIS_EXPORT QgsZonalStatistics
       double rasterUnitsPerPixelY,
       const QString &attributePrefix = QString(),
       int rasterBand = 1,
-      Qgis::ZonalStatistics stats = Qgis::ZonalStatistic::Default
+      Qgis::ZonalStatistics stats = Qgis::ZonalStatistic::Default,
+      bool overwriteExistingFields = false
     );
 
 
@@ -148,6 +161,7 @@ class ANALYSIS_EXPORT QgsZonalStatistics
   private:
     QgsZonalStatistics() = default;
 
+#ifndef SIP_RUN
     class FeatureStats
     {
       public:
@@ -168,28 +182,35 @@ class ANALYSIS_EXPORT QgsZonalStatistics
 
         void addValue( double value, const QgsPointXY &point, double weight = 1.0 )
         {
-          if ( weight < 1.0 )
+          if ( !std::isnan( value ) )
           {
-            sum += value * weight;
-            count += weight;
+            if ( weight < 1.0 )
+            {
+              sum += value * weight;
+              count += weight;
+            }
+            else
+            {
+              sum += value;
+              ++count;
+            }
+            if ( value < min )
+            {
+              min = value;
+              minPoint = point;
+            }
+            if ( value > max )
+            {
+              max = value;
+              maxPoint = point;
+            }
           }
           else
           {
-            sum += value;
             ++count;
           }
-          if ( value < min )
-          {
-            min = value;
-            minPoint = point;
-          }
-          if ( value > max )
-          {
-            max = value;
-            maxPoint = point;
-          }
           if ( mStoreValueCounts )
-            valueCount.insert( value, valueCount.value( value, 0 ) + 1 );
+            ++valueCount[value];
           if ( mStoreValues )
             values.append( value );
         }
@@ -199,7 +220,11 @@ class ANALYSIS_EXPORT QgsZonalStatistics
         double min = std::numeric_limits<double>::max();
         QgsPointXY minPoint;
         QgsPointXY maxPoint;
-        QMap<double, int> valueCount;
+        struct CompareNaNAware
+        {
+            bool operator()( double lhs, double rhs ) const { return ( std::isnan( lhs ) && !std::isnan( rhs ) ) || lhs < rhs; }
+        };
+        std::map<double, int64_t, CompareNaNAware> valueCount;
         QList<double> values;
 
       private:
@@ -220,6 +245,8 @@ class ANALYSIS_EXPORT QgsZonalStatistics
     QgsVectorLayer *mPolygonLayer = nullptr;
     QString mAttributePrefix;
     Qgis::ZonalStatistics mStatistics = Qgis::ZonalStatistic::All;
+    bool mOverwriteExistingFields = false;
+#endif
 };
 
 // clazy:excludeall=qstring-allocations

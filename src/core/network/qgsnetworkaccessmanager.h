@@ -274,9 +274,16 @@ class CORE_EXPORT QgsNetworkAccessManager : public QNetworkAccessManager
      * up, processEvents() executed once, the main thread frozen again and the background thread
      * continued.
      */
-    static QgsNetworkAccessManager *instance( Qt::ConnectionType connectionType = Qt::BlockingQueuedConnection );
+    static QgsNetworkAccessManager *instance( Qt::ConnectionType connectionType = Qt::BlockingQueuedConnection ) SIP_DISALLOWNONE;
 
     QgsNetworkAccessManager( QObject *parent = nullptr );
+
+    /**
+     * Returns the user agent string used by QGIS for network requests.
+     *
+     * \since QGIS 4.4
+     */
+    static QString userAgent();
 
 #ifndef SIP_RUN
 

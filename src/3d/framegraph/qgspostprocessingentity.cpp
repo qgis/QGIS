@@ -49,12 +49,15 @@ QgsPostprocessingEntity::QgsPostprocessingEntity( QgsFrameGraph *frameGraph, Qt3
 
   mColorTextureParameter = new Qt3DRender::QParameter( u"colorTexture"_s, forwardRenderView.colorTexture() );
   mDepthTextureParameter = new Qt3DRender::QParameter( u"depthTexture"_s, forwardRenderView.depthTexture() );
-  mShadowMapParameter = new Qt3DRender::QParameter( u"shadowTexture"_s, shadowRenderView.mapTextureArray() );
   mAmbientOcclusionTextureParameter = new Qt3DRender::QParameter( u"ssaoTexture"_s, aoRenderView.blurredFactorMapTexture() );
+
   mMaterial->addParameter( mColorTextureParameter );
   mMaterial->addParameter( mDepthTextureParameter );
-  mMaterial->addParameter( mShadowMapParameter );
   mMaterial->addParameter( mAmbientOcclusionTextureParameter );
+
+  QList<Qt3DRender::QParameter *> globalShadowParams;
+  mShadowMapParameter = new Qt3DRender::QParameter( u"shadowTexture"_s, shadowRenderView.mapTextureArray() );
+  globalShadowParams << mShadowMapParameter;
 
   mMainCamera = frameGraph->mainCamera();
 
@@ -67,11 +70,11 @@ QgsPostprocessingEntity::QgsPostprocessingEntity( QgsFrameGraph *frameGraph, Qt3
   // We must take care that the parameter value is always a variant list of equal length!
   const QVariantList csmMatrices = QVariantList( Qgs3D::NUM_SHADOW_CASCADES, QVariant::fromValue( QMatrix4x4() ) );
   mCsmMatricesParameter = new Qt3DRender::QParameter( QString( "csmMatrices[0]" ), csmMatrices );
-  mMaterial->addParameter( mCsmMatricesParameter );
+  globalShadowParams << mCsmMatricesParameter;
   mCsmBoundsMatricesParameter = new Qt3DRender::QParameter( QString( "csmBoundsMatrices[0]" ), csmMatrices );
-  mMaterial->addParameter( mCsmBoundsMatricesParameter );
+  globalShadowParams << mCsmBoundsMatricesParameter;
   mMaxShadowDistanceParameter = new Qt3DRender::QParameter( u"maxShadowDistance"_s, QVariant::fromValue( 0.0f ) );
-  mMaterial->addParameter( mMaxShadowDistanceParameter );
+  globalShadowParams << mMaxShadowDistanceParameter;
 
   mFarPlaneParameter = new Qt3DRender::QParameter( u"farPlane"_s, mMainCamera->farPlane() );
   mMaterial->addParameter( mFarPlaneParameter );
@@ -90,10 +93,13 @@ QgsPostprocessingEntity::QgsPostprocessingEntity( QgsFrameGraph *frameGraph, Qt3
   connect( mMainCamera, &Qt3DRender::QCamera::viewMatrixChanged, mMainCameraInvViewMatrixParameter, [&]() { mMainCameraInvViewMatrixParameter->setValue( mMainCamera->viewMatrix().inverted() ); } );
 
   mRenderShadowsParameter = new Qt3DRender::QParameter( u"renderShadows"_s, QVariant::fromValue( 0 ) );
-  mMaterial->addParameter( mRenderShadowsParameter );
-
+  globalShadowParams << mRenderShadowsParameter;
+  mShadowLightIndexParameter = new Qt3DRender::QParameter( u"shadowLightIndex"_s, QVariant::fromValue( 0 ) );
+  globalShadowParams << mShadowLightIndexParameter;
   mShadowBiasParameter = new Qt3DRender::QParameter( u"shadowBias"_s, QVariant::fromValue( 0.00001f ) );
-  mMaterial->addParameter( mShadowBiasParameter );
+  globalShadowParams << mShadowBiasParameter;
+
+  frameGraph->addGlobalParameters( globalShadowParams );
 
   mEyeDomeLightingEnabledParameter = new Qt3DRender::QParameter( u"edlEnabled"_s, QVariant::fromValue( 0 ) );
   mEyeDomeLightingStrengthParameter = new Qt3DRender::QParameter( u"edlStrength"_s, QVariant::fromValue( 1000.0f ) );
@@ -114,6 +120,11 @@ QgsPostprocessingEntity::QgsPostprocessingEntity( QgsFrameGraph *frameGraph, Qt3
   mBloomFactorParameter = new Qt3DRender::QParameter( u"bloomFactor"_s, 0.05 );
   mMaterial->addParameter( mBloomFactorParameter );
 
+  mExposureParameter = new Qt3DRender::QParameter( u"exposureAdjustment"_s, 0.0f );
+  mMaterial->addParameter( mExposureParameter );
+  mToneMappingParameter = new Qt3DRender::QParameter( u"toneMapping"_s, 1 );
+  mMaterial->addParameter( mToneMappingParameter );
+
   const QString vertexShaderPath = u"qrc:/shaders/postprocess.vert"_s;
   const QString fragmentShaderPath = u"qrc:/shaders/postprocess.frag"_s;
 
@@ -124,7 +135,12 @@ QgsPostprocessingEntity::QgsPostprocessingEntity( QgsFrameGraph *frameGraph, Qt3
   mShader->setFragmentShaderCode( finalFragmentShaderCode );
 }
 
-void QgsPostprocessingEntity::updateShadowSettings( const QgsDirectionalLightSettings &light, float maximumShadowRenderingDistance )
+void QgsPostprocessingEntity::updateBloomSettings( const QgsBloomSettings &settings )
+{
+  setBloomFactor( static_cast< float >( settings.intensity() ) );
+}
+
+void QgsPostprocessingEntity::updateShadowSettings( const QgsShadowSettings &shadowSettings, const QgsVector3D &lightDir, int size, int globalLightIndex )
 {
   // We are using "Cascading Shadow Maps" technique.
   // Reading/watching which was useful during development:
@@ -134,7 +150,12 @@ void QgsPostprocessingEntity::updateShadowSettings( const QgsDirectionalLightSet
   // https://www.youtube.com/watch?v=qbDrqARX07o
   // https://web.archive.org/web/20170710150304/https://cesiumjs.org/presentations/ShadowsAndCesiumImplementation.pdf
 
-  const QVector3D lightDirection = light.direction().toVector3D().normalized();
+  mShadowMapResolution = size;
+  setShadowLightIndex( globalLightIndex );
+  setShadowBias( static_cast<float>( shadowSettings.shadowBias() ) );
+  float maximumShadowRenderingDistance = static_cast<float>( shadowSettings.maximumShadowRenderingDistance() );
+
+  const QVector3D lightDirection = lightDir.toVector3D().normalized();
   const QVector3D up = Qgs3DUtils::calculateDirectionalLightUpVector( lightDirection );
 
   const float mainCameraNearPlane = mMainCamera->nearPlane();
@@ -189,7 +210,7 @@ void QgsPostprocessingEntity::updateShadowSettings( const QgsDirectionalLightSet
     // project the actual world frustum center into this rotation-aligned light space
     QMatrix4x4 lightRotation;
     lightRotation.lookAt( QVector3D( 0, 0, 0 ), lightDirection, up );
-    QVector3D centerLightSpace = lightRotation * worldFrustrumCenter;
+    QVector3D centerLightSpace = lightRotation.map( worldFrustrumCenter );
 
     // snap to texels
     // calculate how many world units are represented by a single texel
@@ -197,7 +218,7 @@ void QgsPostprocessingEntity::updateShadowSettings( const QgsDirectionalLightSet
     // snap the light center to the nearest texel
     centerLightSpace.setX( std::floor( centerLightSpace.x() / worldUnitsPerTexel ) * worldUnitsPerTexel );
     centerLightSpace.setY( std::floor( centerLightSpace.y() / worldUnitsPerTexel ) * worldUnitsPerTexel );
-    const QVector3D snappedWorldCenter = lightRotation.inverted() * centerLightSpace;
+    const QVector3D snappedWorldCenter = lightRotation.inverted().map( centerLightSpace );
 
     // create the light view matrix
     QMatrix4x4 lightView;
@@ -239,6 +260,8 @@ void QgsPostprocessingEntity::updateShadowSettings( const QgsDirectionalLightSet
   mCsmMatricesParameter->setValue( csmMatrices );
   mCsmBoundsMatricesParameter->setValue( csmBoundsMatrices );
   mMaxShadowDistanceParameter->setValue( mainCameraFarPlane );
+
+  setShowCascadingShadowSplits( shadowSettings.showCascadeSplits() );
 }
 
 void QgsPostprocessingEntity::setShadowRenderingEnabled( bool enabled )
@@ -261,14 +284,20 @@ void QgsPostprocessingEntity::setShowCascadingShadowSplits( bool enabled )
   }
 }
 
+void QgsPostprocessingEntity::setShadowLightIndex( int index )
+{
+  mShadowLightIndexParameter->setValue( QVariant::fromValue( index ) );
+}
+
 void QgsPostprocessingEntity::setShadowBias( float shadowBias )
 {
   mShadowBiasParameter->setValue( QVariant::fromValue( shadowBias ) );
 }
 
-void QgsPostprocessingEntity::setShadowMapResolution( int resolution )
+void QgsPostprocessingEntity::updateEyeDomeSettings( const Qgs3DMapSettings &settings )
 {
-  mShadowMapResolution = resolution;
+  setEyeDomeLightingStrength( settings.eyeDomeLightingStrength() );
+  setEyeDomeLightingDistance( settings.eyeDomeLightingDistance() );
 }
 
 void QgsPostprocessingEntity::setEyeDomeLightingEnabled( bool enabled )
@@ -299,4 +328,10 @@ void QgsPostprocessingEntity::setBloomEnabled( bool enabled )
 void QgsPostprocessingEntity::setBloomFactor( float factor )
 {
   mBloomFactorParameter->setValue( factor );
+}
+
+void QgsPostprocessingEntity::updateColorGradingSettings( const QgsColorGradingSettings &settings )
+{
+  mExposureParameter->setValue( static_cast< float >( settings.exposureAdjustment() ) );
+  mToneMappingParameter->setValue( static_cast< int >( settings.toneMapping() ) );
 }

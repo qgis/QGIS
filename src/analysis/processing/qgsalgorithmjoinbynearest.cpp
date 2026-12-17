@@ -57,19 +57,31 @@ QString QgsJoinByNearestAlgorithm::groupId() const
 void QgsJoinByNearestAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterFeatureSource( u"INPUT_2"_s, QObject::tr( "Input layer 2" ) ) );
 
-  addParameter(
-    new QgsProcessingParameterField( u"FIELDS_TO_COPY"_s, QObject::tr( "Layer 2 fields to copy (leave empty to copy all fields)" ), QVariant(), u"INPUT_2"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true )
-  );
+  auto input2Param = std::make_unique<QgsProcessingParameterFeatureSource>( u"INPUT_2"_s, QObject::tr( "Input layer 2" ) );
+  input2Param->setHelp( QObject::tr( "The join layer." ) );
+  addParameter( input2Param.release() );
 
-  addParameter( new QgsProcessingParameterBoolean( u"DISCARD_NONMATCHING"_s, QObject::tr( "Discard records which could not be joined" ), false ) );
+  auto fieldsToCopyParam = std::make_unique<
+    QgsProcessingParameterField>( u"FIELDS_TO_COPY"_s, QObject::tr( "Layer 2 fields to copy (leave empty to copy all fields)" ), QVariant(), u"INPUT_2"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true );
+  fieldsToCopyParam->setHelp( QObject::tr( "Join layer fields to copy. If empty, all fields will be copied." ) );
+  addParameter( fieldsToCopyParam.release() );
 
-  addParameter( new QgsProcessingParameterString( u"PREFIX"_s, QObject::tr( "Joined field prefix" ), QVariant(), false, true ) );
+  auto discardNonMatchingParam = std::make_unique<QgsProcessingParameterBoolean>( u"DISCARD_NONMATCHING"_s, QObject::tr( "Discard records which could not be joined" ), false );
+  discardNonMatchingParam->setHelp( QObject::tr( "If checked, the input layer's features which could not be joined are removed from the output." ) );
+  addParameter( discardNonMatchingParam.release() );
 
-  addParameter( new QgsProcessingParameterNumber( u"NEIGHBORS"_s, QObject::tr( "Maximum nearest neighbors" ), Qgis::ProcessingNumberParameterType::Integer, 1, false, 1 ) );
+  auto prefixParam = std::make_unique<QgsProcessingParameterString>( u"PREFIX"_s, QObject::tr( "Joined field prefix" ), QVariant(), false, true );
+  prefixParam->setHelp( QObject::tr( "Prefix added to joined fields in order to easily identify them and avoid field name collision." ) );
+  addParameter( prefixParam.release() );
 
-  addParameter( new QgsProcessingParameterDistance( u"MAX_DISTANCE"_s, QObject::tr( "Maximum distance" ), QVariant(), u"INPUT"_s, true, 0 ) );
+  auto neighborsParam = std::make_unique<QgsProcessingParameterNumber>( u"NEIGHBORS"_s, QObject::tr( "Maximum nearest neighbors" ), Qgis::ProcessingNumberParameterType::Integer, 1, false, 1 );
+  neighborsParam->setHelp( QObject::tr( "Maximum number of nearest neighbors to join." ) );
+  addParameter( neighborsParam.release() );
+
+  auto maxDistanceParam = std::make_unique<QgsProcessingParameterDistance>( u"MAX_DISTANCE"_s, QObject::tr( "Maximum distance" ), QVariant(), u"INPUT"_s, true, 0 );
+  maxDistanceParam->setHelp( QObject::tr( "Maximum search distance. If not set, there is no distance limit." ) );
+  addParameter( maxDistanceParam.release() );
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Joined layer" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true, true ) );
 
@@ -122,6 +134,8 @@ QgsJoinByNearestAlgorithm *QgsJoinByNearestAlgorithm::createInstance() const
 
 QVariantMap QgsJoinByNearestAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   const int neighbors = parameterAsInt( parameters, u"NEIGHBORS"_s, context );
   const bool discardNonMatching = parameterAsBoolean( parameters, u"DISCARD_NONMATCHING"_s, context );
   const double maxDistance = parameters.value( u"MAX_DISTANCE"_s ).isValid() ? parameterAsDouble( parameters, u"MAX_DISTANCE"_s, context ) : std::numeric_limits<double>::quiet_NaN();
@@ -258,6 +272,8 @@ QVariantMap QgsJoinByNearestAlgorithm::processAlgorithm( const QVariantMap &para
       {
         if ( !sinkNonMatching1->addFeature( f, QgsFeatureSink::FastInsert ) )
           throw QgsProcessingException( writeFeatureError( sinkNonMatching1.get(), parameters, u"NON_MATCHING"_s ) );
+        else
+          feedback->featureAddedToSink( u"NON_MATCHING"_s );
       }
       if ( sink && !discardNonMatching )
       {
@@ -266,6 +282,8 @@ QVariantMap QgsJoinByNearestAlgorithm::processAlgorithm( const QVariantMap &para
         f.setAttributes( attr );
         if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
           throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+        else
+          feedback->featureAddedToSink( u"OUTPUT"_s );
       }
     }
     else
@@ -317,6 +335,8 @@ QVariantMap QgsJoinByNearestAlgorithm::processAlgorithm( const QVariantMap &para
           out.setAttributes( attr );
           if ( !sink->addFeature( out, QgsFeatureSink::FastInsert ) )
             throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+          else
+            feedback->featureAddedToSink( u"OUTPUT"_s );
         }
       }
       if ( j > 0 )
@@ -327,6 +347,8 @@ QVariantMap QgsJoinByNearestAlgorithm::processAlgorithm( const QVariantMap &para
         {
           if ( !sinkNonMatching1->addFeature( f, QgsFeatureSink::FastInsert ) )
             throw QgsProcessingException( writeFeatureError( sinkNonMatching1.get(), parameters, u"NON_MATCHING"_s ) );
+          else
+            feedback->featureAddedToSink( u"NON_MATCHING"_s );
         }
         if ( !discardNonMatching && sink )
         {
@@ -335,6 +357,8 @@ QVariantMap QgsJoinByNearestAlgorithm::processAlgorithm( const QVariantMap &para
           f.setAttributes( attr );
           if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
             throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+          else
+            feedback->featureAddedToSink( u"OUTPUT"_s );
         }
         unjoinedCount++;
       }
@@ -347,11 +371,13 @@ QVariantMap QgsJoinByNearestAlgorithm::processAlgorithm( const QVariantMap &para
   if ( sink )
   {
     sink->finalize();
+    feedback->featureSinkFinalized( u"OUTPUT"_s );
     outputs.insert( u"OUTPUT"_s, dest );
   }
   if ( sinkNonMatching1 )
   {
     sinkNonMatching1->finalize();
+    feedback->featureSinkFinalized( u"NON_MATCHING"_s );
     outputs.insert( u"NON_MATCHING"_s, destNonMatching1 );
   }
   return outputs;

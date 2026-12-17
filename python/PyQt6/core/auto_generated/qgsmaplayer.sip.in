@@ -411,7 +411,7 @@ GetCapabilities request.
 %End
 
 
-    QgsMapLayerServerProperties *serverProperties();
+    QgsMapLayerServerProperties *serverProperties() /DisallowNone/;
 %Docstring
 Returns QGIS Server Properties for the map layer
 
@@ -886,6 +886,26 @@ database.
 .. versionadded:: 4.0
 %End
 
+    QgsSaveStyleResult saveStyleToDatabaseV3(
+      const QString &name, const QString &description, bool useAsDefault, const QString &uiFileContent, const Qgis::SaveStyleFormats formats, QgsMapLayer::StyleCategories categories = QgsMapLayer::AllStyleCategories
+    );
+%Docstring
+Saves selected representation of the layer's style to a table in the
+database.
+
+:param name: Style name
+:param description: A description of the style
+:param useAsDefault: Set to ``True`` if style should be used as the
+                     default style for the layer
+:param uiFileContent: 
+:param formats: Flag specifying which style formats to save.
+:param categories: the style categories to be saved.
+
+:return: Object containing information about export status and messages.
+
+.. versionadded:: 4.4
+%End
+
 
     virtual QString loadNamedStyle(
       const QString &theURI, bool &resultFlag /Out/, bool loadFromLocalDb, QgsMapLayer::StyleCategories categories = QgsMapLayer::AllStyleCategories, Qgis::LoadStyleFlags flags = Qgis::LoadStyleFlags()
@@ -1175,6 +1195,30 @@ personal qgis.db)
            default style.
 
 .. seealso:: :py:func:`loadNamedStyle`
+%End
+
+    Qgis::StyleLoadResult restoreDefaultStyle( QString &errorMessage /Out/, bool loadFromProvider = false );
+%Docstring
+Restores the default style for this layer and triggers a repaint.
+
+If ``loadFromProvider`` is ``True`` the default style is loaded from the
+data provider's style storage, otherwise it is loaded from the .qml file
+or qgis.db.
+
+If no default style could be restored the layer's current style is left
+unchanged.
+
+:param loadFromProvider: ``True`` to load the default style from
+                         theprovider's storage
+
+:return: - :py:class:`Qgis`.StyleLoadResult
+         - errorMessage: error message about what went wrong
+
+.. seealso:: :py:func:`loadDefaultStyle`
+
+.. seealso:: :py:func:`saveDefaultStyle`
+
+.. versionadded:: 4.6
 %End
 
 
@@ -1594,12 +1638,12 @@ setting the data source can be retrieved by calling
 Returns the provider type (provider key) for this layer
 %End
 
-    QUndoStack *undoStack();
+    QUndoStack *undoStack() /DisallowNone/;
 %Docstring
 Returns pointer to layer's undo stack
 %End
 
-    QUndoStack *undoStackStyles();
+    QUndoStack *undoStackStyles() /DisallowNone/;
 %Docstring
 Returns pointer to layer's style undo stack
 %End
@@ -1653,7 +1697,7 @@ responsible for providing legend items.
 Can be ``None``.
 %End
 
-    QgsMapLayerStyleManager *styleManager() const;
+    QgsMapLayerStyleManager *styleManager() const /DisallowNone/;
 %Docstring
 Gets access to the layer's style manager. Style manager allows switching
 between multiple styles.
@@ -1887,8 +1931,11 @@ The storage format for the XML is qlr
 
     static QString generateId( const QString &layerName );
 %Docstring
-Generates an unique identifier for this layer, the generate ID is
-prefixed by ``layerName``
+Generates an unique identifier for the layer with the specified
+``layerName``.
+
+The generated ID is prefixed by the (possibly truncated) ``layerName``
+string.
 
 .. versionadded:: 3.8
 %End

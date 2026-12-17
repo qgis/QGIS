@@ -101,7 +101,7 @@ void QgsNetworkAnalysisAlgorithmBase::loadCommonParams( const QVariantMap &param
 {
   Q_UNUSED( feedback )
 
-  mNetwork.reset( parameterAsSource( parameters, u"INPUT"_s, context ) );
+  mNetwork = parameterAsSource( parameters, u"INPUT"_s, context );
   if ( !mNetwork )
     throw QgsProcessingException( invalidSourceError( parameters, u"INPUT"_s ) );
 
@@ -110,7 +110,7 @@ void QgsNetworkAnalysisAlgorithmBase::loadCommonParams( const QVariantMap &param
   const QString forwardValue = parameterAsString( parameters, u"VALUE_FORWARD"_s, context );
   const QString backwardValue = parameterAsString( parameters, u"VALUE_BACKWARD"_s, context );
   const QString bothValue = parameterAsString( parameters, u"VALUE_BOTH"_s, context );
-  const QgsVectorLayerDirector::Direction defaultDirection = static_cast<QgsVectorLayerDirector::Direction>( parameterAsInt( parameters, u"DEFAULT_DIRECTION"_s, context ) );
+  const Qgis::NetworkEdgeDirection defaultDirection = static_cast<Qgis::NetworkEdgeDirection>( parameterAsInt( parameters, u"DEFAULT_DIRECTION"_s, context ) );
   const QString speedFieldName = parameterAsString( parameters, u"SPEED_FIELD"_s, context );
   const double defaultSpeed = parameterAsDouble( parameters, u"DEFAULT_SPEED"_s, context );
   const double tolerance = parameterAsDouble( parameters, u"TOLERANCE"_s, context );
@@ -146,14 +146,14 @@ void QgsNetworkAnalysisAlgorithmBase::loadCommonParams( const QVariantMap &param
 }
 
 void QgsNetworkAnalysisAlgorithmBase::loadPoints(
-  QgsFeatureSource *source, QVector<QgsPointXY> *points, QHash<int, QgsAttributes> *attributes, QgsProcessingContext &context, QgsProcessingFeedback *feedback, QHash<int, QgsFeature> *featureHash
+  QgsFeatureSource *source, QVector<QgsPointXY> *points, QHash<qsizetype, QgsAttributes> *attributes, QgsProcessingContext &context, QgsProcessingFeedback *feedback, QHash<qsizetype, QgsFeature> *featureHash
 )
 {
   feedback->pushInfo( QObject::tr( "Loading points…" ) );
 
   QgsFeature feat;
-  int i = 0;
-  int pointId = 1;
+  qsizetype i = 0;
+  qsizetype pointId = 1;
   const double step = source->featureCount() > 0 ? 100.0 / source->featureCount() : 0;
   QgsFeatureIterator features = source->getFeatures( QgsFeatureRequest().setDestinationCrs( mNetwork->sourceCrs(), context.transformContext() ) );
 

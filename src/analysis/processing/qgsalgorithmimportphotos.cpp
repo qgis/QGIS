@@ -56,8 +56,13 @@ QString QgsImportPhotosAlgorithm::groupId() const
 
 void QgsImportPhotosAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterFile( u"FOLDER"_s, QObject::tr( "Input folder" ), Qgis::ProcessingFileParameterBehavior::Folder ) );
-  addParameter( new QgsProcessingParameterBoolean( u"RECURSIVE"_s, QObject::tr( "Scan recursively" ), false ) );
+  auto folderParam = std::make_unique<QgsProcessingParameterFile>( u"FOLDER"_s, QObject::tr( "Input folder" ), Qgis::ProcessingFileParameterBehavior::Folder );
+  folderParam->setHelp( QObject::tr( "Path to the source folder containing the geotagged photos." ) );
+  addParameter( folderParam.release() );
+
+  auto recursiveParam = std::make_unique<QgsProcessingParameterBoolean>( u"RECURSIVE"_s, QObject::tr( "Scan recursively" ), false );
+  recursiveParam->setHelp( QObject::tr( "If checked, both the selected folder and all its subfolders will also be scanned." ) );
+  addParameter( recursiveParam.release() );
 
   auto output = std::make_unique<QgsProcessingParameterFeatureSink>( u"OUTPUT"_s, QObject::tr( "Photos" ), Qgis::ProcessingSourceType::VectorPoint, QVariant(), true );
   output->setCreateByDefault( true );
@@ -303,6 +308,8 @@ class SetEditorWidgetForPhotoAttributePostProcessor : public QgsProcessingLayerP
 
 QVariantMap QgsImportPhotosAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   const QString folder = parameterAsFile( parameters, u"FOLDER"_s, context );
 
   const QDir importDir( folder );
@@ -355,7 +362,7 @@ QVariantMap QgsImportPhotosAlgorithm::processAlgorithm( const QVariantMap &param
     }
   }
 
-  auto saveInvalidFile = [&invalidSink, &parameters]( QgsAttributes &attributes, bool readable ) {
+  auto saveInvalidFile = [&invalidSink, &parameters, feedback, invalidDest]( QgsAttributes &attributes, bool readable ) {
     if ( invalidSink )
     {
       QgsFeature f;
@@ -363,6 +370,8 @@ QVariantMap QgsImportPhotosAlgorithm::processAlgorithm( const QVariantMap &param
       f.setAttributes( attributes );
       if ( !invalidSink->addFeature( f, QgsFeatureSink::FastInsert ) )
         throw QgsProcessingException( writeFeatureError( invalidSink.get(), parameters, u"INVALID"_s ) );
+      else
+        feedback->featureAddedToSink( u"INVALID"_s );
     }
   };
 
@@ -425,6 +434,7 @@ QVariantMap QgsImportPhotosAlgorithm::processAlgorithm( const QVariantMap &param
       f.setAttributes( attributes );
       if ( !outputSink->addFeature( f, QgsFeatureSink::FastInsert ) )
         throw QgsProcessingException( writeFeatureError( outputSink.get(), parameters, u"OUTPUT"_s ) );
+      feedback->featureSinkFinalized( u"OUTPUT"_s );
     }
   }
 
@@ -432,6 +442,7 @@ QVariantMap QgsImportPhotosAlgorithm::processAlgorithm( const QVariantMap &param
   if ( outputSink )
   {
     outputSink->finalize();
+    feedback->featureSinkFinalized( u"OUTPUT"_s );
     outputs.insert( u"OUTPUT"_s, outputDest );
 
     if ( context.willLoadLayerOnCompletion( outputDest ) )
@@ -443,6 +454,7 @@ QVariantMap QgsImportPhotosAlgorithm::processAlgorithm( const QVariantMap &param
   if ( invalidSink )
   {
     invalidSink->finalize();
+    feedback->featureSinkFinalized( u"INVALID"_s );
     outputs.insert( u"INVALID"_s, invalidDest );
   }
   return outputs;

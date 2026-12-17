@@ -164,6 +164,7 @@ class QgsMssqlProvider final : public QgsVectorDataProvider
   private:
     bool execLogged( QSqlQuery &qry, const QString &sql, const QString &queryOrigin = QString() ) const;
     bool execPreparedLogged( QSqlQuery &qry, const QString &queryOrigin = QString() ) const;
+    void reloadProviderData() override;
 
     //! Fields
     QgsFields mAttributeFields;
@@ -185,7 +186,9 @@ class QgsMssqlProvider final : public QgsVectorDataProvider
     bool mSkipFailures = false;
     bool mUseGeometryColumnsTableForExtent = false;
 
-    long long mNumberFeatures = 0;
+    //! Whether the next call to featureCount() should refresh the feature count
+    mutable bool mRefreshFeatureCount = true;
+    mutable long long mFeaturesCounted = 0;
 
     /**
       *
@@ -283,6 +286,7 @@ class QgsMssqlProviderMetadata final : public QgsProviderMetadata
   public:
     QgsMssqlProviderMetadata();
     QgsProviderMetadata::ProviderMetadataCapabilities capabilities() const override;
+    ProviderCapabilities providerCapabilities() const override;
     QIcon icon() const override;
     QString getStyleById( const QString &uri, const QString &styleId, QString &errCause ) override;
     int listStyles( const QString &uri, QStringList &ids, QStringList &names, QStringList &descriptions, QString &errCause ) override;
@@ -293,6 +297,7 @@ class QgsMssqlProviderMetadata final : public QgsProviderMetadata
       const QString &uri, const QString &qmlStyle, const QString &sldStyle, const QString &styleName, const QString &styleDescription, const QString &uiFileContent, bool useAsDefault, QString &errCause
     ) override;
 
+    using QgsProviderMetadata::createEmptyLayer;
     Qgis::VectorExportResult createEmptyLayer(
       const QString &uri,
       const QgsFields &fields,

@@ -74,12 +74,16 @@ QgsSaveLogToFileAlgorithm *QgsSaveLogToFileAlgorithm::createInstance() const
 
 void QgsSaveLogToFileAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterFileDestination( u"OUTPUT"_s, QObject::tr( "Log file" ), QObject::tr( "Text files (*.txt);;HTML files (*.html *.HTML)" ) ) );
+  addParameter(
+    new QgsProcessingParameterFileDestination( u"OUTPUT"_s, QObject::tr( "Log file" ), QgsFileFilterGenerator::filterString( { QgsFileFilterGenerator::StandardFileFormat::TXT, QgsFileFilterGenerator::StandardFileFormat::HTML } ) )
+  );
   addParameter( new QgsProcessingParameterBoolean( u"USE_HTML"_s, QObject::tr( "Use HTML formatting" ), false ) );
 }
 
 QVariantMap QgsSaveLogToFileAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   const QString file = parameterAsFile( parameters, u"OUTPUT"_s, context );
   const bool useHtml = parameterAsBool( parameters, u"USE_HTML"_s, context );
   if ( !file.isEmpty() )

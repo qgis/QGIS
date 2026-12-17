@@ -48,6 +48,7 @@
 
 class QgsTextDocument;
 class QgsTextDocumentMetrics;
+class QgsLabelFeatureDetails;
 
 namespace pal SIP_SKIP
 {
@@ -531,6 +532,52 @@ class CORE_EXPORT QgsPalLayerSettings
     void setRotationUnit( Qgis::AngleUnit angleUnit );
 
     /**
+     * Returns the rotation direction of the label at a rotation of 0.
+     * \see setRotationStart()
+     * \see rotationDirection()
+     * \since QGIS 4.6
+     */
+    Qgis::CardinalDirection rotationStart() const { return mRotationStart; }
+
+    /**
+     * Sets the rotation \a direction of the label at a rotation of 0.
+     * \see rotationStart()
+     * \since QGIS 4.6
+     */
+    void setRotationStart( Qgis::CardinalDirection direction ) { mRotationStart = direction; }
+
+    /**
+     * Returns the rotation direction of the label, clockwise by default.
+     * \see setRotationDirection()
+     * \see rotationStart()
+     * \since QGIS 4.6
+     */
+    Qgis::AngularDirection rotationDirection() const { return mRotationDirection; }
+
+    /**
+     * Sets the rotation \a direction of the label.
+     * \see rotationDirection()
+     * \since QGIS 4.6
+     */
+    void setRotationDirection( Qgis::AngularDirection direction ) { mRotationDirection = direction; }
+
+    /**
+     * Converts a data defined \a rotation, in the rotationUnit(), from the rotationStart() and in the rotationDirection(),
+     * to degrees clockwise from the horizontal (as the label is drawn) as a normalized angle.
+     * \see rotationFromDegrees()
+     * \since QGIS 4.6
+     */
+    double rotationToDegrees( double rotation ) const;
+
+    /**
+     * Converts \a degrees clockwise from the horizontal (as the label is drawn) to a data defined rotation, in the rotationUnit(),
+     * from the rotationStart() and in the rotationDirection() as a normalized angle.
+     * \see rotationToDegrees()
+     * \since QGIS 4.6
+     */
+    double rotationFromDegrees( double degrees ) const;
+
+    /**
      * Maximum angle between inside curved label characters (valid range 20.0 to 60.0).
      * \see maxCurvedCharAngleOut
      */
@@ -676,20 +723,14 @@ class CORE_EXPORT QgsPalLayerSettings
      * \param feature feature to label
      * \param context render context. The QgsExpressionContext contained within the render context
      * must have already had the feature and fields set prior to calling this method.
-     * \param obstacleGeometry optional obstacle geometry, if a different geometry to the feature's geometry
-     * should be used as an obstacle for labels (e.g., if the feature has been rendered with an offset point
-     * symbol, the obstacle geometry should represent the bounds of the offset symbol). If not set,
-     * the feature's original geometry will be used as an obstacle for labels.
-     * \param symbol feature symbol to label (ownership is not transferred, and \a symbol must exist until the labeling is complete)
+     * \param details label details
      *
      * \returns QgsLabelFeature representing the registered feature, or NULLPTR if the feature will not be labeled
      * in this context.
      *
      * \note Not available in Python bindings
      */
-    std::vector< std::unique_ptr< QgsLabelFeature > > registerFeatureWithDetails(
-      const QgsFeature &feature, QgsRenderContext &context, QgsGeometry obstacleGeometry = QgsGeometry(), const QgsSymbol *symbol = nullptr
-    );
+    std::vector< std::unique_ptr< QgsLabelFeature > > registerFeatureWithDetails( const QgsFeature &feature, QgsRenderContext &context, const QgsLabelFeatureDetails &details );
 
 #endif
 
@@ -919,7 +960,7 @@ class CORE_EXPORT QgsPalLayerSettings
      *
      * \since QGIS 4.0
      */
-    QMimeData *toMimeData() const SIP_FACTORY;
+    std::unique_ptr<QMimeData> toMimeData() const;
 
     /**
      * Attempts to parse the provided mime \a data as a QgsPalLayerSettings.
@@ -1098,8 +1139,12 @@ class CORE_EXPORT QgsPalLayerSettings
 
     //! Unit for rotation of labels.
     Qgis::AngleUnit mRotationUnit = Qgis::AngleUnit::Degrees;
+    Qgis::CardinalDirection mRotationStart = Qgis::CardinalDirection::East;
+    Qgis::AngularDirection mRotationDirection = Qgis::AngularDirection::Clockwise;
 
     static void initPropertyDefinitions();
+
+    friend class TestQgsPalLabeling;
 };
 
 

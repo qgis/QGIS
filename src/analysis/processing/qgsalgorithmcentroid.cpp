@@ -92,6 +92,7 @@ void QgsCentroidAlgorithm::initParameters( const QVariantMap & )
   allParts->setIsDynamic( true );
   allParts->setDynamicPropertyDefinition( QgsPropertyDefinition( u"All parts"_s, QObject::tr( "Create centroid for each part" ), QgsPropertyDefinition::Boolean ) );
   allParts->setDynamicLayerParameterName( u"INPUT"_s );
+  allParts->setHelp( QObject::tr( "If True (checked), a centroid will be created for each part of multipart geometries." ) );
   addParameter( allParts.release() );
 }
 
@@ -107,6 +108,8 @@ bool QgsCentroidAlgorithm::prepareAlgorithm( const QVariantMap &parameters, QgsP
 
 QgsFeatureList QgsCentroidAlgorithm::processFeature( const QgsFeature &f, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   QgsFeatureList list;
   QgsFeature feature = f;
   if ( feature.hasGeometry() && !feature.geometry().isEmpty() )

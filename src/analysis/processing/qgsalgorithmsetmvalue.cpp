@@ -101,6 +101,7 @@ void QgsSetMValueAlgorithm::initParameters( const QVariantMap & )
   mValueParam->setIsDynamic( true );
   mValueParam->setDynamicPropertyDefinition( QgsPropertyDefinition( u"M_VALUE"_s, QObject::tr( "M Value" ), QgsPropertyDefinition::Double ) );
   mValueParam->setDynamicLayerParameterName( u"INPUT"_s );
+  mValueParam->setHelp( QObject::tr( "M value to assign to the feature geometries." ) );
   addParameter( mValueParam.release() );
 }
 
@@ -116,6 +117,8 @@ bool QgsSetMValueAlgorithm::prepareAlgorithm( const QVariantMap &parameters, Qgs
 
 QgsFeatureList QgsSetMValueAlgorithm::processFeature( const QgsFeature &feature, QgsProcessingContext &context, QgsProcessingFeedback * )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   QgsFeature f = feature;
 
   if ( f.hasGeometry() )

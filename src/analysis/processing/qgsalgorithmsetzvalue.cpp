@@ -101,6 +101,7 @@ void QgsSetZValueAlgorithm::initParameters( const QVariantMap & )
   zValueParam->setIsDynamic( true );
   zValueParam->setDynamicPropertyDefinition( QgsPropertyDefinition( u"Z_VALUE"_s, QObject::tr( "Z Value" ), QgsPropertyDefinition::Double ) );
   zValueParam->setDynamicLayerParameterName( u"INPUT"_s );
+  zValueParam->setHelp( QObject::tr( "Z value to assign to the feature geometries." ) );
   addParameter( zValueParam.release() );
 }
 
@@ -116,6 +117,8 @@ bool QgsSetZValueAlgorithm::prepareAlgorithm( const QVariantMap &parameters, Qgs
 
 QgsFeatureList QgsSetZValueAlgorithm::processFeature( const QgsFeature &feature, QgsProcessingContext &context, QgsProcessingFeedback * )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   QgsFeature f = feature;
 
   if ( f.hasGeometry() )

@@ -124,7 +124,7 @@ void QgsMesh3DMaterial::configure()
 {
   // Create the texture to pass the color ramp
   Qt3DRender::QTexture1D *colorRampTexture = new Qt3DRender::QTexture1D( this );
-  if ( mSymbol->colorRampShader().colorRampItemList().count() > 0 )
+  if ( !mSymbol->colorRampShader().colorRampItemList().isEmpty() )
   {
     switch ( mMagnitudeType )
     {
@@ -171,8 +171,6 @@ void QgsMesh3DMaterial::configure()
   //Load shader programs
   const QUrl urlVert( u"qrc:/shaders/mesh/mesh.vert"_s );
   shaderProgram->setShaderCode( Qt3DRender::QShaderProgram::Vertex, Qt3DRender::QShaderProgram::loadSource( urlVert ) );
-  const QUrl urlGeom( u"qrc:/shaders/mesh/mesh.geom"_s );
-  shaderProgram->setShaderCode( Qt3DRender::QShaderProgram::Geometry, Qt3DRender::QShaderProgram::loadSource( urlGeom ) );
   const QUrl urlFrag( u"qrc:/shaders/mesh/mesh.frag"_s );
   shaderProgram->setShaderCode( Qt3DRender::QShaderProgram::Fragment, Qt3DRender::QShaderProgram::loadSource( urlFrag ) );
 

@@ -57,21 +57,35 @@ QString QgsGridAlgorithm::groupId() const
 
 void QgsGridAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterEnum(
+  auto typeParam = std::make_unique<QgsProcessingParameterEnum>(
     u"TYPE"_s,
     QObject::tr( "Grid type" ),
     QStringList() << QObject::tr( "Point" ) << QObject::tr( "Line" ) << QObject::tr( "Rectangle (Polygon)" ) << QObject::tr( "Diamond (Polygon)" ) << QObject::tr( "Hexagon (Polygon)" ),
     false,
     0
-  ) );
+  );
+  typeParam->setHelp( QObject::tr( "Shape of the grid." ) );
+  addParameter( typeParam.release() );
 
-  addParameter( new QgsProcessingParameterExtent( u"EXTENT"_s, QObject::tr( "Grid extent" ) ) );
+  auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Grid extent" ) );
+  extentParam->setHelp( QObject::tr( "Extent of the grid." ) );
+  addParameter( extentParam.release() );
 
-  addParameter( new QgsProcessingParameterDistance( u"HSPACING"_s, QObject::tr( "Horizontal spacing" ), 1, u"CRS"_s, false, 0, 1000000000.0 ) );
-  addParameter( new QgsProcessingParameterDistance( u"VSPACING"_s, QObject::tr( "Vertical spacing" ), 1, u"CRS"_s, false, 0, 1000000000.0 ) );
+  auto hSpacingParam = std::make_unique<QgsProcessingParameterDistance>( u"HSPACING"_s, QObject::tr( "Horizontal spacing" ), 1, u"CRS"_s, false, 0, 1000000000.0 );
+  hSpacingParam->setHelp( QObject::tr( "Size of a grid cell on the X axis." ) );
+  addParameter( hSpacingParam.release() );
 
-  addParameter( new QgsProcessingParameterDistance( u"HOVERLAY"_s, QObject::tr( "Horizontal overlay" ), 0, u"CRS"_s, false ) );
-  addParameter( new QgsProcessingParameterDistance( u"VOVERLAY"_s, QObject::tr( "Vertical overlay" ), 0, u"CRS"_s, false ) );
+  auto vSpacingParam = std::make_unique<QgsProcessingParameterDistance>( u"VSPACING"_s, QObject::tr( "Vertical spacing" ), 1, u"CRS"_s, false, 0, 1000000000.0 );
+  vSpacingParam->setHelp( QObject::tr( "Size of a grid cell on the Y axis." ) );
+  addParameter( vSpacingParam.release() );
+
+  auto hOverlayParam = std::make_unique<QgsProcessingParameterDistance>( u"HOVERLAY"_s, QObject::tr( "Horizontal overlay" ), 0, u"CRS"_s, false );
+  hOverlayParam->setHelp( QObject::tr( "Overlay distance between two consecutive grid cells on the X axis." ) );
+  addParameter( hOverlayParam.release() );
+
+  auto vOverlayParam = std::make_unique<QgsProcessingParameterDistance>( u"VOVERLAY"_s, QObject::tr( "Vertical overlay" ), 0, u"CRS"_s, false );
+  vOverlayParam->setHelp( QObject::tr( "Overlay distance between two consecutive grid cells on the Y axis." ) );
+  addParameter( vOverlayParam.release() );
 
   addParameter( new QgsProcessingParameterCrs( u"CRS"_s, QObject::tr( "Grid CRS" ), u"ProjectCrs"_s ) );
 
@@ -117,6 +131,8 @@ bool QgsGridAlgorithm::prepareAlgorithm( const QVariantMap &parameters, QgsProce
 
 QVariantMap QgsGridAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   if ( mHSpacing <= 0 || mVSpacing <= 0 )
     throw QgsProcessingException( QObject::tr( "Invalid grid spacing. horizontal: '%1', vertical: '%2'" ).arg( mHSpacing ).arg( mVSpacing ) );
 
@@ -187,6 +203,7 @@ QVariantMap QgsGridAlgorithm::processAlgorithm( const QVariantMap &parameters, Q
   }
 
   sink->finalize();
+  feedback->featureSinkFinalized( u"OUTPUT"_s );
   QVariantMap outputs;
   outputs.insert( u"OUTPUT"_s, dest );
   return outputs;
@@ -218,6 +235,8 @@ void QgsGridAlgorithm::createPointGrid( std::unique_ptr<QgsFeatureSink> &sink, Q
       f.setAttributes( QgsAttributes() << id << x << y << x + mHSpacing << y + mVSpacing << row << col );
       if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
         throw QgsProcessingException( writeFeatureError( sink.get(), QVariantMap(), u"OUTPUT"_s ) );
+      else
+        feedback->featureAddedToSink( u"OUTPUT"_s );
 
       id++;
       cnt++;
@@ -288,6 +307,8 @@ void QgsGridAlgorithm::createLineGrid( std::unique_ptr<QgsFeatureSink> &sink, Qg
     f.setAttributes( QgsAttributes() << id << mGridExtent.xMinimum() << y << mGridExtent.xMaximum() << y );
     if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
       throw QgsProcessingException( writeFeatureError( sink.get(), QVariantMap(), u"OUTPUT"_s ) );
+    else
+      feedback->featureAddedToSink( u"OUTPUT"_s );
     y = y - vSpace[cnt % 2];
 
     id++;
@@ -326,6 +347,8 @@ void QgsGridAlgorithm::createLineGrid( std::unique_ptr<QgsFeatureSink> &sink, Qg
     f.setAttributes( QgsAttributes() << id << x << mGridExtent.yMaximum() << x << mGridExtent.yMinimum() );
     if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
       throw QgsProcessingException( writeFeatureError( sink.get(), QVariantMap(), u"OUTPUT"_s ) );
+    else
+      feedback->featureAddedToSink( u"OUTPUT"_s );
     x = x + hSpace[cnt % 2];
 
     id++;
@@ -379,6 +402,8 @@ void QgsGridAlgorithm::createRectangleGrid( std::unique_ptr<QgsFeatureSink> &sin
       f.setAttributes( QgsAttributes() << id << x1 << y1 << x2 << y2 << row << col );
       if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
         throw QgsProcessingException( writeFeatureError( sink.get(), QVariantMap(), u"OUTPUT"_s ) );
+      else
+        feedback->featureAddedToSink( u"OUTPUT"_s );
 
       id++;
       cnt++;
@@ -457,6 +482,8 @@ void QgsGridAlgorithm::createDiamondGrid( std::unique_ptr<QgsFeatureSink> &sink,
       f.setAttributes( QgsAttributes() << id << x1 << y1 << x3 << y3 );
       if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
         throw QgsProcessingException( writeFeatureError( sink.get(), QVariantMap(), u"OUTPUT"_s ) );
+      else
+        feedback->featureAddedToSink( u"OUTPUT"_s );
 
       id++;
       cnt++;
@@ -550,6 +577,8 @@ void QgsGridAlgorithm::createHexagonGrid( std::unique_ptr<QgsFeatureSink> &sink,
       f.setAttributes( QgsAttributes() << id << x1 << y1 << x4 << y3 << row << col );
       if ( !sink->addFeature( f, QgsFeatureSink::FastInsert ) )
         throw QgsProcessingException( writeFeatureError( sink.get(), QVariantMap(), u"OUTPUT"_s ) );
+      else
+        feedback->featureAddedToSink( u"OUTPUT"_s );
 
       id++;
       cnt++;

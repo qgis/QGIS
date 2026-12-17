@@ -26,7 +26,13 @@ set (WITH_ORACLE FALSE CACHE BOOL "Determines whether Oracle support should be b
 set (WITH_PDAL TRUE CACHE BOOL "Determines whether PDAL support should be built")
 set (WITH_QGIS_PROCESS TRUE CACHE BOOL "Determines whether the standalone \"qgis_process\" tool should be built")
 set (WITH_QTPOSITIONING TRUE CACHE BOOL "Determines whether QtPositioning support should be included")
+set (WITH_TBB FALSE CACHE BOOL "Determines whether TBB support should be included")
 set (WITH_VCPKG FALSE CACHE BOOL "Use the vcpkg submodule for dependency management.")
+set (WITH_TRACY FALSE CACHE BOOL "Determines whether Tracy profiler support should be included")
+
+if (UNIX AND NOT APPLE AND NOT ANDROID)
+  set (WITH_WAYLAND TRUE CACHE BOOL "Determines whether Wayland support should be included")
+endif()
 
 set (SDK_PATH "" CACHE STRING "Build with VCPKG SDK")
 set (QGISPOSTFIX "" CACHE STRING "Optional postfix to apply to public shared objects and executables")
@@ -64,7 +70,7 @@ endif()
 #############################################################
 # Project and version
 set(CPACK_PACKAGE_VERSION_MAJOR "4")
-set(CPACK_PACKAGE_VERSION_MINOR "1")
+set(CPACK_PACKAGE_VERSION_MINOR "5")
 set(CPACK_PACKAGE_VERSION_PATCH "0")
 set(COMPLETE_VERSION ${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH})
 set(RELEASE_NAME "Master")
@@ -352,14 +358,13 @@ if(WITH_CORE)
 
   set (WITH_HANA FALSE CACHE BOOL "Determines whether SAP HANA Spatial support should be built")
   if(WITH_HANA)
-    find_package(ODBC)
-    if(ODBC_FOUND)
-      set(HAVE_HANA TRUE)
+    set (WITH_INTERNAL_ODBCCPP ${PREFER_INTERNAL_LIBS} CACHE BOOL "Determines whether the internal odbccpp library should be used")
+    if(WITH_INTERNAL_ODBCCPP)
       add_subdirectory(external/odbccpp)
-      set_target_properties(odbccpp_static PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
     else()
-      message(STATUS "Couldn't find ODBC library")
+      find_package(odbccpp CONFIG REQUIRED)
     endif()
+    set(HAVE_HANA TRUE)
   endif(WITH_HANA)
 
 
@@ -447,6 +452,7 @@ if(WITH_CORE)
   IF(WITH_INTERNAL_SPATIALINDEX)
     message(STATUS "Using internal spatialindex")
     set(SPATIALINDEX_INCLUDE_DIR ${CMAKE_SOURCE_DIR}/external/spatialindex/include)
+    include_directories(BEFORE SYSTEM ${CMAKE_SOURCE_DIR}/external/spatialindex/include)
   else()
     find_package(Spatialindex REQUIRED)
     if(SPATIALINDEX_VERSION VERSION_GREATER_EQUAL "2.1")
@@ -494,12 +500,10 @@ if(WITH_CORE)
     if(SFCGAL_VERSION VERSION_LESS "2.0")
       message(FATAL_ERROR "Cannot build QGIS using SFCGAL older than 2.0")
     endif()
-    if (WITH_SFCGAL)
-      add_definitions(-DWITH_SFCGAL)
-      message(STATUS "SFCGAL support enabled")
-    else()
-      message(STATUS "SFCGAL support DISABLED.")
-    endif()
+    set(HAVE_SFCGAL TRUE) # used in qgsconfig.h
+    message(STATUS "SFCGAL support enabled")
+  else()
+    message(STATUS "SFCGAL support DISABLED.")
   endif()
 
   if (WITH_GEOGRAPHICLIB)
@@ -569,7 +573,16 @@ if(WITH_CORE)
   if (WITH_DRACO)
     find_package(Draco REQUIRED)
     message(STATUS "Found Draco: ${DRACO_LIBRARY} (${DRACO_VERSION})")
-    set(HAVE_DRACO TRUE)  # used in qgisconfig.h
+    set(HAVE_DRACO TRUE)  # used in qgsconfig.h
+  endif()
+
+  if (WITH_TRACY)
+    find_package(Tracy REQUIRED)
+    set(HAVE_TRACY TRUE)
+  endif()
+
+  if (WITH_TBB)
+    find_package(TBB REQUIRED)
   endif()
 
   #############################################################
@@ -591,9 +604,10 @@ if(WITH_CORE)
   endif()
 
   # Use QtGamepad optionally for input control
-  set (WITH_QTGAMEPAD FALSE CACHE BOOL "Determines whether QtGamepad should be tried for GPS positioning")
+  set (WITH_QTGAMEPAD FALSE CACHE BOOL "Determines whether QtGamepad support should be enabled")
   if (WITH_QTGAMEPAD)
-      find_package(${QT_VERSION_BASE} COMPONENTS Gamepad REQUIRED)
+      # QtGamepadLegacy from https://github.com/pumphaus/qtgamepadlegacy must be used for Qt6 builds
+      find_package(${QT_VERSION_BASE} COMPONENTS GamepadLegacy REQUIRED)
       # following variable is used in qgsconfig.h
       set (HAVE_QTGAMEPAD TRUE)
   endif()
@@ -601,6 +615,10 @@ if(WITH_CORE)
   set (WITH_PDF4QT FALSE CACHE BOOL "Determines whether the embedded PDF4Qt library should be build for PDF and HTML to QPainter conversion")
   if (WITH_PDF4QT)
     set(HAVE_PDF4QT TRUE)  # used in qgisconfig.h
+    if((UNIX AND NOT APPLE) AND NOT WITH_TBB)
+      message(FATAL_ERROR "PDF4Qt requires TBB support. Set WITH_TBB to TRUE.")
+    endif()
+    set (WITH_INTERNAL_BLEND2D FALSE CACHE BOOL "Determines whether the embedded PDF4Qt library should be build with internal BLEND2D")
     message(STATUS "PDF4Qt enabled")
   else()
     message(STATUS "PDF4Qt disabled")
@@ -613,6 +631,11 @@ if(WITH_CORE)
   if(Qt6Core_VERSION VERSION_GREATER_EQUAL 6.9)
     set(QT_NO_PRIVATE_MODULE_WARNING ON)
     find_package(${QT_VERSION_BASE} COMPONENTS SqlPrivate REQUIRED)
+  endif()
+
+  if (WITH_WAYLAND)
+    find_package(${QT_VERSION_BASE} COMPONENTS WaylandClient REQUIRED)
+    set(HAVE_WAYLAND TRUE)
   endif()
 
   if (NOT IOS)
@@ -1079,8 +1102,9 @@ if (WITH_CORE)
   mark_as_advanced (WITH_CLAZY)
   if (WITH_CLAZY)
     set(CMAKE_CXX_BASE_FLAGS "${CMAKE_CXX_FLAGS}")
-    #  qcolor-from-literal crashes clang with clazy 1.11
-    set(CLAZY_BASE_CHECKS "connect-3arg-lambda,lambda-unique-connection,empty-qstringliteral,fully-qualified-moc-types,lowercase-qml-type-name,qfileinfo-exists,qmap-with-pointer-key,unused-non-trivial-variable,overridden-signal,qdeleteall,qstring-left,skipped-base-method,isempty-vs-count,missing-qobject-macro,container-anti-pattern")
+    # qcolor-from-literal crashes clang with clazy 1.11
+    # fully-qualified-moc-types reports too many false positive (certainly because of class forward)
+    set(CLAZY_BASE_CHECKS "connect-3arg-lambda,lambda-unique-connection,empty-qstringliteral,lowercase-qml-type-name,qfileinfo-exists,qmap-with-pointer-key,unused-non-trivial-variable,overridden-signal,qdeleteall,qstring-left,skipped-base-method,isempty-vs-count,missing-qobject-macro,container-anti-pattern")
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_BASE_FLAGS} -Xclang -plugin-arg-clazy -Xclang ${CLAZY_BASE_CHECKS}")
 
     if (WERROR AND NOT ${QGISDEBUG})

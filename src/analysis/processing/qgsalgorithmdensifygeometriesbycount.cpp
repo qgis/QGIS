@@ -85,6 +85,7 @@ void QgsDensifyGeometriesByCountAlgorithm::initParameters( const QVariantMap &co
   verticesCnt->setIsDynamic( true );
   verticesCnt->setDynamicPropertyDefinition( QgsPropertyDefinition( u"VerticesCount"_s, QObject::tr( "Vertices count" ), QgsPropertyDefinition::IntegerPositive ) );
   verticesCnt->setDynamicLayerParameterName( u"INPUT"_s );
+  verticesCnt->setHelp( QObject::tr( "Number of vertices to add to each segment." ) );
   addParameter( verticesCnt.release() );
 }
 
@@ -107,6 +108,8 @@ bool QgsDensifyGeometriesByCountAlgorithm::prepareAlgorithm( const QVariantMap &
 
 QgsFeatureList QgsDensifyGeometriesByCountAlgorithm::processFeature( const QgsFeature &feature, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   Q_UNUSED( context )
   Q_UNUSED( feedback )
 

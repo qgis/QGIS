@@ -77,7 +77,7 @@ void QgsTransactionGroup::onEditingStarted()
   if ( mTransaction )
     return;
 
-  mTransaction.reset( QgsTransaction::create( mConnString, mProviderKey ) );
+  mTransaction = QgsTransaction::create( mConnString, mProviderKey );
   if ( !mTransaction )
     return;
 
@@ -111,6 +111,21 @@ void QgsTransactionGroup::onBeforeCommitChanges( bool stopEditing )
 {
   if ( mEditingStopping )
     return;
+
+  // checks have to be done for all the layers
+  for ( QgsVectorLayer *layer : std::as_const( mLayers ) )
+  {
+    emit layer->beforeCommitChecks( stopEditing );
+  }
+
+  for ( QgsVectorLayer *layer : std::as_const( mLayers ) )
+  {
+    if ( !layer->allowCommit() )
+    {
+      //if one layer does not allow, we cannot commit
+      return;
+    }
+  }
 
   mEditingStopping = true;
 

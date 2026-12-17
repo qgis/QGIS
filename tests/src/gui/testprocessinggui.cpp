@@ -37,6 +37,7 @@
 #include "qgsfieldcombobox.h"
 #include "qgsfieldexpressionwidget.h"
 #include "qgsfilewidget.h"
+#include "qgsfillsymbol.h"
 #include "qgsgeometrywidget.h"
 #include "qgsgui.h"
 #include "qgshighlightablelineedit.h"
@@ -45,6 +46,7 @@
 #include "qgslayoutitemcombobox.h"
 #include "qgslayoutitemlabel.h"
 #include "qgslayoutmanager.h"
+#include "qgslinesymbol.h"
 #include "qgsmapcanvas.h"
 #include "qgsmapthemecollection.h"
 #include "qgsmemoryproviderutils.h"
@@ -79,6 +81,10 @@
 #include "qgsprocessingparameterdefinitionwidget.h"
 #include "qgsprocessingparameterdxflayers.h"
 #include "qgsprocessingparameterfieldmap.h"
+#include "qgsprocessingparameterheatmappixelsize.h"
+#include "qgsprocessingparameterinterpolationpixelsize.h"
+#include "qgsprocessingparameterinterpolationsource.h"
+#include "qgsprocessingparameterreliefcolors.h"
 #include "qgsprocessingparameters.h"
 #include "qgsprocessingparametertininputlayers.h"
 #include "qgsprocessingpointcloudexpressionlineedit.h"
@@ -95,9 +101,11 @@
 #include "qgsproviderregistry.h"
 #include "qgsrasterbandcombobox.h"
 #include "qgsrasterformatsaveoptionswidget.h"
+#include "qgsreadwritecontext.h"
 #include "qgsscalewidget.h"
 #include "qgssettings.h"
 #include "qgsspinbox.h"
+#include "qgssymbolbutton.h"
 #include "qgstest.h"
 #include "qgstiledscenelayer.h"
 #include "qgsxmlutils.h"
@@ -235,11 +243,13 @@ class DummyPluginLayer : public QgsPluginLayer
     void setTransformContext( const QgsCoordinateTransformContext &transformContext ) override { Q_UNUSED( transformContext ); };
 };
 
-class TestProcessingGui : public QObject
+class TestProcessingGui : public QgsTest
 {
     Q_OBJECT
   public:
-    TestProcessingGui() = default;
+    TestProcessingGui()
+      : QgsTest( "Processing GUI" )
+    {}
 
   private slots:
     void initTestCase();    // will be called before the first testfunction is executed.
@@ -287,6 +297,7 @@ class TestProcessingGui : public QObject
     void testGeometryWrapper();
     void testExtentWrapper();
     void testColorWrapper();
+    void testSymbolWrapper();
     void testCoordinateOperationWrapper();
     void mapLayerComboBox();
     void testMapLayerWrapper();
@@ -297,6 +308,7 @@ class TestProcessingGui : public QObject
     void paramConfigWidget();
     void testMapThemeWrapper();
     void testDateTimeWrapper();
+    void testProviderConnectionTypeWrapper();
     void testProviderConnectionWrapper();
     void testDatabaseSchemaWrapper();
     void testDatabaseTableWrapper();
@@ -322,10 +334,23 @@ class TestProcessingGui : public QObject
     void testTinInputLayerWrapper();
     void testDxfLayersWrapper();
     void testAlignRasterLayersWrapper();
+    void testHeatmapPixelSizeWidget();
+    void testHeatmapPixelSizeWrapper();
+    void testReliefColorsWidget();
+    void testReliefColorsWrapper();
     void testRasterOptionsWrapper();
     void testMeshDatasetWrapperLayerInProject();
     void testMeshDatasetWrapperLayerOutsideProject();
     void testModelGraphicsView();
+    void testModelGraphicsViewGroupBoxLogic();
+    void testExecuteSqlWidget();
+    void testExecuteSqlWidgetWrapper();
+    void testInterpolationSourceWidget();
+    void testInterpolationSourceWrapper();
+    void testInterpolationPixelSizeWidget();
+    void testInterpolationPixelSizeWrapper();
+    void testTileExtentMaxZoomWidget();
+    void testTileExtentMaxZoomWrapper();
 
   private:
     QString mTempDir;
@@ -662,7 +687,7 @@ class TestProcessingContextGenerator : public QgsProcessingContextGenerator
       : mContext( context )
     {}
 
-    QgsProcessingContext *processingContext() override { return &mContext; }
+    QgsProcessingContext *processingContext() const override { return &mContext; }
 
     QgsProcessingContext &mContext;
 };
@@ -1044,7 +1069,7 @@ void TestProcessingGui::testBooleanWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterBoolean boolParam( u"n"_s, u"test desc"_s, true, false );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"boolean"_s, context, widgetContext, &boolParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -1053,7 +1078,7 @@ void TestProcessingGui::testBooleanWrapper()
   boolParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   boolParam.setDefaultValue( false );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"boolean"_s, context, widgetContext, &boolParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -1329,7 +1354,7 @@ void TestProcessingGui::testStringWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterString stringParam( u"n"_s, u"test desc"_s, u"aaa"_s, true );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"string"_s, context, widgetContext, &stringParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -1340,7 +1365,7 @@ void TestProcessingGui::testStringWrapper()
   stringParam.setMultiLine( false );
   stringParam.setDefaultValue( QString() );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"string"_s, context, widgetContext, &stringParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -1436,7 +1461,7 @@ void TestProcessingGui::testFileWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterFile fileParam( u"n"_s, u"test desc"_s, Qgis::ProcessingFileParameterBehavior::File );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"file"_s, context, widgetContext, &fileParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -1446,14 +1471,14 @@ void TestProcessingGui::testFileWrapper()
   QCOMPARE( static_cast<QgsProcessingParameterFile *>( def.get() )->fileFilter(), u"All files (*.*)"_s );
   fileParam.setFileFilter( u"TAB files (*.tab)"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"file"_s, context, widgetContext, &fileParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( static_cast<QgsProcessingParameterFile *>( def.get() )->fileFilter(), u"TAB files (*.tab)"_s );
 
   fileParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   fileParam.setBehavior( Qgis::ProcessingFileParameterBehavior::Folder );
   fileParam.setDefaultValue( u"my path"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"file"_s, context, widgetContext, &fileParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -1693,7 +1718,7 @@ void TestProcessingGui::testCrsWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterCrs crsParam( u"n"_s, u"test desc"_s, u"EPSG:4326"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"crs"_s, context, widgetContext, &crsParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -1702,7 +1727,7 @@ void TestProcessingGui::testCrsWrapper()
   crsParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   crsParam.setDefaultValue( u"EPSG:3111"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"crs"_s, context, widgetContext, &crsParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -1891,7 +1916,7 @@ void TestProcessingGui::testNumericWrapperDouble()
   numParam.setMinimum( 0 );
   numParam.setMaximum( 10 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"number"_s, context, widgetContext, &numParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -1906,7 +1931,7 @@ void TestProcessingGui::testNumericWrapperDouble()
   numParam.setMaximum( 1 );
   numParam.setDefaultValue( 0 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"number"_s, context, widgetContext, &numParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -2080,7 +2105,7 @@ void TestProcessingGui::testNumericWrapperInt()
   numParam.setMinimum( 0 );
   numParam.setMaximum( 10 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"number"_s, context, widgetContext, &numParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -2095,7 +2120,7 @@ void TestProcessingGui::testNumericWrapperInt()
   numParam.setMaximum( 2.5 );
   numParam.setDefaultValue( 0.5 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"number"_s, context, widgetContext, &numParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -2108,7 +2133,7 @@ void TestProcessingGui::testNumericWrapperInt()
   // integer type, no min/max values set
   QgsProcessingParameterNumber numParam2( u"n"_s, u"test desc"_s, Qgis::ProcessingNumberParameterType::Integer, 1 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"number"_s, context, widgetContext, &numParam2 );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -2121,7 +2146,7 @@ void TestProcessingGui::testNumericWrapperInt()
   // double type, no min/max values set
   QgsProcessingParameterNumber numParam3( u"n"_s, u"test desc"_s, Qgis::ProcessingNumberParameterType::Double, 1 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"number"_s, context, widgetContext, &numParam3 );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -2339,7 +2364,7 @@ void TestProcessingGui::testDistanceWrapper()
   distParam.setMinimum( 1 );
   distParam.setMaximum( 100 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"distance"_s, context, widgetContext, &distParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -2354,7 +2379,7 @@ void TestProcessingGui::testDistanceWrapper()
   distParam.setMaximum( 12 );
   distParam.setDefaultValue( 11.5 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"distance"_s, context, widgetContext, &distParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -2562,7 +2587,7 @@ void TestProcessingGui::testAreaWrapper()
   distParam.setMinimum( 1 );
   distParam.setMaximum( 100 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"area"_s, context, widgetContext, &distParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -2577,7 +2602,7 @@ void TestProcessingGui::testAreaWrapper()
   distParam.setMaximum( 12 );
   distParam.setDefaultValue( 11.5 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"area"_s, context, widgetContext, &distParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -2785,7 +2810,7 @@ void TestProcessingGui::testVolumeWrapper()
   distParam.setMinimum( 1 );
   distParam.setMaximum( 100 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"volume"_s, context, widgetContext, &distParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -2800,7 +2825,7 @@ void TestProcessingGui::testVolumeWrapper()
   distParam.setMaximum( 12 );
   distParam.setDefaultValue( 11.5 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"volume"_s, context, widgetContext, &distParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -2924,7 +2949,7 @@ void TestProcessingGui::testDurationWrapper()
   durParam.setMinimum( 1 );
   durParam.setMaximum( 100 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"duration"_s, context, widgetContext, &durParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -2937,7 +2962,7 @@ void TestProcessingGui::testDurationWrapper()
   durParam.setMaximum( 12 );
   durParam.setDefaultValue( 11.5 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"duration"_s, context, widgetContext, &durParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -3046,7 +3071,7 @@ void TestProcessingGui::testScaleWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterScale scaleParam( u"n"_s, u"test desc"_s, 1000 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"scale"_s, context, widgetContext, &scaleParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -3055,7 +3080,7 @@ void TestProcessingGui::testScaleWrapper()
   scaleParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   scaleParam.setDefaultValue( 28356 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"scale"_s, context, widgetContext, &scaleParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -3206,7 +3231,7 @@ void TestProcessingGui::testRangeWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterRange rangeParam( u"n"_s, u"test desc"_s, Qgis::ProcessingNumberParameterType::Integer, u"0,255"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"range"_s, context, widgetContext, &rangeParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -3217,7 +3242,7 @@ void TestProcessingGui::testRangeWrapper()
   rangeParam.setDataType( Qgis::ProcessingNumberParameterType::Double );
   rangeParam.setDefaultValue( u"0,1"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"range"_s, context, widgetContext, &rangeParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -3318,7 +3343,7 @@ void TestProcessingGui::testMatrixWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterMatrix matrixParam( u"n"_s, u"test desc"_s, 1, false, QStringList() << "A" << "B" << "C", QVariantList() << 0 << 0 << 0 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"matrix"_s, context, widgetContext, &matrixParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -3330,7 +3355,7 @@ void TestProcessingGui::testMatrixWrapper()
   matrixParam.setHasFixedNumberRows( true );
   matrixParam.setDefaultValue( QVariantList() << 1 << 2 << 3 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"matrix"_s, context, widgetContext, &matrixParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -3545,7 +3570,7 @@ void TestProcessingGui::testExpressionWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterExpression exprParam( u"n"_s, u"test desc"_s, QVariant(), u"parent"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"expression"_s, context, widgetContext, &exprParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -3556,7 +3581,7 @@ void TestProcessingGui::testExpressionWrapper()
   exprParam.setExpressionType( Qgis::ExpressionType::PointCloud );
   exprParam.setParentLayerParameterName( QString() );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"expression"_s, context, widgetContext, &exprParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -4019,7 +4044,7 @@ void TestProcessingGui::testFieldWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterField fieldParam( u"n"_s, u"test desc"_s, u"field_name"_s, u"parent"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"field"_s, context, widgetContext, &fieldParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -4036,7 +4061,7 @@ void TestProcessingGui::testFieldWrapper()
   fieldParam.setDataType( Qgis::ProcessingFieldParameterDataType::String );
   fieldParam.setDefaultValue( u"field_1;field_2"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"field"_s, context, widgetContext, &fieldParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -4667,7 +4692,7 @@ void TestProcessingGui::testBandWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterBand bandParam( u"n"_s, u"test desc"_s, 1, u"parent"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"band"_s, context, widgetContext, &bandParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -4680,7 +4705,7 @@ void TestProcessingGui::testBandWrapper()
   bandParam.setAllowMultiple( true );
   bandParam.setDefaultValue( QVariantList() << 2 << 3 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"band"_s, context, widgetContext, &bandParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -4797,7 +4822,7 @@ void TestProcessingGui::testMultipleInputWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterMultipleLayers layersParam( u"n"_s, u"test desc"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"multilayer"_s, context, widgetContext, &layersParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -4806,7 +4831,7 @@ void TestProcessingGui::testMultipleInputWrapper()
   layersParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   layersParam.setLayerType( Qgis::ProcessingSourceType::Raster );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"multilayer"_s, context, widgetContext, &layersParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -5543,7 +5568,7 @@ void TestProcessingGui::testEnumWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterEnum enumParam( u"n"_s, u"test desc"_s, QStringList() << "A" << "B" << "C", false, 2 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"enum"_s, context, widgetContext, &enumParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -5555,7 +5580,7 @@ void TestProcessingGui::testEnumWrapper()
   enumParam.setAllowMultiple( true );
   enumParam.setDefaultValue( QVariantList() << 0 << 1 );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"enum"_s, context, widgetContext, &enumParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -5864,7 +5889,7 @@ void TestProcessingGui::testLayoutItemWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterLayoutItem itemParam( u"n"_s, u"test desc"_s, QVariant(), u"parent"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"layoutitem"_s, context, widgetContext, &itemParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -5873,7 +5898,7 @@ void TestProcessingGui::testLayoutItemWrapper()
   itemParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   itemParam.setParentLayoutParameterName( QString() );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"layoutitem"_s, context, widgetContext, &itemParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -6075,7 +6100,7 @@ void TestProcessingGui::testPointWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterPoint pointParam( u"n"_s, u"test desc"_s, u"1,2"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"point"_s, context, widgetContext, &pointParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -6084,7 +6109,7 @@ void TestProcessingGui::testPointWrapper()
   pointParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   pointParam.setDefaultValue( u"4,7"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"point"_s, context, widgetContext, &pointParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -6189,7 +6214,7 @@ void TestProcessingGui::testGeometryWrapper()
 
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"geometry"_s, context, widgetContext, &geometryParam );
 
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -6198,7 +6223,7 @@ void TestProcessingGui::testGeometryWrapper()
   geometryParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   geometryParam.setDefaultValue( u"POINT (4 7)"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"geometry"_s, context, widgetContext, &geometryParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -6315,7 +6340,7 @@ void TestProcessingGui::testExtentWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterExtent extentParam( u"n"_s, u"test desc"_s, u"1,2,3,4"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"extent"_s, context, widgetContext, &extentParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -6324,7 +6349,7 @@ void TestProcessingGui::testExtentWrapper()
   extentParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   extentParam.setDefaultValue( u"4,7,8,9"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"extent"_s, context, widgetContext, &extentParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -6420,7 +6445,7 @@ void TestProcessingGui::testColorWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterColor colorParam( u"n"_s, u"test desc"_s, QColor( 255, 0, 0, 100 ), true );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"color"_s, context, widgetContext, &colorParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -6430,13 +6455,143 @@ void TestProcessingGui::testColorWrapper()
   colorParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   colorParam.setOpacityEnabled( false );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"color"_s, context, widgetContext, &colorParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Advanced );
   QCOMPARE( static_cast<QgsProcessingParameterColor *>( def.get() )->defaultValue().value<QColor>(), QColor( 255, 0, 0 ) ); // (no opacity!)
   QVERIFY( !static_cast<QgsProcessingParameterColor *>( def.get() )->opacityEnabled() );
+}
+
+void TestProcessingGui::testSymbolWrapper()
+{
+  auto testWrapper = []( Qgis::ProcessingMode type ) {
+    QgsProcessingParameterSymbol param( u"color"_s, u"color"_s );
+
+    QgsProcessingSymbolWidgetWrapper wrapper( &param, type );
+
+    QgsProcessingContext context;
+    QWidget *w = wrapper.createWrappedWidget( context );
+
+    std::unique_ptr< QgsSymbol > symbol = QgsFillSymbol::createSimple( {} );
+    symbol->setColor( QColor( 1, 100, 200 ) );
+    QDomDocument doc;
+    QgsReadWriteContext rwContext;
+    QDomElement symbolElem = QgsSymbolLayerUtils::saveSymbol( u"symbol"_s, symbol.get(), doc, rwContext );
+    doc.appendChild( symbolElem );
+    const QString symbolValue = doc.toString();
+
+    QSignalSpy spy( &wrapper, &QgsProcessingSymbolWidgetWrapper::widgetValueHasChanged );
+    wrapper.setWidgetValue( symbolValue, context );
+    QCOMPARE( spy.count(), 1 );
+    QCOMPARE( wrapper.widgetValue().toString().left( 8 ), u"<symbol "_s );
+    QCOMPARE( static_cast<QgsSymbolButton *>( wrapper.wrappedWidget() )->symbol()->color(), QColor( 1, 100, 200 ) );
+    QVERIFY( !static_cast<QgsSymbolButton *>( wrapper.wrappedWidget() )->showNull() );
+    // not optional, so not possible to set to a null symbol...
+    wrapper.setWidgetValue( QVariant(), context );
+    QCOMPARE( spy.count(), 1 );
+    QCOMPARE( wrapper.widgetValue().toString().left( 8 ), u"<symbol "_s );
+
+    QLabel *l = wrapper.createWrappedLabel();
+    if ( wrapper.type() != Qgis::ProcessingMode::Batch )
+    {
+      QVERIFY( l );
+      QCOMPARE( l->text(), u"color"_s );
+      QCOMPARE( l->toolTip(), param.toolTip() );
+      delete l;
+    }
+    else
+    {
+      QVERIFY( !l );
+    }
+
+    // check signal
+    static_cast<QgsSymbolButton *>( wrapper.wrappedWidget() )->setSymbol( QgsFillSymbol::createSimple( {} ).release() );
+    QCOMPARE( spy.count(), 2 );
+
+    delete w;
+
+    // optional
+    QgsProcessingParameterSymbol param2( u"c2"_s, u"c2"_s, Qgis::SymbolType::Line, QVariant(), true );
+
+    QgsProcessingSymbolWidgetWrapper wrapper2( &param2, type );
+    w = wrapper2.createWrappedWidget( context );
+    QSignalSpy spy2( &wrapper2, &QgsProcessingSymbolWidgetWrapper::widgetValueHasChanged );
+
+    QVERIFY( static_cast<QgsSymbolButton *>( wrapper2.wrappedWidget() )->showNull() );
+    QCOMPARE( static_cast<QgsSymbolButton *>( wrapper2.wrappedWidget() )->symbolType(), Qgis::SymbolType::Line );
+
+    QDomDocument doc2;
+    symbol = QgsLineSymbol::createSimple( {} );
+    symbol->setColor( QColor( 1, 100, 200 ) );
+    symbolElem = QgsSymbolLayerUtils::saveSymbol( u"symbol"_s, symbol.get(), doc2, rwContext );
+    doc2.appendChild( symbolElem );
+    const QString symbol2Value = doc2.toString();
+
+    wrapper2.setWidgetValue( symbol2Value, context );
+    QCOMPARE( spy2.count(), 1 );
+    QCOMPARE( wrapper2.widgetValue().toString().left( 8 ), u"<symbol "_s );
+
+    wrapper2.setWidgetValue( QVariant(), context );
+    QVERIFY( !wrapper2.widgetValue().isValid() );
+    QCOMPARE( spy2.count(), 2 );
+    wrapper2.setWidgetValue( symbol2Value, context );
+    QCOMPARE( wrapper2.widgetValue().toString().left( 8 ), u"<symbol "_s );
+    QCOMPARE( spy2.count(), 3 );
+  };
+
+  // standard wrapper
+  testWrapper( Qgis::ProcessingMode::Standard );
+
+  // batch wrapper
+  testWrapper( Qgis::ProcessingMode::Batch );
+
+  // modeler wrapper
+  testWrapper( Qgis::ProcessingMode::Modeler );
+
+  // config widget
+  QgsProcessingParameterWidgetContext widgetContext;
+  QgsProcessingContext context;
+  auto widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"symbol"_s, context, widgetContext );
+  std::unique_ptr<QgsProcessingParameterDefinition> def( widget->createParameter( u"param_name"_s ) );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) ); // should default to mandatory
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
+  QCOMPARE( static_cast<QgsProcessingParameterSymbol *>( def.get() )->symbolType(), Qgis::SymbolType::Fill );
+  QCOMPARE( static_cast<QgsProcessingParameterSymbol *>( def.get() )->defaultValue().toString().left( 8 ), u"<symbol "_s );
+
+  // using a parameter definition as initial values
+  QDomDocument doc;
+  QgsReadWriteContext rwContext;
+  std::unique_ptr< QgsLineSymbol > symbol = QgsLineSymbol::createSimple( {} );
+  symbol->setColor( QColor( 1, 100, 200 ) );
+  QDomElement symbolElem = QgsSymbolLayerUtils::saveSymbol( u"symbol"_s, symbol.get(), doc, rwContext );
+  doc.appendChild( symbolElem );
+  const QString defaultValue = doc.toString();
+
+  QgsProcessingParameterSymbol symbolParam( u"n"_s, u"test desc"_s, Qgis::SymbolType::Line, defaultValue, false );
+  widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"symbol"_s, context, widgetContext, &symbolParam );
+  def = widget->createParameter( u"param_name"_s );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QCOMPARE( def->description(), u"test desc"_s );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
+
+  std::unique_ptr< QgsSymbol > defaultSymbol = QgsProcessingParameters::parameterAsSymbol( &symbolParam, static_cast<QgsProcessingParameterSymbol *>( def.get() )->defaultValue(), context );
+  QCOMPARE( defaultSymbol->color().name(), u"#0164c8"_s );
+  QCOMPARE( static_cast<QgsProcessingParameterSymbol *>( def.get() )->symbolType(), Qgis::SymbolType::Line );
+  symbolParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
+  symbolParam.setSymbolType( Qgis::SymbolType::Marker );
+  widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"symbol"_s, context, widgetContext, &symbolParam );
+
+  def = widget->createParameter( u"param_name"_s );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QCOMPARE( def->description(), u"test desc"_s );
+  QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
+  QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Advanced );
+  QCOMPARE( static_cast<QgsProcessingParameterSymbol *>( def.get() )->defaultValue().toString().left( 8 ), u"<symbol "_s );
+  QCOMPARE( static_cast<QgsProcessingParameterSymbol *>( def.get() )->symbolType(), Qgis::SymbolType::Marker );
 }
 
 void TestProcessingGui::testCoordinateOperationWrapper()
@@ -6555,7 +6710,7 @@ void TestProcessingGui::testCoordinateOperationWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterCoordinateOperation coordParam( u"n"_s, u"test desc"_s, u"+proj"_s, u"a"_s, u"b"_s, u"EPSG:26745"_s, u"EPSG:4326"_s, false );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"coordinateoperation"_s, context, widgetContext, &coordParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -6567,7 +6722,7 @@ void TestProcessingGui::testCoordinateOperationWrapper()
   QCOMPARE( static_cast<QgsProcessingParameterCoordinateOperation *>( def.get() )->destinationCrs().value<QgsCoordinateReferenceSystem>().authid(), u"EPSG:4326"_s );
   coordParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"coordinateoperation"_s, context, widgetContext, &coordParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -7335,7 +7490,7 @@ void TestProcessingGui::testMapLayerWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterMapLayer layerParam( u"n"_s, u"test desc"_s, QVariant(), false, QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"layer"_s, context, widgetContext, &layerParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -7344,7 +7499,7 @@ void TestProcessingGui::testMapLayerWrapper()
   layerParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   layerParam.setDataTypes( QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Raster ) << static_cast<int>( Qgis::ProcessingSourceType::VectorPoint ) );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"layer"_s, context, widgetContext, &layerParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -7649,7 +7804,7 @@ void TestProcessingGui::testVectorLayerWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterVectorLayer layerParam( u"n"_s, u"test desc"_s, QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"vector"_s, context, widgetContext, &layerParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -7658,7 +7813,7 @@ void TestProcessingGui::testVectorLayerWrapper()
   layerParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   layerParam.setDataTypes( QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) << static_cast<int>( Qgis::ProcessingSourceType::VectorPoint ) );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"vector"_s, context, widgetContext, &layerParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -7822,7 +7977,7 @@ void TestProcessingGui::testFeatureSourceWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterFeatureSource sourceParam( u"n"_s, u"test desc"_s, QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"source"_s, context, widgetContext, &sourceParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -7831,7 +7986,7 @@ void TestProcessingGui::testFeatureSourceWrapper()
   sourceParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   sourceParam.setDataTypes( QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPoint ) << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"source"_s, context, widgetContext, &sourceParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -8000,14 +8155,14 @@ void TestProcessingGui::paramConfigWidget()
   def->setDescription( u"test desc"_s );
   def->setFlags( Qgis::ProcessingParameterFlag::Optional );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"string"_s, context, widgetContext, def.get() );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
   def->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"string"_s, context, widgetContext, def.get() );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -8145,7 +8300,7 @@ void TestProcessingGui::testMapThemeWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterMapTheme themeParam( u"n"_s, u"test desc"_s, u"aaa"_s, false );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"maptheme"_s, context, widgetContext, &themeParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -8154,7 +8309,7 @@ void TestProcessingGui::testMapThemeWrapper()
   themeParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   themeParam.setDefaultValue( u"xxx"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"maptheme"_s, context, widgetContext, &themeParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -8162,7 +8317,7 @@ void TestProcessingGui::testMapThemeWrapper()
   QCOMPARE( static_cast<QgsProcessingParameterMapTheme *>( def.get() )->defaultValue().toString(), u"xxx"_s );
   themeParam.setDefaultValue( QVariant() );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"maptheme"_s, context, widgetContext, &themeParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QVERIFY( !static_cast<QgsProcessingParameterMapTheme *>( def.get() )->defaultValue().isValid() );
 }
 
@@ -8298,7 +8453,7 @@ void TestProcessingGui::testDateTimeWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterDateTime datetimeParam( u"n"_s, u"test desc"_s, Qgis::ProcessingDateTimeParameterDataType::Date, QVariant(), false );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"datetime"_s, context, widgetContext, &datetimeParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -8307,12 +8462,114 @@ void TestProcessingGui::testDateTimeWrapper()
   datetimeParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   datetimeParam.setDefaultValue( u"xxx"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"datetime"_s, context, widgetContext, &datetimeParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Advanced );
   QCOMPARE( static_cast<QgsProcessingParameterDateTime *>( def.get() )->dataType(), Qgis::ProcessingDateTimeParameterDataType::Date );
+}
+
+void TestProcessingGui::testProviderConnectionTypeWrapper()
+{
+  auto testWrapper = []( Qgis::ProcessingMode type ) {
+    QgsProcessingParameterProviderConnectionType param( u"conn"_s, u"connection"_s, QVariant(), false );
+
+    QgsProcessingProviderConnectionTypeWidgetWrapper wrapper( &param, type );
+
+    QgsProcessingContext context;
+    QWidget *w = wrapper.createWrappedWidget( context );
+
+    QSignalSpy spy( &wrapper, &QgsProcessingProviderConnectionTypeWidgetWrapper::widgetValueHasChanged );
+    wrapper.setWidgetValue( u"postgres"_s, context );
+    QCOMPARE( spy.count(), 1 );
+    QCOMPARE( wrapper.widgetValue().toString(), u"postgres"_s );
+    QCOMPARE( static_cast<QComboBox *>( wrapper.wrappedWidget() )->currentData().toString(), u"postgres"_s );
+    wrapper.setWidgetValue( u"postgres"_s, context );
+    QCOMPARE( spy.count(), 1 );
+    wrapper.setWidgetValue( u"ogr"_s, context );
+    QCOMPARE( wrapper.widgetValue().toString(), u"ogr"_s );
+    QCOMPARE( spy.count(), 2 );
+    // not valid
+    wrapper.setWidgetValue( u"cc"_s, context );
+    QCOMPARE( spy.count(), 3 );
+    QVERIFY( !wrapper.widgetValue().isValid() );
+    QCOMPARE( static_cast<QComboBox *>( wrapper.wrappedWidget() )->currentIndex(), -1 );
+
+    delete w;
+    // optional
+    QgsProcessingParameterProviderConnectionType param2( u"conn"_s, u"connection"_s, QVariant(), true );
+    QgsProcessingProviderConnectionTypeWidgetWrapper wrapper3( &param2, type );
+    w = wrapper3.createWrappedWidget( context );
+
+    QSignalSpy spy3( &wrapper3, &QgsProcessingProviderConnectionTypeWidgetWrapper::widgetValueHasChanged );
+    wrapper3.setWidgetValue( u"postgres"_s, context );
+    QCOMPARE( spy3.count(), 1 );
+    QCOMPARE( wrapper3.widgetValue().toString(), u"postgres"_s );
+    QCOMPARE( static_cast<QComboBox *>( wrapper3.wrappedWidget() )->currentData().toString(), u"postgres"_s );
+    wrapper3.setWidgetValue( u"ogr"_s, context );
+    QCOMPARE( spy3.count(), 2 );
+    QCOMPARE( wrapper3.widgetValue().toString(), u"ogr"_s );
+    QCOMPARE( static_cast<QComboBox *>( wrapper3.wrappedWidget() )->currentData().toString(), u"ogr"_s );
+    wrapper3.setWidgetValue( QVariant(), context );
+    QCOMPARE( spy3.count(), 3 );
+    QVERIFY( !wrapper3.widgetValue().isValid() );
+    delete w;
+    QLabel *l = wrapper.createWrappedLabel();
+    if ( wrapper.type() != Qgis::ProcessingMode::Batch )
+    {
+      QVERIFY( l );
+      QCOMPARE( l->text(), u"connection"_s );
+      QCOMPARE( l->toolTip(), param.toolTip() );
+      delete l;
+    }
+    else
+    {
+      QVERIFY( !l );
+    }
+  };
+
+  // standard wrapper
+  testWrapper( Qgis::ProcessingMode::Standard );
+
+  // batch wrapper
+  testWrapper( Qgis::ProcessingMode::Batch );
+
+  // modeler wrapper
+  testWrapper( Qgis::ProcessingMode::Modeler );
+
+  // config widget
+  QgsProcessingParameterWidgetContext widgetContext;
+  QgsProcessingContext context;
+  auto widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnectiontype"_s, context, widgetContext );
+  std::unique_ptr<QgsProcessingParameterDefinition> def( widget->createParameter( u"param_name"_s ) );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) ); // should default to mandatory
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
+  QVERIFY( !static_cast<QgsProcessingParameterProviderConnectionType *>( def.get() )->defaultValue().isValid() );
+
+  // using a parameter definition as initial values
+  QgsProcessingParameterProviderConnectionType connParam( u"n"_s, u"test desc"_s, u"postgres"_s, false );
+  widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnectiontype"_s, context, widgetContext, &connParam );
+  def = widget->createParameter( u"param_name"_s );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QCOMPARE( def->description(), u"test desc"_s );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
+  QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
+  QCOMPARE( static_cast<QgsProcessingParameterProviderConnectionType *>( def.get() )->defaultValue().toString(), u"postgres"_s );
+  connParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
+  connParam.setDefaultValue( u"xxx"_s );
+  widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnectiontype"_s, context, widgetContext, &connParam );
+  def = widget->createParameter( u"param_name"_s );
+  QCOMPARE( def->name(), u"param_name"_s );
+  QCOMPARE( def->description(), u"test desc"_s );
+  QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
+  QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Advanced );
+  QCOMPARE( static_cast<QgsProcessingParameterProviderConnectionType *>( def.get() )->defaultValue().toString(), u"xxx"_s );
+  connParam.setDefaultValue( QVariant() );
+  widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnectiontype"_s, context, widgetContext, &connParam );
+  def = widget->createParameter( u"param_name"_s );
+  QVERIFY( !static_cast<QgsProcessingParameterProviderConnectionType *>( def.get() )->defaultValue().isValid() );
 }
 
 void TestProcessingGui::testProviderConnectionWrapper()
@@ -8419,21 +8676,24 @@ void TestProcessingGui::testProviderConnectionWrapper()
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) ); // should default to mandatory
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
   QVERIFY( !static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->defaultValue().isValid() );
+  QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->parentConnectionTypeParameterName(), QString() );
 
   // using a parameter definition as initial values
   QgsProcessingParameterProviderConnection connParam( u"n"_s, u"test desc"_s, u"spatialite"_s, u"aaa"_s, false );
+  connParam.setParentConnectionTypeParameterName( u"parent"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnection"_s, context, widgetContext, &connParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Advanced ) );
   QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->defaultValue().toString(), u"aaa"_s );
   QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->providerId(), u"spatialite"_s );
+  QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->parentConnectionTypeParameterName(), u"parent"_s );
   connParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   connParam.setDefaultValue( u"xxx"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnection"_s, context, widgetContext, &connParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -8441,7 +8701,7 @@ void TestProcessingGui::testProviderConnectionWrapper()
   QCOMPARE( static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->defaultValue().toString(), u"xxx"_s );
   connParam.setDefaultValue( QVariant() );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"providerconnection"_s, context, widgetContext, &connParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QVERIFY( !static_cast<QgsProcessingParameterProviderConnection *>( def.get() )->defaultValue().isValid() );
 }
 
@@ -8619,7 +8879,7 @@ void TestProcessingGui::testDatabaseSchemaWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterDatabaseSchema schemaParam( u"n"_s, u"test desc"_s, u"connparam"_s, u"aaa"_s, false );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"databaseschema"_s, context, widgetContext, &schemaParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -8629,7 +8889,7 @@ void TestProcessingGui::testDatabaseSchemaWrapper()
   schemaParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   schemaParam.setDefaultValue( u"xxx"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"databaseschema"_s, context, widgetContext, &schemaParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -8637,7 +8897,7 @@ void TestProcessingGui::testDatabaseSchemaWrapper()
   QCOMPARE( static_cast<QgsProcessingParameterDatabaseSchema *>( def.get() )->defaultValue().toString(), u"xxx"_s );
   schemaParam.setDefaultValue( QVariant() );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"databaseschema"_s, context, widgetContext, &schemaParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QVERIFY( !static_cast<QgsProcessingParameterDatabaseSchema *>( def.get() )->defaultValue().isValid() );
 #endif
 }
@@ -8856,7 +9116,7 @@ void TestProcessingGui::testDatabaseTableWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterDatabaseTable tableParam( u"n"_s, u"test desc"_s, u"connparam"_s, u"schemaparam"_s, u"aaa"_s, false );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"databasetable"_s, context, widgetContext, &tableParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -8867,7 +9127,7 @@ void TestProcessingGui::testDatabaseTableWrapper()
   tableParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   tableParam.setDefaultValue( u"xxx"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"databasetable"_s, context, widgetContext, &tableParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -8875,7 +9135,7 @@ void TestProcessingGui::testDatabaseTableWrapper()
   QCOMPARE( static_cast<QgsProcessingParameterDatabaseTable *>( def.get() )->defaultValue().toString(), u"xxx"_s );
   tableParam.setDefaultValue( QVariant() );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"databasetable"_s, context, widgetContext, &tableParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QVERIFY( !static_cast<QgsProcessingParameterDatabaseTable *>( def.get() )->defaultValue().isValid() );
 #endif
 }
@@ -9093,7 +9353,7 @@ void TestProcessingGui::testFieldMapWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterFieldMapping mapParam( u"n"_s, u"test desc"_s, u"parent"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"fields_mapping"_s, context, widgetContext, &mapParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -9102,7 +9362,7 @@ void TestProcessingGui::testFieldMapWrapper()
   mapParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   mapParam.setParentLayerParameterName( QString() );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"fields_mapping"_s, context, widgetContext, &mapParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -9298,7 +9558,7 @@ void TestProcessingGui::testAggregateWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterAggregate mapParam( u"n"_s, u"test desc"_s, u"parent"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"aggregates"_s, context, widgetContext, &mapParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -9307,7 +9567,7 @@ void TestProcessingGui::testAggregateWrapper()
   mapParam.setFlags( Qgis::ProcessingParameterFlag::Advanced | Qgis::ProcessingParameterFlag::Optional );
   mapParam.setParentLayerParameterName( QString() );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"aggregates"_s, context, widgetContext, &mapParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -10124,41 +10384,55 @@ void TestProcessingGui::testOutputDefinitionWidgetFileOut()
 void TestProcessingGui::testFeatureSourceOptionsWidget()
 {
   QgsProcessingFeatureSourceOptionsWidget w;
-  QSignalSpy spy( &w, &QgsProcessingFeatureSourceOptionsWidget::widgetChanged );
+  QSignalSpy spyChanged( &w, &QgsProcessingFeatureSourceOptionsWidget::changed );
+  Q_NOWARN_DEPRECATED_PUSH
+  QSignalSpy spyWidgetChanged( &w, &QgsProcessingFeatureSourceOptionsWidget::widgetChanged );
+  Q_NOWARN_DEPRECATED_POP
 
   w.setFeatureLimit( 66 );
-  QCOMPARE( spy.count(), 1 );
+  QCOMPARE( spyChanged.count(), 1 );
+  QCOMPARE( spyWidgetChanged.count(), 1 );
   QCOMPARE( w.featureLimit(), 66 );
   w.setFeatureLimit( 66 );
-  QCOMPARE( spy.count(), 1 );
+  QCOMPARE( spyChanged.count(), 1 );
+  QCOMPARE( spyWidgetChanged.count(), 1 );
   w.setFeatureLimit( -1 );
-  QCOMPARE( spy.count(), 2 );
+  QCOMPARE( spyChanged.count(), 2 );
+  QCOMPARE( spyWidgetChanged.count(), 2 );
   QCOMPARE( w.featureLimit(), -1 );
 
   w.setGeometryCheckMethod( false, Qgis::InvalidGeometryCheck::SkipInvalid );
-  QCOMPARE( spy.count(), 2 );
+  QCOMPARE( spyChanged.count(), 2 );
+  QCOMPARE( spyWidgetChanged.count(), 2 );
   QVERIFY( !w.isOverridingInvalidGeometryCheck() );
   w.setGeometryCheckMethod( true, Qgis::InvalidGeometryCheck::SkipInvalid );
-  QCOMPARE( spy.count(), 3 );
+  QCOMPARE( spyChanged.count(), 3 );
+  QCOMPARE( spyWidgetChanged.count(), 3 );
   QVERIFY( w.isOverridingInvalidGeometryCheck() );
   QCOMPARE( w.geometryCheckMethod(), Qgis::InvalidGeometryCheck::SkipInvalid );
   w.setGeometryCheckMethod( true, Qgis::InvalidGeometryCheck::SkipInvalid );
-  QCOMPARE( spy.count(), 3 );
+  QCOMPARE( spyChanged.count(), 3 );
+  QCOMPARE( spyWidgetChanged.count(), 3 );
   w.setGeometryCheckMethod( true, Qgis::InvalidGeometryCheck::AbortOnInvalid );
-  QCOMPARE( spy.count(), 4 );
+  QCOMPARE( spyChanged.count(), 4 );
+  QCOMPARE( spyWidgetChanged.count(), 4 );
   QVERIFY( w.isOverridingInvalidGeometryCheck() );
   QCOMPARE( w.geometryCheckMethod(), Qgis::InvalidGeometryCheck::AbortOnInvalid );
   w.setGeometryCheckMethod( false, Qgis::InvalidGeometryCheck::AbortOnInvalid );
   QVERIFY( !w.isOverridingInvalidGeometryCheck() );
-  QCOMPARE( spy.count(), 5 );
+  QCOMPARE( spyChanged.count(), 5 );
+  QCOMPARE( spyWidgetChanged.count(), 5 );
 
   w.setFilterExpression( u"name='test'"_s );
-  QCOMPARE( spy.count(), 6 );
+  QCOMPARE( spyChanged.count(), 6 );
+  QCOMPARE( spyWidgetChanged.count(), 6 );
   QCOMPARE( w.filterExpression(), u"name='test'"_s );
   w.setFilterExpression( u"name='test'"_s );
-  QCOMPARE( spy.count(), 6 );
+  QCOMPARE( spyChanged.count(), 6 );
+  QCOMPARE( spyWidgetChanged.count(), 6 );
   w.setFilterExpression( QString() );
-  QCOMPARE( spy.count(), 7 );
+  QCOMPARE( spyChanged.count(), 7 );
+  QCOMPARE( spyWidgetChanged.count(), 7 );
   QCOMPARE( w.filterExpression(), QString() );
 }
 
@@ -10641,6 +10915,309 @@ void TestProcessingGui::testAlignRasterLayersWrapper()
   QVERIFY( definition.checkValueIsAcceptable( value, &context ) );
   QString valueAsPythonString = definition.valueAsPythonString( value, context );
   QCOMPARE( valueAsPythonString, u"[{'inputFile': '%1','outputFile': '%2','resampleMethod': 1,'rescale': False}]"_s.arg( rasterLayer->source() ).arg( layerMap["outputFile"].toString() ) );
+}
+
+void TestProcessingGui::testHeatmapPixelSizeWidget()
+{
+  QgsHeatmapPixelSizeWidget widget;
+  // no layer set
+  QSignalSpy changedSpy( &widget, &QgsHeatmapPixelSizeWidget::valueChanged );
+  widget.mCellYSpinBox->setValue( 20 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 20 );
+  QCOMPARE( widget.value(), 20 );
+  QCOMPARE( changedSpy.size(), 1 );
+  widget.mCellXSpinBox->setValue( 30 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 30 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 20 );
+  QCOMPARE( widget.value(), 30 );
+  QCOMPARE( changedSpy.size(), 2 );
+
+  widget.mRowsSpinBox->setValue( 10 );
+  widget.mColumnsSpinBox->setValue( 15 );
+  QCOMPARE( widget.mRowsSpinBox->value(), 10 );
+  QCOMPARE( widget.mColumnsSpinBox->value(), 15 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 30 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 20 );
+  QCOMPARE( widget.value(), 30 );
+  QCOMPARE( changedSpy.size(), 2 );
+
+  widget.mCellXSpinBox->setValue( 40 );
+  QCOMPARE( widget.mRowsSpinBox->value(), 10 );
+  QCOMPARE( widget.mColumnsSpinBox->value(), 15 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 40 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 20 );
+  QCOMPARE( widget.value(), 40 );
+  QCOMPARE( changedSpy.size(), 3 );
+
+  widget.setValue( 50 );
+  QCOMPARE( widget.mRowsSpinBox->value(), 10 );
+  QCOMPARE( widget.mColumnsSpinBox->value(), 15 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 50 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 50 );
+  QCOMPARE( widget.value(), 50 );
+  QCOMPARE( changedSpy.size(), 4 );
+
+  QgsVectorLayer pointsLayer( testDataPath( u"points.shp"_s ) );
+  QVERIFY( pointsLayer.isValid() );
+
+  widget.setLayer( &pointsLayer );
+  QCOMPARE( widget.layer(), &pointsLayer );
+  QCOMPARE( widget.mRowsSpinBox->value(), 5 );
+  QCOMPARE( widget.mColumnsSpinBox->value(), 6 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 50 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 50 );
+  QCOMPARE( widget.value(), 50 );
+  // didn't change
+  QCOMPARE( changedSpy.size(), 4 );
+
+  widget.setRadius( 8 );
+  QCOMPARE( widget.mRowsSpinBox->value(), 2 );
+  QCOMPARE( widget.mColumnsSpinBox->value(), 2 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 50 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 50 );
+  QCOMPARE( widget.value(), 50 );
+  // didn't change
+  QCOMPARE( changedSpy.size(), 4 );
+
+  widget.setValue( 10 );
+  QCOMPARE( widget.mRowsSpinBox->value(), 5 );
+  QCOMPARE( widget.mColumnsSpinBox->value(), 6 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 10 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 10 );
+  QCOMPARE( widget.value(), 10 );
+
+  widget.setRadiusField( u"Pilots"_s );
+  QCOMPARE( widget.mRowsSpinBox->value(), 4 );
+  QCOMPARE( widget.mColumnsSpinBox->value(), 5 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 10 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 10 );
+  QCOMPARE( widget.value(), 10 );
+}
+
+void TestProcessingGui::testHeatmapPixelSizeWrapper()
+{
+  auto testWrapper = []( Qgis::ProcessingMode type ) {
+    QgsProcessingContext context;
+
+    QgsProcessingParameterHeatmapPixelSize param( u"num"_s, u"num"_s );
+    QgsProcessingHeatmapPixelSizeWidgetWrapper wrapper( &param, type );
+
+    QWidget *w = wrapper.createWrappedWidget( context );
+    if ( auto widget = qobject_cast< QgsHeatmapPixelSizeWidget * >( w ) )
+    {
+      QVERIFY( !widget->layer() );
+    }
+    else
+    {
+      QVERIFY( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->expressionsEnabled() );
+      QCOMPARE( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->decimals(), 6 );
+      QCOMPARE( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->singleStep(), 1.0 );
+      QCOMPARE( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->minimum(), 0.0 );
+      QCOMPARE( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->maximum(), 99999999999.0 );
+    }
+
+    QSignalSpy spy( &wrapper, &QgsProcessingHeatmapPixelSizeWidgetWrapper::widgetValueHasChanged );
+    wrapper.setWidgetValue( 5, context );
+    QCOMPARE( spy.count(), 1 );
+    QCOMPARE( wrapper.widgetValue().toDouble(), 5.0 );
+
+    if ( auto widget = qobject_cast< QgsHeatmapPixelSizeWidget * >( w ) )
+    {
+      QCOMPARE( widget->value(), 5.0 );
+    }
+    else
+    {
+      QCOMPARE( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->value(), 5.0 );
+    }
+    wrapper.setWidgetValue( u"28356"_s, context );
+    QCOMPARE( spy.count(), 2 );
+    if ( auto widget = qobject_cast< QgsHeatmapPixelSizeWidget * >( w ) )
+    {
+      QCOMPARE( widget->value(), 28356.0 );
+    }
+    else
+    {
+      QCOMPARE( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->value(), 28356.0 );
+    }
+
+    wrapper.setWidgetValue( QVariant(), context ); // not optional, so shouldn't work
+    QCOMPARE( spy.count(), 3 );
+    QCOMPARE( wrapper.widgetValue().toDouble(), 0.0 );
+    if ( auto widget = qobject_cast< QgsHeatmapPixelSizeWidget * >( w ) )
+    {
+      QCOMPARE( widget->value(), 0.0 );
+    }
+    else
+    {
+      QCOMPARE( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->value(), 0.0 );
+    }
+
+    QLabel *l = wrapper.createWrappedLabel();
+    if ( wrapper.type() != Qgis::ProcessingMode::Batch )
+    {
+      QVERIFY( l );
+      QCOMPARE( l->text(), u"num"_s );
+      QCOMPARE( l->toolTip(), param.toolTip() );
+      delete l;
+    }
+    else
+    {
+      QVERIFY( !l );
+    }
+
+    // check signal
+    if ( auto widget = qobject_cast< QgsHeatmapPixelSizeWidget * >( w ) )
+    {
+      widget->setValue( 37.0 );
+    }
+    else
+    {
+      static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->setValue( 37.0 );
+    }
+    QCOMPARE( spy.count(), 4 );
+    QCOMPARE( wrapper.widgetValue().toDouble(), 37.0 );
+    delete w;
+
+    // with default value
+    QgsProcessingParameterHeatmapPixelSize paramDefault( u"num"_s, u"num"_s );
+    paramDefault.setDefaultValue( 55 );
+
+    QgsProcessingHeatmapPixelSizeWidgetWrapper wrapperDefault( &paramDefault, type );
+
+    w = wrapperDefault.createWrappedWidget( context );
+    QCOMPARE( wrapperDefault.parameterValue().toDouble(), 55.0 );
+    delete w;
+  };
+
+  // standard wrapper
+  testWrapper( Qgis::ProcessingMode::Standard );
+
+  // batch wrapper
+  testWrapper( Qgis::ProcessingMode::Batch );
+
+  // modeler wrapper
+  testWrapper( Qgis::ProcessingMode::Modeler );
+}
+
+void TestProcessingGui::testReliefColorsWidget()
+{
+  QgsReliefColorsWidget widget;
+  QCOMPARE( widget.colors().size(), 0 );
+
+  QSignalSpy changedSpy( &widget, &QgsReliefColorsWidget::valueChanged );
+
+  widget.setColors( { QgsRasterReliefColor( QColor( 255, 0, 0 ), 10, 20 ), QgsRasterReliefColor( QColor( 255, 255, 0 ), 20, 30.5 ), QgsRasterReliefColor( QColor( 255, 0, 255 ), 30.5, 50 ) } );
+  QCOMPARE( changedSpy.count(), 1 );
+
+  QCOMPARE( widget.colors().size(), 3 );
+  QCOMPARE( widget.colors().at( 0 ), QgsRasterReliefColor( QColor( 255, 0, 0 ), 10, 20 ) );
+  QCOMPARE( widget.colors().at( 1 ), QgsRasterReliefColor( QColor( 255, 255, 0 ), 20, 30.5 ) );
+  QCOMPARE( widget.colors().at( 2 ), QgsRasterReliefColor( QColor( 255, 0, 255 ), 30.5, 50 ) );
+
+  // no crash when clicking auto with no layer
+  widget.autoCalculate();
+
+  // calculating automatic colors
+  auto raster = std::make_unique<QgsRasterLayer >( testDataPath( u"/raster/dem.tif"_s ), u"raster"_s );
+  widget.setLayer( raster.get() );
+
+  widget.autoCalculate();
+  QCOMPARE( widget.colors().size(), 9 );
+  QCOMPARE( changedSpy.count(), 3 );
+}
+
+void TestProcessingGui::testReliefColorsWrapper()
+{
+  auto testWrapper = []( Qgis::ProcessingMode type ) {
+    QgsProcessingContext context;
+
+    QgsProcessingParameterReliefColors param( u"num"_s, u"num"_s, QString(), false );
+    QgsProcessingReliefColorsWidgetWrapper wrapper( &param, type );
+
+    QWidget *w = wrapper.createWrappedWidget( context );
+    if ( auto widget = qobject_cast< QgsReliefColorsWidget * >( w ) )
+    {
+      QVERIFY( !widget->layer() );
+      QCOMPARE( widget->colors().size(), 0 );
+    }
+    else
+    {
+      QVERIFY( static_cast<QLineEdit *>( wrapper.wrappedWidget() )->text().isEmpty() );
+    }
+
+    QSignalSpy spy( &wrapper, &QgsProcessingReliefColorsWidgetWrapper::widgetValueHasChanged );
+    wrapper.setWidgetValue( "12.5,12.8,15,16,18;22.5,22.8,115,116,118", context );
+    QCOMPARE( spy.count(), 1 );
+
+    if ( auto widget = qobject_cast< QgsReliefColorsWidget * >( w ) )
+    {
+      QCOMPARE( wrapper.widgetValue().toString(), "12.5,12.80000000000000071,15,16,18;22.5,22.80000000000000071,115,116,118" );
+      QCOMPARE( widget->colors().size(), 2 );
+      QCOMPARE( widget->colors().at( 0 ).minElevation, 12.5 );
+      QCOMPARE( widget->colors().at( 0 ).maxElevation, 12.8 );
+      QCOMPARE( widget->colors().at( 0 ).color, QColor( 15, 16, 18 ) );
+      QCOMPARE( widget->colors().at( 1 ).minElevation, 22.5 );
+      QCOMPARE( widget->colors().at( 1 ).maxElevation, 22.8 );
+      QCOMPARE( widget->colors().at( 1 ).color, QColor( 115, 116, 118 ) );
+    }
+    else
+    {
+      QCOMPARE( wrapper.widgetValue().toString(), "12.5,12.8,15,16,18;22.5,22.8,115,116,118" );
+      QCOMPARE( static_cast<QLineEdit *>( wrapper.wrappedWidget() )->text(), "12.5,12.8,15,16,18;22.5,22.8,115,116,118" );
+    }
+
+    wrapper.setWidgetValue( u"12.5,12.8,15,16,18"_s, context );
+    QCOMPARE( spy.count(), 2 );
+    if ( auto widget = qobject_cast< QgsReliefColorsWidget * >( w ) )
+    {
+      QCOMPARE( widget->colors().size(), 1 );
+      QCOMPARE( widget->colors().at( 0 ).minElevation, 12.5 );
+      QCOMPARE( widget->colors().at( 0 ).maxElevation, 12.8 );
+      QCOMPARE( widget->colors().at( 0 ).color, QColor( 15, 16, 18 ) );
+    }
+    else
+    {
+      QCOMPARE( static_cast<QLineEdit *>( wrapper.wrappedWidget() )->text(), u"12.5,12.8,15,16,18"_s );
+    }
+
+    QLabel *l = wrapper.createWrappedLabel();
+    if ( wrapper.type() != Qgis::ProcessingMode::Batch )
+    {
+      QVERIFY( l );
+      QCOMPARE( l->text(), u"num"_s );
+      QCOMPARE( l->toolTip(), param.toolTip() );
+      delete l;
+    }
+    else
+    {
+      QVERIFY( !l );
+    }
+
+    // check signal
+    if ( auto widget = qobject_cast< QgsReliefColorsWidget * >( w ) )
+    {
+      widget->setColors( {
+        QgsRasterReliefColor( QColor( 1, 2, 3 ), 1, 2 ),
+        QgsRasterReliefColor( QColor( 11, 12, 13 ), 2, 3 ),
+      } );
+    }
+    else
+    {
+      static_cast<QLineEdit *>( wrapper.wrappedWidget() )->setText( "1,2,1,2,3;2,3,11,12,13" );
+    }
+    QCOMPARE( spy.count(), 3 );
+    QCOMPARE( wrapper.widgetValue().toString(), "1,2,1,2,3;2,3,11,12,13" );
+    delete w;
+  };
+
+  // standard wrapper
+  testWrapper( Qgis::ProcessingMode::Standard );
+
+  // batch wrapper
+  testWrapper( Qgis::ProcessingMode::Batch );
+
+  // modeler wrapper
+  testWrapper( Qgis::ProcessingMode::Modeler );
 }
 
 void TestProcessingGui::testRasterOptionsWrapper()
@@ -11525,7 +12102,7 @@ void TestProcessingGui::testPointCloudAttributeWrapper()
   // using a parameter definition as initial values
   QgsProcessingParameterPointCloudAttribute attrParam( u"n"_s, u"test desc"_s, u"attribute_name"_s, u"parent"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"attribute"_s, context, widgetContext, &attrParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( !( def->flags() & Qgis::ProcessingParameterFlag::Optional ) );
@@ -11540,7 +12117,7 @@ void TestProcessingGui::testPointCloudAttributeWrapper()
   attrParam.setDefaultToAllAttributes( true );
   attrParam.setDefaultValue( u"Intensity;Red"_s );
   widget = std::make_unique<QgsProcessingParameterDefinitionWidget>( u"attribute"_s, context, widgetContext, &attrParam );
-  def.reset( widget->createParameter( u"param_name"_s ) );
+  def = widget->createParameter( u"param_name"_s );
   QCOMPARE( def->name(), u"param_name"_s );
   QCOMPARE( def->description(), u"test desc"_s );
   QVERIFY( def->flags() & Qgis::ProcessingParameterFlag::Optional );
@@ -11640,17 +12217,20 @@ void TestProcessingGui::testModelGraphicsView()
 
   scene2.createItems( &model1, context2 );
   QList<QGraphicsItem *> items2 = scene2.items();
-  QgsModelDesignerFeatureCountGraphicItem *layerItemFeatureCount = nullptr;
+  QgsModelDesignerArrowBadgeItem *layerItemFeatureCount = nullptr;
   for ( QGraphicsItem *item : items2 )
   {
-    if ( QgsModelDesignerFeatureCountGraphicItem *featureCount = dynamic_cast<QgsModelDesignerFeatureCountGraphicItem *>( item ) )
+    if ( auto arrow = dynamic_cast< QgsModelArrowItem * >( item ) )
     {
-      layerItemFeatureCount = featureCount;
-      QCOMPARE( featureCount->toPlainText(), "[1]" );
-      break;
+      if ( arrow->badgeItem() )
+      {
+        layerItemFeatureCount = arrow->badgeItem();
+        break;
+      }
     }
   }
   QVERIFY( layerItemFeatureCount );
+  QCOMPARE( layerItemFeatureCount->value().toLongLong(), 1LL );
 
   // hiding feature count decoration
   scene2.setFlags( QgsModelGraphicsScene::FlagHideFeatureCount );
@@ -11660,10 +12240,13 @@ void TestProcessingGui::testModelGraphicsView()
   layerItemFeatureCount = nullptr;
   for ( QGraphicsItem *item : items3 )
   {
-    if ( QgsModelDesignerFeatureCountGraphicItem *featureCount = dynamic_cast<QgsModelDesignerFeatureCountGraphicItem *>( item ) )
+    if ( auto arrow = dynamic_cast< QgsModelArrowItem * >( item ) )
     {
-      layerItemFeatureCount = featureCount;
-      break;
+      if ( arrow->badgeItem() )
+      {
+        layerItemFeatureCount = arrow->badgeItem();
+        break;
+      }
     }
   }
   // should not exist
@@ -11858,6 +12441,725 @@ void TestProcessingGui::testModelGraphicsView()
   QCOMPARE( algDest.childAlgorithms().size(), 3 );
   QCOMPARE( algDest.childAlgorithms().value( u"native:buffer_2"_s ).modelOutputs().size(), 1 );
   QCOMPARE( algDest.childAlgorithms().value( u"native:buffer_2"_s ).modelOutputs().value( algDest.childAlgorithms().value( u"native:buffer_2"_s ).modelOutputs().keys().at( 0 ) ).comment()->description(), u"output comm"_s );
+}
+
+void TestProcessingGui::testModelGraphicsViewGroupBoxLogic()
+{
+  // test model
+  QgsProcessingModelAlgorithm model1;
+
+  QgsProcessingModelChildAlgorithm algc1;
+  algc1.setChildId( "buffer" );
+  algc1.setAlgorithmId( "native:buffer" );
+  algc1.setSize( QSizeF( 100, 100 ) );
+  algc1.setPosition( QPointF( 200, 500 ) );
+
+  QgsProcessingModelParameter param;
+  param.setParameterName( u"LAYER"_s );
+  param.setSize( QSizeF( 100, 100 ) );
+  param.setPosition( QPointF( 400, 500 ) );
+  model1.addModelParameter( new QgsProcessingParameterMapLayer( u"LAYER"_s ), param );
+  algc1.addParameterSources( u"INPUT"_s, QList<QgsProcessingModelChildParameterSource>() << QgsProcessingModelChildParameterSource::fromModelParameter( u"LAYER"_s ) );
+
+  QgsProcessingModelOutput modelOut;
+  modelOut.setChildId( algc1.childId() );
+  modelOut.setChildOutputName( u"my_output"_s );
+  modelOut.setSize( QSizeF( 100, 100 ) );
+  modelOut.setPosition( QPointF( 700, 600 ) );
+
+  QMap<QString, QgsProcessingModelOutput> outs;
+  outs.insert( u"OUTPUT"_s, modelOut );
+  algc1.setModelOutputs( outs );
+  model1.addChildAlgorithm( algc1 );
+
+  QgsProcessingModelGroupBox groupBox;
+  groupBox.setDescription( u"group"_s );
+  groupBox.setSize( QSizeF( 160, 160 ) );
+  groupBox.setPosition( QPointF( 380, 480 ) );
+  model1.addGroupBox( groupBox );
+
+  QgsProcessingContext context;
+  auto scene = std::make_unique< QgsModelGraphicsScene >();
+  scene->setModel( &model1 );
+  scene->createItems( &model1, context );
+
+  auto view = std::make_unique< QgsModelGraphicsView >();
+  view->setModelScene( scene.get() );
+
+  QList<QgsModelComponentGraphicItem *> children = view->groupBoxChildren( scene->groupBoxItem( groupBox.uuid() ) );
+  QCOMPARE( children.size(), 1 );
+  QCOMPARE( dynamic_cast< QgsProcessingModelParameter * >( children.at( 0 )->component() )->parameterName(), u"LAYER"_s );
+
+  QCOMPARE( view->parentGroupBoxForItem( scene->groupBoxItem( groupBox.uuid() ) ), nullptr );
+  QCOMPARE( view->parentGroupBoxForItem( scene->childAlgorithmItem( u"buffer"_s ) ), nullptr );
+  QCOMPARE( view->parentGroupBoxForItem( children.at( 0 ) ), scene->groupBoxItem( groupBox.uuid() ) );
+
+  // group box only partial intersects item, should no longer be considered a child
+  groupBox.setSize( QSizeF( 60, 60 ) );
+  model1.addGroupBox( groupBox );
+  view.reset();
+  scene.reset();
+
+  scene = std::make_unique< QgsModelGraphicsScene >();
+  scene->setModel( &model1 );
+  scene->createItems( &model1, context );
+  view = std::make_unique< QgsModelGraphicsView >();
+  view->setModelScene( scene.get() );
+
+  children = view->groupBoxChildren( scene->groupBoxItem( groupBox.uuid() ) );
+  QCOMPARE( children.size(), 0 );
+
+  QCOMPARE( view->parentGroupBoxForItem( scene->groupBoxItem( groupBox.uuid() ) ), nullptr );
+  QCOMPARE( view->parentGroupBoxForItem( scene->childAlgorithmItem( u"buffer"_s ) ), nullptr );
+  QCOMPARE( view->parentGroupBoxForItem( scene->parameterItem( u"LAYER"_s ) ), nullptr );
+
+  // a big group box which covers all items
+  groupBox.setSize( QSizeF( 160, 160 ) );
+  model1.addGroupBox( groupBox );
+  QgsProcessingModelGroupBox groupBox2;
+  groupBox2.setDescription( u"group"_s );
+  groupBox2.setSize( QSizeF( 1660, 1660 ) );
+  groupBox2.setPosition( QPointF( 80, 80 ) );
+  model1.addGroupBox( groupBox2 );
+
+  view.reset();
+  scene.reset();
+
+  scene = std::make_unique< QgsModelGraphicsScene >();
+  scene->setModel( &model1 );
+  scene->createItems( &model1, context );
+  view = std::make_unique< QgsModelGraphicsView >();
+  view->setModelScene( scene.get() );
+
+  children = view->groupBoxChildren( scene->groupBoxItem( groupBox.uuid() ) );
+  QCOMPARE( children.size(), 1 );
+  QCOMPARE( dynamic_cast< QgsProcessingModelParameter * >( children.at( 0 )->component() )->parameterName(), u"LAYER"_s );
+
+  children = view->groupBoxChildren( scene->groupBoxItem( groupBox2.uuid() ) );
+  QCOMPARE( children.size(), 3 );
+
+  QgsModelOutputGraphicItem *outputItem = nullptr;
+  QgsModelChildAlgorithmGraphicItem *childItem = nullptr;
+  QgsModelGroupBoxGraphicItem *groupBoxItem = nullptr;
+  for ( QgsModelComponentGraphicItem *item : children )
+  {
+    if ( auto output = dynamic_cast< QgsModelOutputGraphicItem * >( item ) )
+    {
+      outputItem = output;
+    }
+    else if ( auto child = dynamic_cast< QgsModelChildAlgorithmGraphicItem * >( item ) )
+    {
+      childItem = child;
+    }
+    else if ( auto groupBox = dynamic_cast< QgsModelGroupBoxGraphicItem * >( item ) )
+    {
+      groupBoxItem = groupBox;
+    }
+  }
+
+  QCOMPARE( dynamic_cast< QgsProcessingModelChildAlgorithm * >( childItem->component() )->childId(), u"buffer"_s );
+  QCOMPARE( dynamic_cast< QgsProcessingModelOutput * >( outputItem->component() )->childOutputName(), u"my_output"_s );
+  // little group is a child of the big group
+  QCOMPARE( dynamic_cast< QgsProcessingModelGroupBox * >( groupBoxItem->component() )->uuid(), groupBox.uuid() );
+
+  QCOMPARE( view->parentGroupBoxForItem( scene->groupBoxItem( groupBox.uuid() ) ), scene->groupBoxItem( groupBox2.uuid() ) );
+  QCOMPARE( view->parentGroupBoxForItem( scene->childAlgorithmItem( u"buffer"_s ) ), scene->groupBoxItem( groupBox2.uuid() ) );
+  QCOMPARE( view->parentGroupBoxForItem( groupBoxItem ), scene->groupBoxItem( groupBox2.uuid() ) );
+
+  view.reset();
+}
+
+void TestProcessingGui::testExecuteSqlWidget()
+{
+  QgsExecuteSqlWidget w;
+  QSignalSpy changedSpy( &w, &QgsExecuteSqlWidget::changed );
+  w.setValue( u"test"_s );
+  QCOMPARE( w.value(), u"test"_s );
+  QCOMPARE( changedSpy.size(), 1 );
+  w.setValue( u"test"_s );
+  QCOMPARE( changedSpy.size(), 1 );
+
+  w.setValue( u"test2"_s );
+  QCOMPARE( w.value(), u"test2"_s );
+  QCOMPARE( changedSpy.size(), 2 );
+
+  w.textEdit()->setPlainText( u"test3"_s );
+  QCOMPARE( w.value(), u"test3"_s );
+  QCOMPARE( changedSpy.size(), 3 );
+}
+
+void TestProcessingGui::testExecuteSqlWidgetWrapper()
+{
+  // execute sql works with string parameters
+  QgsProcessingParameterString param( u"sql"_s, u"Enter SQL"_s );
+
+  // standard wrapper
+  QgsProcessingExecuteSqlWidgetWrapper wrapper( &param );
+
+  QgsProcessingContext context;
+  QWidget *w = wrapper.createWrappedWidget( context );
+
+  QSignalSpy spy( &wrapper, &QgsProcessingExecuteSqlWidgetWrapper::widgetValueHasChanged );
+  wrapper.setWidgetValue( u"select * from table"_s, context );
+  QCOMPARE( spy.count(), 1 );
+  QCOMPARE( wrapper.widgetValue().toString(), u"select * from table"_s );
+  QCOMPARE( static_cast<QgsExecuteSqlWidget *>( wrapper.wrappedWidget() )->value(), u"select * from table"_s );
+  wrapper.setWidgetValue( QString(), context );
+  QCOMPARE( spy.count(), 2 );
+  QVERIFY( wrapper.widgetValue().toString().isEmpty() );
+  QVERIFY( static_cast<QgsExecuteSqlWidget *>( wrapper.wrappedWidget() )->value().isEmpty() );
+
+  QLabel *l = wrapper.createWrappedLabel();
+  QVERIFY( l );
+  QCOMPARE( l->text(), u"Enter SQL"_s );
+  QCOMPARE( l->toolTip(), param.toolTip() );
+  delete l;
+
+  // check signal
+  static_cast<QgsExecuteSqlWidget *>( wrapper.wrappedWidget() )->setValue( u"select * from b"_s );
+  QCOMPARE( spy.count(), 3 );
+  static_cast<QgsExecuteSqlWidget *>( wrapper.wrappedWidget() )->setValue( QString() );
+  QCOMPARE( spy.count(), 4 );
+
+  delete w;
+
+  // batch wrapper
+  QgsProcessingExecuteSqlWidgetWrapper wrapperB( &param, Qgis::ProcessingMode::Batch );
+
+  w = wrapperB.createWrappedWidget( context );
+  QSignalSpy spy2( &wrapperB, &QgsProcessingExecuteSqlWidgetWrapper::widgetValueHasChanged );
+  wrapperB.setWidgetValue( u"a"_s, context );
+  QCOMPARE( spy2.count(), 1 );
+  QCOMPARE( wrapperB.widgetValue().toString(), u"a"_s );
+  QCOMPARE( static_cast<QgsExecuteSqlWidget *>( wrapperB.wrappedWidget() )->value(), u"a"_s );
+  wrapperB.setWidgetValue( QString(), context );
+  QCOMPARE( spy2.count(), 2 );
+  QVERIFY( wrapperB.widgetValue().toString().isEmpty() );
+  QVERIFY( static_cast<QgsExecuteSqlWidget *>( wrapperB.wrappedWidget() )->value().isEmpty() );
+
+  // check signal
+  static_cast<QgsExecuteSqlWidget *>( w )->setValue( u"x"_s );
+  QCOMPARE( spy2.count(), 3 );
+  static_cast<QgsExecuteSqlWidget *>( w )->setValue( QString() );
+  QCOMPARE( spy2.count(), 4 );
+
+  // should be no label in batch mode
+  QVERIFY( !wrapperB.createWrappedLabel() );
+  delete w;
+
+  // modeler wrapper
+  QgsProcessingExecuteSqlWidgetWrapper wrapperM( &param, Qgis::ProcessingMode::Modeler );
+
+  w = wrapperM.createWrappedWidget( context );
+  QSignalSpy spy3( &wrapperM, &QgsProcessingExecuteSqlWidgetWrapper::widgetValueHasChanged );
+  wrapperM.setWidgetValue( u"a"_s, context );
+  QCOMPARE( wrapperM.widgetValue().toString(), u"a"_s );
+  QCOMPARE( spy3.count(), 1 );
+  QCOMPARE( static_cast<QgsExecuteSqlWidget *>( wrapperM.wrappedWidget() )->value(), u"a"_s );
+  wrapperM.setWidgetValue( QString(), context );
+  QVERIFY( wrapperM.widgetValue().toString().isEmpty() );
+  QCOMPARE( spy3.count(), 2 );
+  QVERIFY( static_cast<QgsExecuteSqlWidget *>( wrapperM.wrappedWidget() )->value().isEmpty() );
+
+  // check signal
+  static_cast<QgsExecuteSqlWidget *>( w )->setValue( u"x"_s );
+  QCOMPARE( spy3.count(), 3 );
+  static_cast<QgsExecuteSqlWidget *>( w )->setValue( QString() );
+  QCOMPARE( spy3.count(), 4 );
+
+  // should be a label in modeler mode
+  l = wrapperM.createWrappedLabel();
+  QVERIFY( l );
+  QCOMPARE( l->text(), u"Enter SQL"_s );
+  QCOMPARE( l->toolTip(), param.toolTip() );
+  delete w;
+  delete l;
+}
+
+void TestProcessingGui::testInterpolationSourceWidget()
+{
+  QgsInterpolationSourceWidget widget;
+  QVERIFY( !widget.value().isValid() );
+
+  QSignalSpy changedSpy( &widget, &QgsInterpolationSourceWidget::changed );
+
+  QgsProject p;
+  auto pointLayer = new QgsVectorLayer( u"Point?field=val:double"_s, u"points"_s, u"memory"_s );
+  QVERIFY( pointLayer->isValid() );
+
+  auto pointZLayer = new QgsVectorLayer( u"PointZ?field=elevation:double"_s, u"points_z"_s, u"memory"_s );
+  QVERIFY( pointZLayer->isValid() );
+
+  p.addMapLayers( { pointLayer, pointZLayer } );
+
+  QgsProcessingContext context;
+  context.setProject( &p );
+
+  // test setting values via formatted string
+  const QString testValue = u"%1::~::0::~::val::~::0::|::%2::~::1::~::-1::~::1"_s.arg( pointLayer->source(), pointZLayer->source() );
+  widget.setValue( testValue, context );
+
+  QCOMPARE( changedSpy.count(), 1 );
+  QCOMPARE( widget.value().toString(), testValue );
+
+  // test layer changed behavior for z coordinate capability
+  widget.layerChanged( pointLayer );
+  QCheckBox *chkZ = widget.findChild< QCheckBox * >( u"chkUseZCoordinate"_s );
+  QVERIFY( chkZ );
+  QVERIFY( !chkZ->isEnabled() );
+
+  widget.layerChanged( pointZLayer );
+  QVERIFY( chkZ->isEnabled() );
+
+  // test removing selected layer
+  QTreeWidget *tree = widget.findChild< QTreeWidget * >( u"layersTree"_s );
+  QVERIFY( tree );
+  QCOMPARE( tree->topLevelItemCount(), 2 );
+
+  tree->setCurrentItem( tree->topLevelItem( 0 ) );
+  widget.removeLayer();
+
+  QCOMPARE( changedSpy.count(), 2 );
+  QCOMPARE( tree->topLevelItemCount(), 1 );
+
+  const QString expectedValueAfterRemove = u"%1::~::1::~::-1::~::1"_s.arg( pointZLayer->source() );
+  QCOMPARE( widget.value().toString(), expectedValueAfterRemove );
+}
+
+void TestProcessingGui::testInterpolationSourceWrapper()
+{
+  QgsProcessingParameterInterpolationSource param( u"interpolation"_s, u"Interpolation Source"_s );
+
+  // standard wrapper
+  QgsProcessingInterpolationSourceWidgetWrapper wrapper( &param );
+
+  QgsProject p;
+  auto pointLayer = new QgsVectorLayer( u"Point?field=val:double"_s, u"points"_s, u"memory"_s );
+  QVERIFY( pointLayer->isValid() );
+
+  auto pointZLayer = new QgsVectorLayer( u"PointZ?field=elevation:double"_s, u"points_z"_s, u"memory"_s );
+  QVERIFY( pointZLayer->isValid() );
+
+  p.addMapLayers( { pointLayer, pointZLayer } );
+
+  QgsProcessingContext context;
+  context.setProject( &p );
+
+  QWidget *w = wrapper.createWrappedWidget( context );
+
+  QSignalSpy spy( &wrapper, &QgsProcessingInterpolationSourceWidgetWrapper::widgetValueHasChanged );
+  const QString testValue = u"%1::~::0::~::val::~::0::|::%2::~::1::~::-1::~::1"_s.arg( pointLayer->source(), pointZLayer->source() );
+  const QString testValue2 = u"%1::~::1::~::-1::~::1"_s.arg( pointZLayer->source() );
+
+  wrapper.setWidgetValue( testValue, context );
+  QCOMPARE( spy.count(), 1 );
+  QCOMPARE( wrapper.widgetValue().toString(), testValue );
+  QCOMPARE( static_cast<QgsInterpolationSourceWidget *>( wrapper.wrappedWidget() )->value(), testValue );
+  wrapper.setWidgetValue( QString(), context );
+  QCOMPARE( spy.count(), 2 );
+  QVERIFY( wrapper.widgetValue().toString().isEmpty() );
+  QVERIFY( !static_cast<QgsInterpolationSourceWidget *>( wrapper.wrappedWidget() )->value().isValid() );
+
+  QLabel *l = wrapper.createWrappedLabel();
+  QVERIFY( l );
+  QCOMPARE( l->text(), u"Interpolation Source"_s );
+  QCOMPARE( l->toolTip(), param.toolTip() );
+  delete l;
+
+  // check signal
+  static_cast<QgsInterpolationSourceWidget *>( wrapper.wrappedWidget() )->setValue( testValue2, context );
+  QCOMPARE( spy.count(), 3 );
+  static_cast<QgsInterpolationSourceWidget *>( wrapper.wrappedWidget() )->setValue( QString(), context );
+  QCOMPARE( spy.count(), 4 );
+
+  delete w;
+
+  // batch wrapper
+  QgsProcessingInterpolationSourceWidgetWrapper wrapperB( &param, Qgis::ProcessingMode::Batch );
+
+  w = wrapperB.createWrappedWidget( context );
+  QSignalSpy spy2( &wrapperB, &QgsProcessingInterpolationSourceWidgetWrapper::widgetValueHasChanged );
+  wrapperB.setWidgetValue( testValue2, context );
+  QCOMPARE( spy2.count(), 1 );
+  QCOMPARE( wrapperB.widgetValue().toString(), testValue2 );
+  QCOMPARE( static_cast<QgsInterpolationSourceWidget *>( wrapperB.wrappedWidget() )->value(), testValue2 );
+  wrapperB.setWidgetValue( QString(), context );
+  QCOMPARE( spy2.count(), 2 );
+  QVERIFY( wrapperB.widgetValue().toString().isEmpty() );
+  QVERIFY( !static_cast<QgsInterpolationSourceWidget *>( wrapperB.wrappedWidget() )->value().isValid() );
+
+  // check signal
+  static_cast<QgsInterpolationSourceWidget *>( w )->setValue( testValue, context );
+  QCOMPARE( spy2.count(), 3 );
+  static_cast<QgsInterpolationSourceWidget *>( w )->setValue( QString(), context );
+  QCOMPARE( spy2.count(), 4 );
+
+  // should be no label in batch mode
+  QVERIFY( !wrapperB.createWrappedLabel() );
+  delete w;
+
+  // modeler wrapper
+  QgsProcessingInterpolationSourceWidgetWrapper wrapperM( &param, Qgis::ProcessingMode::Modeler );
+
+  w = wrapperM.createWrappedWidget( context );
+  QSignalSpy spy3( &wrapperM, &QgsProcessingInterpolationSourceWidgetWrapper::widgetValueHasChanged );
+  wrapperM.setWidgetValue( testValue, context );
+  QCOMPARE( wrapperM.widgetValue().toString(), testValue );
+  QCOMPARE( spy3.count(), 1 );
+  QCOMPARE( static_cast<QgsInterpolationSourceWidget *>( wrapperM.wrappedWidget() )->value(), testValue );
+  wrapperM.setWidgetValue( QString(), context );
+  QVERIFY( wrapperM.widgetValue().toString().isEmpty() );
+  QCOMPARE( spy3.count(), 2 );
+  QVERIFY( !static_cast<QgsInterpolationSourceWidget *>( wrapperM.wrappedWidget() )->value().isValid() );
+
+  // check signal
+  static_cast<QgsInterpolationSourceWidget *>( w )->setValue( testValue2, context );
+  QCOMPARE( spy3.count(), 3 );
+  static_cast<QgsInterpolationSourceWidget *>( w )->setValue( QString(), context );
+  QCOMPARE( spy3.count(), 4 );
+
+  // should be a label in modeler mode
+  l = wrapperM.createWrappedLabel();
+  QVERIFY( l );
+  QCOMPARE( l->text(), u"Interpolation Source"_s );
+  QCOMPARE( l->toolTip(), param.toolTip() );
+  delete w;
+  delete l;
+}
+
+void TestProcessingGui::testInterpolationPixelSizeWidget()
+{
+  QgsInterpolationPixelSizeWidget widget;
+  // no source set
+  QSignalSpy changedSpy( &widget, &QgsInterpolationPixelSizeWidget::valueChanged );
+  widget.mCellYSpinBox->setValue( 20 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 20 );
+  QCOMPARE( widget.value(), 20 );
+  QCOMPARE( changedSpy.size(), 1 );
+  widget.mCellXSpinBox->setValue( 30 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 30 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 20 );
+  QCOMPARE( widget.value(), 30 );
+  QCOMPARE( changedSpy.size(), 2 );
+
+  widget.mRowsSpinBox->setValue( 10 );
+  widget.mColumnsSpinBox->setValue( 15 );
+  QCOMPARE( widget.mRowsSpinBox->value(), 10 );
+  QCOMPARE( widget.mColumnsSpinBox->value(), 15 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 30 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 20 );
+  QCOMPARE( widget.value(), 30 );
+  QCOMPARE( changedSpy.size(), 2 );
+
+  widget.mCellXSpinBox->setValue( 40 );
+  QCOMPARE( widget.mRowsSpinBox->value(), 10 );
+  QCOMPARE( widget.mColumnsSpinBox->value(), 15 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 40 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 20 );
+  QCOMPARE( widget.value(), 40 );
+  QCOMPARE( changedSpy.size(), 3 );
+
+  widget.setValue( 5 );
+  QCOMPARE( widget.mRowsSpinBox->value(), 10 );
+  QCOMPARE( widget.mColumnsSpinBox->value(), 15 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 5 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 5 );
+  QCOMPARE( widget.value(), 5 );
+  QCOMPARE( changedSpy.size(), 4 );
+
+  // with source
+  auto pointsLayer = new QgsVectorLayer( testDataPath( u"points.shp"_s ) );
+  QVERIFY( pointsLayer->isValid() );
+
+  QgsProject p;
+  p.addMapLayer( pointsLayer );
+
+  QgsProcessingContext context;
+  context.setProject( &p );
+
+  const QString testValue = u"%1::~::1::~::-1::~::1"_s.arg( pointsLayer->source() );
+
+  widget.setSourceData( testValue, context );
+  QCOMPARE( widget.mRowsSpinBox->value(), 6 );
+  QCOMPARE( widget.mColumnsSpinBox->value(), 8 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 5 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 5 );
+  QCOMPARE( widget.value(), 5 );
+  // didn't change
+  QCOMPARE( changedSpy.size(), 4 );
+
+  widget.setValue( 10 );
+  QCOMPARE( widget.mRowsSpinBox->value(), 3 );
+  QCOMPARE( widget.mColumnsSpinBox->value(), 5 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 10 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 10 );
+  QCOMPARE( widget.value(), 10 );
+
+  widget.setExtent( QgsRectangle( 10, 20, 60, 45 ) );
+  QCOMPARE( widget.mRowsSpinBox->value(), 4 );
+  QCOMPARE( widget.mColumnsSpinBox->value(), 6 );
+  QCOMPARE( widget.mCellXSpinBox->value(), 10 );
+  QCOMPARE( widget.mCellYSpinBox->value(), 10 );
+  QCOMPARE( widget.value(), 10 );
+}
+
+void TestProcessingGui::testInterpolationPixelSizeWrapper()
+{
+  auto testWrapper = []( Qgis::ProcessingMode type ) {
+    QgsProcessingContext context;
+
+    QgsProcessingParameterInterpolationPixelSize param( u"num"_s, u"num"_s );
+    QgsProcessingInterpolationPixelSizeWidgetWrapper wrapper( &param, type );
+
+    QWidget *w = wrapper.createWrappedWidget( context );
+    if ( !qobject_cast< QgsInterpolationPixelSizeWidget * >( w ) )
+    {
+      QVERIFY( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->expressionsEnabled() );
+      QCOMPARE( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->decimals(), 6 );
+      QCOMPARE( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->singleStep(), 1.0 );
+      QCOMPARE( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->minimum(), 0.0 );
+      QCOMPARE( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->maximum(), 99999999999.0 );
+    }
+
+    QSignalSpy spy( &wrapper, &QgsProcessingInterpolationPixelSizeWidgetWrapper::widgetValueHasChanged );
+    wrapper.setWidgetValue( 5, context );
+    QCOMPARE( spy.count(), 1 );
+    QCOMPARE( wrapper.widgetValue().toDouble(), 5.0 );
+
+    if ( auto widget = qobject_cast< QgsInterpolationPixelSizeWidget * >( w ) )
+    {
+      QCOMPARE( widget->value(), 5.0 );
+    }
+    else
+    {
+      QCOMPARE( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->value(), 5.0 );
+    }
+    wrapper.setWidgetValue( u"28356"_s, context );
+    QCOMPARE( spy.count(), 2 );
+    if ( auto widget = qobject_cast< QgsInterpolationPixelSizeWidget * >( w ) )
+    {
+      QCOMPARE( widget->value(), 28356.0 );
+    }
+    else
+    {
+      QCOMPARE( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->value(), 28356.0 );
+    }
+
+    wrapper.setWidgetValue( QVariant(), context ); // not optional, so shouldn't work
+    QCOMPARE( spy.count(), 3 );
+    QCOMPARE( wrapper.widgetValue().toDouble(), 0.0 );
+    if ( auto widget = qobject_cast< QgsInterpolationPixelSizeWidget * >( w ) )
+    {
+      QCOMPARE( widget->value(), 0.0 );
+    }
+    else
+    {
+      QCOMPARE( static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->value(), 0.0 );
+    }
+
+    QLabel *l = wrapper.createWrappedLabel();
+    if ( wrapper.type() != Qgis::ProcessingMode::Batch )
+    {
+      QVERIFY( l );
+      QCOMPARE( l->text(), u"num"_s );
+      QCOMPARE( l->toolTip(), param.toolTip() );
+      delete l;
+    }
+    else
+    {
+      QVERIFY( !l );
+    }
+
+    // check signal
+    if ( auto widget = qobject_cast< QgsInterpolationPixelSizeWidget * >( w ) )
+    {
+      widget->setValue( 37.0 );
+    }
+    else
+    {
+      static_cast<QgsDoubleSpinBox *>( wrapper.wrappedWidget() )->setValue( 37.0 );
+    }
+    QCOMPARE( spy.count(), 4 );
+    QCOMPARE( wrapper.widgetValue().toDouble(), 37.0 );
+    delete w;
+
+    // with default value
+    QgsProcessingParameterInterpolationPixelSize paramDefault( u"num"_s, u"num"_s );
+    paramDefault.setDefaultValue( 55 );
+
+    QgsProcessingInterpolationPixelSizeWidgetWrapper wrapperDefault( &paramDefault, type );
+
+    w = wrapperDefault.createWrappedWidget( context );
+    QCOMPARE( wrapperDefault.parameterValue().toDouble(), 55.0 );
+    delete w;
+  };
+
+  // standard wrapper
+  testWrapper( Qgis::ProcessingMode::Standard );
+
+  // batch wrapper
+  testWrapper( Qgis::ProcessingMode::Batch );
+
+  // modeler wrapper
+  testWrapper( Qgis::ProcessingMode::Modeler );
+}
+
+void TestProcessingGui::testTileExtentMaxZoomWidget()
+{
+  QgsProcessingParameterTileExtentMaxZoomList param( u"name"_s );
+  QgsTileExtentMaxZoomWidget widget( &param );
+  QSignalSpy changedSpy( &widget, &QgsTileExtentMaxZoomWidget::valueChanged );
+
+  QgsTileExtentMaxZoomRegion region1;
+  region1.extent = QgsReferencedRectangle( QgsRectangle( 1, 2, 3, 4 ), QgsCoordinateReferenceSystem( u"EPSG:4326"_s ) );
+  region1.maxZoom = 12;
+  QgsTileExtentMaxZoomRegion region2;
+  region2.extent = QgsReferencedRectangle( QgsRectangle( 10, 20, 30, 40 ), QgsCoordinateReferenceSystem( u"EPSG:3857"_s ) );
+  region2.maxZoom = 14;
+
+  widget.setRegions( { region1, region2 } );
+  QCOMPARE( changedSpy.size(), 1 );
+
+  QCOMPARE( widget.regions().size(), 2 );
+  QCOMPARE( widget.regions().at( 0 ).extent, region1.extent );
+  QCOMPARE( widget.regions().at( 0 ).maxZoom, region1.maxZoom );
+  QCOMPARE( widget.regions().at( 1 ).extent, region2.extent );
+  QCOMPARE( widget.regions().at( 1 ).maxZoom, region2.maxZoom );
+
+  widget.setRegions( { region2 } );
+  QCOMPARE( changedSpy.size(), 2 );
+
+  QCOMPARE( widget.regions().size(), 1 );
+  QCOMPARE( widget.regions().at( 0 ).extent, region2.extent );
+  QCOMPARE( widget.regions().at( 0 ).maxZoom, region2.maxZoom );
+
+  widget.setRegions( {} );
+  QCOMPARE( changedSpy.size(), 3 );
+  QCOMPARE( widget.regions().size(), 0 );
+}
+
+void TestProcessingGui::testTileExtentMaxZoomWrapper()
+{
+  auto testWrapper = []( Qgis::ProcessingMode type ) {
+    QgsProcessingContext context;
+
+    QgsProcessingParameterTileExtentMaxZoomList param( u"num"_s, u"num"_s );
+    QgsProcessingTileExtentMaxZoomWidgetWrapper wrapper( &param, type );
+
+    QWidget *w = wrapper.createWrappedWidget( context );
+
+    QgsTileExtentMaxZoomRegion region1;
+    region1.extent = QgsReferencedRectangle( QgsRectangle( 1, 2, 3, 4 ), QgsCoordinateReferenceSystem( u"EPSG:4326"_s ) );
+    region1.maxZoom = 12;
+    QgsTileExtentMaxZoomRegion region2;
+    region2.extent = QgsReferencedRectangle( QgsRectangle( 10, 20, 30, 40 ), QgsCoordinateReferenceSystem( u"EPSG:3857"_s ) );
+    region2.maxZoom = 14;
+
+    QSignalSpy spy( &wrapper, &QgsProcessingTileExtentMaxZoomWidgetWrapper::widgetValueHasChanged );
+    wrapper.setWidgetValue( param.toVariant( { region1, region2 } ), context );
+    QCOMPARE( spy.count(), 1 );
+
+    QList<QgsTileExtentMaxZoomRegion > regions = param.parameterAsRegionList( wrapper.widgetValue(), context );
+    QCOMPARE( regions.size(), 2 );
+    QCOMPARE( regions.at( 0 ).extent, region1.extent );
+    QCOMPARE( regions.at( 0 ).maxZoom, region1.maxZoom );
+    QCOMPARE( regions.at( 1 ).extent, region2.extent );
+    QCOMPARE( regions.at( 1 ).maxZoom, region2.maxZoom );
+
+    if ( auto widget = qobject_cast< QgsProcessingTileExtentMaxZoomParameterPanel * >( w ) )
+    {
+      regions = param.parameterAsRegionList( widget->value(), context );
+      QCOMPARE( regions.size(), 2 );
+      QCOMPARE( regions.at( 0 ).extent, region1.extent );
+      QCOMPARE( regions.at( 0 ).maxZoom, region1.maxZoom );
+      QCOMPARE( regions.at( 1 ).extent, region2.extent );
+      QCOMPARE( regions.at( 1 ).maxZoom, region2.maxZoom );
+    }
+    else
+    {
+      QCOMPARE( static_cast<QLineEdit *>( wrapper.wrappedWidget() )->text(), u"12:1,3,2,4 [EPSG:4326]::|::14:10,30,20,40 [EPSG:3857]"_s );
+    }
+
+    wrapper.setWidgetValue( u"2:1,3,2,4 [EPSG:4326]::|::4:10,30,20,40 [EPSG:3857]"_s, context );
+    QCOMPARE( spy.count(), 2 );
+    if ( auto widget = qobject_cast< QgsProcessingTileExtentMaxZoomParameterPanel * >( w ) )
+    {
+      regions = param.parameterAsRegionList( widget->value(), context );
+      QCOMPARE( regions.size(), 2 );
+      QCOMPARE( regions.at( 0 ).extent, region1.extent );
+      QCOMPARE( regions.at( 0 ).maxZoom, 2 );
+      QCOMPARE( regions.at( 1 ).extent, region2.extent );
+      QCOMPARE( regions.at( 1 ).maxZoom, 4 );
+    }
+    else
+    {
+      QCOMPARE( static_cast<QLineEdit *>( wrapper.wrappedWidget() )->text(), u"2:1,3,2,4 [EPSG:4326]::|::4:10,30,20,40 [EPSG:3857]"_s );
+    }
+
+    wrapper.setWidgetValue( QVariant(), context );
+    QCOMPARE( spy.count(), 3 );
+    if ( auto widget = qobject_cast< QgsProcessingTileExtentMaxZoomParameterPanel * >( w ) )
+    {
+      regions = param.parameterAsRegionList( widget->value(), context );
+      QCOMPARE( regions.size(), 0 );
+    }
+    else
+    {
+      QVERIFY( static_cast<QLineEdit *>( wrapper.wrappedWidget() )->text().isEmpty() );
+    }
+
+    QLabel *l = wrapper.createWrappedLabel();
+    if ( wrapper.type() != Qgis::ProcessingMode::Batch )
+    {
+      QVERIFY( l );
+      QCOMPARE( l->text(), u"num"_s );
+      QCOMPARE( l->toolTip(), param.toolTip() );
+      delete l;
+    }
+    else
+    {
+      QVERIFY( !l );
+    }
+    // check signal
+    if ( auto widget = qobject_cast< QgsProcessingTileExtentMaxZoomParameterPanel * >( w ) )
+    {
+      widget->setValue( param.toVariant( { region1 } ), context );
+    }
+    else
+    {
+      static_cast<QLineEdit *>( wrapper.wrappedWidget() )->setText( u"12:1,3,2,4 [EPSG:4326]"_s );
+    }
+    QCOMPARE( spy.count(), 4 );
+
+    regions = param.parameterAsRegionList( wrapper.widgetValue(), context );
+    QCOMPARE( regions.size(), 1 );
+    QCOMPARE( regions.at( 0 ).extent, region1.extent );
+    QCOMPARE( regions.at( 0 ).maxZoom, 12 );
+
+    delete w;
+
+    // with default value
+    QgsProcessingParameterTileExtentMaxZoomList paramDefault( u"num"_s, u"num"_s );
+    paramDefault.setDefaultValue( param.toVariant( { region2 } ) );
+
+    QgsProcessingTileExtentMaxZoomWidgetWrapper wrapperDefault( &paramDefault, type );
+
+    w = wrapperDefault.createWrappedWidget( context );
+    regions = param.parameterAsRegionList( wrapperDefault.parameterValue(), context );
+    QCOMPARE( regions.size(), 1 );
+    QCOMPARE( regions.at( 0 ).extent, region2.extent );
+    QCOMPARE( regions.at( 0 ).maxZoom, region2.maxZoom );
+    delete w;
+  };
+
+  // standard wrapper
+  testWrapper( Qgis::ProcessingMode::Standard );
+
+  // batch wrapper
+  testWrapper( Qgis::ProcessingMode::Batch );
+
+  // modeler wrapper
+  testWrapper( Qgis::ProcessingMode::Modeler );
 }
 
 void TestProcessingGui::cleanupTempDir()

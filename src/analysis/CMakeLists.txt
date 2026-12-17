@@ -44,6 +44,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmangletonearest.cpp
   processing/qgsalgorithmannotations.cpp
   processing/qgsalgorithmapplylayerstyle.cpp
+  processing/qgsalgorithmapplylayerstyles.cpp
   processing/qgsalgorithmapproximatemedialaxis.cpp
   processing/qgsalgorithmarraytranslatedfeatures.cpp
   processing/qgsalgorithmaspect.cpp
@@ -61,9 +62,13 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmcategorizeusingstyle.cpp
   processing/qgsalgorithmcellstatistics.cpp
   processing/qgsalgorithmcentroid.cpp
+  processing/qgsalgorithmchannelnetwork.cpp
   processing/qgsalgorithmcheckgeometrysegmentlength.cpp
   processing/qgsalgorithmcheckgeometryangle.cpp
   processing/qgsalgorithmcheckvalidity.cpp
+  processing/qgsalgorithmd8base.cpp
+  processing/qgsalgorithmexecutedatabasequery.cpp
+  processing/qgsalgorithmexecutesql.cpp
   processing/qgsalgorithmextrude.cpp
   processing/qgsalgorithmfixgeometryduplicatenodes.cpp
   processing/qgsalgorithmfixgeometrymultipart.cpp
@@ -104,9 +109,11 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmconverttocurves.cpp
   processing/qgsalgorithmconvertgeometrytype.cpp
   processing/qgsalgorithmconvexhull.cpp
+  processing/qgsalgorithmcoverageedges.cpp
   processing/qgsalgorithmcoveragesimplify.cpp
   processing/qgsalgorithmcoverageunion.cpp
   processing/qgsalgorithmcoveragevalidate.cpp
+  processing/qgsalgorithmcoverageclean.cpp
   processing/qgsalgorithmcreatedirectory.cpp
   processing/qgsalgorithmdbscanclustering.cpp
   processing/qgsalgorithmdefineprojection.cpp
@@ -117,6 +124,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmdetectdatasetchanges.cpp
   processing/qgsalgorithmdifference.cpp
   processing/qgsalgorithmdissolve.cpp
+  processing/qgsalgorithmdistancematrix.cpp
   processing/qgsalgorithmdistancewithin.cpp
   processing/qgsalgorithmdownloadvectortiles.cpp
   processing/qgsalgorithmdrape.cpp
@@ -133,6 +141,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmexportgeometryattributes.cpp
   processing/qgsalgorithmexportlayersinformation.cpp
   processing/qgsalgorithmexportmesh.cpp
+  processing/qgsalgorithmexporttodatabase.cpp
   processing/qgsalgorithmexporttopostgresql.cpp
   processing/qgsalgorithmexporttospatialiteregistered.cpp
   processing/qgsalgorithmexporttospatialite.cpp
@@ -161,6 +170,8 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmfindprojection.cpp
   processing/qgsalgorithmfixgeometries.cpp
   processing/qgsalgorithmflattenrelationships.cpp
+  processing/qgsalgorithmflowconnectivity.cpp
+  processing/qgsalgorithmflowdirection.cpp
   processing/qgsalgorithmforceccw.cpp
   processing/qgsalgorithmforcecw.cpp
   processing/qgsalgorithmforcerhr.cpp
@@ -170,9 +181,11 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmgltftovector.cpp
   processing/qgsalgorithmgpsbabeltools.cpp
   processing/qgsalgorithmgrid.cpp
+  processing/qgsalgorithmheatmap.cpp
   processing/qgsalgorithmhillshade.cpp
   processing/qgsalgorithmhubdistance.cpp
   processing/qgsalgorithmhypsometriccurves.cpp
+  processing/qgsalgorithmidwinterpolation.cpp
   processing/qgsalgorithmimportphotos.cpp
   processing/qgsalgorithminterpolatepoint.cpp
   processing/qgsalgorithmintersection.cpp
@@ -190,6 +203,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmlinedensity.cpp
   processing/qgsalgorithmlineintersection.cpp
   processing/qgsalgorithmlinesubstring.cpp
+  processing/qgsalgorithmlinestopolygons.cpp
   processing/qgsalgorithmloadlayer.cpp
   processing/qgsalgorithmmeancoordinates.cpp
   processing/qgsalgorithmmergelines.cpp
@@ -228,9 +242,11 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmrandomextractwithinsubsets.cpp
   processing/qgsalgorithmrandompointsextent.cpp
   processing/qgsalgorithmrandompointsinpolygons.cpp
+  processing/qgsalgorithmrandompointslayer.cpp
   processing/qgsalgorithmrandompointsonlines.cpp
   processing/qgsalgorithmrandomraster.cpp
   processing/qgsalgorithmrastercalculator.cpp
+  processing/qgsalgorithmrastercellindex.cpp
   processing/qgsalgorithmrasterdtmslopebasedfilter.cpp
   processing/qgsalgorithmrasterfeaturepreservingsmoothing.cpp
   processing/qgsalgorithmrasterfrequencybycomparisonoperator.cpp
@@ -249,6 +265,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmreclassifybylayer.cpp
   processing/qgsalgorithmrectanglesovalsdiamonds.cpp
   processing/qgsalgorithmrefactorfields.cpp
+  processing/qgsalgorithmrelief.cpp
   processing/qgsalgorithmremoveduplicatesbyattribute.cpp
   processing/qgsalgorithmremoveduplicatevertices.cpp
   processing/qgsalgorithmremoveholes.cpp
@@ -273,6 +290,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmserviceareafromlayer.cpp
   processing/qgsalgorithmserviceareafrompoint.cpp
   processing/qgsalgorithmsetlayerencoding.cpp
+  processing/qgsalgorithmsetlayersymbol.cpp
   processing/qgsalgorithmsetmvalue.cpp
   processing/qgsalgorithmsetvariable.cpp
   processing/qgsalgorithmsetzvalue.cpp
@@ -293,14 +311,19 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmsplitlinesbylength.cpp
   processing/qgsalgorithmsplitvectorlayer.cpp
   processing/qgsalgorithmsplitwithlines.cpp
+  processing/qgsalgorithmstatisticsbycategories.cpp
   processing/qgsalgorithmstdbscanclustering.cpp
+  processing/qgsalgorithmstrahlerorder.cpp
   processing/qgsalgorithmstringconcatenation.cpp
   processing/qgsalgorithmswapxy.cpp
   processing/qgsalgorithmsubdivide.cpp
   processing/qgsalgorithmsumlinelength.cpp
   processing/qgsalgorithmsymmetricaldifference.cpp
   processing/qgsalgorithmtaperedbuffer.cpp
+  processing/qgsalgorithmtexttofloat.cpp
+  processing/qgsalgorithmtininterpolation.cpp
   processing/qgsalgorithmtinmeshcreation.cpp
+  processing/qgsalgorithmtopologicalcolors.cpp
   processing/qgsalgorithmtotalcurvature.cpp
   processing/qgsalgorithmtransect.cpp
   processing/qgsalgorithmtransectbase.cpp
@@ -308,9 +331,11 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmtransform.cpp
   processing/qgsalgorithmtranslate.cpp
   processing/qgsalgorithmtruncatetable.cpp
+  processing/qgsalgorithmtpsinterpolation.cpp
   processing/qgsalgorithmunion.cpp
   processing/qgsalgorithmuniquevalues.cpp
   processing/qgsalgorithmuniquevalueindex.cpp
+  processing/qgsalgorithmupslopearea.cpp
   processing/qgsalgorithmurlopener.cpp
   processing/qgsalgorithmhttprequest.cpp
   processing/qgsalgorithmvalidatenetwork.cpp
@@ -330,6 +355,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsstylealgorithms.cpp
 
   processing/qgsnativealgorithms.cpp
+  processing/qgsdistanceutils.cpp
   processing/qgsoverlayutils.cpp
   processing/qgsrasteranalysisutils.cpp
   processing/qgsreclassifyutils.cpp
@@ -381,13 +407,11 @@ set(QGIS_ANALYSIS_SRCS
   mesh/qgsmeshcontours.cpp
   mesh/qgsmeshtriangulation.cpp
 
-  network/qgsgraph.cpp
   network/qgsgraphbuilder.cpp
   network/qgsgraphbuilderinterface.cpp
   network/qgsnetworkspeedstrategy.cpp
   network/qgsnetworkdistancestrategy.cpp
   network/qgsvectorlayerdirector.cpp
-  network/qgsgraphanalyzer.cpp
 
   vector/geometry_checker/qgsfeaturepool.cpp
   vector/geometry_checker/qgsgeometryanglecheck.cpp
@@ -454,8 +478,6 @@ set(QGIS_ANALYSIS_HDRS
   mesh/qgsmeshcontours.h
   mesh/qgsmeshtriangulation.h
 
-  network/qgsgraph.h
-  network/qgsgraphanalyzer.h
   network/qgsgraphbuilder.h
   network/qgsgraphbuilderinterface.h
   network/qgsgraphdirector.h
@@ -659,7 +681,12 @@ if (WITH_SFCGAL)
   target_link_libraries(qgis_analysis SFCGAL::SFCGAL)
 endif()
 
+if(WITH_TBB)
+   target_link_libraries(qgis_analysis TBB::tbb)
+endif()
+
 target_compile_definitions(qgis_analysis PRIVATE "-DQT_NO_FOREACH")
+target_compile_definitions(qgis_analysis PRIVATE "CMAKE_SOURCE_DIR=\"${CMAKE_SOURCE_DIR}\"")
 
 # clang-tidy
 if(CLANG_TIDY_EXE)

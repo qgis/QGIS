@@ -34,7 +34,7 @@ using namespace nlohmann;
 #include <QTextCodec>
 
 QgsOapifSchemaRequest::QgsOapifSchemaRequest( const QgsDataSourceUri &uri )
-  : QgsBaseNetworkRequest( QgsAuthorizationSettings( uri.username(), uri.password(), QgsHttpHeaders(), uri.authConfigId() ), "OAPIF" )
+  : QgsBaseNetworkRequest( QgsAuthorizationSettings( uri.username(), uri.password(), QgsHttpHeaders(), uri.authConfigId() ), tr( "OAPIF" ), uri.hasParam( QgsWFSConstants::URI_PARAM_DISABLE_DECOMPRESSED_SAFETY_CHECK_THRESHOLD ) )
 {
   // Using Qt::DirectConnection since the download might be running on a different thread.
   // In this case, the request was sent from the main thread and is executed with the main
@@ -46,7 +46,7 @@ QgsOapifSchemaRequest::QgsOapifSchemaRequest( const QgsDataSourceUri &uri )
 const QgsOapifSchemaRequest::Schema &QgsOapifSchemaRequest::schema( const QUrl &schemaUrl )
 {
   mUrl = schemaUrl;
-  sendGET( schemaUrl, QString( "application/schema+json" ), /*synchronous=*/true, /*forceRefresh=*/false );
+  sendGET( schemaUrl, QgsOapifUtils::MEDIA_TYPE_SCHEMA_JSON, /*synchronous=*/true, /*forceRefresh=*/false );
   return mSchema;
 }
 
@@ -125,7 +125,28 @@ void QgsOapifSchemaRequest::processReply()
               }
               else if ( type == "array"_L1 )
               {
-                field.setType( QMetaType::Type::QVariantList );
+                QString itemsType;
+                if ( val.contains( "items" ) && val["items"].is_object() && val["items"].contains( "type" ) && val["items"]["type"].is_string() )
+                {
+                  itemsType = QString::fromStdString( val["items"]["type"].get<std::string>() );
+                }
+                if ( itemsType == "string"_L1 )
+                {
+                  field.setType( QMetaType::Type::QStringList );
+                  field.setSubType( QMetaType::Type::QString );
+                }
+                else
+                {
+                  field.setType( QMetaType::Type::QVariantList );
+                  if ( itemsType == "integer"_L1 )
+                  {
+                    field.setSubType( QMetaType::Type::LongLong );
+                  }
+                  else if ( itemsType == "number"_L1 )
+                  {
+                    field.setSubType( QMetaType::Type::Double );
+                  }
+                }
               }
               else if ( type == "string"_L1 )
               {
@@ -224,8 +245,13 @@ void QgsOapifSchemaRequest::processReply()
                       { u"geometry-multipoint"_s, Qgis::WkbType::MultiPoint },
                       { u"geometry-linestring"_s, Qgis::WkbType::LineString },
                       { u"geometry-multilinestring"_s, Qgis::WkbType::MultiLineString },
+                      { u"geometry-circularstring"_s, Qgis::WkbType::CircularString },
+                      { u"geometry-compoundcurve"_s, Qgis::WkbType::CompoundCurve },
+                      { u"geometry-multicurve"_s, Qgis::WkbType::MultiCurve },
                       { u"geometry-polygon"_s, Qgis::WkbType::Polygon },
                       { u"geometry-multipolygon"_s, Qgis::WkbType::MultiPolygon },
+                      { u"geometry-curvepolygon"_s, Qgis::WkbType::CurvePolygon },
+                      { u"geometry-multisurface"_s, Qgis::WkbType::MultiSurface },
                       { u"geometry-geometrycollection"_s, Qgis::WkbType::GeometryCollection },
                       { u"geometry-any"_s, Qgis::WkbType::Unknown },
                       { u"geometry-point-or-multipoint"_s, Qgis::WkbType::MultiPoint },

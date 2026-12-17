@@ -242,6 +242,8 @@ QgsExpressionBuilderWidget::QgsExpressionBuilderWidget( QWidget *parent )
  : param params_as_list : Set this to True to pass the function parameters as a list. Can be used to mimic \n\
                         behavior before 3.32, when args was not \"auto\". Defaults to False.\n\
 \"\"\"" ) );
+
+  txtExpressionString->setFocus();
 }
 
 
@@ -837,12 +839,6 @@ void QgsExpressionBuilderWidget::setProject( QgsProject *project )
   mExpressionTreeView->setProject( project );
 }
 
-void QgsExpressionBuilderWidget::showEvent( QShowEvent *e )
-{
-  QWidget::showEvent( e );
-  txtExpressionString->setFocus();
-}
-
 void QgsExpressionBuilderWidget::createErrorMarkers( const QList<QgsExpression::ParserError> &errors )
 {
   clearErrors();
@@ -1262,8 +1258,9 @@ void QgsExpressionBuilderWidget::indicatorClicked( int line, int index, Qt::Keyb
   {
     int position = txtExpressionString->positionFromLineIndex( line, index );
     long fncIndex = txtExpressionString->SendScintilla( QsciScintilla::SCI_INDICATORVALUEAT, FUNCTION_MARKER_ID, static_cast<long int>( position ) );
-    QgsExpressionFunction *func = QgsExpression::Functions()[fncIndex];
-    QString help = getFunctionHelp( func );
+    const QgsExpression::FunctionListSnapshot functions = QgsExpression::getFunctionsSnapshot();
+    const QgsExpression::SharedFunctionPtr func = functions->getFunction( fncIndex );
+    QString help = getFunctionHelp( func.get() );
     txtHelpText->setText( help );
   }
 }

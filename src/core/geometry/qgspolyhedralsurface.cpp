@@ -308,8 +308,10 @@ QDomElement QgsPolyhedralSurface::asGml3( QDomDocument &doc, int precision, cons
   return elemPolyhedralSurface;
 }
 
-json QgsPolyhedralSurface::asJsonObject( int precision ) const
+json QgsPolyhedralSurface::asJsonObject( int precision, Qgis::GeoJsonProfile profile ) const
 {
+  // JSON-FG profile is not supported yet for PolyhedralSurface geometry
+  Q_UNUSED( profile );
   // GeoJSON format does not support PolyhedralSurface geometry
   // Return a multipolygon instead;
   std::unique_ptr<QgsMultiPolygon> multiPolygon( toMultiPolygon() );
@@ -737,26 +739,56 @@ bool QgsPolyhedralSurface::moveVertex( QgsVertexId vId, const QgsPoint &newPos )
   return success;
 }
 
-bool QgsPolyhedralSurface::deleteVertex( QgsVertexId vId )
+bool QgsPolyhedralSurface::deleteVertices( const QSet<QgsVertexId> &positions )
 {
-  if ( vId.part < 0 || vId.part >= partCount() )
+  QMap<int, QSet<QgsVertexId>> partVertices;
+  for ( QgsVertexId pos : positions )
   {
-    return false;
+    if ( !hasVertex( pos ) )
+    {
+      return false;
+    }
+
+    partVertices[pos.part].insert( QgsVertexId( 0, pos.ring, pos.vertex ) );
   }
 
-  QgsPolygon *patch = mPatches.at( vId.part );
-  bool success = patch->deleteVertex( QgsVertexId( 0, vId.ring, vId.vertex ) );
-  if ( success )
+  QMapIterator<int, QSet<QgsVertexId>> partVerticesIt( partVertices );
+  partVerticesIt.toBack();
+  while ( partVerticesIt.hasPrevious() )
   {
-    // if the patch has lost its exterior ring, remove it
+    partVerticesIt.previous();
+
+    int part = partVerticesIt.key();
+    QSet<QgsVertexId> vertexMap = partVerticesIt.value();
+    QgsPolygon *patch = mPatches.at( part );
+
+    if ( !patch->deleteVertices( vertexMap ) )
+    {
+      Q_ASSERT( false );
+      return false;
+    }
+
     if ( !patch->exteriorRing() )
     {
-      delete mPatches.takeAt( vId.part );
+      delete mPatches.takeAt( part );
     }
-    clearCache();
   }
 
-  return success;
+  clearCache();
+  return true;
+}
+
+bool QgsPolyhedralSurface::hasVertex( QgsVertexId id ) const
+{
+  size_t parts = partCount();
+  if ( id.part < 0 || static_cast<size_t>( id.part ) >= parts )
+    return false;
+
+  QgsAbstractGeometry *geom = mPatches.at( id.part );
+  if ( !geom )
+    return false;
+
+  return geom->hasVertex( QgsVertexId( 0, id.ring, id.vertex ) );
 }
 
 bool QgsPolyhedralSurface::hasCurvedSegments() const
@@ -939,7 +971,7 @@ bool QgsPolyhedralSurface::transform( QgsAbstractGeometryTransformer *transforme
   return res;
 }
 
-QgsMultiPolygon *QgsPolyhedralSurface::toMultiPolygon() const
+std::unique_ptr<QgsMultiPolygon> QgsPolyhedralSurface::toMultiPolygon() const
 {
   auto multiPolygon = std::make_unique< QgsMultiPolygon >();
   multiPolygon->reserve( mPatches.size() );
@@ -947,7 +979,7 @@ QgsMultiPolygon *QgsPolyhedralSurface::toMultiPolygon() const
   {
     multiPolygon->addGeometry( polygon->clone() );
   }
-  return multiPolygon.release();
+  return multiPolygon;
 }
 
 void QgsPolyhedralSurface::filterVertices( const std::function<bool( const QgsPoint & )> &filter )

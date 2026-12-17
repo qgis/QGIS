@@ -131,6 +131,12 @@ class CORE_EXPORT QgsLayerTreeNode : public QObject
     sipRes = sipCpp->children().count();
     % End
 
+    //! Ensures that bool(obj) returns TRUE (otherwise __len__() would be used)
+    int __bool__() const;
+    % MethodCode
+    sipRes = true;
+    % End
+
     /**
      * Returns the child node at the specified ``index``.
      *
@@ -185,16 +191,30 @@ class CORE_EXPORT QgsLayerTreeNode : public QObject
     virtual void setName( const QString &name ) = 0;
 
     /**
+     * Returns the node's unique identifier.
+     *
+     * Each node subclass defines the identity it exposes: a group or custom node
+     * returns its own generated id, while a layer node returns the id of the map
+     * layer it references (see QgsLayerTreeLayer::layerId()).
+     *
+     * The base class returns an empty string; subclasses override this to return
+     * their identifier.
+     *
+     * \since QGIS 4.4
+     */
+    virtual QString id() const { return QString(); }
+
+    /**
      * Read layer tree from XML. Returns new instance.
      * Does not resolve textual references to layers. Call resolveReferences() afterwards to do it.
      */
-    static QgsLayerTreeNode *readXml( QDomElement &element, const QgsReadWriteContext &context ) SIP_FACTORY;
+    static std::unique_ptr<QgsLayerTreeNode> readXml( QDomElement &element, const QgsReadWriteContext &context );
 
     /**
      * Read layer tree from XML. Returns new instance.
      * Also resolves textual references to layers from the project (calls resolveReferences() internally).
      */
-    static QgsLayerTreeNode *readXml( QDomElement &element, const QgsProject *project ) SIP_FACTORY;
+    static std::unique_ptr<QgsLayerTreeNode> readXml( QDomElement &element, const QgsProject *project );
 
     //! Write layer tree to XML
     virtual void writeXml( QDomElement &parentElement, const QgsReadWriteContext &context ) = 0;

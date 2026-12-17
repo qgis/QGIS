@@ -21,6 +21,7 @@
 
 #include <ctime>
 
+#include "qgis.h"
 #include "qgis_app.h"
 #include "qgsattributetableconfig.h"
 
@@ -53,6 +54,23 @@ class APP_EXPORT QgsAttributeTableDialog : public QDialog, private Ui::QgsAttrib
     static const QgsSettingsEntryBool *settingsAttributeTableDefaultDocked SIP_SKIP;
 
     /**
+     * Initial attribute table view used when opening the dialog.
+     *
+     * Mirrors QgsDualView::ViewMode but adds a sentinel value to
+     * mean "reuse the view last used in the dialog".
+     */
+    enum InitialView
+    {
+      RememberLast = -1,                              //!< Reuse the view last used in the dialog
+      AttributeTable = QgsDualView::AttributeTable,   //!< Table layout
+      AttributeEditor = QgsDualView::AttributeEditor, //!< Form layout
+    };
+    Q_ENUM( InitialView )
+
+    //! Settings entry for the initial attribute table view (table, form or remember last)
+    static const QgsSettingsEntryEnumFlag<QgsAttributeTableDialog::InitialView> *settingsAttributeTableInitialView SIP_SKIP;
+
+    /**
      * Constructor
      * \param layer layer pointer
      * \param initialMode initial filter for dialog
@@ -61,7 +79,7 @@ class APP_EXPORT QgsAttributeTableDialog : public QDialog, private Ui::QgsAttrib
      */
     QgsAttributeTableDialog(
       QgsVectorLayer *layer,
-      QgsAttributeTableFilterModel::FilterMode initialMode = QgsAttributeTableFilterModel::ShowAll,
+      Qgis::AttributeTableFilterMode initialMode = Qgis::AttributeTableFilterMode::ShowAll,
       QWidget *parent = nullptr,
       Qt::WindowFlags flags = Qt::Window,
       bool *initiallyDocked = nullptr,
@@ -197,6 +215,11 @@ class APP_EXPORT QgsAttributeTableDialog : public QDialog, private Ui::QgsAttrib
      * Will adjust the button state
      */
     void mMainView_currentChanged( int );
+
+    /**
+     * Opens online help
+     */
+    void mActionHelp_triggered();
 
     /**
      * add feature

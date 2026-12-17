@@ -101,6 +101,7 @@ void QgsRemovePartsByLengthAlgorithm::initParameters( const QVariantMap & )
   minLength->setIsDynamic( true );
   minLength->setDynamicPropertyDefinition( QgsPropertyDefinition( u"MIN_LENGTH"_s, QObject::tr( "Remove parts with length less than" ), QgsPropertyDefinition::DoublePositive ) );
   minLength->setDynamicLayerParameterName( u"INPUT"_s );
+  minLength->setHelp( QObject::tr( "Minimum length of the lines to keep, using Cartesian calculations in the layer’s CRS." ) );
   addParameter( minLength.release() );
 }
 
@@ -116,6 +117,8 @@ bool QgsRemovePartsByLengthAlgorithm::prepareAlgorithm( const QVariantMap &param
 
 QgsFeatureList QgsRemovePartsByLengthAlgorithm::processFeature( const QgsFeature &feature, QgsProcessingContext &context, QgsProcessingFeedback * )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   QgsFeature f = feature;
   if ( f.hasGeometry() )
   {

@@ -79,9 +79,13 @@ void QgsExtractZMValuesAlgorithmBase::initParameters( const QVariantMap & )
     statChoices << QgsStatisticalSummary::displayName( stat );
   }
 
-  addParameter( new QgsProcessingParameterEnum( u"SUMMARIES"_s, QObject::tr( "Summaries to calculate" ), statChoices, true, QVariantList() << 0 ) );
+  auto summariesParam = std::make_unique<QgsProcessingParameterEnum>( u"SUMMARIES"_s, QObject::tr( "Summaries to calculate" ), statChoices, true, QVariantList() << 0 );
+  summariesParam->setHelp( QObject::tr( "Statistics on the Z or M values of a geometry." ) );
+  addParameter( summariesParam.release() );
 
-  addParameter( new QgsProcessingParameterString( u"COLUMN_PREFIX"_s, QObject::tr( "Output column prefix" ), mDefaultFieldPrefix, false, true ) );
+  auto columnPrefixParam = std::make_unique<QgsProcessingParameterString>( u"COLUMN_PREFIX"_s, QObject::tr( "Output column prefix" ), mDefaultFieldPrefix, false, true );
+  columnPrefixParam->setHelp( QObject::tr( "The prefix for the output (Z or M) column." ) );
+  addParameter( columnPrefixParam.release() );
 }
 
 QgsFields QgsExtractZMValuesAlgorithmBase::outputFields( const QgsFields &inputFields ) const
@@ -152,6 +156,8 @@ bool QgsExtractZMValuesAlgorithmBase::supportInPlaceEdit( const QgsMapLayer *lay
 
 QgsExtractZValuesAlgorithm::QgsExtractZValuesAlgorithm()
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   mExtractValFunc = []( const QgsPoint &p ) -> double { return p.z(); };
   mTestGeomFunc = []( const QgsGeometry &g ) -> bool { return QgsWkbTypes::hasZ( g.wkbType() ); };
   mDefaultFieldPrefix = u"z_"_s;
@@ -198,6 +204,8 @@ QString QgsExtractZValuesAlgorithm::shortDescription() const
 
 QgsExtractMValuesAlgorithm::QgsExtractMValuesAlgorithm()
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   mExtractValFunc = []( const QgsPoint &p ) -> double { return p.m(); };
   mTestGeomFunc = []( const QgsGeometry &g ) -> bool { return QgsWkbTypes::hasM( g.wkbType() ); };
   mDefaultFieldPrefix = u"m_"_s;

@@ -87,7 +87,7 @@ class CORE_EXPORT QgsLayout : public QGraphicsScene, public QgsExpressionContext
      * Creates a clone of the layout. Ownership of the return layout
      * is transferred to the caller.
      */
-    QgsLayout *clone() const SIP_FACTORY;
+    std::unique_ptr<QgsLayout> clone() const;
 
     /**
      * Initializes an empty layout, e.g. by adding a default page to the layout. This should be called after creating
@@ -733,6 +733,7 @@ class CORE_EXPORT QgsLayout : public QGraphicsScene, public QgsExpressionContext
 
   private slots:
     void itemBackgroundTaskCountChanged( int count );
+    void multiFrameBackgroundTaskCountChanged( int count );
 
   private:
     QgsProject *mProject = nullptr;
@@ -756,6 +757,7 @@ class CORE_EXPORT QgsLayout : public QGraphicsScene, public QgsExpressionContext
     QString mWorldFileMapId;
 
     QHash< QgsLayoutItem *, int > mBackgroundTaskCount;
+    QHash< QgsLayoutMultiFrame *, int > mMultiFrameBackgroundTaskCount;
 
     //! Writes only the layout settings (not member settings like grid settings, etc) to XML
     void writeXmlLayoutSettings( QDomElement &element, QDomDocument &document, const QgsReadWriteContext &context ) const;

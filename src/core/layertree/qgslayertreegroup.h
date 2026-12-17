@@ -74,6 +74,8 @@ class CORE_EXPORT QgsLayerTreeGroup : public QgsLayerTreeNode
      */
     void setName( const QString &n ) override;
 
+    QString id() const override { return mId; }
+
     /**
      * Insert a new group node with given name at specified position. The newly created node is owned by this group.
      */
@@ -272,13 +274,13 @@ class CORE_EXPORT QgsLayerTreeGroup : public QgsLayerTreeNode
      * Read group (tree) from XML element <layer-tree-group> and return the newly created group (or NULLPTR on error).
      * Does not resolve textual references to layers. Call resolveReferences() afterwards to do it.
      */
-    static QgsLayerTreeGroup *readXml( const QDomElement &element, const QgsReadWriteContext &context ) SIP_FACTORY; // cppcheck-suppress duplInheritedMember
+    static std::unique_ptr<QgsLayerTreeGroup> readXml( const QDomElement &element, const QgsReadWriteContext &context ); // cppcheck-suppress duplInheritedMember
 
     /**
      * Read group (tree) from XML element <layer-tree-group> and return the newly created group (or NULLPTR on error).
      * Also resolves textual references to layers from the project (calls resolveReferences() internally).
      */
-    static QgsLayerTreeGroup *readXml( const QDomElement &element, const QgsProject *project, const QgsReadWriteContext &context ) SIP_FACTORY;
+    static std::unique_ptr<QgsLayerTreeGroup> readXml( const QDomElement &element, const QgsProject *project, const QgsReadWriteContext &context );
 
     /**
      * Write group (tree) as XML element <layer-tree-group> and add it to the given parent element
@@ -360,7 +362,7 @@ class CORE_EXPORT QgsLayerTreeGroup : public QgsLayerTreeNode
      * \see setGroupLayer()
      * \since QGIS 3.24
      */
-    QgsGroupLayer *convertToGroupLayer( const QgsGroupLayer::LayerOptions &options ) SIP_FACTORY;
+    std::unique_ptr<QgsGroupLayer> convertToGroupLayer( const QgsGroupLayer::LayerOptions &options );
 
     /**
      * Returns QGIS Server Properties for the layer tree group
@@ -382,8 +384,9 @@ class CORE_EXPORT QgsLayerTreeGroup : public QgsLayerTreeNode
      *
      * \see hasWmsTimeDimension()
      * \since QGIS 3.44
+     * \deprecated QGIS 4.4. Use serverProperties() to access TIME dimension instead.
      */
-    void setHasWmsTimeDimension( const bool hasWmsTimeDimension );
+    Q_DECL_DEPRECATED void setHasWmsTimeDimension( const bool hasWmsTimeDimension ) SIP_DEPRECATED;
 
     /**
      * Returns whether the WMS time dimension should be computed for this group or not.
@@ -431,6 +434,8 @@ class CORE_EXPORT QgsLayerTreeGroup : public QgsLayerTreeNode
 
     QString mName;
 
+    QString mId;
+
     bool mChangingChildVisibility = false;
 
     //! Whether the group is mutually exclusive (i.e. only one child can be checked at a time)
@@ -441,8 +446,6 @@ class CORE_EXPORT QgsLayerTreeGroup : public QgsLayerTreeNode
      * (so if the whole group is unchecked and checked again, we know which child to check)
      */
     int mMutuallyExclusiveChildIndex = -1;
-
-    bool mWmsHasTimeDimension = false;
 
     //! Sets parent to NULLPTR and disconnects all external and forwarded signals
     void makeOrphan() override SIP_SKIP;
@@ -457,6 +460,10 @@ class CORE_EXPORT QgsLayerTreeGroup : public QgsLayerTreeNode
 #endif
 
     QgsLayerTreeGroup &operator=( const QgsLayerTreeGroup & ) = delete;
+
+    // only QgsLayerTreeUtils::regenerateGroupIds may assign a new id
+    friend class QgsLayerTreeUtils;
+    void setId( const QString &id );
 
     /**
      * Helper method to migrate project before 3.44 where shortName, title and abstract were

@@ -85,6 +85,7 @@ QgsPointCloudLayer::~QgsPointCloudLayer()
     task->cancel();
     task->waitForFinished();
   }
+  emit willBeDeleted();
 }
 
 QgsPointCloudLayer *QgsPointCloudLayer::clone() const
@@ -285,7 +286,7 @@ bool QgsPointCloudLayer::readStyle( const QDomNode &node, QString &, QgsReadWrit
     // make sure layer has a renderer - if none exists, fallback to a default renderer
     if ( !mRenderer )
     {
-      setRenderer( QgsPointCloudRendererRegistry::defaultRenderer( this ) );
+      setRenderer( QgsPointCloudRendererRegistry::defaultRenderer( this ).release() );
     }
   }
 
@@ -506,7 +507,7 @@ void QgsPointCloudLayer::setDataSourcePrivate( const QString &dataSource, const 
     if ( !defaultLoadedFlag )
     {
       // all else failed, create default renderer
-      setRenderer( QgsPointCloudRendererRegistry::defaultRenderer( this ) );
+      setRenderer( QgsPointCloudRendererRegistry::defaultRenderer( this ).release() );
     }
   }
 }
@@ -924,7 +925,7 @@ void QgsPointCloudLayer::resetRenderer()
   }
   if ( !mRenderer || mRenderer->type() == "extent"_L1 )
   {
-    setRenderer( QgsPointCloudRendererRegistry::defaultRenderer( this ) );
+    setRenderer( QgsPointCloudRendererRegistry::defaultRenderer( this ).release() );
   }
   triggerRepaint();
 
@@ -1057,7 +1058,11 @@ bool QgsPointCloudLayer::rollBack()
   if ( mIsVpc )
   {
     if ( mEditingIndexes.isEmpty() )
-      return false;
+    {
+      mEditable = false;
+      emit editingStopped();
+      return true;
+    }
 
     QVector<QPair<int, QList<QgsPointCloudNodeId>>> queuedUpdates;
     queuedUpdates.reserve( mEditingIndexes.size() );
@@ -1154,7 +1159,7 @@ bool QgsPointCloudLayer::changeAttributeValue( const QHash<int, QHash<QgsPointCl
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
-  QgsEventTracing::ScopedEvent _trace( u"PointCloud"_s, u"QgsPointCloudLayer::changeAttributeValue"_s );
+  QgsScopedEvent _trace( u"PointCloud"_s, u"QgsPointCloudLayer::changeAttributeValue"_s );
 
   if ( !mEditable )
     return false;

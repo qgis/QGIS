@@ -17,6 +17,7 @@
 
 #include "qgsalgorithmpoleofinaccessibility.h"
 
+#include "qgsacademicreference.h"
 #include "qgsapplication.h"
 
 #include <QString>
@@ -74,6 +75,13 @@ QString QgsPoleOfInaccessibilityAlgorithm::shortDescription() const
   );
 }
 
+QList<QgsAcademicReference> QgsPoleOfInaccessibilityAlgorithm::academicReferences() const
+{
+  const QgsAcademicReference agafonkinReference = QgsAcademicReference::
+    createWebPage( { u"Agafonkin, V."_s }, 2016, u"A new algorithm for finding a visual center of a polygon"_s, u"https://medium.com/mapbox/a-new-algorithm-for-finding-a-visual-center-of-a-polygon-7c77e6492fbc"_s );
+  return { agafonkinReference };
+}
+
 QString QgsPoleOfInaccessibilityAlgorithm::svgIconPath() const
 {
   return QgsApplication::iconPath( u"/algorithms/mAlgorithmCentroids.svg"_s );
@@ -125,6 +133,7 @@ void QgsPoleOfInaccessibilityAlgorithm::initParameters( const QVariantMap & )
   toleranceParam->setIsDynamic( true );
   toleranceParam->setDynamicPropertyDefinition( QgsPropertyDefinition( u"Tolerance"_s, QObject::tr( "Tolerance" ), QgsPropertyDefinition::Double ) );
   toleranceParam->setDynamicLayerParameterName( u"INPUT"_s );
+  toleranceParam->setHelp( QObject::tr( "Sets/specifies the tolerance for the calculation." ) );
   addParameter( toleranceParam.release() );
 }
 
@@ -140,6 +149,8 @@ bool QgsPoleOfInaccessibilityAlgorithm::prepareAlgorithm( const QVariantMap &par
 
 QgsFeatureList QgsPoleOfInaccessibilityAlgorithm::processFeature( const QgsFeature &feature, QgsProcessingContext &context, QgsProcessingFeedback * )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   QgsFeature outFeature = feature;
   if ( outFeature.hasGeometry() )
   {

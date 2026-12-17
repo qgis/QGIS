@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include "qgsconfig.h"
 #include "qgsprocessingfeedback.h"
 
 #include <gdal_version.h>
@@ -35,7 +36,7 @@ using namespace Qt::StringLiterals;
 #include <pdal/pdal.hpp>
 #endif
 
-#ifdef WITH_SFCGAL
+#ifdef HAVE_SFCGAL
 #include <SFCGAL/capi/sfcgal_c.h>
 #endif
 
@@ -169,7 +170,7 @@ void QgsProcessingFeedback::pushVersionInfo( const QgsProcessingProvider *provid
 #endif
 #endif
 
-#ifdef WITH_SFCGAL
+#ifdef HAVE_SFCGAL
   pushDebugInfo( tr( "SFCGAL version: %1" ).arg( sfcgal_version() ) );
 #else
   pushDebugInfo( tr( "No support for SFCGAL" ) );
@@ -224,6 +225,56 @@ QString QgsProcessingFeedback::textLog() const
   return mTextLog;
 }
 
+void QgsProcessingFeedback::reportSourceLoaded( const QString &parameterName, long long featureCount )
+{
+  emit sourceLoaded( parameterName, featureCount );
+}
+
+void QgsProcessingFeedback::featureAddedToSink( const QString &output )
+{
+  long long countAtLastSignal = 0;
+  long long previousCount = 0;
+  auto it = mSinkFeatureCounts.find( output );
+  if ( it == mSinkFeatureCounts.end() )
+  {
+    it = mSinkFeatureCounts.insert( output, SinkStats() );
+  }
+  else
+  {
+    countAtLastSignal = it.value().countAtLastSignal;
+    previousCount = it.value().featureCount;
+  }
+
+  const long long newCount = previousCount + 1;
+  it.value().featureCount = newCount;
+  if ( newCount - countAtLastSignal >= 100 )
+  {
+    emit sinkFeatureCountChanged( output, newCount );
+    it.value().countAtLastSignal = newCount;
+  }
+}
+
+void QgsProcessingFeedback::featureSinkFinalized( const QString &output )
+{
+  long long previousCount = 0;
+  auto it = mSinkFeatureCounts.find( output );
+  if ( it == mSinkFeatureCounts.end() )
+  {
+    it = mSinkFeatureCounts.insert( output, SinkStats() );
+  }
+  else
+  {
+    previousCount = it.value().featureCount;
+  }
+
+  emit sinkFeatureCountChanged( output, previousCount );
+  it.value().countAtLastSignal = previousCount;
+}
+
+void QgsProcessingFeedback::resetFeatureSinkCounts()
+{
+  mSinkFeatureCounts.clear();
+}
 
 QgsProcessingMultiStepFeedback::QgsProcessingMultiStepFeedback( int childAlgorithmCount, QgsProcessingFeedback *feedback )
   : mChildSteps( childAlgorithmCount )

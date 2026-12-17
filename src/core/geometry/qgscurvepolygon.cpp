@@ -397,26 +397,48 @@ QDomElement QgsCurvePolygon::asGml3( QDomDocument &doc, int precision, const QSt
   return elemCurvePolygon;
 }
 
-json QgsCurvePolygon::asJsonObject( int precision ) const
+json QgsCurvePolygon::asJsonObject( int precision, Qgis::GeoJsonProfile profile ) const
 {
-  json coordinates( json::array() );
-  if ( auto *lExteriorRing = exteriorRing() )
+  switch ( profile )
   {
-    std::unique_ptr< QgsLineString > exteriorLineString( lExteriorRing->curveToLine() );
-    QgsPointSequence exteriorPts;
-    exteriorLineString->points( exteriorPts );
-    coordinates.push_back( QgsGeometryUtils::pointsToJson( exteriorPts, precision ) );
-
-    std::unique_ptr< QgsLineString > interiorLineString;
-    for ( int i = 0, n = numInteriorRings(); i < n; ++i )
+    case Qgis::GeoJsonProfile::Legacy:
+    case Qgis::GeoJsonProfile::Rfc7946:
     {
-      interiorLineString.reset( interiorRing( i )->curveToLine() );
-      QgsPointSequence interiorPts;
-      interiorLineString->points( interiorPts );
-      coordinates.push_back( QgsGeometryUtils::pointsToJson( interiorPts, precision ) );
+      json coordinates( json::array() );
+      if ( const QgsCurve *lExteriorRing = exteriorRing() )
+      {
+        std::unique_ptr< QgsLineString > exteriorLineString( lExteriorRing->curveToLine() );
+        QgsPointSequence exteriorPts;
+        exteriorLineString->points( exteriorPts );
+        coordinates.push_back( QgsGeometryUtils::pointsToJson( exteriorPts, precision, profile ) );
+
+        std::unique_ptr< QgsLineString > interiorLineString;
+        for ( int i = 0, n = numInteriorRings(); i < n; ++i )
+        {
+          interiorLineString.reset( interiorRing( i )->curveToLine() );
+          QgsPointSequence interiorPts;
+          interiorLineString->points( interiorPts );
+          coordinates.push_back( QgsGeometryUtils::pointsToJson( interiorPts, precision, profile ) );
+        }
+      }
+      return { { "type", "Polygon" }, { "coordinates", coordinates } };
+    }
+    case Qgis::GeoJsonProfile::JsonFg:
+    case Qgis::GeoJsonProfile::JsonFgPlus:
+    {
+      json geometries = json::array();
+      if ( const QgsCurve *lExteriorRing = exteriorRing() )
+      {
+        geometries.push_back( lExteriorRing->asJsonObject( precision, profile ) );
+        for ( int i = 0, n = numInteriorRings(); i < n; ++i )
+        {
+          geometries.push_back( interiorRing( i )->asJsonObject( precision, profile ) );
+        }
+      }
+      return { { "type", "CurvePolygon" }, { "geometries", geometries } };
     }
   }
-  return { { "type", "Polygon" }, { "coordinates", coordinates } };
+  BUILTIN_UNREACHABLE
 }
 
 QString QgsCurvePolygon::asKml( int precision ) const
@@ -863,6 +885,22 @@ void QgsCurvePolygon::removeInteriorRings( double minimumAllowedArea )
   clearCache();
 }
 
+void QgsCurvePolygon::removeRing( int ringId )
+{
+  if ( ringId == 0 )
+  {
+    mExteriorRing.reset();
+    if ( !mInteriorRings.isEmpty() )
+    {
+      mExteriorRing.reset( mInteriorRings.takeFirst() );
+    }
+  }
+  else
+  {
+    removeInteriorRing( ringId - 1 );
+  }
+}
+
 void QgsCurvePolygon::removeInvalidRings()
 {
   QVector<QgsCurve *> validRings;
@@ -1241,49 +1279,130 @@ bool QgsCurvePolygon::moveVertex( QgsVertexId vId, const QgsPoint &newPos )
   return success;
 }
 
-bool QgsCurvePolygon::deleteVertex( QgsVertexId vId )
+bool QgsCurvePolygon::deleteVertices( const QSet<QgsVertexId> &positions )
 {
-  const int interiorRingId = vId.ring - 1;
-  if ( !mExteriorRing || vId.ring < 0 || interiorRingId >= mInteriorRings.size() )
+  if ( positions.empty() )
   {
     return false;
   }
 
-  // cppcheck-suppress containerOutOfBounds
-  QgsCurve *ring = vId.ring == 0 ? mExteriorRing.get() : mInteriorRings.at( interiorRingId );
-  int n = ring->numPoints();
-  if ( n <= 4 )
+  QMap<int, QList<QgsVertexId >> ringVertices;
+  for ( QgsVertexId pos : positions )
   {
-    //no points will be left in ring, so remove whole ring
-    if ( vId.ring == 0 )
+    if ( !hasVertex( pos ) )
     {
-      mExteriorRing.reset();
-      if ( !mInteriorRings.isEmpty() )
-      {
-        mExteriorRing.reset( mInteriorRings.takeFirst() );
-      }
+      return false;
     }
-    else
-    {
-      removeInteriorRing( vId.ring - 1 );
-    }
-    clearCache();
-    return true;
+
+    ringVertices[pos.ring].append( QgsVertexId( 0, 0, pos.vertex ) );
   }
 
-  bool success = ring->deleteVertex( vId );
-  if ( success )
+  QMapIterator<int, QList<QgsVertexId >> ringVerticesIt( ringVertices );
+
+  ringVerticesIt.toBack();
+  while ( ringVerticesIt.hasPrevious() )
   {
+    ringVerticesIt.previous();
+    QList<QgsVertexId> vertices = ringVerticesIt.value();
+    int ringId = ringVerticesIt.key();
+
+    const int interiorRingId = ringId - 1;
+
+    // cppcheck-suppress containerOutOfBounds
+    QgsCurve *ring = ringId == 0 ? mExteriorRing.get() : mInteriorRings.at( interiorRingId );
+
+    int n = ring->numPoints();
+
+    // sort so we can check for first/last vertex deletion
+    std::sort( vertices.begin(), vertices.end(), []( const QgsVertexId &a, const QgsVertexId &b ) { return a.vertex < b.vertex; } );
+
+    QgsVertexId firstVertexId = vertices.first();
+    QgsVertexId lastVertexId = vertices.last();
+
+    // check if we are deleting the same point twice and remove the first, but not in a compound curve
+    if ( ( firstVertexId.vertex == 0 ) && ( lastVertexId.vertex == n - 1 ) && !( QgsWkbTypes::flatType( ring->wkbType() ) == Qgis::WkbType::CompoundCurve ) )
+    {
+      vertices.removeFirst();
+    }
+
+    if ( vertices.size() > n - 4 )
+    {
+      // no points will be left in ring, so remove whole ring
+      removeRing( ringId );
+      continue;
+    }
+
+    // we cannot make assumptions what happens in deleteVertices() of curves
+    // circularstring can be at the end or start of the compoundcurve, and when its point is deleted, whole arc is deleted, not just that point
+    // let deleteVertices() handle that and then we check if the points are not the same and just sync them
+    if ( QgsWkbTypes::flatType( ring->wkbType() ) == Qgis::WkbType::CompoundCurve )
+    {
+      if ( firstVertexId.vertex == 0 && !vertices.contains( QgsVertexId( 0, 0, n - 1 ) ) )
+      {
+        vertices.emplace_back( 0, 0, n - 1 );
+      }
+      else if ( lastVertexId.vertex == n - 1 && !vertices.contains( QgsVertexId( 0, 0, 0 ) ) )
+      {
+        vertices.emplace_back( 0, 0, 0 );
+      }
+    }
+
+    if ( !ring->deleteVertices( QSet<QgsVertexId>( vertices.begin(), vertices.end() ) ) )
+    {
+      Q_ASSERT( false );
+      return false;
+    }
+
+    // safety check
+    // consider a compoundcurve with 2 circularstrings and we are deleting first/last point
+    // in such case, we are removing the whole geometry in that operation
+    if ( ring->numPoints() == 0 )
+    {
+      removeRing( ringId );
+      continue;
+    }
+
+    // in case of a compound curve, first/last vertex may have been deleted even if not specified
+    // in such case, we copy the first vertex and add it at the end
+    if ( QgsWkbTypes::flatType( ring->wkbType() ) == Qgis::WkbType::CompoundCurve )
+    {
+      // add start point at the end if not the same
+      if ( !( ring->vertexAt( QgsVertexId( 0, 0, 0 ) ) == ring->vertexAt( QgsVertexId( 0, 0, ring->numPoints() - 1 ) ) ) )
+      {
+        QgsCompoundCurve *compoundRing = qgsgeometry_cast<QgsCompoundCurve *>( ring );
+        compoundRing->addVertex( ring->vertexAt( QgsVertexId( 0, 0, 0 ) ) );
+      }
+      continue;
+    }
+
     // If first or last vertex is removed, re-sync the last/first vertex
-    // Do not use "n - 2", but "ring->numPoints() - 1" as more than one vertex
-    // may have been deleted (e.g. with CircularString)
-    if ( vId.vertex == 0 )
-      ring->moveVertex( QgsVertexId( 0, 0, ring->numPoints() - 1 ), ring->vertexAt( QgsVertexId( 0, 0, 0 ) ) );
-    else if ( vId.vertex == n - 1 )
+    if ( vertices.last().vertex == n - 1 )
+    {
       ring->moveVertex( QgsVertexId( 0, 0, 0 ), ring->vertexAt( QgsVertexId( 0, 0, ring->numPoints() - 1 ) ) );
-    clearCache();
+    }
+    else if ( vertices.first().vertex == 0 )
+    {
+      ring->moveVertex( QgsVertexId( 0, 0, ring->numPoints() - 1 ), ring->vertexAt( QgsVertexId( 0, 0, 0 ) ) );
+    }
   }
-  return success;
+
+  clearCache();
+  return true;
+}
+
+bool QgsCurvePolygon::hasVertex( QgsVertexId id ) const
+{
+  if ( !mExteriorRing )
+    return false;
+
+  if ( id.part == 0 && id.ring >= 0 && id.ring < mInteriorRings.size() + 1 )
+  {
+    // cppcheck-suppress containerOutOfBounds
+    QgsCurve *ring = id.ring == 0 ? mExteriorRing.get() : mInteriorRings.at( id.ring - 1 );
+    return ring->hasVertex( QgsVertexId( 0, 0, id.vertex ) );
+  }
+
+  return false;
 }
 
 bool QgsCurvePolygon::hasCurvedSegments() const
@@ -1322,6 +1441,9 @@ double QgsCurvePolygon::vertexAngle( QgsVertexId vertex ) const
 
 int QgsCurvePolygon::vertexCount( int /*part*/, int ring ) const
 {
+  if ( !mExteriorRing || ring < 0 || ring >= 1 + mInteriorRings.size() )
+    return 0;
+
   return ring == 0 ? mExteriorRing->vertexCount() : mInteriorRings[ring - 1]->vertexCount();
 }
 
@@ -1337,6 +1459,9 @@ int QgsCurvePolygon::partCount() const
 
 QgsPoint QgsCurvePolygon::vertexAt( QgsVertexId id ) const
 {
+  if ( !mExteriorRing || id.ring < 0 || id.ring >= 1 + mInteriorRings.size() )
+    return QgsPoint();
+
   return id.ring == 0 ? mExteriorRing->vertexAt( id ) : mInteriorRings[id.ring - 1]->vertexAt( id );
 }
 
@@ -1493,7 +1618,9 @@ int QgsCurvePolygon::childCount() const
 
 QgsAbstractGeometry *QgsCurvePolygon::childGeometry( int index ) const
 {
-  if ( index == 0 )
+  if ( index < 0 || index >= 1 + mInteriorRings.size() )
+    return nullptr;
+  else if ( index == 0 )
     return mExteriorRing.get();
   else
     return mInteriorRings.at( index - 1 );

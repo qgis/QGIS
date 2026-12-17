@@ -67,6 +67,11 @@ QgsExecutePostgisQueryAlgorithm *QgsExecutePostgisQueryAlgorithm::createInstance
   return new QgsExecutePostgisQueryAlgorithm();
 }
 
+Qgis::ProcessingAlgorithmFlags QgsExecutePostgisQueryAlgorithm::flags() const
+{
+  return QgsProcessingAlgorithm::flags() | Qgis::ProcessingAlgorithmFlag::Deprecated;
+}
+
 void QgsExecutePostgisQueryAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterProviderConnection( u"DATABASE"_s, QObject::tr( "Database (connection name)" ), u"postgres"_s ) );
@@ -75,6 +80,8 @@ void QgsExecutePostgisQueryAlgorithm::initAlgorithm( const QVariantMap & )
 
 QVariantMap QgsExecutePostgisQueryAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   Q_UNUSED( feedback );
 
   const QString connName = parameterAsConnectionName( parameters, u"DATABASE"_s, context );

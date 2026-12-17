@@ -35,6 +35,7 @@
 #include "qgsmaplayerlegend.h"
 #include "qgsmaplayerstylemanager.h"
 #include "qgsmaplayertemporalproperties.h"
+#include "qgsmaplayerutils.h"
 #include "qgsmessagelog.h"
 #include "qgsobjectvisitor.h"
 #include "qgspathresolver.h"
@@ -69,7 +70,6 @@
 #include <QTextStream>
 #include <QTimer>
 #include <QUrl>
-#include <QUuid>
 #include <QXmlStreamReader>
 
 #include "moc_qgsmaplayer.cpp"
@@ -96,7 +96,7 @@ QgsMapLayer::QgsMapLayer( Qgis::LayerType type, const QString &lyrname, const QS
   , mServerProperties( std::make_unique<QgsMapLayerServerProperties>( this ) )
   , mUndoStack( new QUndoStack( this ) )
   , mUndoStackStyles( new QUndoStack( this ) )
-  , mStyleManager( std::make_unique<QgsMapLayerStyleManager>( this ) )
+  , mStyleManager( new QgsMapLayerStyleManager( this ) )
   , mRefreshTimer( new QTimer( this ) )
 {
   mID = generateId( lyrname );
@@ -157,7 +157,7 @@ void QgsMapLayer::clone( QgsMapLayer *layer ) const
   layer->setCustomProperties( mCustomProperties );
   layer->setOpacity( mLayerOpacity );
   layer->setMetadata( mMetadata );
-  layer->serverProperties()->copyTo( mServerProperties.get() );
+  mServerProperties->copyTo( layer->serverProperties() );
 }
 
 Qgis::LayerType QgsMapLayer::type() const
@@ -1535,6 +1535,68 @@ QString QgsMapLayer::loadDefaultStyle( bool &resultFlag )
   return loadNamedStyle( styleURI(), resultFlag, QgsMapLayer::AllStyleCategories, Qgis::LoadStyleFlag::IgnoreMissingStyleErrors );
 }
 
+Qgis::StyleLoadResult QgsMapLayer::restoreDefaultStyle( QString &errorMessage, bool loadFromProvider )
+{
+  QGIS_PROTECT_QOBJECT_THREAD_ACCESS
+
+  if ( loadFromProvider )
+  {
+    if ( !dataProvider() || !dataProvider()->styleStorageCapabilities().testFlag( Qgis::ProviderStyleStorageCapability::LoadFromDatabase ) )
+    {
+      errorMessage = QObject::tr( "The data provider does not support loading styles from the datasource." );
+      return Qgis::StyleLoadResult::Failed;
+    }
+
+    // fetch the stored style first, so that the layer is left untouched if there is none
+    QString styleName;
+    QString loadError;
+    const QString qml = QgsProviderRegistry::instance()->loadStoredStyle( mProviderKey, mDataSource, styleName, loadError );
+    if ( qml.isEmpty() )
+    {
+      if ( !loadError.isEmpty() )
+      {
+        errorMessage = loadError;
+        return Qgis::StyleLoadResult::Failed;
+      }
+      errorMessage = QObject::tr( "No default style was found for this layer." );
+      return Qgis::StyleLoadResult::NotFound;
+    }
+
+    QDomDocument document( u"qgis"_s );
+    document.setContent( qml );
+    QString importError;
+    if ( !importNamedStyle( document, importError ) )
+    {
+      errorMessage = importError;
+      return Qgis::StyleLoadResult::Failed;
+    }
+
+    if ( !styleName.isEmpty() )
+      styleManager()->renameStyle( styleManager()->currentStyle(), styleName );
+
+    emit styleLoaded( QgsMapLayer::AllStyleCategories );
+  }
+  else
+  {
+    bool resultFlag = false;
+    const QString message = loadNamedStyle( styleURI(), resultFlag, true, QgsMapLayer::AllStyleCategories, Qgis::LoadStyleFlag::IgnoreMissingStyleErrors );
+    if ( !resultFlag )
+    {
+      if ( !message.isEmpty() )
+      {
+        errorMessage = message;
+        return Qgis::StyleLoadResult::Failed;
+      }
+      errorMessage = QObject::tr( "No default style was found for this layer." );
+      return Qgis::StyleLoadResult::NotFound;
+    }
+  }
+
+  triggerRepaint();
+  emitStyleChanged();
+  return Qgis::StyleLoadResult::Success;
+}
+
 bool QgsMapLayer::loadNamedMetadataFromDatabase( const QString &db, const QString &uri, QString &qmd )
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
@@ -1639,7 +1701,13 @@ QString QgsMapLayer::loadNamedProperty( const QString &uri, QgsMapLayer::Propert
   }
   else
   {
-    const QFileInfo project( QgsProject::instance()->fileName() ); // skip-keyword-check
+    QString projectFileName;
+    if ( QgsProject *lProject = project() )
+    {
+      projectFileName = lProject->fileName();
+    }
+
+    const QFileInfo project( projectFileName );
     QgsDebugMsgLevel( u"project fileName: %1"_s.arg( project.absoluteFilePath() ), 4 );
 
     QString xml;
@@ -1660,6 +1728,7 @@ QString QgsMapLayer::loadNamedProperty( const QString &uri, QgsMapLayer::Propert
         }
         else
         {
+          // needed for the function of restoreDefaultStyle()
           if ( !flags.testFlag( Qgis::LoadStyleFlag::IgnoreMissingStyleErrors ) )
           {
             myErrorMessage = tr( "Style not found in database" );
@@ -2655,37 +2724,19 @@ QgsMapLayer::SaveStyleResults QgsMapLayer::saveStyleToDatabaseV2(
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
-  QgsMapLayer::SaveStyleResults results;
+  QgsSaveStyleResult result = QgsMapLayerUtils::
+    saveLayerStyleToDatabase( this, mProviderKey, mDataSource, name, description, useAsDefault, uiFileContent, Qgis::SaveStyleFormats( Qgis::SaveStyleFormat::QML | Qgis::SaveStyleFormat::SLD ), categories );
+  msgError = result.providerSaveStyleError.isEmpty() ? result.qmlError : result.providerSaveStyleError;
+  return result.saveResult;
+}
 
-  QString sldStyle, qmlStyle;
-  QDomDocument qmlDocument;
-  QgsReadWriteContext context;
-  exportNamedStyle( qmlDocument, msgError, context, categories );
-  if ( !msgError.isEmpty() )
-  {
-    results.setFlag( QgsMapLayer::SaveStyleResult::QmlGenerationFailed );
-  }
-  else
-  {
-    qmlStyle = qmlDocument.toString();
-  }
+QgsSaveStyleResult QgsMapLayer::saveStyleToDatabaseV3(
+  const QString &name, const QString &description, bool useAsDefault, const QString &uiFileContent, const Qgis::SaveStyleFormats formats, QgsMapLayer::StyleCategories categories
+)
+{
+  QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
-  QgsSldExportContext sldContext;
-  QDomDocument sldDocument = this->exportSldStyleV3( sldContext );
-  if ( !sldContext.errors().empty() )
-  {
-    results.setFlag( QgsMapLayer::SaveStyleResult::SldGenerationFailed );
-  }
-  else
-  {
-    sldStyle = sldDocument.toString();
-  }
-
-  if ( !QgsProviderRegistry::instance()->saveStyle( mProviderKey, mDataSource, qmlStyle, sldStyle, name, description, uiFileContent, useAsDefault, msgError ) )
-  {
-    results.setFlag( QgsMapLayer::SaveStyleResult::DatabaseWriteFailed );
-  }
-  return results;
+  return QgsMapLayerUtils::saveLayerStyleToDatabase( this, mProviderKey, mDataSource, name, description, useAsDefault, uiFileContent, formats, categories );
 }
 
 QString QgsMapLayer::loadNamedStyle( const QString &theURI, bool &resultFlag, bool loadFromLocalDB, QgsMapLayer::StyleCategories categories, Qgis::LoadStyleFlags flags )
@@ -2777,11 +2828,18 @@ bool QgsMapLayer::isTemporary() const
   if ( path.isEmpty() )
     return false;
 
+  const QFileInfo fileInfo( path );
+  const QString cleanedPath = QDir::cleanPath( fileInfo.canonicalFilePath() );
+
   // check if layer path is inside one of the standard temporary file locations for this platform
   const QStringList tempPaths = QStandardPaths::standardLocations( QStandardPaths::TempLocation );
-  for ( const QString &tempPath : tempPaths )
+  for ( const QString &tempPath : std::as_const( tempPaths ) )
   {
-    if ( path.startsWith( tempPath ) )
+#if defined( Q_OS_WIN )
+    if ( cleanedPath.startsWith( tempPath, Qt::CaseSensitivity::CaseInsensitive ) )
+#else
+    if ( cleanedPath.startsWith( tempPath, Qt::CaseSensitivity::CaseSensitive ) )
+#endif
       return true;
   }
 
@@ -2803,16 +2861,16 @@ void QgsMapLayer::setLegend( QgsMapLayerLegend *legend )
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
-  if ( legend == mLegend.get() )
+  if ( legend == mLegend )
     return;
 
-  mLegend.reset( legend );
-
+  delete mLegend;
+  mLegend = legend;
 
   if ( mLegend )
   {
     mLegend->setParent( this );
-    connect( mLegend.get(), &QgsMapLayerLegend::itemsChanged, this, &QgsMapLayer::legendChanged, Qt::UniqueConnection );
+    connect( mLegend, &QgsMapLayerLegend::itemsChanged, this, &QgsMapLayer::legendChanged, Qt::UniqueConnection );
   }
 
   emit legendChanged();
@@ -2822,14 +2880,14 @@ QgsMapLayerLegend *QgsMapLayer::legend() const
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
-  return mLegend.get();
+  return mLegend;
 }
 
 QgsMapLayerStyleManager *QgsMapLayer::styleManager() const
 {
   QGIS_PROTECT_QOBJECT_THREAD_ACCESS
 
-  return mStyleManager.get();
+  return mStyleManager;
 }
 
 void QgsMapLayer::setRenderer3D( QgsAbstract3DRenderer *renderer )
@@ -2936,19 +2994,14 @@ void QgsMapLayer::setOriginalXmlProperties( const QString &originalXmlProperties
 
 QString QgsMapLayer::generateId( const QString &layerName )
 {
-  // Generate the unique ID of this layer
-  const QString uuid = QUuid::createUuid().toString();
-  // trim { } from uuid
-  QString id = layerName + '_' + uuid.mid( 1, uuid.length() - 2 );
-  // Tidy the ID up to avoid characters that may cause problems
-  // elsewhere (e.g in some parts of XML). Replaces every non-word
-  // character (word characters are the alphabet, numbers and
-  // underscore) with an underscore.
-  // Note that the first backslash in the regular expression is
-  // there for the compiler, so the pattern is actually \W
-  const thread_local QRegularExpression idRx( u"[\\W]"_s );
-  id.replace( idRx, u"_"_s );
-  return id;
+  constexpr int UUID_SUFFIX_LENGTH = 36 + 1;
+  constexpr int MAX_ID_LENGTH = 100;
+  constexpr int MAX_PREFIX_LENGTH = MAX_ID_LENGTH - UUID_SUFFIX_LENGTH;
+
+  // cap length of layer name to avoid potentially huge names
+  const QString prefix = layerName.left( MAX_PREFIX_LENGTH );
+
+  return QgsStringUtils::createUniqueId( prefix );
 }
 
 bool QgsMapLayer::accept( QgsStyleEntityVisitorInterface * ) const
@@ -3306,7 +3359,7 @@ QString QgsMapLayer::customPropertyHtmlMetadata() const
 
       const QVariant propValue = customProperty( key );
       QString stringValue;
-      if ( propValue.type() == QVariant::List || propValue.type() == QVariant::StringList )
+      if ( propValue.typeId() == QMetaType::Type::QVariantList || propValue.typeId() == QMetaType::Type::QStringList )
       {
         for ( const QString &s : propValue.toStringList() )
         {

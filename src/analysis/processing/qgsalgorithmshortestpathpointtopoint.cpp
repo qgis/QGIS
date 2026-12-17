@@ -76,6 +76,8 @@ void QgsShortestPathPointToPointAlgorithm::initAlgorithm( const QVariantMap & )
 
 QVariantMap QgsShortestPathPointToPointAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   loadCommonParams( parameters, context, feedback );
 
   QgsFields fields;
@@ -136,12 +138,12 @@ QVariantMap QgsShortestPathPointToPointAlgorithm::processAlgorithm( const QVaria
   feedback->pushInfo( QObject::tr( "Calculating shortest path…" ) );
   std::unique_ptr<QgsGraph> graph( mBuilder->takeGraph() );
 
-  const int idxStart = graph->findVertex( snappedStartPoint );
-  int idxEnd = graph->findVertex( snappedEndPoint );
+  const qsizetype idxStart = graph->findVertex( snappedStartPoint );
+  qsizetype idxEnd = graph->findVertex( snappedEndPoint );
 
-  QVector<int> tree;
+  QVector<qsizetype> tree;
   QVector<double> costs;
-  QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs );
+  QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs, { idxEnd } );
 
   if ( tree.at( idxEnd ) == -1 )
   {
@@ -149,12 +151,12 @@ QVariantMap QgsShortestPathPointToPointAlgorithm::processAlgorithm( const QVaria
   }
 
   QVector<QgsPointXY> route;
-  route.push_front( graph->vertex( idxEnd ).point() );
+  route.push_front( graph->vertexPoint( idxEnd ) );
   const double cost = costs.at( idxEnd );
   while ( idxEnd != idxStart )
   {
-    idxEnd = graph->edge( tree.at( idxEnd ) ).fromVertex();
-    route.push_front( graph->vertex( idxEnd ).point() );
+    idxEnd = graph->edgeFromVertex( tree.at( idxEnd ) );
+    route.push_front( graph->vertexPoint( idxEnd ) );
   }
 
   feedback->pushInfo( QObject::tr( "Writing results…" ) );
@@ -167,8 +169,11 @@ QVariantMap QgsShortestPathPointToPointAlgorithm::processAlgorithm( const QVaria
   feat.setAttributes( attributes );
   if ( !sink->addFeature( feat, QgsFeatureSink::FastInsert ) )
     throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+  else
+    feedback->featureAddedToSink( u"OUTPUT"_s );
 
   sink->finalize();
+  feedback->featureSinkFinalized( u"OUTPUT"_s );
 
   QVariantMap outputs;
   outputs.insert( u"OUTPUT"_s, dest );

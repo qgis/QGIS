@@ -43,7 +43,7 @@ Qgs3DMapToolMeasureLine::Qgs3DMapToolMeasureLine( Qgs3DMapCanvasWidget *canvasWi
   : Qgs3DMapTool( canvasWidget->mapCanvas3D() )
 {
   // Dialog
-  mDialog.reset( new Qgs3DMeasureDialog( this, canvasWidget ) );
+  mDialog = make_qobject_unique<Qgs3DMeasureDialog>( this, canvasWidget );
   mDialog->setWindowFlags( mDialog->windowFlags() | Qt::Tool );
   mDialog->restorePosition();
 }
@@ -52,7 +52,7 @@ Qgs3DMapToolMeasureLine::~Qgs3DMapToolMeasureLine() = default;
 
 void Qgs3DMapToolMeasureLine::activate()
 {
-  mRubberBand = std::make_unique<QgsRubberBand3D>( *mCanvas->mapSettings(), mCanvas->engine(), mCanvas->engine()->frameGraph()->rubberBandsRootEntity() );
+  mRubberBand = std::make_unique<QgsRubberBand3D>( mCanvas->scene() );
 
   restart();
   updateSettings();
@@ -60,6 +60,8 @@ void Qgs3DMapToolMeasureLine::activate()
   // Show dialog
   mDialog->updateSettings();
   mDialog->show();
+
+  Qgs3DMapTool::activate();
 }
 
 void Qgs3DMapToolMeasureLine::deactivate()
@@ -68,6 +70,8 @@ void Qgs3DMapToolMeasureLine::deactivate()
 
   // Hide dialog
   mDialog->hide();
+
+  Qgs3DMapTool::deactivate();
 }
 
 QCursor Qgs3DMapToolMeasureLine::cursor() const

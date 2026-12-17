@@ -66,7 +66,7 @@ class CORE_EXPORT QgsExternalStorage
      *
      * Caller takes ownership of the returned symbol.
      */
-    QgsExternalStorageStoredContent *store( const QString &filePath, const QString &url, const QString &authCfg = QString(), Qgis::ActionStart storingMode = Qgis::ActionStart::Deferred ) const SIP_FACTORY;
+    std::unique_ptr<QgsExternalStorageStoredContent> store( const QString &filePath, const QString &url, const QString &authCfg = QString(), Qgis::ActionStart storingMode = Qgis::ActionStart::Deferred ) const;
     // clang-format on
 
     /**
@@ -83,7 +83,7 @@ class CORE_EXPORT QgsExternalStorage
      *
      * It's possible to give \a authCfg authentication configuration id in case its needed.
      */
-    QgsExternalStorageFetchedContent *fetch( const QString &url, const QString &authCfg = QString(), Qgis::ActionStart fetchingMode = Qgis::ActionStart::Deferred ) const SIP_FACTORY;
+    std::unique_ptr<QgsExternalStorageFetchedContent> fetch( const QString &url, const QString &authCfg = QString(), Qgis::ActionStart fetchingMode = Qgis::ActionStart::Deferred ) const;
 
   protected:
     /**

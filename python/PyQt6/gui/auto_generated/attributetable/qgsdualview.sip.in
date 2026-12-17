@@ -29,6 +29,8 @@ the currently selected feature are shown in a form.
 #include "qgsdualview.h"
 %End
   public:
+
+
     enum ViewMode /BaseType=IntEnum/
     {
 
@@ -44,7 +46,6 @@ the currently selected feature are shown in a form.
       PanToFeature,
       ZoomToFeature,
     };
-
 
     explicit QgsDualView( QWidget *parent /TransferThis/ = 0 );
 %Docstring
@@ -94,14 +95,14 @@ Returns the current view mode.
 .. seealso:: :py:func:`setView`
 %End
 
-    void setFilterMode( QgsAttributeTableFilterModel::FilterMode filterMode );
+    void setFilterMode( Qgis::AttributeTableFilterMode filterMode );
 %Docstring
 Set the filter mode
 
 :param filterMode: 
 %End
 
-    QgsAttributeTableFilterModel::FilterMode filterMode();
+    Qgis::AttributeTableFilterMode filterMode() const;
 %Docstring
 Gets the filter mode
 
@@ -151,7 +152,7 @@ model. It is called when the filter expression changed.
 .. versionadded:: 3.10.3
 %End
 
-    QgsFeatureIds filteredFeatures();
+    QgsFeatureIds filteredFeatures() const;
 %Docstring
 Gets a list of currently visible feature ids.
 %End

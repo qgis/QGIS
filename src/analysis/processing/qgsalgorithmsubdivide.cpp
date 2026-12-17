@@ -29,6 +29,7 @@ void QgsSubdivideAlgorithm::initParameters( const QVariantMap & )
   nodes->setIsDynamic( true );
   nodes->setDynamicPropertyDefinition( QgsPropertyDefinition( u"MAX_NODES"_s, QObject::tr( "Maximum nodes in parts" ), QgsPropertyDefinition::Integer ) );
   nodes->setDynamicLayerParameterName( u"INPUT"_s );
+  nodes->setHelp( QObject::tr( "Maximum number of vertices each new geometry part is allowed to have. Fewer sub-parts for higher values." ) );
 
   addParameter( nodes.release() );
 }
@@ -92,6 +93,8 @@ Qgis::WkbType QgsSubdivideAlgorithm::outputWkbType( Qgis::WkbType inputWkbType )
 
 QgsFeatureList QgsSubdivideAlgorithm::processFeature( const QgsFeature &f, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
+  QGS_MARK_ALGORITHM_SOURCE
+
   QgsFeature feature = f;
   if ( feature.hasGeometry() )
   {
