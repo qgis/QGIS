@@ -282,8 +282,6 @@ class CORE_EXPORT QgsProcessingModelChildAlgorithm : public QgsProcessingModelCo
     QgsProcessingModelComment *comment() override { return &mComment; }
     void setComment( const QgsProcessingModelComment &comment ) override { mComment = comment; }
 
-    //! TMP
-    bool mIsTmpOnlyOneSelect = false;
 
   private:
     QString mId;

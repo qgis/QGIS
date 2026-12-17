@@ -63,8 +63,6 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject, public Q
       Selected,    //!< Item is selected
       Hover,       //!< Cursor is hovering over an deselected item
       Highlighted, //!< Component is being highlighted, eg to draw attention to it. \since QGIS 4.6
-
-      TmpOnlyOneSelect //!< TMP state for debugging purpose
     };
 
     //! Available flags
@@ -226,9 +224,9 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject, public Q
     bool hasConnection() const;
 
 
-    bool tmpOnlyOneSelect() const { return mIsTmpOnlyOneSelect; }
+    bool onlyOneSelect() const { return mIsOnlyOneSelect; }
 
-    void setTmpOnlyOneSelect( bool tmpOnlyOneSelect );
+    void setOnlyOneSelect( bool onlyOneSelect );
 
     /**
      * Returns the number of link points associated with the component on the specified \a edge.
@@ -493,7 +491,7 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject, public Q
 
     bool mIsHovering = false;
     bool mIsHighlighted = false;
-    bool mIsTmpOnlyOneSelect = false;
+    bool mIsOnlyOneSelect = false;
     QSizeF mTempSize;
 };
 Q_DECLARE_OPERATORS_FOR_FLAGS( QgsModelComponentGraphicItem::Flags )

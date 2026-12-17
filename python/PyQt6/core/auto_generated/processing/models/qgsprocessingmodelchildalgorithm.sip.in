@@ -309,7 +309,6 @@ algorithm instead of the raw child id.
     virtual QgsProcessingModelComment *comment();
     virtual void setComment( const QgsProcessingModelComment &comment );
 
-    bool mIsTmpOnlyOneSelect;
 
 };
 

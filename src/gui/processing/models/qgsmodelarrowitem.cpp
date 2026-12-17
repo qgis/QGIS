@@ -249,7 +249,7 @@ void QgsModelArrowItem::paint( QPainter *painter, const QStyleOptionGraphicsItem
     {
       if ( QgsModelChildAlgorithmGraphicItem *childAlgorithmItem = dynamic_cast<QgsModelChildAlgorithmGraphicItem *>( item ) )
       {
-        if ( childAlgorithmItem->state() == QgsModelComponentGraphicItem::State::TmpOnlyOneSelect && !childAlgorithmItem->hasConnection() )
+        if ( childAlgorithmItem->onlyOneSelect() && !childAlgorithmItem->hasConnection() )
         {
           color.setAlpha( 45 );
           endColor.setAlpha( 45 );
