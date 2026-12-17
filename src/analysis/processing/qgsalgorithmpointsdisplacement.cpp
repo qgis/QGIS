@@ -115,11 +115,12 @@ QVariantMap QgsPointsDisplacementAlgorithm::processAlgorithm( const QVariantMap 
   const long long featureCount = source->featureCount();
   const double total = featureCount > 0 ? 100.0 / static_cast<double>( featureCount ) : 0.0;
 
-  auto searchRect = [proximity]( const QgsPointXY &p ) { return QgsRectangle( p.x() - proximity, p.y() - proximity, p.x() + proximity, p.y() + proximity ); };
-
   QgsSpatialIndex index;
 
-  std::vector<QgsFeatureList> clusteredGroups;
+  // NOTE: this is a processing port of QgsPointDistanceRenderer::renderFeature. If refining this algorithm,
+  // please port the changes to QgsPointDistanceRenderer::renderFeature also!
+
+  std::vector<std::vector< QgsFeature >> clusteredGroups;
   QHash<QgsFeatureId, int> groupIndex;
   QHash<QgsFeatureId, QgsPointXY> groupLocations;
 
@@ -135,16 +136,17 @@ QVariantMap QgsPointsDisplacementAlgorithm::processAlgorithm( const QVariantMap 
     if ( !f.hasGeometry() )
     {
       current++;
+      feedback->setProgress( static_cast<int>( static_cast<double>( current ) * total ) );
       continue;
     }
 
     const QgsPointXY point = f.geometry().asPoint();
-    const QList<QgsFeatureId> otherFeaturesWithinRadius = index.intersects( searchRect( point ) );
+    const QList<QgsFeatureId> otherFeaturesWithinRadius = index.intersects( QgsRectangle::fromCenterAndSize( point, proximity, proximity ) );
     if ( otherFeaturesWithinRadius.isEmpty() )
     {
       index.addFeature( f );
-      QgsFeatureList group;
-      group.append( f );
+      std::vector< QgsFeature > group;
+      group.push_back( f );
       const int newGroupIndex = static_cast<int>( clusteredGroups.size() );
       clusteredGroups.push_back( std::move( group ) );
       groupIndex.insert( f.id(), newGroupIndex );
@@ -153,6 +155,7 @@ QVariantMap QgsPointsDisplacementAlgorithm::processAlgorithm( const QVariantMap 
     else
     {
       QgsFeatureId minDistanceFeatureId = otherFeaturesWithinRadius.at( 0 );
+      // find group with closest location to this point (may be more than one within search tolerance)
       double minDistance = groupLocations.value( minDistanceFeatureId ).distance( point );
       for ( int i = 1; i < otherFeaturesWithinRadius.size(); i++ )
       {
@@ -166,11 +169,12 @@ QVariantMap QgsPointsDisplacementAlgorithm::processAlgorithm( const QVariantMap 
       }
 
       const int groupIndexPos = groupIndex.value( minDistanceFeatureId );
-      QgsFeatureList &group = clusteredGroups[groupIndexPos];
+      std::vector< QgsFeature > &group = clusteredGroups[groupIndexPos];
+      // calculate new centroid of group
       const QgsPointXY oldCenter = groupLocations.value( minDistanceFeatureId );
       const double groupSize = static_cast<double>( group.size() );
       groupLocations.insert( minDistanceFeatureId, QgsPointXY( ( oldCenter.x() * groupSize + point.x() ) / ( groupSize + 1.0 ), ( oldCenter.y() * groupSize + point.y() ) / ( groupSize + 1.0 ) ) );
-      group.append( f );
+      group.emplace_back( f );
       groupIndex.insert( f.id(), groupIndexPos );
     }
 
@@ -182,24 +186,30 @@ QVariantMap QgsPointsDisplacementAlgorithm::processAlgorithm( const QVariantMap 
   const double groupTotal = !clusteredGroups.empty() ? 100.0 / static_cast<double>( clusteredGroups.size() ) : 1.0;
   feedback->setProgress( 0 );
 
-  const double fullPerimeter = 2.0 * M_PI;
+  constexpr double FULL_PERIMETER = 2.0 * M_PI;
 
-  for ( QgsFeatureList &group : clusteredGroups )
+  for ( std::vector< QgsFeature > &group : clusteredGroups )
   {
     if ( feedback->isCanceled() )
     {
       break;
     }
 
-    const long long count = group.size();
+    const long long count = static_cast<long long>( group.size() );
     if ( count == 1 )
     {
-      sink->addFeature( group.first(), QgsFeatureSink::Flag::FastInsert );
-      feedback->featureAddedToSink( u"OUTPUT"_s );
+      if ( !sink->addFeature( group.front(), QgsFeatureSink::Flag::FastInsert ) )
+      {
+        throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+      }
+      else
+      {
+        feedback->featureAddedToSink( u"OUTPUT"_s );
+      }
     }
     else
     {
-      const double angleStep = fullPerimeter / static_cast<double>( count );
+      const double angleStep = FULL_PERIMETER / static_cast<double>( count );
       double currentAngle = ( count == 2 && horizontal ) ? ( M_PI / 2.0 ) : 0.0;
       const QgsPointXY oldPoint = groupLocations.value( group.at( 0 ).id() );
 
@@ -216,15 +226,21 @@ QVariantMap QgsPointsDisplacementAlgorithm::processAlgorithm( const QVariantMap 
         const double dy = radius * cosinusCurrentAngle;
 
         std::unique_ptr<QgsAbstractGeometry> newGeometry( feat.geometry().constGet()->clone() );
-        if ( QgsPoint *poinGeometry = dynamic_cast<QgsPoint *>( newGeometry.get() ) )
+        if ( QgsPoint *pointGeometry = dynamic_cast<QgsPoint *>( newGeometry.get() ) )
         {
-          poinGeometry->setX( oldPoint.x() + dx );
-          poinGeometry->setY( oldPoint.y() + dy );
+          pointGeometry->setX( oldPoint.x() + dx );
+          pointGeometry->setY( oldPoint.y() + dy );
         }
         feat.setGeometry( QgsGeometry( std::move( newGeometry ) ) );
 
-        sink->addFeature( feat, QgsFeatureSink::Flag::FastInsert );
-        feedback->featureAddedToSink( u"OUTPUT"_s );
+        if ( !sink->addFeature( feat, QgsFeatureSink::Flag::FastInsert ) )
+        {
+          throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
+        }
+        else
+        {
+          feedback->featureAddedToSink( u"OUTPUT"_s );
+        }
         currentAngle += angleStep;
       }
     }
