@@ -953,6 +953,20 @@ class CORE_EXPORT QgsSfcgalEngine
      */
     static sfcgal::shared_prim primitiveScale( const sfcgal::primitive *prim, const QgsVector3D &scaleFactor, const QgsPoint &center = QgsPoint(), QString *errorMsg = nullptr );
 #endif
+
+#if SFCGAL_VERSION_NUM >= SFCGAL_COMPUTE_VERSION( 3, 0, 0 )
+    /**
+     * Create a pyramid primitive
+     *
+     * \param base_side_length The length of one side of the regular polygon base
+     * \param height The height of the pyramid
+     * \param base_num_sides The number of sides in the regular polygon base
+     * \param errorMsg Error message returned by SFGCAL
+     *
+     * \since QGIS 4.6
+     */
+    static sfcgal::shared_prim createPyramid( double base_side_length, double height, unsigned int base_num_sides, QString *errorMsg = nullptr );
+#endif
 };
 
 /// @cond PRIVATE

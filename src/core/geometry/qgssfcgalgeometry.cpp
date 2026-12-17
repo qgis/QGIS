@@ -167,6 +167,11 @@ QString QgsSfcgalGeometry::geometryType() const
       case sfcgal::primitiveType::SFCGAL_TYPE_CONE:
         out = "cone";
         break;
+#if SFCGAL_VERSION_NUM >= SFCGAL_COMPUTE_VERSION( 3, 0, 0 )
+      case sfcgal::primitiveType::SFCGAL_TYPE_PYRAMID:
+        out = "pyramid";
+        break;
+#endif
       default:
         sfcgal::errorHandler()->addText( u"Type '%1' is unknown."_s.arg( mPrimType ) );
     }
@@ -1021,6 +1026,25 @@ std::unique_ptr<QgsSfcgalGeometry> QgsSfcgalGeometry::createCylinder( double rad
   ( void ) height;
   ( void ) radial;
   throw QgsNotSupportedException( QObject::tr( "This operation requires a QGIS build based on SFCGAL 2.3 or later" ) );
+#endif
+}
+
+std::unique_ptr<QgsSfcgalGeometry> QgsSfcgalGeometry::createPyramid( double base_side_length, double height, unsigned int base_num_sides )
+{
+#if SFCGAL_VERSION_NUM >= SFCGAL_COMPUTE_VERSION( 3, 0, 0 )
+  QString errorMsg;
+  sfcgal::errorHandler()->clearText( &errorMsg );
+  sfcgal::shared_prim result = QgsSfcgalEngine::createPyramid( base_side_length, height, base_num_sides, &errorMsg );
+  THROW_ON_ERROR( &errorMsg );
+
+  auto resultGeom = QgsSfcgalEngine::toSfcgalGeometry( result, sfcgal::primitiveType::SFCGAL_TYPE_PYRAMID, &errorMsg );
+  THROW_ON_ERROR( &errorMsg );
+  return resultGeom;
+#else
+  ( void ) base_side_length;
+  ( void ) height;
+  ( void ) base_num_sides;
+  throw QgsNotSupportedException( QObject::tr( "This operation requires a QGIS build based on SFCGAL 3.0 or later" ) );
 #endif
 }
 
