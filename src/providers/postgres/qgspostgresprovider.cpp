@@ -2847,10 +2847,10 @@ bool QgsPostgresProvider::addFeaturesCopy( QgsPostgresConn *conn, QgsFeatureList
       throw PGException( copyStart );
 
     if ( conn->PQputCopyData( copyData ) != 1 )
-      QgsMessageLog::logMessage( tr( "Sending COPY data failed: %1" ).arg( conn->PQerrorMessage() ), tr( "PostGIS" ) );
+      throw PGException( tr( "Sending COPY data failed: %1" ).arg( conn->PQerrorMessage() ) );
 
     if ( conn->PQputCopyEnd() != 1 )
-      QgsMessageLog::logMessage( tr( "Ending COPY failed: %1" ).arg( conn->PQerrorMessage() ), tr( "PostGIS" ) );
+      throw PGException( tr( "Ending COPY failed: %1" ).arg( conn->PQerrorMessage() ) );
 
     QgsPostgresResult copyResult( conn->PQgetResult() );
     if ( copyResult.PQresultStatus() != PGRES_COMMAND_OK )

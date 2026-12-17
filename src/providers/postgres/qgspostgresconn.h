@@ -204,6 +204,10 @@ struct PGException
       : mWhat( r.PQresultErrorMessage() )
     {}
 
+    explicit PGException( const QString &message )
+      : mWhat( message )
+    {}
+
     QString errorMessage() const { return mWhat; }
 
   private:
