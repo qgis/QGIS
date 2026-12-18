@@ -26,6 +26,7 @@
 #include "qgsauthmanager.h"
 #include "qgscapabilitiescache.h"
 #include "qgscoordinatetransform.h"
+#include "qgsexpression.h"
 #include "qgsfilterresponsedecorator.h"
 #include "qgsfontutils.h"
 #include "qgslogger.h"
@@ -237,6 +238,8 @@ bool QgsServer::init()
   {
     QgsServerLogger::instance()->setLogStderr();
   }
+
+  QgsExpression::setUnsafeExpressionsEnabled( sSettings()->allowUnsafeExpressions() );
 
   // Logging handlers for CRS grid issues
   QgsCoordinateTransform::setCustomMissingRequiredGridHandler(

@@ -583,6 +583,9 @@ to the expression engine.
 tells whether the identifier is a name of existing function
 %End
 
+
+
+
  static int functionIndex( const QString &name );
 %Docstring
 Returns index of the function in Functions array.

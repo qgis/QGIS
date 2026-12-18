@@ -754,6 +754,14 @@ void qgisFunctionWrapper( sqlite3_context *ctxt, int nArgs, sqlite3_value **args
 
   QgsExpressionFunction *foo = reinterpret_cast<QgsExpressionFunction *>( sqlite3_user_data( ctxt ) );
 
+  // report unsafe expression execution is not allowed
+  if ( foo->isUnsafe() && !QgsExpression::unsafeExpressionsEnabled() )
+  {
+    QByteArray ba = QgsExpression::blockedUnsafeFunctionError( foo->name() ).toUtf8();
+    sqlite3_result_error( ctxt, ba.constData(), ba.size() );
+    return;
+  }
+
   QVariantList variants;
   for ( int i = 0; i < nArgs; i++ )
   {

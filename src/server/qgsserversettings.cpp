@@ -367,6 +367,12 @@ void QgsServerSettings::initSettings()
       = { QgsServerSettingsEnv::QGIS_SERVER_CAPABILITIES_CACHE_SIZE, QgsServerSettingsEnv::DEFAULT_VALUE, u"The QGIS Server capabilities cache size"_s, u"/qgis/capabilities_cache_size"_s, QMetaType::Type::Int, QVariant( 40 ), QVariant() };
     mSettings[sCapabilitiesCacheSize.envVar] = sCapabilitiesCacheSize;
   }
+
+  {
+    const Setting sAllowUnsafeExpressions
+      = { QgsServerSettingsEnv::QGIS_SERVER_ALLOW_UNSAFE_EXPRESSIONS, QgsServerSettingsEnv::DEFAULT_VALUE, u"Allow expression functions marked as unsafe"_s, QString(), QMetaType::Type::Bool, QVariant( false ), QVariant() };
+    mSettings[sAllowUnsafeExpressions.envVar] = sAllowUnsafeExpressions;
+  }
 }
 
 void QgsServerSettings::load()
@@ -729,4 +735,9 @@ int QgsServerSettings::capabilitiesCacheSize() const
 
   QgsMessageLog::logMessage( u"Invalid capabilities cache size, expecting integer - defaulting to 40"_s, "Server", Qgis::MessageLevel::Warning );
   return 40;
+}
+
+bool QgsServerSettings::allowUnsafeExpressions() const
+{
+  return value( QgsServerSettingsEnv::QGIS_SERVER_ALLOW_UNSAFE_EXPRESSIONS ).toBool();
 }
