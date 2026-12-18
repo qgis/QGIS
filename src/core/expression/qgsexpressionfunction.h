@@ -249,6 +249,15 @@ class CORE_EXPORT QgsExpressionFunction
     virtual bool isDeprecated() const;
 
     /**
+     * Returns TRUE if the function is marked as unsafe.
+     *
+     * Unsafe functions are not evaluated and cannot be run.
+     *
+     * \since QGIS 4.6
+     */
+    virtual bool isUnsafe() const;
+
+    /**
      * Returns the first group which the function belongs to.
      * \note consider using groups() instead, as some functions naturally belong in multiple groups
     */
@@ -480,6 +489,16 @@ class CORE_EXPORT QgsStaticExpressionFunction : public QgsExpressionFunction
      */
     void setIsStatic( bool isStatic );
 
+    bool isUnsafe() const override;
+
+    /**
+     * Sets whether the function is marked as unsafe.
+     *
+     * \see isUnsafe()
+     * \since QGIS 4.6
+     */
+    void setUnsafe( bool isUnsafe );
+
     /**
      * Set a function that will be called in the prepare step to determine if the function is
      * static or not.
@@ -503,6 +522,7 @@ class CORE_EXPORT QgsStaticExpressionFunction : public QgsExpressionFunction
     std::function< bool( const QgsExpressionNodeFunction *node, QgsExpression *parent, const QgsExpressionContext *context ) > mPrepareFunc;
     QSet<QString> mReferencedColumns;
     bool mIsStatic = false;
+    bool mIsUnsafe = false;
 };
 
 /**

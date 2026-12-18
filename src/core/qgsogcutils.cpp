@@ -2699,6 +2699,12 @@ QDomElement QgsOgcUtilsExprToFilter::expressionFunctionToOgcFilter( const QgsExp
 
   if ( fd->isStatic( node, expression, context ) )
   {
+    if ( fd->isUnsafe() && !QgsExpression::unsafeExpressionsEnabled() )
+    {
+      mErrorMessage = QgsExpression::blockedUnsafeFunctionError( fd->name() );
+      return QDomElement();
+    }
+
     const QVariant result = fd->run( node->args(), context, expression, node );
     const QgsExpressionNodeLiteral literal( result );
     return expressionLiteralToOgcFilter( &literal, expression, context );
