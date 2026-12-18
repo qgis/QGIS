@@ -208,6 +208,7 @@ function(vcpkg_python_test_import)
 
   if(VCPKG_CROSSCOMPILING)
     message(STATUS "Not Testing Package: we are crosscompiling!")
+    return()
   else()
     message(STATUS "Testing package!")
   endif()
