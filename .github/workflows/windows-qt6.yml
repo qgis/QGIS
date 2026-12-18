@@ -22,9 +22,11 @@ jobs:
       matrix:
         include:
           - os: blacksmith-4vcpu-windows-2025
+            host-triplet: x64-windows-release
             triplet: x64-windows-release
             arch: amd64
-          - os: windows-11-arm
+          - os: blacksmith-4vcpu-windows-2025
+            host-triplet: x64-windows-release
             triplet: arm64-windows-release
             arch: arm64
     name: build (${{ matrix.os }})
@@ -93,7 +95,7 @@ jobs:
                 -D WITH_VCPKG=ON \
                 -D CREATE_ZIP=ON \
                 -D VCPKG_TARGET_TRIPLET=${{ matrix.triplet }} \
-                -D VCPKG_HOST_TRIPLET=${{ matrix.triplet }} \
+                -D VCPKG_HOST_TRIPLET=${{ matrix.host-triplet }} \
                 -D WITH_DESKTOP=ON \
                 -D WITH_3D=ON \
                 -D WITH_BINDINGS=ON \
