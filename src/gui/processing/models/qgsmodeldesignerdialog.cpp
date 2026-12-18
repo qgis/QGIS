@@ -1306,7 +1306,15 @@ void QgsModelDesignerDialog::deleteSelected()
 
   if ( items.size() == 1 )
   {
-    items.at( 0 )->deleteComponent();
+    QgsModelComponentGraphicItem *itemComponent = items.at( 0 );
+    if ( auto child = dynamic_cast<QgsModelChildAlgorithmGraphicItem *>( itemComponent ) )
+    {
+      child->removeMeltAlgorithm();
+    }
+    else
+    {
+      items.at( 0 )->deleteComponent();
+    }
     return;
   }
 

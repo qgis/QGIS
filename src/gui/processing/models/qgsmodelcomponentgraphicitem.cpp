@@ -1348,9 +1348,7 @@ void QgsModelChildAlgorithmGraphicItem::contextMenuEvent( QGraphicsSceneContextM
   popupmenu->addSeparator();
 
   QAction *removeAction = popupmenu->addAction( QObject::tr( "Remove" ) );
-  connect( removeAction, &QAction::triggered, this, &QgsModelChildAlgorithmGraphicItem::deleteComponent );
-  QAction *meltAction = popupmenu->addAction( QObject::tr( "Remove (melt)" ) );
-  connect( meltAction, &QAction::triggered, this, &QgsModelChildAlgorithmGraphicItem::removeMeltAlgorithm );
+  connect( removeAction, &QAction::triggered, this, &QgsModelChildAlgorithmGraphicItem::removeMeltAlgorithm );
   popupmenu->addSeparator();
   QAction *editAction = popupmenu->addAction( QObject::tr( "Edit…" ) );
   connect( editAction, &QAction::triggered, this, &QgsModelChildAlgorithmGraphicItem::editComponent );

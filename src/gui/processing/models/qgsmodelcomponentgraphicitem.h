@@ -654,6 +654,13 @@ class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGra
      */
     void setHighlightedOutput( const QString &outputName );
 
+    /**
+     * Remove with an heuristic to melt the associated child algorithm into it's neighboring components.
+     *
+     * \since QGIS 4.6
+     */
+    void removeMeltAlgorithm();
+
   signals:
 
     /**
@@ -692,6 +699,7 @@ class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGra
      */
     void rebuildConfigurationDockWidget();
 
+
   protected:
     void paintBackground( QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget = nullptr ) override;
 
@@ -714,7 +722,6 @@ class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGra
   private slots:
     void deactivateAlgorithm();
     void activateAlgorithm();
-    void removeMeltAlgorithm();
 
   private:
     /**
