@@ -28,7 +28,7 @@ jobs:
           - os: blacksmith-4vcpu-windows-2025
             host-triplet: x64-windows-release
             triplet: arm64-windows-release
-            arch: arm64
+            arch: amd64_arm64
     name: build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
 
@@ -39,21 +39,16 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
 
-      - name: 🔨 Uninstall system cmake
-        if: matrix.os == 'windows-2022'
-        shell: bash
-        run: |
-          choco uninstall cmake.install
-
       - name: 🐩 Install CMake and Ninja
         uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4
         with:
-          cmakeVersion: 3.31.6
+          cmakeVersion: 4.5
 
       - name: 🧽 Developer Command Prompt for Microsoft Visual C++
         uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 #v1
         with:
           arch: ${{ matrix.arch }}
+          
 
       - name: 🎡 Setup vcpkg
         uses: ./.github/actions/setup-vcpkg
