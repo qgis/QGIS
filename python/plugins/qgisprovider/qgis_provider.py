@@ -30,7 +30,6 @@ from .HubDistanceLines import HubDistanceLines
 from .HubDistancePoints import HubDistancePoints
 from .KNearestConcaveHull import KNearestConcaveHull
 from .MeanAndStdDevPlot import MeanAndStdDevPlot
-from .PointsDisplacement import PointsDisplacement
 from .PointsFromLines import PointsFromLines
 from .PolarPlot import PolarPlot
 from .RandomPointsAlongLines import RandomPointsAlongLines
@@ -68,7 +67,6 @@ class QgisAlgorithmProvider(QgsProcessingProvider):
             HubDistancePoints(),
             KNearestConcaveHull(),
             MeanAndStdDevPlot(),
-            PointsDisplacement(),
             PointsFromLines(),
             PolarPlot(),
             RandomPointsAlongLines(),
