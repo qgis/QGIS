@@ -1348,7 +1348,8 @@ void QgsModelChildAlgorithmGraphicItem::contextMenuEvent( QGraphicsSceneContextM
   popupmenu->addSeparator();
 
   QAction *removeAction = popupmenu->addAction( QObject::tr( "Remove" ) );
-  connect( removeAction, &QAction::triggered, this, &QgsModelChildAlgorithmGraphicItem::deleteComponent );
+  connect( removeAction, &QAction::triggered, this, &QgsModelChildAlgorithmGraphicItem::removeMeltAlgorithm );
+  popupmenu->addSeparator();
   QAction *editAction = popupmenu->addAction( QObject::tr( "Edit…" ) );
   connect( editAction, &QAction::triggered, this, &QgsModelChildAlgorithmGraphicItem::editComponent );
   QAction *editCommentAction = popupmenu->addAction( component()->comment()->description().isEmpty() ? QObject::tr( "Add Comment…" ) : QObject::tr( "Edit Comment…" ) );
@@ -1975,6 +1976,17 @@ void QgsModelChildAlgorithmGraphicItem::activateAlgorithm()
         )
       );
     }
+  }
+}
+
+void QgsModelChildAlgorithmGraphicItem::removeMeltAlgorithm()
+{
+  if ( const QgsProcessingModelChildAlgorithm *child = dynamic_cast<const QgsProcessingModelChildAlgorithm *>( component() ) )
+  {
+    emit aboutToChange( tr( "Melt %1" ).arg( child->algorithm() ? child->algorithm()->displayName() : tr( "Algorithm" ) ) );
+    model()->removeMeltAlgorithm( child->childId() );
+    emit changed();
+    emit requestModelRepaint();
   }
 }
 
