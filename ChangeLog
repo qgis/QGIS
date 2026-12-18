@@ -1,3 +1,1131 @@
+    Jürgen E. Fischer <jef@norbit.de>AuthorDate: 2026-12-18
+Commit:     Jürgen E. Fischer <jef@norbit.de>
+CommitDate: 2026-12-18
+
+    translation update for 4.4.1 from transifex
+
+    Jürgen E. Fischer <jef@norbit.de>AuthorDate: 2026-12-17
+Commit:     Jürgen E. Fischer <jef@norbit.de>
+CommitDate: 2026-12-18
+
+    scripts/update_ts.sh: TS_PULL_EXCLUDE excludes translation from pull
+
+    qgis-housekeeping[bot] <358616504+qgis-housekeeping[bot]@users.noreply.github.com>AuthorDate: 2026-12-18
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-18
+
+    qgsrubberband3d: Fix vertical scale handling inconsistencies (#68643)
+
+    `QgsRubberBand3D` behavior regarding z values is inconsistent: the
+    edges and markers apply the vertical scale in local mode, but the
+    polygon fill does not.
+
+    This change fixes this inconsistency: the rubber band now expects z
+    values without the vertical scale and applies it everywhere in local
+    mode: edges, markers and polygon fill.
+
+    As a side effect, `Qgs3DUtils::screenPointToMapCoordinates()` now
+    returns a z value without the vertical scale applied to match the
+    rubber band behavior. This is not a problem: it is only used to add
+    points to rubber bands (measure tool and point cloud editing tools).
+
+    Co-authored-by: Jean Felder <jean.felder@oslandia.com>
+
+    qgis-housekeeping[bot] <358616504+qgis-housekeeping[bot]@users.noreply.github.com>AuthorDate: 2026-12-17
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-17
+
+    systemProxyForQuery would return no proxy on system settings without any url, what would be wrong for the fallback proxy (#68640)
+
+    Co-authored-by: signedav <david@opengis.ch>
+
+    qgis-housekeeping[bot] <358616504+qgis-housekeeping[bot]@users.noreply.github.com>AuthorDate: 2026-12-17
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-17
+
+    [Backport release-4_4] Set GDAL proxy as environment variables and URL-request (#68591)
+
+    * Set GDAL PROXY as environment variables. This enables the proxy as well for GDAL process algorithms etc. and fixes #51956
+    These variables are set on QgsGdalUtils::setupProxy() what is called in QgsNetworkAccessManager::setupDefaultProxyAndCache what is usually called on startup (initQgis) and on settings change.
+
+    * Use URL to query the system proxy because otherwise Windows will return no-proxy
+
+    * cleanup
+
+    ---------
+
+    Co-authored-by: signedav <david@opengis.ch>
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-12-15
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-17
+
+    Fix leak, potential crash when preparing geos for curved geometries
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-12-14
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-17
+
+    Fix crash when preparing curved geometry types containing only straight segments
+
+Merge: f6feaea2bb2 8e2ab9f2e03
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-15
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-15
+
+    Merge pull request #68606 from qgis/backport-68602-to-release-4_4
+
+    [Backport release-4_4] Fix test on GEOS 3.15
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-12-15
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-15
+
+    Fix test on GEOS 3.15
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-12-14
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-15
+
+    Fix test failures on GEOS 3.15
+
+    Move test data into correct location
+
+    qgis-bot <qgis-bot@users.noreply.github.com>AuthorDate: 2026-12-14
+Commit:     qgis-bot <qgis-bot@users.noreply.github.com>
+CommitDate: 2026-12-14
+
+    auto sipify 🍺
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-12-10
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-14
+
+    [auth] Avoid keychain name clashes between multiple consumers of the authentication manager
+
+    Dominik Cindric <viperminiq@gmail.com>AuthorDate: 2026-12-09
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-11
+
+    avoid copying callback on each call
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-12-09
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-10
+
+    qgsprocessingmaplayercombobox: Fix support for plugin layer
+
+    Closes: https://github.com/qgis/QGIS/issues/68178
+
+    Germán Carrillo <gcarrillo@linuxmail.org>AuthorDate: 2026-12-08
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-10
+
+    Avoid filtering the 'Form' action scope out of the 'Available Widgets' panel, in the Vector layer properties (Attributes Form tab). Fix #68149
+
+    Ludovico Toscano <toscanoludovico@gmail.com>AuthorDate: 2026-12-02
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-10
+
+    Added the mCacheWriteMutex of qgsbackgroundcacheshareddata also to
+    deleteFeatures, changeGeometryValues and changeAttributeValues in order
+    to prevent crash.
+
+    This mutex was already there for the serializeFeatures function to
+    prevent crash while a insert is performed to the cache during a wfs
+    download, but the same bug happend in case of updated or delete.
+
+    Germap (G. Carrillo) <gcarrillo@linuxmail.org>AuthorDate: 2026-12-02
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-10
+
+    Apply batched suggestions from code review
+
+    Co-authored-by: Nyall Dawson <nyall.dawson@gmail.com>
+
+    Germán Carrillo <gcarrillo@linuxmail.org>AuthorDate: 2026-12-02
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-10
+
+    [wms] Make sure time dimension is parsed in case insensitive mode
+
+    Baurzhan Muftakhidinov <baurthefirst@gmail.com>AuthorDate: 2026-11-26
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-10
+
+    Add Kazakh (kk) flag name to resources
+
+    Baurzhan Muftakhidinov <baurthefirst@gmail.com>AuthorDate: 2026-11-26
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-10
+
+    Add Kazakh (kk) flag
+
+    Baurzhan Muftakhidinov <baurthefirst@gmail.com>AuthorDate: 2026-11-26
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-10
+
+    Add Kazakh (kk) translation
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-27
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-10
+
+    qgsattributetabledialog: Set the parent widget when adding a feature
+
+    This prevents the main window from covering an undocked attribute table
+    when the attribute form is shown.
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-27
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-10
+
+    qgsfeatureaction: Use the context's parent widget for the attribute form
+
+    Since a6a53e94fc0f5266fbf92a116a8cb09de222ec8f, the attribute form is
+    parented to the application main window instead of the context's
+    parent widget. This fixed a hidden form issue.
+
+    However, since this change, the context's parent widget is now always
+    ignored. When the caller is not in the main window, its window gets
+    covered by the main window when the form is shown.
+
+    This is fixed by parenting the form to the window of the context's
+    parent widget, unless the context asks to hide this parent widget. If
+    the context does not have a parent widget, the form is still parented
+    to the main window.
+
+    Related: a6a53e94fc0f5266fbf92a116a8cb09de222ec8f
+
+    qgis-bot <qgis-bot@users.noreply.github.com>AuthorDate: 2026-12-09
+Commit:     qgis-bot <qgis-bot@users.noreply.github.com>
+CommitDate: 2026-12-09
+
+    auto sipify 🍺
+
+Merge: eceb89c93ca 67340af4358
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-09
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-09
+
+    Merge pull request #68519 from qgis/backport-68498-to-release-4_4
+
+    [Backport release-4_4] QgsGraph API fixes
+
+Merge: 0db6aeef8aa c217ed8287a
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-09
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-09
+
+    Merge pull request #68520 from qgis/backport-68500-to-release-4_4
+
+    [Backport release-4_4] Fix running gdal algorithms with gpkg rasters
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-12-07
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-08
+
+    Fix running gdal algorithms with gpkg rasters
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-12-07
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-08
+
+    Fix doc error
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-12-07
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-08
+
+    [api] Add method to split a graph edge
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-12-07
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-08
+
+    Fix findVertex returns incorrect result after removing vertices
+
+    (indirectly this also fixes a giant performance bottleneck in the
+    network analysis routines, as before we were iterating over
+    all the vertices in the graph to find the matching one -- now we
+    can just directly look it up in the secondary point hash)
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-12-07
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-08
+
+    When removing vertices from the graph, ensure edge vertex lists are also updated
+
+    (This API is currently unused)
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-12-07
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-08
+
+    Fix QgsGraph gets corrupted if an edge is removed then a new one added
+
+    (currently this API is not used)
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-12-07
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-08
+
+    [api] graph classes should use qsizetype, not int
+
+Merge: bdcf2c81755 5ec4024a10c
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-08
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-08
+
+    Merge pull request #68511 from qgis/backport-68499-to-release-4_4
+
+    [Backport release-4_4] Fix placement of advanced properties for GDAL algorithms
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-12-07
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-08
+
+    Fix placement of advanced properties for GDAL algorithms
+
+    Fixes #68478
+
+    Dominik Cindric <viperminiq@gmail.com>AuthorDate: 2026-12-07
+Commit:     Stefanos Natsis <uclaros@gmail.com>
+CommitDate: 2026-12-08
+
+    fix elevation map memory leak
+
+    qgis-bot <qgis-bot@users.noreply.github.com>AuthorDate: 2026-12-06
+Commit:     qgis-bot <qgis-bot@users.noreply.github.com>
+CommitDate: 2026-12-06
+
+    auto sipify 🍺
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-12-03
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-07
+
+    Update date
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-23
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-07
+
+    Fix cppcheck warnings
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-23
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-07
+
+    Fix doxygen test
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-22
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-07
+
+    Drop leftover
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-22
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-07
+
+    Use QgsPicture for html item rendering
+
+    Take advantage of the faster playback speed, thread safety
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-22
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-07
+
+    Add support for QgsPicture to QgsPictureRasterizer
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-22
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-07
+
+    Change since to 4.4.1
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-17
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-07
+
+    Minor optimisation to avoid recalculating bounds frequently
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-17
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-07
+
+    Directly integrate hi-dpi rendering fix into QgsPicture
+
+    Avoids the need for the QgsPainting::drawPicture scaling workaround
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-16
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-07
+
+    [api] Implement QgsPicture
+
+    This is a replacement for QPicture designed around QGIS's needs.
+
+    Initially this started as just a copy of the QPicture code with
+    some fixes, but after looking further there's just too much
+    assumptions and code in QPicture relating to the ability to
+    serialise QPicture data to disk formats.
+
+    This isn't something we use or want, so we can cull all of this
+    and remove all the logic about serializing paint commands into
+    a binary format. Instead, we just record the commands directly
+    into lossless in memory storage. Since these are all stored
+    in implicitly shared lists (and are mostly implicitly shared
+    objects themselves), this is very quick and memory efficient.
+
+    There's two additional benefits here which address bad issues
+    in QPicture for QGIS' needs:
+
+    1. QPicture always converts image data to PNG format. This is very
+    costly to do at both record and playback time. By just storing
+    QImages directly, we avoid all that unwanted cost and get
+    MUCH faster replay operations.
+    2. QPicture isn't thread safe, and isn't even safe to use
+    detached copies of the object. That's because internally the
+    shared data stores a QBuffer, which every playback mutates. If
+    we try to detach then they still share the same paint engine
+    instance. We hacked around this by using a special method to
+    copy QPictures from the internal data only, but that's quite
+    inefficient. With the new private data format we don't mutate
+    anything during playback, so we can replay the operation much
+    more efficiently.
+
+    (Note that some of this code retains its QPicture code origins,
+    which is why some of the naming and approaches used here differ
+    a little from standard QGIS conventions)
+
+    David Signer <david@opengis.ch>AuthorDate: 2026-12-03
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-04
+
+    fix unformatted menu title on action adding to menu
+
+    qgis-bot <qgis-bot@users.noreply.github.com>AuthorDate: 2026-12-03
+Commit:     qgis-bot <qgis-bot@users.noreply.github.com>
+CommitDate: 2026-12-03
+
+    auto sipify 🍺
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-23
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-04
+
+    qgs3dmapcanvastoolbarfactory: 3d: Expose the factory to python
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-23
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-04
+
+    sipify: Apply ./3d path hack to src/gui/3d
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-20
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-04
+
+    qgs3dmaptool: Use a QPointer for mAction
+
+    This allows to remove all the `actionDestroyed()` logic.
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-04
+
+    qgs3dmaptool: Add setAction()
+
+    This is similar the 2D approach (`QgsMapTool`). With this change, it
+    is possible to asssociate an action with a 3D map tool.
+
+    The action is checked when the tool is activated and unchecked when it
+    is deactivated. This keeps the toolbar buttons in sync with
+    the current 3D map tool, including the tools added by the toolbar
+    factories.
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-12
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-04
+
+    3D: Allow plugins to add toolbars to 3D map views
+
+    This makes 2 additions:
+    - Add `Qgs3DMapCanvasToolBarFactory`, a factory which creates a custom
+      toolbar for the 3D map views.
+    - Add logic in `QgisInterface` to register or unregister a 3D toolbar
+      factory
+
+    A registered factory adds a toolbar to every 3D map view. The toolbars
+    are added to a dedicated layout in `Qgs3DMapCanvasWidget`. The
+    toolbars are deleted when the factory is unregistered.
+
+    A plugin needs to implement
+    `Qgs3DMapCanvasToolBarFactory::createToolBar()`.
+
+    This is only available in C++.
+
+    Jan Caha <jan.caha@lutraconsulting.co.uk>AuthorDate: 2026-11-27
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-04
+
+    fix
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-12-03
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-04
+
+    Apply suggestion
+
+    Co-authored-by: Nyall Dawson <nyall.dawson@gmail.com>
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-11-29
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-04
+
+    [app] Fix absence of default vs blank new project handling in the welcome page
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-11-29
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-04
+
+    [app] Reintroduce the ability for no project to be created/loaded when starting the application
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-12-03
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    Apply suggestion
+
+    Co-authored-by: Nyall Dawson <nyall.dawson@gmail.com>
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-11-29
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    [editor widgets] Fix duplication of NULL entries when moving from feature to feature in dual view
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-12-02
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    Append pre-existing and add additional test cases to cover changes
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-12-01
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    [vertor tile] Properly handle line and circle marker with stroke width set to 0
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-12-01
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    [vector tiles] Fix handling of line visibility for data defined stroke width when falling outside of defined range
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-12-01
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    Address review
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-11-29
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    [gui][vector layer] Insure that the vector layer properties' attribute form panel uses up-to-date actions when modified
+
+    Denis Rouzaud <denis.rouzaud@gmail.com>AuthorDate: 2026-11-20
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    [oapif] fix freeze when itemsRequest fails
+
+    Julien Cabieces <julien.cabieces@oslandia.com>AuthorDate: 2026-12-02
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    fix(TextRenderer): Avoid crash when settings an offset
+
+    When applying an offset to a line, you may end up with en empty line,
+    thus crashing QGIS when trying to access first point.
+
+    Fixes #68087
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-26
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    qgs3dmapcanvaswidget: Give the focus to the 3D scene on click
+
+    Once another widget of the 3D view has the focus, clicking the 3D
+    scene does not give the focus back. The camera and the 3D map tools do
+    not receive the key events anymore.
+
+    `Qgs3DMapCanvasWidget::eventFilter()` already gives the focus to the
+    window container when the 3D window is clicked. However, this event
+    filter is not installed on the 3D window. This is fixed by installing
+    it.
+
+    Victoria Neema <victoria@kartoza.com>AuthorDate: 2026-11-26
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    Fix faulty regex pattern
+
+    Victoria Neema <victoria@kartoza.com>AuthorDate: 2026-11-11
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    Relax the regex for zarrmMediaTypePattern
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-09
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    Apply suggestion from @nyalldawson
+
+    Victoria Neema <victoria@kartoza.com>AuthorDate: 2026-10-08
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    Use regex pattern to check for Zarr media type
+
+    Used a strict regex to reflect the current state of the Zarr developer discussions for
+    the Zarr spec and the STAC best practices while accommodating existing catalogues.
+
+    Victoria Neema <victoria@kartoza.com>AuthorDate: 2026-09-27
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    Add STAC support for Zarr v2 and v3 media types
+
+    Fixes #67460
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-01
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    maintain backward compatibility with old ArcGIS server connection files
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-01
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    remove redundant messageboxes
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-01
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    use helper to get tag name when saving connections to avoid differences
+    in the spelling
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-01
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    fix case in the tagname for XYZ connection export file (fix #68428)
+
+Merge: 4437644827b cc847be4528
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-02
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-02
+
+    Merge pull request #68449 from qgis/backport-68397-to-release-4_4
+
+    [Backport release-4_4] [app] Add missing 'OpenStreetMap Basemap' in the Project menu's templates sub-menu
+
+Merge: 77e46c2d790 ddd3c46b125
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-02
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-02
+
+    Merge pull request #68446 from qgis/backport-68440-to-release-4_4
+
+    [Backport release-4_4] [fix] Avoid leak when converting invalid QgsPolygon to GEOS
+
+Merge: bbe732e917a 9f252d3a5ee
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-02
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-02
+
+    Merge pull request #68374 from qgis/backport-68314-to-release-4_4
+
+    [Backport release-4_4] Clear data-defined properties on form init
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-12-01
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-02
+
+    Fix test_app_qgisappwidgetnames test from SEGFAULTing
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-11-29
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-02
+
+    [app] Add missing 'OpenStreetMap Basemap' in the Project menu's templates sub-menu
+
+    Germán Carrillo <gcarrillo@linuxmail.org>AuthorDate: 2026-12-01
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-02
+
+    [fix] Avoid memory leak when converting CompoundCurve with a single LineString to a GEOS CoordinateSequence
+
+    Germán Carrillo <gcarrillo@linuxmail.org>AuthorDate: 2026-12-01
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-02
+
+    [tests] Make sure QGIS-GEOS conversion does not crash with an invalid Polygon
+
+Merge: 3ce11b0ccb5 f2476b766e5
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-01
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-01
+
+    Merge pull request #68419 from qgis/backport-68394-to-release-4_4
+
+    [Backport release-4_4] [vector layer] Fix crash when opening attribute table on a layer with a non-cached join to a layer containing virtual fields
+
+Merge: cebff9efa86 a8f8440ccdb
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-01
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-01
+
+    Merge pull request #68420 from qgis/backport-68396-to-release-4_4
+
+    [Backport release-4_4] [arcgisrest] Fix missing image layers when browser a connection through the data manager
+
+Merge: 2ec7fa559b7 83a5980d4d6
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-01
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-01
+
+    Merge pull request #68424 from qgis/backport-68398-to-release-4_4
+
+    [Backport release-4_4] [expression] Fix expression overlay_* functions memory leak
+
+    qgis-bot <qgis-bot@users.noreply.github.com>AuthorDate: 2026-12-01
+Commit:     qgis-bot <qgis-bot@users.noreply.github.com>
+CommitDate: 2026-12-01
+
+    auto sipify 🍺
+
+Merge: dd9875db33a 59439e8542c
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-01
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-01
+
+    Merge pull request #68425 from qgis/backport-68246-to-release-4_4
+
+    [Backport release-4_4] [processing] Port execute iteration logic to c++
+
+Merge: 68fa8434160 ec9affa0f99
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-01
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-01
+
+    Merge pull request #68408 from qgis/backport-68348-to-release-4_4
+
+    [Backport release-4_4] Rotate map tool should always rotate in map CRS
+
+Merge: fa5bc98b465 2e3f1ed6915
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-12-01
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-12-01
+
+    Merge pull request #68422 from qgis/backport-68418-to-release-4_4
+
+    [Backport release-4_4] Fix missing error detail
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-20
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-01
+
+    Fix imports, actually run a test
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-19
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-01
+
+    Port execute iteration logic to c++
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-19
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-01
+
+    [processing] Drop trivial execute method
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-11-29
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-01
+
+    [expression] Fix expression overlay_* functions memory leak
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-12-01
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-01
+
+    Fix missing error detail
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-11-29
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-01
+
+    [arcgisrest] Fix missing image layers when browser a connection through the data manager
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-11-29
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-01
+
+    [expressions] Guard from crashing when an expression scope is null during evaluation
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-11-29
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-12-01
+
+    [vector layer] Fix crash when opening attribute table on a layer with a non-cached join to a layer containing virtual fields
+
+    Matthias Kuhn <matthias@opengis.ch>AuthorDate: 2026-11-29
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-30
+
+    Increase ccache max size from 1G to 2G for windows
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-26
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-11-30
+
+    Rotate map tool should always rotate in map CRS
+
+    Otherwise transforming a feature from a layer in a different CRS
+    results in a skewed transform, instead of a pure rotation
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-27
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-29
+
+    Full log is too long for github
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-27
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-29
+
+    Another attempt to update ctest2ci.py to current outputs
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-27
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-29
+
+    Cleanup c2test2ci
+
+    Remove dash submission handling, handle current python/c++ test
+    outputs
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-27
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-29
+
+    Don't try to submit github test runs to cdash
+
+    This is currently down, but more importantly -- it's not needed,
+    and is just wasteful on resources
+
+    qgis-bot <qgis-bot@users.noreply.github.com>AuthorDate: 2026-11-28
+Commit:     qgis-bot <qgis-bot@users.noreply.github.com>
+CommitDate: 2026-11-28
+
+    auto sipify 🍺
+
+Merge: 0893f41e5ac 57cecedbaee
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-11-28
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-28
+
+    Merge pull request #68342 from qgis/backport-68221-to-release-4_4
+
+    [Backport release-4_4] Use standard QGIS user agent for webengine rendered content
+
+Merge: e7e25277201 940c59397be
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-11-28
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-28
+
+    Merge pull request #68329 from qgis/backport-68295-to-release-4_4
+
+    [Backport release-4_4] Fix lengthy ui hangs when opening gpkg with many layers
+
+    Jürgen E. Fischer <jef@norbit.de>AuthorDate: 2026-11-26
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-28
+
+    fix windows nightly
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-28
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-28
+
+    Fix failing oauth2 test -- clientid must be an exact match
+
+    qgis-bot <qgis-bot@users.noreply.github.com>AuthorDate: 2026-11-27
+Commit:     qgis-bot <qgis-bot@users.noreply.github.com>
+CommitDate: 2026-11-27
+
+    auto sipify 🍺
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-26
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-28
+
+    testqgs3dcameracontroller: Use smart pointer for pointcloud layers
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-26
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-28
+
+    testqgs3dcameracontroller: Fix mapSettings memory leaks
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-26
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-28
+
+    testqgs3dcameracontroller: Fix layer memory leaks
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-26
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-28
+
+    testqgs3dcameracontroller: Fix 3dinput event memory leaks
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-26
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-28
+
+    qgs3dmaptool: Add support to handle a shortcut
+
+    A 3d map tool can now decide whether it should handle a shortcut event
+    by overriding `Qgs3DMapTool::shortcutEvent()`. The key is then sent to
+    `keyPressEvent()`.
+
+    This is similar to `QgsMapTool::shortcutEvent()` for 2D map tools.
+
+    Jürgen E. Fischer <jef@norbit.de>AuthorDate: 2026-11-27
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-28
+
+    api doc: 4.2 not LTR
+
+    Denis Rouzaud <denis.rouzaud@gmail.com>AuthorDate: 2026-11-24
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-11-27
+
+    Clear data-defined properties
+
+    Matthias Kuhn <matthias@opengis.ch>AuthorDate: 2026-11-26
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-27
+
+    Fix macos workflow
+
+    Lipomerge is updated
+
+    qgis-bot <qgis-bot@users.noreply.github.com>AuthorDate: 2026-11-26
+Commit:     qgis-bot <qgis-bot@users.noreply.github.com>
+CommitDate: 2026-11-26
+
+    auto sipify 🍺
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-27
+
+    qgs3dmapcanvas: Add mapToolSet() signal
+
+    This is similar to 2d canvas: when a new map tool is set, a signal is
+    now emitted.
+
+    This is used by `Qgs3DMapCanvasWidget` to check the camera control
+    button when no map tool is set. Before, the button stayed unchecked.
+
+    Julien Cabieces <julien.cabieces@oslandia.com>AuthorDate: 2026-11-24
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-27
+
+    fix(Template): Read default template project paths if no settings
+
+    We cannot use default value setting mecanism here because it depends
+    on active profile directory not known at the moment we create the setting.
+
+    Fixes #68181
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-25
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-27
+
+    qgssfcgalengine: Fix torus radii set order
+
+    When a torus parameter is set, SFCGAL checks that main_radius >
+    tube_radius. This means that setting the `main_radius` parameter first
+    fails when the new `main_radius` is not greater than the current
+    `tube_radius`.
+
+    This is fixed by setting `main_radius` first only when it is greater
+    than the current `tube_radius`. Otherwise, `tube_radius` is set first.
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-26
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-27
+
+    Just add variants to get the test to pass
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-26
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-27
+
+    Workaround weird font issue on Fedora CI
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-25
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-27
+
+    qgstessellatedpolygongeometry: Add missing _3D_EXPORT symbol
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-25
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-26
+
+    Add test variant
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-25
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-26
+
+    Try to fix failing CI on Fedora
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-18
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-11-25
+
+    Add test variant
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-17
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-11-25
+
+    Use standard QGIS user agent for webengine rendered content
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-23
+Commit:     github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+CommitDate: 2026-11-25
+
+    Fix lengthy ui hangs when opening gpkg with many layers
+
+    The sublayers dialog tries to select all layers immediately by
+    default, but does it in a way that triggers the treeSelectionChanged
+    slot once for every layer. This adds up to a very lengthy hang
+    eg when opening a GPKG with many hundreds of layers
+
+    Defer all this logic so we only call treeSelectionChanged once
+    after all items are selected.
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-11-21
+Commit:     Mathieu Pellerin <nirvn.asia@gmail.com>
+CommitDate: 2026-11-25
+
+    [ogr] Fix inner / outer feature iteration loop stuck on first feature inside a transaction
+
+    Stefanos Natsis <uclaros@gmail.com>AuthorDate: 2026-11-23
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-24
+
+    Fix recent projects right click index
+
+    Denis Rouzaud <denis.rouzaud@gmail.com>AuthorDate: 2026-11-18
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-24
+
+    Fix translation and scale order in matrix calculations
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-11-20
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-24
+
+    qgsrubberband3d: Remove useless nullptr initializations
+
+    The nullptr initialization requires the full QEntity definition, which
+    is not provided by `QgsRubberband3D`.
+
+    Jürgen E. Fischer <jef@norbit.de>AuthorDate: 2026-11-23
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-24
+
+    re-run scripts/scandeps.pl
+
+    Jürgen E. Fischer <jef@norbit.de>AuthorDate: 2026-11-23
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-24
+
+    Revert "scripts/update_news.pl: update for changelog.qgis.org change"
+    (website fixed)
+
+    This reverts commit e675ac6b2e4946c077cd999aece464587c42fa07.
+
+    Dominik Cindric <viperminiq@gmail.com>AuthorDate: 2026-11-08
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    address review
+    - add test checking all toolbars are named
+    - name nameless toolbar
+
+    Dominik Cindric <viperminiq@gmail.com>AuthorDate: 2026-11-07
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    name toolbar
+
+    Matthias Kuhn <matthias@opengis.ch>AuthorDate: 2026-11-20
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Change runner to blacksmith-4vcpu-windows-2025
+
+    Dominik Cindric <viperminiq@gmail.com>AuthorDate: 2026-11-20
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    fix leaks
+
+    Dominik Cindric <viperminiq@gmail.com>AuthorDate: 2026-11-15
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    add tests for layer tree
+    - init some widgets in the app as not to cause segfault in test
+    - test toggling edits on layers save/discard/cancel behavior
+    - test layer removal from the tree
+
+    viperminiq <viperminiq@gmail.com>AuthorDate: 2026-11-12
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    fix toggling of layers when they are being removed from the layer tree
+    - point clouds and mesh had inverted logic, result now returned same way as for vectors
+
+    Jürgen E. Fischer <jef@norbit.de>AuthorDate: 2026-11-20
+Commit:     Jürgen E. Fischer <jef@norbit.de>
+CommitDate: 2026-11-20
+
+    Release of 4.4 (Auckland)
+
+    Jürgen E. Fischer <jef@norbit.de>AuthorDate: 2026-11-20
+Commit:     Jürgen E. Fischer <jef@norbit.de>
+CommitDate: 2026-11-20
+
+    changelog and news update for 4.4
+
     Jürgen E. Fischer <jef@norbit.de>AuthorDate: 2026-11-20
 Commit:     Jürgen E. Fischer <jef@norbit.de>
 CommitDate: 2026-11-20
