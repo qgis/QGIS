@@ -140,46 +140,53 @@ QVariantMap QgsPointsDisplacementAlgorithm::processAlgorithm( const QVariantMap 
       continue;
     }
 
-    const QgsPointXY point = f.geometry().asPoint();
-    const QList<QgsFeatureId> otherFeaturesWithinRadius = index.intersects( QgsRectangle::fromCenterAndSize( point, proximity, proximity ) );
-    if ( otherFeaturesWithinRadius.isEmpty() )
+    const QgsGeometry geom = f.geometry();
+    for ( auto partIt = geom.const_parts_begin(); partIt != geom.const_parts_end(); ++partIt )
     {
-      index.addFeature( f );
-      std::vector< QgsFeature > group;
-      group.push_back( f );
-      const int newGroupIndex = static_cast<int>( clusteredGroups.size() );
-      clusteredGroups.push_back( std::move( group ) );
-      groupIndex.insert( f.id(), newGroupIndex );
-      groupLocations.insert( f.id(), point );
-    }
-    else
-    {
-      QgsFeatureId minDistanceFeatureId = otherFeaturesWithinRadius.at( 0 );
-      // find group with closest location to this point (may be more than one within search tolerance)
-      double minDistance = groupLocations.value( minDistanceFeatureId ).distance( point );
-      for ( int i = 1; i < otherFeaturesWithinRadius.size(); i++ )
+      const QgsPoint *point = qgsgeometry_cast< const QgsPoint * >( *partIt );
+      const QgsPointXY pointXy( *point );
+      QgsFeature pointFeature( f );
+      pointFeature.setGeometry( QgsGeometry( point->clone() ) );
+      const QList<QgsFeatureId> otherFeaturesWithinRadius = index.intersects( QgsRectangle::fromCenterAndSize( pointXy, 2 * proximity, 2 * proximity ) );
+      if ( otherFeaturesWithinRadius.isEmpty() )
       {
-        const QgsFeatureId candidateId = otherFeaturesWithinRadius.at( i );
-        const double newDistance = groupLocations.value( candidateId ).distance( point );
-        if ( newDistance < minDistance )
+        index.addFeature( pointFeature );
+        std::vector< QgsFeature > group;
+        group.push_back( pointFeature );
+        const int newGroupIndex = static_cast<int>( clusteredGroups.size() );
+        clusteredGroups.push_back( std::move( group ) );
+        groupIndex.insert( pointFeature.id(), newGroupIndex );
+        groupLocations.insert( pointFeature.id(), pointXy );
+      }
+      else
+      {
+        QgsFeatureId minDistanceFeatureId = otherFeaturesWithinRadius.at( 0 );
+        // find group with closest location to this point (may be more than one within search tolerance)
+        double minDistance = groupLocations.value( minDistanceFeatureId ).distance( pointXy );
+        for ( int i = 1; i < otherFeaturesWithinRadius.size(); i++ )
         {
-          minDistance = newDistance;
-          minDistanceFeatureId = candidateId;
+          const QgsFeatureId candidateId = otherFeaturesWithinRadius.at( i );
+          const double newDistance = groupLocations.value( candidateId ).distance( pointXy );
+          if ( newDistance < minDistance )
+          {
+            minDistance = newDistance;
+            minDistanceFeatureId = candidateId;
+          }
         }
+
+        const int groupIndexPos = groupIndex.value( minDistanceFeatureId );
+        std::vector< QgsFeature > &group = clusteredGroups[groupIndexPos];
+        // calculate new centroid of group
+        const QgsPointXY oldCenter = groupLocations.value( minDistanceFeatureId );
+        const double groupSize = static_cast<double>( group.size() );
+        groupLocations.insert( minDistanceFeatureId, QgsPointXY( ( oldCenter.x() * groupSize + point->x() ) / ( groupSize + 1.0 ), ( oldCenter.y() * groupSize + point->y() ) / ( groupSize + 1.0 ) ) );
+        group.emplace_back( pointFeature );
+        groupIndex.insert( pointFeature.id(), groupIndexPos );
       }
 
-      const int groupIndexPos = groupIndex.value( minDistanceFeatureId );
-      std::vector< QgsFeature > &group = clusteredGroups[groupIndexPos];
-      // calculate new centroid of group
-      const QgsPointXY oldCenter = groupLocations.value( minDistanceFeatureId );
-      const double groupSize = static_cast<double>( group.size() );
-      groupLocations.insert( minDistanceFeatureId, QgsPointXY( ( oldCenter.x() * groupSize + point.x() ) / ( groupSize + 1.0 ), ( oldCenter.y() * groupSize + point.y() ) / ( groupSize + 1.0 ) ) );
-      group.emplace_back( f );
-      groupIndex.insert( f.id(), groupIndexPos );
+      feedback->setProgress( static_cast<int>( static_cast<double>( current ) * total ) );
+      current++;
     }
-
-    feedback->setProgress( static_cast<int>( static_cast<double>( current ) * total ) );
-    current++;
   }
 
   current = 0;
