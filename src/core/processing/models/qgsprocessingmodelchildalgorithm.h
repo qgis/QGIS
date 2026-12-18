@@ -188,6 +188,8 @@ class CORE_EXPORT QgsProcessingModelChildAlgorithm : public QgsProcessingModelCo
      */
     void setActive( bool active ) { mActive = active; }
 
+    bool hasConnection( QgsProcessingModelAlgorithm *model ) const;
+
     /**
      * Returns the list of child algorithms from the parent model on which this
      * algorithm is dependent.
@@ -279,6 +281,7 @@ class CORE_EXPORT QgsProcessingModelChildAlgorithm : public QgsProcessingModelCo
     SIP_SKIP const QgsProcessingModelComment *comment() const override { return &mComment; }
     QgsProcessingModelComment *comment() override { return &mComment; }
     void setComment( const QgsProcessingModelComment &comment ) override { mComment = comment; }
+
 
   private:
     QString mId;
