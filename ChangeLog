@@ -1,3 +1,613 @@
+    Jürgen E. Fischer <jef@norbit.de>AuthorDate: 2026-12-18
+Commit:     Jürgen E. Fischer <jef@norbit.de>
+CommitDate: 2026-12-18
+
+    translation update for 3.44.17 from transifex
+
+    Jürgen E. Fischer <jef@norbit.de>AuthorDate: 2026-12-17
+Commit:     Jürgen E. Fischer <jef@norbit.de>
+CommitDate: 2026-12-17
+
+    scripts/update_ts.sh: TS_PULL_EXCLUDE excludes translation from pull
+
+    Dominik Cindric <viperminiq@gmail.com>AuthorDate: 2026-12-09
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-11
+
+    avoid copying callback on each call
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-18
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-03
+
+    Fix menu button is incorrectly hidden for main panel in QgsPanelWidgetStack
+
+    Impacts plugins only
+
+    Mathieu Pellerin <nirvn.asia@gmail.com>AuthorDate: 2026-11-29
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-12-02
+
+    [expression] Fix expression overlay_* functions memory leak
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-21
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Drop indentation check
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-21
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Drop cppcheck, doxygen checks
+
+    These are broken, non-trivial to backport fixes, and have little value on the LTR branch
+
+    Andrea Giudiceandrea <andreaerdna@libero.it>AuthorDate: 2026-11-07
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    [Expressions] Add delimiter parameter to aggregate functions cache key
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-11-05
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Apply suggestion from @nyalldawson
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-30
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Apply suggestion from @nyalldawson
+
+    Julien Cabieces <julien.cabieces@oslandia.com>AuthorDate: 2026-10-29
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    fix(LayerProperties): Avoid crash if factory fails to create widget
+
+    Stefanos Natsis <uclaros@gmail.com>AuthorDate: 2026-10-30
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Clear global map shading setting when starting a new project
+
+    Marcin Jurkowski <marcin1j@gmail.com>AuthorDate: 2026-10-28
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Fix DXF import layer transparency
+
+    This fixes random layer-level transparency and, as a result, random
+    alpha channel value when importing DXF without 440 layer attribute.
+
+    In-tree libdxfrw supports layer-level transparency but fails to
+    initialize the corresponding field with default value. When no
+    transparency code is encountered in DXF file, the importer uses
+    unspecified value through the whole process, translating into
+    effectively random layer and entity alpha channel value.
+
+    Julien Cabieces <julien.cabieces@oslandia.com>AuthorDate: 2026-10-13
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    fix(Layout): Make project dirty when changing variables
+
+    I purposely choose to not define an id for command to avoid undo
+    command compressions because variables modifications could be either
+    adding, removing, renaming or changing its value and it would be a
+    shame to consider all this as one and only event.
+
+    Fixes #67261
+
+    Julien Cabieces <julien.cabieces@oslandia.com>AuthorDate: 2026-10-14
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    fix(Layout): Use undo command when modifying data defined property
+
+    So the project is set dirty and you can undo the action.
+
+    Fixes #67262
+
+    Julien Cabieces <julien.cabieces@oslandia.com>AuthorDate: 2026-10-13
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    fix(PluginManager): Initialize everytime plugin metadata
+
+    It was only done if experimental or deprecated was checked before. So,
+    if a plugin was requiring to access plugin metadata it would fail.
+
+    Fixes #67291
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-21
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    fix symmetric classification handling in the graduated renderer (fix #65853)
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-22
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Handle relative paths to resources when loading ESRI vector tile services
+
+    Some services don't use absolute links to the tile or sprite resources,
+    so we must resolve these against the style URL.
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-21
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Apply suggestion from @nyalldawson
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-21
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Apply batched suggestions from code review
+
+    Co-authored-by: Nyall Dawson <nyall.dawson@gmail.com>
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-03
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    use dynamic_cast
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-03
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    remove attribute filter at the beginning of the listStyles() to be extra
+    safe
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-09-30
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    cleanup tests
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-09-24
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    reset attribute filter in more places
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-09-24
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    reset attribute filter in the loadStoredStyle() when called on OGR
+    datasources (fix #58467)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-09-24
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    add test to ensure that loadStoredStyle() cleanups attribute filter it
+    sets
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    log warning when overwrite existing fields is requested and target field
+    is not found
+
+    (cherry picked from commit c36bae1337bc692f94cb0d4fa9106cdc2524bfcc)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    use more explicit name for parameter
+
+    (cherry picked from commit 3290776116a9544a1de4a0f84a2d057f07ccb9a5)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    allow overwriting existing fields when calculating zonal statistics
+
+    (cherry picked from commit 4622689d559ddef2f9ef1e8d555efa44196b6fe4)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    fix handling of duplicated field names for non-shapefile datasources
+    (fix #46602)
+
+    (cherry picked from commit 39d142b46158806b8f47b56e063c181cf6420995)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    update Python test to use proper assert methods
+
+    (cherry picked from commit b2df4833575f6a706fa1a34ea9883797dd66e107)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    add test for zonal statistics calculation using non-shapefile zones
+    datasource with fields that have names matching statistics names
+
+    (cherry picked from commit ccfa206b3856116e3160438f8a64593f315c71df)
+
+    Denis Rouzaud <denis.rouzaud@gmail.com>AuthorDate: 2026-10-20
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Fix string handling for geometry format check
+
+    Denis Rouzaud <denis.rouzaud@gmail.com>AuthorDate: 2026-09-29
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    [oapif] recognize geometry queryables in CQL2 filters
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    qgsbox3d: Fix nan checks in isNull
+
+    Jean Felder <jean.felder@oslandia.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    qgsrasterlayerprofilegenerator: Fix shifted elevation values
+
+    When sampling the raster along the profile curve, `std::round` is used
+    to compute the row and column of the associated pixel. However, this
+    function returns the next pixel for the right part of a
+    pixel (`std::round(0.5) = 1`).
+
+    This issue is fixed by calling `std::floor` instead.
+
+    Closes: https://github.com/qgis/QGIS/issues/58236
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-20
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Apply suggestion from @nyalldawson
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-14
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Fix date/time search widget incorrectly treats native date/time fields as strings
+
+    For native date or time or datetime fields, we should retain the widgets
+    value as an actual date/time value, and ensure that the expressions we
+    create use the corresponding expression functions for date/time literal
+    values.
+
+    Refs #61271
+
+    (cherry picked from commit 2dfe5096be9b90607d2d214187f988fe8fde41f9)
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-20
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Apply batched suggestions from code review
+
+    Co-authored-by: Nyall Dawson <nyall.dawson@gmail.com>
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Don't use indices from incorrect models
+
+    These tests are wrong -- we should only pass indices from the
+    filter model to the filter model's mapToSource or mapToMaster methods
+
+    (cherry picked from commit 50d4fb696bfbb8b2abd5a0a4765abec3ca89e523)
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Don't emit dataChanged in between beginResetModel/endResetModel calls
+
+    (cherry picked from commit 29db96a5c1b7146848b3554f2f83a619a2b1906f)
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Expand debug asserts
+
+    (cherry picked from commit af89342aeb7f5407bce9721841aed0790ac3577d)
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Fix dataChange index range calculations in QgsAttributeTableModel::bulkEditCommandEnded
+
+    Don't emit dataChanged for invalid model indices
+
+    (cherry picked from commit bb4446a8e556a8a901c6d20c90e1bd60ef46d035)
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Fix invalid column used when reloading table model
+
+    We can't emit dataChanged with indices with column == columnCount(),
+    the last valid column index is columnCount() - 1.
+
+    (cherry picked from commit 59c9156bb812ba926dd865c2a9fae125a19c9e2f)
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Fix some trivial issues in attribute table model
+
+    As identified by QAbstractItemModelTester
+
+    (cherry picked from commit ac95906978d6795127d1a33324e3fdfdef661eae)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    make errors counter member variable instead of global static variable
+
+    (cherry picked from commit fc9925886cf3d1972b198ca0b6546759a20c905b)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    use case-insensitive comparison when removing query parameters
+
+    (cherry picked from commit 2a8d18478dbb34cef6e858e18921b252013856d8)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    use QUrl and QUrlQuery to build WCS request URLs instead of manual
+    string concatenation and preserve existing URL query parameters (fix #52842)
+
+    (cherry picked from commit 81a71c90c271275a9b6fb7a741d105f544e049a7)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    add test to ensure that WCS provider preserves query parameters in URLs
+
+    (cherry picked from commit 0ec3419902fdbe87601ac6f6898d7657406f2efd)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-19
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    fix wrong URLs in the WCS GetCapabilities test data file
+
+    (cherry picked from commit d587cfbc9e56a436cf61e1af4a0e11dbaae96dd7)
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-14
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    [expressions] Implicitly cast str to date/time when comparing to str
+
+    When comparing boolean operations involving string and date/time values,
+    try implicitly converting the string value to a date/time for
+    comparison.
+
+    Otherwise we do the reverse, and implicitly convert the date/time to a
+    string, and then do a string / string boolean comparison, which gives
+    misleading results.
+
+    Fixes #61271
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-12
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    inherit RasterProviderTestCase
+
+    (cherry picked from commit 0259a546a34060d70909d7bf0bf08692ea0abc06)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-11
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    add test
+
+    (cherry picked from commit ac8521c6f8247bfabc9c4b6d923885040ebb3297)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-11
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    do not reorder extent coordinates when computing WCS grid origin if CRS
+    has inverted axis order (fix ##59445)
+
+    If CRS has inverted axis order we already update extent to match axis
+    order, so swapping coordinates again gives incorrect grid origin. As the
+    extent already matches axis order it is enough to pick correct corner.
+
+    (cherry picked from commit 9a72d08218fbed7a646c8c879f2b449ff4f8faf2)
+
+    Andrea Giudiceandrea <andreaerdna@libero.it>AuthorDate: 2026-10-12
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Fix missing CRS info in tooltips for layers with custom CRS
+
+    Co-authored-by: Nyall Dawson <nyall.dawson@gmail.com>
+    (cherry picked from commit d46be117e6615db5ac13909d45bfb14aa055a367)
+
+    Alessandro Pasotti <elpaso@itopen.it>AuthorDate: 2026-06-18
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Update src/providers/postgres/qgspostgresprovider.cpp
+
+    Co-authored-by: signedav <david@opengis.ch>
+
+    Alessandro Pasotti <elpaso@itopen.it>AuthorDate: 2026-06-17
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Update src/providers/postgres/qgspostgresprovider.cpp
+
+    Co-authored-by: Even Rouault <even.rouault@spatialys.com>
+
+    Alessandro Pasotti <elpaso@itopen.it>AuthorDate: 2026-06-17
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    [postgres] Fix json/b bytea add feature in transaction group
+
+    Fix #65323
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-04
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    use correct setting for HTTP headers when saving SensorThings
+    connections to file
+
+    (cherry picked from commit 1bd3b84388b5bb8896fb9442e00c6714e7f79b78)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-10-07
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    fallback to parsing XML file without namespace processing when importing
+    connections (fix #65477)
+
+    If connection file misses namespace declarations it still can be
+    processed, so try to parse it and show error only when second attempt
+    fails.
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-06
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Fix parent ownership of QObject map layer children
+
+    These two classes are QObjects, so we must ensure that they are
+    correctly parented to the map layer (and not use unique_ptr for
+    ownership)
+
+    Otherwise they remain on an incorrect thread when the parent layer
+    is moved to a different thread, such as when layers are created
+    through processing algorithm execution.
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-06
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    [mssql] Fix loss of srid/wkbtype during initialization
+
+    When an explicit srid or wkbtype is set the in layer's source,
+    the loadMetadataFromGeometryColumnsTable method would reset
+    those before attempting to retrieve the properties from the
+    geometry tables column.
+
+    But in the situation where the database has no geometry columns
+    table, this retrieval would obviously fail, leaving the provider
+    with unknown geometry type and srid.
+
+    Nyall Dawson <nyall.dawson@gmail.com>AuthorDate: 2026-10-06
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    [mssql] Fix handling of srid = 0
+
+    This can be a valid srid, depending on the user's database
+    configuration.
+
+    Make sure we never confuse an unset/unknown srid with an srid of 0
+    by always checking if the string values/retrieved values actually
+    can be converted to an integer srid (since .toInt() returns
+    0 for values which can't be converted to ints)
+
+    Also make sure we always use < 0 checks for unset/unknown srid, so
+    that a user-set (or dynamically retrieved) 0 srid value isn't treated
+    as invalid.
+
+    (cherry picked from commit 0611b32f05bf79553ebd9a43c399bb850a1c2e21)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-09-30
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    use QStringLiteral and fix formatting
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-09-24
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    do not duplicate styles with identical timestamps when listing styles
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-09-24
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    add test to ensure that listStyles() does not duplicate styles with the
+    same timestamp
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-09-28
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    use existing function to add timezone to datetime
+
+    (cherry picked from commit 792227a7a420ef3a7b6c811a7859dac056ce34a8)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-09-24
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    take timezone into account when listing styles in the GeoPackage
+
+    (cherry picked from commit 5df42fac9dd982267309b7c1f82faea27cbdaf55)
+
+    Alexander Bruy <alexander.bruy@gmail.com>AuthorDate: 2026-09-24
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    add test for sorting styles in the listStyles() for GeoPackage
+    datasources
+
+    (cherry picked from commit 31d928cc1cdb8cb660d9609c3c77c9290573d0c8)
+
+    Alessandro Pasotti <elpaso@itopen.it>AuthorDate: 2026-09-24
+Commit:     Nyall Dawson <nyall.dawson@gmail.com>
+CommitDate: 2026-11-21
+
+    Fix temp path check on windows
+
+    Fix #67531
+
+    Jürgen E. Fischer <jef@norbit.de>AuthorDate: 2026-11-20
+Commit:     Jürgen E. Fischer <jef@norbit.de>
+CommitDate: 2026-11-20
+
+    Release of 3.44.16
+
     Jürgen E. Fischer <jef@norbit.de>AuthorDate: 2026-11-20
 Commit:     Jürgen E. Fischer <jef@norbit.de>
 CommitDate: 2026-11-20
