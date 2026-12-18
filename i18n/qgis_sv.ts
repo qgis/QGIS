@@ -3045,7 +3045,7 @@ columns</source>
     <message>
         <location filename="../python/plugins/processing/ui/DlgConfig.ui"/>
         <source>Processing options</source>
-        <translation>Geobearbetning inställningar</translation>
+        <translation>Bearbetningsalternativ</translation>
     </message>
     <message>
         <location filename="../python/plugins/processing/ui/DlgConfig.ui"/>
@@ -4356,12 +4356,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Use raster values as categories instead of unique sequence</source>
         <extracomment>r.to.vect</extracomment>
-        <translation>Använd rastervärden som kategorier istället för unik sekvens</translation>
+        <translation>Använd rastervärden som kategorier i stället för en unik följd</translation>
     </message>
     <message>
         <source>Traces paths from starting points following input directions.</source>
         <extracomment>r.path</extracomment>
-        <translation>Spårar vägar från startpunkter enligt indata.</translation>
+        <translation>Spårar vägar från startpunkter enligt indatariktningarna.</translation>
     </message>
     <message>
         <source>Name of surface temperature raster map [K]</source>
@@ -4376,7 +4376,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Source Category values</source>
         <extracomment>v.net.flow</extracomment>
-        <translation>Källa Kategori värden</translation>
+        <translation>Källans kategorivärden</translation>
     </message>
     <message>
         <source>Name for output raster map (comma separated list if multiple)</source>
@@ -4386,7 +4386,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of the Linke atmospheric turbidity coefficient input raster map</source>
         <extracomment>r.sun.insoltime</extracomment>
-        <translation>Namn på rasterkartan för indata för Linke atmosfärisk turbiditetskoefficient</translation>
+        <translation>Namn på indatafilens rasterkarta för Linkes atmosfäriska grumlighetskoefficient</translation>
     </message>
     <message>
         <source>Multiplicative factor to convert elevation units to meters</source>
@@ -4446,7 +4446,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Minimum slope val. (in percent) for which aspect is computed</source>
         <extracomment>r.slope.aspect</extracomment>
-        <translation>Minsta lutning val. (i procent) för vilken lutningsriktningen beräknas</translation>
+        <translation>Minsta lutning (i procent) för vilken lutningsriktningen beräknas</translation>
     </message>
     <message>
         <source>Import all objects into one layer</source>
@@ -4456,7 +4456,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Read floating-point map as integer</source>
         <extracomment>r.describe</extracomment>
-        <translation>Läsa flyttalskarta som heltal</translation>
+        <translation>Läs flyttalskartan som heltal</translation>
     </message>
     <message>
         <source>Input raster layer to fill</source>
@@ -4496,7 +4496,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Print verbose output</source>
         <extracomment>g.version</extracomment>
-        <translation>Skriv ut verbose-utdata</translation>
+        <translation>Skriv ut detaljerad information</translation>
     </message>
     <message>
         <source>Tool</source>
@@ -4521,12 +4521,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Drain</source>
         <extracomment>r.drain</extracomment>
-        <translation>Avlopp</translation>
+        <translation>Dränering</translation>
     </message>
     <message>
         <source>Manning&apos;s n unique value</source>
         <extracomment>r.sim.water</extracomment>
-        <translation>Manning&apos;s n unika värde</translation>
+        <translation>Unikt värde för Mannings n</translation>
     </message>
     <message>
         <source>Outputs the raster layer values lying on user-defined line(s).</source>
@@ -4536,7 +4536,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Half-basins</source>
         <extracomment>r.watershed</extracomment>
-        <translation>Halva bassänger</translation>
+        <translation>Halva avrinningsområden</translation>
     </message>
     <message>
         <source>Number of passes through the dataset</source>
@@ -4596,7 +4596,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>&apos;to&apos; vector map</source>
         <extracomment>v.distance</extracomment>
-        <translation>&quot;till&quot; vektor karta</translation>
+        <translation>Vektorkarta för ”to”</translation>
     </message>
     <message>
         <source>Civil time zone value, if none, the time will be local solar time</source>
@@ -4616,7 +4616,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Comma separated value list (for float rasters). Example: 1.4,3.8,13</source>
         <extracomment>r.category.out</extracomment>
-        <translation>Kommaseparerad värdelista (för float-raster). Exempel: 1,4,3,8,13</translation>
+        <translation>Kommaseparerad värdelista (för flyttalsraster). Exempel: 1.4,3.8,13</translation>
     </message>
     <message>
         <source>Expanded</source>
@@ -4631,7 +4631,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Threshold for double pulse in region growing</source>
         <extracomment>v.lidar.growing</extracomment>
-        <translation>Tröskelvärde för dubbelpuls i region som växer</translation>
+        <translation>Tröskelvärde för dubbelpuls vid regionväxning</translation>
     </message>
     <message>
         <source>Randomly generate a 2D/3D vector points map.</source>
@@ -4641,7 +4641,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input input raster layer</source>
         <extracomment>r.grow.distance</extracomment>
-        <translation>Input input rasterlager</translation>
+        <translation>Indatarasterlager</translation>
     </message>
     <message>
         <source>HAPEX-Sahel empirical correction (Roerink, 1995)</source>
@@ -4706,7 +4706,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of soil silt fraction raster map [0.0-1.0]</source>
         <extracomment>r.uslek</extracomment>
-        <translation>Namn på rasterkarta över jordens siltfraktion [0,0-1,0]</translation>
+        <translation>Namn på rasterkarta över jordens siltandel [0.0-1.0]</translation>
     </message>
     <message>
         <source>Produces the quantization file for a floating-point map.</source>
@@ -4731,7 +4731,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of soil clay fraction raster map [0.0-1.0]</source>
         <extracomment>r.uslek</extracomment>
-        <translation>Namn på rasterkarta över lerfraktion i jord [0,0-1,0]</translation>
+        <translation>Namn på rasterkarta över jordens lerandel [0.0-1.0]</translation>
     </message>
     <message>
         <source>Blue</source>
@@ -4746,7 +4746,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of the surface skin temperature [K]</source>
         <extracomment>i.eb.eta</extracomment>
-        <translation>Namn på den ytliga hudtemperaturen [K]</translation>
+        <translation>Ytans temperatur [K]</translation>
     </message>
     <message>
         <source>Patch Number</source>
@@ -4786,7 +4786,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>X-part of the hydraulic conductivity tensor in [m/s]</source>
         <extracomment>r.gwflow</extracomment>
-        <translation>X-del av den hydrauliska ledningsförmågans tensor i [m/s]</translation>
+        <translation>X-delen av den hydrauliska konduktivitetstensorn i [m/s]</translation>
     </message>
     <message>
         <source>Input point layer (nodes)</source>
@@ -4806,7 +4806,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Smooth corners of area features</source>
         <extracomment>r.to.vect</extracomment>
-        <translation>Jämna hörn på områdets funktioner</translation>
+        <translation>Jämna ut hörnen på områdesobjekt</translation>
     </message>
     <message>
         <source>Cover raster</source>
@@ -4851,7 +4851,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Number of column used as x coordinate</source>
         <extracomment>v.in.ascii</extracomment>
-        <translation>Antal kolumner som används som x-koordinat</translation>
+        <translation>Nummer på kolumnen som används som x-koordinat</translation>
     </message>
     <message>
         <source>Computes evapotranspiration calculation modified or original Hargreaves formulation, 2001.</source>
@@ -4861,7 +4861,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Global (total) irradiance/irradiation [W.m-2]</source>
         <extracomment>r.sun.incidout</extracomment>
-        <translation>Global (total) instrålning/instrålning [W.m-2]</translation>
+        <translation>Global (total) irradians/bestrålning [W.m-2]</translation>
     </message>
     <message>
         <source>WHERE condition of SQL statement without &apos;where&apos; keyword&apos;</source>
@@ -4891,12 +4891,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Desired north-south resolution</source>
         <extracomment>r.resamp.rst</extracomment>
-        <translation>Önskad nord-sydlig lösning</translation>
+        <translation>Önskad upplösning i nord–sydlig riktning</translation>
     </message>
     <message>
         <source>Patch Area SD</source>
         <extracomment>r.li.padsd</extracomment>
-        <translation>Patchområde SD</translation>
+        <translation>Standardavvikelse för områdesarea</translation>
     </message>
     <message>
         <source>Name of vector layer</source>
@@ -4936,7 +4936,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Do not build topology for the output vector</source>
         <extracomment>v.clean</extracomment>
-        <translation>Bygg inte topologi för utgångsvektorn</translation>
+        <translation>Bygg inte topologi för utdatas vektorlager</translation>
     </message>
     <message>
         <source>Number of levels to be used for &lt;red&gt;</source>
@@ -4991,7 +4991,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Number of quadrats</source>
         <extracomment>v.qcount</extracomment>
-        <translation>Antal kvadrater</translation>
+        <translation>Antal provrutor</translation>
     </message>
     <message>
         <source>Weighting factor for water flow velocity vector</source>
@@ -5016,12 +5016,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Network Steiner</source>
         <extracomment>v.net.steiner</extracomment>
-        <translation>Nätverk Steiner</translation>
+        <translation>Steiner-nätverk</translation>
     </message>
     <message>
         <source>Kernel radius in map units</source>
         <extracomment>v.kernel.vect</extracomment>
-        <translation>Kernel-radie i kartenheter</translation>
+        <translation>Kärnradie i kartenheter</translation>
     </message>
     <message>
         <source>Intensity</source>
@@ -5036,7 +5036,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Blended Red</source>
         <extracomment>r.blend.rgb</extracomment>
-        <translation>Blandad röd</translation>
+        <translation>Blandat rött</translation>
     </message>
     <message>
         <source>Computes the shortest path between all pairs of nodes in the network</source>
@@ -5056,7 +5056,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Low gradient threshold for edge classification</source>
         <extracomment>v.lidar.edgedetection</extracomment>
-        <translation>Tröskelvärde med låg gradient för kantklassificering</translation>
+        <translation>Tröskelvärde för låg gradient vid kantklassificering</translation>
     </message>
     <message>
         <source>Slope</source>
@@ -5081,7 +5081,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Use 8 neighbors (3x3 neighborhood) instead of the default 4 neighbors for each pixel</source>
         <extracomment>i.segment</extracomment>
-        <translation>Använd 8 grannar (3x3 grannskap) i stället för standardvärdet 4 grannar för varje pixel</translation>
+        <translation>Använd 8 grannar (3x3-grannskap) i stället för standardvärdet 4 grannar för varje pixel</translation>
     </message>
     <message>
         <source>Calculates geomorphons (terrain forms) and associated geometry using machine vision approach.</source>
@@ -5116,7 +5116,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Difference in x,y,z direction for moving feature or vertex</source>
         <extracomment>v.edit</extracomment>
-        <translation>Skillnad i x,y,z-riktning för rörlig funktion eller toppunkt</translation>
+        <translation>Skillnad i x-, y- och z-riktning för objekt eller hörnpunkt som flyttas</translation>
     </message>
     <message>
         <source>Name of the sun zenith angle map [degrees]</source>
@@ -5156,7 +5156,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Coordinates of stopping point(s) (a list of E,N)</source>
         <extracomment>r.walk.coords</extracomment>
-        <translation>Koordinater för hållplats(er) (en lista med E,N)</translation>
+        <translation>Koordinater för stoppunkter (en lista med E,N)</translation>
     </message>
     <message>
         <source>Force (required for removal)</source>
@@ -5171,7 +5171,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Number of column used as y coordinate</source>
         <extracomment>v.in.ascii</extracomment>
-        <translation>Antal kolumner som används som y-koordinat</translation>
+        <translation>Nummer på kolumnen som används som y-koordinat</translation>
     </message>
     <message>
         <source>v.voronoi - Creates a Voronoi diagram from an input vector layer containing points.</source>
@@ -5191,7 +5191,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Queries colors for a raster map layer.</source>
         <extracomment>r.what.color</extracomment>
-        <translation>Frågar efter färger för ett rasterkartlager.</translation>
+        <translation>Hämtar färger för ett rasterkartlager.</translation>
     </message>
     <message>
         <source>Minimum pixels to consider digital number as dark object</source>
@@ -5226,7 +5226,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>The value of the patch type</source>
         <extracomment>r.li.edgedensity</extracomment>
-        <translation>Värdet för patch-typen</translation>
+        <translation>Värdet för områdestypen</translation>
     </message>
     <message>
         <source>Initial number of classes (1-255)</source>
@@ -5251,7 +5251,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>High gradient threshold for edge classification</source>
         <extracomment>v.lidar.edgedetection</extracomment>
-        <translation>Tröskelvärde med hög gradient för kantklassificering</translation>
+        <translation>Tröskelvärde för hög gradient vid kantklassificering</translation>
     </message>
     <message>
         <source>Name of the detachment capacity coefficient raster map [s/m]</source>
@@ -5286,7 +5286,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Propagate NULLs</source>
         <extracomment>r.series</extracomment>
-        <translation>Förökar NULLs</translation>
+        <translation>Vidarebefordra NULL-värden</translation>
     </message>
     <message>
         <source>Number of iterations</source>
@@ -5316,7 +5316,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>The number of points to allocate</source>
         <extracomment>r.random</extracomment>
-        <translation>Antalet poäng som ska fördelas</translation>
+        <translation>Antalet punkter som ska fördelas</translation>
     </message>
     <message>
         <source>Time-series output</source>
@@ -5331,7 +5331,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Angle step size for multidirectional horizon</source>
         <extracomment>r.horizon</extracomment>
-        <translation>Vinkelns stegstorlek för multidirektionell horisont</translation>
+        <translation>Vinkelsteg för horisont i flera riktningar</translation>
     </message>
     <message>
         <source>Makes each cell value a function of attribute values and stores in an output raster map.</source>
@@ -5371,7 +5371,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Reclass rules text (if rule file not used)</source>
         <extracomment>r.reclass</extracomment>
-        <translation>Omklassificera regeltext (om regelfil inte används)</translation>
+        <translation>Text med omklassificeringsregler (om ingen regelfil används)</translation>
     </message>
     <message>
         <source>Layer for x coefficient</source>
@@ -5381,7 +5381,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Network_Components_Point</source>
         <extracomment>v.net.components</extracomment>
-        <translation>Nätverk_komponenter_punkt</translation>
+        <translation>Network_Components_Point</translation>
     </message>
     <message>
         <source>Maximum number of cells to be created</source>
@@ -5521,7 +5521,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Allocate a full quadratic linear equation system, default is a sparse linear equation system</source>
         <extracomment>r.gwflow</extracomment>
-        <translation>Tilldela ett fullständigt kvadratiskt linjärt ekvationssystem, standard är ett glest linjärt ekvationssystem</translation>
+        <translation>Allokera ett fullständigt kvadratiskt linjärt ekvationssystem. Standard är ett glest linjärt ekvationssystem.</translation>
     </message>
     <message>
         <source>Number of intermediate images to produce</source>
@@ -5531,7 +5531,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Profile curvature raster</source>
         <extracomment>r.resamp.rst</extracomment>
-        <translation>Profilens krökning raster</translation>
+        <translation>Raster för profilkrökning</translation>
     </message>
     <message>
         <source>Do not copy attributes</source>
@@ -5551,7 +5551,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Elevation coordinate of a point on the plane</source>
         <extracomment>r.plane</extracomment>
-        <translation>Elevationskoordinat för en punkt på planet</translation>
+        <translation>Höjdkoordinat för en punkt på planet</translation>
     </message>
     <message>
         <source>Covariance report</source>
@@ -5616,7 +5616,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>TOPMODEL topographic index statistics file</source>
         <extracomment>r.topmodel.topidxstats</extracomment>
-        <translation>TOPMODEL topografiskt index statistikfil</translation>
+        <translation>Statistikfil för TOPMODEL:s topografiska index</translation>
     </message>
     <message>
         <source>Method</source>
@@ -5646,7 +5646,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Maximum distance of spatial correlation (value(s) &gt;= 0.0)</source>
         <extracomment>r.random.cells</extracomment>
-        <translation>Maximalt avstånd för rumslig korrelation (värde(n) &gt;= 0,0)</translation>
+        <translation>Maximalt avstånd för rumslig korrelation (värde(n) &gt;= 0.0)</translation>
     </message>
     <message>
         <source>Overland flow hydrologic simulation using path sampling method (SIMWE).</source>
@@ -5656,7 +5656,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Maximum number of iteration used to solve the linear equation system</source>
         <extracomment>v.surf.bspline</extracomment>
-        <translation>Maximalt antal iterationer som används för att lösa det linjära ekvationssystemet</translation>
+        <translation>Maximalt antal iterationer för att lösa det linjära ekvationssystemet</translation>
     </message>
     <message>
         <source>Landscape structure configuration file</source>
@@ -5731,7 +5731,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Coincidence report</source>
         <extracomment>r.coin</extracomment>
-        <translation>Rapport om sammanträffanden</translation>
+        <translation>Rapport om sammanfallande objekt</translation>
     </message>
     <message>
         <source>Name of input E00 file</source>
@@ -5746,7 +5746,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Column name to upload statistics (double, created if doesn&apos;t exists)</source>
         <extracomment>v.vect.stats</extracomment>
-        <translation>Kolumnnamn för att ladda upp statistik (dubbel, skapas om den inte finns)</translation>
+        <translation>Kolumnnamn för uppladdning av statistik (dubbeltal, skapas om det saknas)</translation>
     </message>
     <message>
         <source>Information</source>
@@ -5786,7 +5786,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of output betweenness centrality column</source>
         <extracomment>v.net.centrality</extracomment>
-        <translation>Namn på kolumn för betweenness centrality i utdata</translation>
+        <translation>Namn på kolumnen för mellancentralitet i utdata</translation>
     </message>
     <message>
         <source>Elevation layer [meters]</source>
@@ -5846,7 +5846,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Map(s) for x coefficient</source>
         <extracomment>r.regression.multi</extracomment>
-        <translation>Karta(or) för x-koefficient</translation>
+        <translation>Kartor för x-koefficient</translation>
     </message>
     <message>
         <source>Raster layer(s) to be quantized</source>
@@ -5861,7 +5861,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Groundwater filter velocity vector part in y direction [m/s]</source>
         <extracomment>r.gwflow</extracomment>
-        <translation>Grundvattenfiltrets hastighetsvektor del i y-riktning [m/s]</translation>
+        <translation>Grundvattenfiltrets hastighetsvektors y-komponent [m/s]</translation>
     </message>
     <message>
         <source>The leakage coefficient of the drainage bed in [1/s]</source>
@@ -5871,7 +5871,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Raster layer(s) to report on</source>
         <extracomment>r.report</extracomment>
-        <translation>Rasterlager att rapportera på</translation>
+        <translation>Rasterlager att rapportera om</translation>
     </message>
     <message>
         <source>Exports GRASS vector map layers to DXF file format.</source>
@@ -5886,7 +5886,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Arc forward/both direction(s) cost column (number)</source>
         <extracomment>v.net.timetable</extracomment>
-        <translation>Båge framåt/båda riktningarna kostnadskolumn (antal)</translation>
+        <translation>Kostnadskolumn för bågens framåtriktning eller båda riktningarna (nummer)</translation>
     </message>
     <message>
         <source>Performs atmospheric correction using the 6S algorithm.</source>
@@ -5901,12 +5901,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Parameter(s) of distribution (uniform: maximum; normal: mean and stddev)</source>
         <extracomment>v.perturb</extracomment>
-        <translation>Parameter(s) för fördelning (uniform: maximum; normal: medelvärde och stddev)</translation>
+        <translation>Parametrar för fördelningen (likformig: maximum; normal: medelvärde och standardavvikelse)</translation>
     </message>
     <message>
         <source>Do not expect a header when reading in standard format</source>
         <extracomment>v.in.ascii</extracomment>
-        <translation>Förvänta dig inte ett sidhuvud när du läser i standardformat</translation>
+        <translation>Förvänta inte ett huvud när du läser standardformatet</translation>
     </message>
     <message>
         <source>Deviations</source>
@@ -5921,7 +5921,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Write output in compass orientation (default is CCW, East=0)</source>
         <extracomment>r.horizon</extracomment>
-        <translation>Skriv utdata i kompassriktning (standard är CCW, East=0)</translation>
+        <translation>Skriv utdata i kompassriktning (standard är CCW, öster=0)</translation>
     </message>
     <message>
         <source>Name of input 2D vector map</source>
@@ -5931,7 +5931,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Amount of overland flow per cell</source>
         <extracomment>r.watershed</extracomment>
-        <translation>Mängd landflöde per cell</translation>
+        <translation>Mängd ytavrinning per cell</translation>
     </message>
     <message>
         <source>Print types/names of table columns for specified layer instead of info</source>
@@ -5941,12 +5941,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>&apos;to&apos; feature type</source>
         <extracomment>v.distance</extracomment>
-        <translation>&quot;till&quot; objektstyp</translation>
+        <translation>Objekttyp för ”to”</translation>
     </message>
     <message>
         <source>Name of input blue channel surface reflectance map [0.0-1.0]</source>
         <extracomment>i.vi</extracomment>
-        <translation>Namn på den inmatade blå kanalens ytreflektanskarta [0.0-1.0]</translation>
+        <translation>Namn på ytreflektanskartan för den blå indatakanalen [0.0-1.0]</translation>
     </message>
     <message>
         <source>Name of vector points layer for query</source>
@@ -5991,7 +5991,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Unit cost layer</source>
         <extracomment>r.cost</extracomment>
-        <translation>Enhetskostnad lager</translation>
+        <translation>Enhetskostnadslager</translation>
     </message>
     <message>
         <source>Maximum visibility radius. By default infinity (-1)</source>
@@ -6016,7 +6016,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Look-ahead parameter</source>
         <extracomment>v.generalize</extracomment>
-        <translation>Parameter för framåtblickande</translation>
+        <translation>Parameter för framförhållning</translation>
     </message>
     <message>
         <source>Use dnorm independent tension</source>
@@ -6031,7 +6031,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Write MODFLOW (USGS) ASCII array</source>
         <extracomment>r.out.ascii</extracomment>
-        <translation>Skriva MODFLOW (USGS) ASCII-array</translation>
+        <translation>Skriv en MODFLOW- (USGS) ASCII-matris</translation>
     </message>
     <message>
         <source>Name of input raster map (intensity)</source>
@@ -6046,7 +6046,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Northing coordinate (point of interest)</source>
         <extracomment>r.sunmask.position</extracomment>
-        <translation>Koordinat för nordlig riktning (intressepunkt)</translation>
+        <translation>Nordkoordinat (intressepunkt)</translation>
     </message>
     <message>
         <source>Maximum segment length</source>
@@ -6086,7 +6086,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Base raster layer</source>
         <extracomment>r.statistics</extracomment>
-        <translation>Bas rasterlager</translation>
+        <translation>Basrasterlager</translation>
     </message>
     <message>
         <source>Network_Distance</source>
@@ -6161,7 +6161,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Z shift</source>
         <extracomment>v.transform</extracomment>
-        <translation>Z-skift</translation>
+        <translation>Z-förskjutning</translation>
     </message>
     <message>
         <source>Maximum distance between points on isoline (to insert additional points)</source>
@@ -6206,7 +6206,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Disable wrapping to -180,180 for latlon output</source>
         <extracomment>v.proj</extracomment>
-        <translation>Inaktivera omslag till -180,180 för latlon-utgång</translation>
+        <translation>Inaktivera omslag till -180,180 för latitud- och longitudutdata</translation>
     </message>
     <message>
         <source>Print category labels</source>
@@ -6231,17 +6231,17 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input raster maps use as extension the number of the band instead the code</source>
         <extracomment>i.landsat.toar</extracomment>
-        <translation>Inmatning av rasterkartor använder som förlängning bandets nummer istället för koden</translation>
+        <translation>Indatarasterkartorna använder bandnumret som filändelse</translation>
     </message>
     <message>
         <source>Input cover raster layer</source>
         <extracomment>r.random</extracomment>
-        <translation>Rasterlager för inmatning av täckning</translation>
+        <translation>Indatarasterlager för marktäckning</translation>
     </message>
     <message>
         <source>First order partial derivative dx (E-W slope)</source>
         <extracomment>r.slope.aspect</extracomment>
-        <translation>Partiell derivata av första ordningen dx (öst-västlig lutning)</translation>
+        <translation>Första ordningens partiella derivata dx (öst–västlig lutning)</translation>
     </message>
     <message>
         <source>Calculates linear regression from two raster layers : y = a + b*x.</source>
@@ -6256,7 +6256,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Rainfall excess rate unique value [mm/hr]</source>
         <extracomment>r.sim.water</extracomment>
-        <translation>Regnets överskottshastighet unikt värde [mm/hr]</translation>
+        <translation>Nederbördsöverskott, unikt värde [mm/hr]</translation>
     </message>
     <message>
         <source>Makes each output cell value a function of the values assigned to the corresponding cells in the input raster layers. Input rasters layers/bands must be separated in different data sources.</source>
@@ -6276,7 +6276,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of degree latitude raster map [dd.ddd]</source>
         <extracomment>i.biomass</extracomment>
-        <translation>Namn på rasterkarta med grad latitud [dd.ddd]</translation>
+        <translation>Namn på rasterkarta med latitud i grader [dd.ddd]</translation>
     </message>
     <message>
         <source>Manages category values and labels associated with user-specified raster map layers.</source>
@@ -6311,12 +6311,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Method for aggregate statistics (count if non given)</source>
         <extracomment>v.neighbors</extracomment>
-        <translation>Metod för aggregerad statistik (räkna om ej angiven)</translation>
+        <translation>Metod för aggregerad statistik (antal om ingen anges)</translation>
     </message>
     <message>
         <source>Lambda coefficients for combining walking energy and friction cost</source>
         <extracomment>r.walk.rast</extracomment>
-        <translation>Lambda-koefficienter för att kombinera gåenergi och friktionskostnad</translation>
+        <translation>Lambdavärden för att kombinera gångenergi och friktionskostnad</translation>
     </message>
     <message>
         <source>Lines are labelled</source>
@@ -6351,7 +6351,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input vector to layer (to)</source>
         <extracomment>v.net.distance</extracomment>
-        <translation>Ingångsvektor till lagret (till)</translation>
+        <translation>Indatavektor till lagret (to)</translation>
     </message>
     <message>
         <source>POV vector</source>
@@ -6361,7 +6361,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Force segments to be exactly of given length, except for last one</source>
         <extracomment>v.split</extracomment>
-        <translation>Tvinga segmenten att vara exakt av given längd, utom det sista</translation>
+        <translation>Tvinga segmenten att ha exakt angiven längd, utom det sista</translation>
     </message>
     <message>
         <source>Include category labels in the output</source>
@@ -6376,7 +6376,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of illumination input base raster map</source>
         <extracomment>i.topo.corr</extracomment>
-        <translation>Namn på basrasterkarta för inmatning av belysning</translation>
+        <translation>Namn på basrasterkarta för belysning</translation>
     </message>
     <message>
         <source>Number of walkers, default is twice the number of cells</source>
@@ -6386,7 +6386,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Print the stats in shell script style</source>
         <extracomment>v.univar</extracomment>
-        <translation>Skriv ut statistiken i shell script-stil</translation>
+        <translation>Skriv ut statistiken i skalskriptformat</translation>
     </message>
     <message>
         <source>Set the flow stabilizing scheme (full or exponential upwinding).</source>
@@ -6406,7 +6406,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Only do the work if the map is integer</source>
         <extracomment>r.null</extracomment>
-        <translation>Utför endast arbetet om kartan är heltal</translation>
+        <translation>Utför endast arbetet om kartan innehåller heltal</translation>
     </message>
     <message>
         <source>Name of second raster map for blending</source>
@@ -6431,7 +6431,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Write each output path as one line, not as original input segments</source>
         <extracomment>v.net.distance</extracomment>
-        <translation>Skriv varje utmatningsväg som en rad, inte som ursprungliga inmatningssegment</translation>
+        <translation>Skriv varje utdataväg som en enda linje i stället för de ursprungliga indatasegmenten</translation>
     </message>
     <message>
         <source>Aggregated</source>
@@ -6466,7 +6466,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Output feature type</source>
         <extracomment>v.mkgrid</extracomment>
-        <translation>Typ av utmatningsfunktion</translation>
+        <translation>Typ av utdataobjekt</translation>
     </message>
     <message>
         <source>Radius is in map units rather than cells</source>
@@ -6501,12 +6501,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Angle range for same direction detection</source>
         <extracomment>v.lidar.edgedetection</extracomment>
-        <translation>Vinkelområde för detektering av samma riktning</translation>
+        <translation>Vinkelintervall för att upptäcka samma riktning</translation>
     </message>
     <message>
         <source>Raster map to be queried</source>
         <extracomment>r.transect</extracomment>
-        <translation>Rasterkarta som ska efterfrågas</translation>
+        <translation>Rasterkarta att ställa frågor till</translation>
     </message>
     <message>
         <source>Operation</source>
@@ -6536,7 +6536,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of shaded relief or aspect raster map</source>
         <extracomment>r.shade</extracomment>
-        <translation>Namn på skuggad relief- eller lutningsriktnigsrasterkarta</translation>
+        <translation>Namn på rasterkartan för skuggrelief eller lutningsriktning</translation>
     </message>
     <message>
         <source>Curvature tolerance that defines &apos;planar&apos; surface</source>
@@ -6566,7 +6566,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Routing using SFD (D8) direction</source>
         <extracomment>r.terraflow</extracomment>
-        <translation>Routning med SFD-riktning (D8)</translation>
+        <translation>Flödesdirigering enligt SFD-riktning (D8)</translation>
     </message>
     <message>
         <source>A simple utility for converting bearing and distance measurements to coordinates and vice versa. It assumes a Cartesian coordinate system</source>
@@ -6581,7 +6581,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Scale factor for input</source>
         <extracomment>r.series.accumulate</extracomment>
-        <translation>Skalfaktor för inmatning</translation>
+        <translation>Skalfaktor för indata</translation>
     </message>
     <message>
         <source>Weigh by line length or area size</source>
@@ -6591,7 +6591,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Y shift</source>
         <extracomment>v.transform</extracomment>
-        <translation>Y-skift</translation>
+        <translation>Y-förskjutning</translation>
     </message>
     <message>
         <source>Converts 2D vector features to 3D by sampling of elevation raster map.</source>
@@ -6611,12 +6611,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Power parameter; greater values assign greater influence to closer points</source>
         <extracomment>v.surf.idw</extracomment>
-        <translation>Effektparameter; större värden ger större inflytande till närmare punkter</translation>
+        <translation>Potensparameter. Högre värden ger närliggande punkter större inflytande</translation>
     </message>
     <message>
         <source>Rescaling range for output maps. For no rescaling use 0,0</source>
         <extracomment>i.pca</extracomment>
-        <translation>Omskalningsintervall för utdatakartor. För ingen omskalning använd 0,0</translation>
+        <translation>Omskalningsintervall för utdatakartor. Använd 0,0 för att inte skala om</translation>
     </message>
     <message>
         <source>Edited</source>
@@ -6646,12 +6646,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Vector layer containing stream(s)</source>
         <extracomment>r.carve</extracomment>
-        <translation>Vektorlager som innehåller ström(mar)</translation>
+        <translation>Vektorlager med vattendrag</translation>
     </message>
     <message>
         <source>Resampled Filter</source>
         <extracomment>r.resamp.filter</extracomment>
-        <translation>Återsamlat filter</translation>
+        <translation>Omsamplat filter</translation>
     </message>
     <message>
         <source>Force output of integer values</source>
@@ -6666,7 +6666,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Use formfeeds between pages</source>
         <extracomment>r.report</extracomment>
-        <translation>Använd formfeeds mellan sidorna</translation>
+        <translation>Använd sidmatningstecken mellan sidorna</translation>
     </message>
     <message>
         <source>Generate unformatted report</source>
@@ -6691,7 +6691,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Network_Connectivity</source>
         <extracomment>v.net.connectivity</extracomment>
-        <translation>Nätverk_kopplingsbarhet</translation>
+        <translation>Nätverksanslutning</translation>
     </message>
     <message>
         <source>Minimum distance or -1.0 for no limit</source>
@@ -6701,7 +6701,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Enable disk swap memory option (-m): Operation is slow</source>
         <extracomment>r.watershed</extracomment>
-        <translation>Aktivera alternativet för diskbytesminne (-m): Operationen är långsam</translation>
+        <translation>Aktivera växlingsminne på disk (-m): Åtgärden är långsam</translation>
     </message>
     <message>
         <source>r.li.mpa.ascii - Calculates mean pixel attribute index on a raster map</source>
@@ -6781,7 +6781,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Value of the factor of reduction of soil noise (MSAVI2 only)</source>
         <extracomment>i.vi</extracomment>
-        <translation>Värde på faktorn för minskning av markbuller (endast MSAVI2)</translation>
+        <translation>Värde på faktorn för minskning av markbrus (endast MSAVI2)</translation>
     </message>
     <message>
         <source>Resampled NN</source>
@@ -6796,7 +6796,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Number of azimuth directions categorized</source>
         <extracomment>i.zc</extracomment>
-        <translation>Antal azimutriktningar kategoriserade</translation>
+        <translation>Antal kategoriserade azimutriktningar</translation>
     </message>
     <message>
         <source>Name of input maximum air temperature raster map [C]</source>
@@ -6831,7 +6831,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Rectification polynomial order</source>
         <extracomment>v.rectify</extracomment>
-        <translation>Rektifiering polynomisk ordning</translation>
+        <translation>Polynomordning för rektifiering</translation>
     </message>
     <message>
         <source>Solute Transport</source>
@@ -6841,7 +6841,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Accumulate input values along the path</source>
         <extracomment>r.path</extracomment>
-        <translation>Ackumulera ingångsvärden längs vägen</translation>
+        <translation>Ackumulera indatavärden längs vägen</translation>
     </message>
     <message>
         <source>Generates random surface(s) with spatial dependence.</source>
@@ -6856,7 +6856,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Mean Patch Size</source>
         <extracomment>r.li.mps</extracomment>
-        <translation>Medelstorlek på lapp</translation>
+        <translation>Genomsnittlig områdesstorlek</translation>
     </message>
     <message>
         <source>Name of existing vector map with areas</source>
@@ -6921,7 +6921,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Tiles Directory</source>
         <extracomment>r.tile</extracomment>
-        <translation>Katalog för tiles</translation>
+        <translation>Katalog med rutor</translation>
     </message>
     <message>
         <source>Use only valid points</source>
@@ -6961,7 +6961,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Report for cats floating-point ranges (floating-point maps only)</source>
         <extracomment>r.report</extracomment>
-        <translation>Rapport för katters flyttalsintervall (endast flyttalskartor)</translation>
+        <translation>Rapport för kategoriernas flyttalsintervall (endast flyttalskartor)</translation>
     </message>
     <message>
         <source>Column to be queried</source>
@@ -6986,7 +6986,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Temporal integration</source>
         <extracomment>i.evapo.time</extracomment>
-        <translation>Temporär integration</translation>
+        <translation>Tidsintegration</translation>
     </message>
     <message>
         <source>Use SFD above this threshold</source>
@@ -6996,7 +6996,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Turn on cache reporting</source>
         <extracomment>r.what.points</extracomment>
-        <translation>Slå på cache-rapportering</translation>
+        <translation>Aktivera rapportering av cache</translation>
     </message>
     <message>
         <source>Local (solar) time (decimal hours)</source>
@@ -7006,7 +7006,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Color rules file</source>
         <extracomment>r.colors</extracomment>
-        <translation>Färgregler fil</translation>
+        <translation>Fil med färgregler</translation>
     </message>
     <message>
         <source>Only do the work if the map doesn&apos;t have a NULL-value bitmap file</source>
@@ -7036,7 +7036,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Distribution mean</source>
         <extracomment>r.surf.gauss</extracomment>
-        <translation>Fördelning medelvärde</translation>
+        <translation>Fördelningens medelvärde</translation>
     </message>
     <message>
         <source>Priestley-Taylor coefficient</source>
@@ -7081,7 +7081,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Output will be filtered input bands</source>
         <extracomment>i.pca</extracomment>
-        <translation>Utdata kommer att vara filtrerade ingångsband</translation>
+        <translation>Utdata blir filtrerade indataband</translation>
     </message>
     <message>
         <source>Costs for isolines</source>
@@ -7191,7 +7191,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>TOPMODEL output</source>
         <extracomment>r.topmodel</extracomment>
-        <translation>TOPMODEL-utgång</translation>
+        <translation>TOPMODEL-utdata</translation>
     </message>
     <message>
         <source>Hour</source>
@@ -7216,7 +7216,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Spline interpolation algorithm</source>
         <extracomment>v.surf.bspline</extracomment>
-        <translation>Algoritm för spline-interpolation</translation>
+        <translation>Algoritm för splineinterpolation</translation>
     </message>
     <message>
         <source>Rebalance blue channel for LANDSAT</source>
@@ -7241,7 +7241,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Set2 Category values</source>
         <extracomment>v.net.connectivity</extracomment>
-        <translation>Set2 Kategorivärden</translation>
+        <translation>Kategorivärden för Set2</translation>
     </message>
     <message>
         <source>Name of second raster map</source>
@@ -7251,7 +7251,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of input net radiation raster map [W/m2]</source>
         <extracomment>i.evapo.pt</extracomment>
-        <translation>Namn på rasterkartan för inmatad nettostrålning [W/m2]</translation>
+        <translation>Namn på indatarasterkarta över nettostrålning [W/m2]</translation>
     </message>
     <message>
         <source>Storage type for resultant raster map</source>
@@ -7296,12 +7296,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of soil organic matter raster map [0.0-1.0]</source>
         <extracomment>r.uslek</extracomment>
-        <translation>Namn på rasterkarta över organiskt material i marken [0,0-1,0]</translation>
+        <translation>Namn på rasterkarta över organiskt material i marken [0.0-1.0]</translation>
     </message>
     <message>
         <source>Rescaled equalized</source>
         <extracomment>r.rescale.eq</extracomment>
-        <translation>Återskalad utjämnad</translation>
+        <translation>Omskalad och utjämnad</translation>
     </message>
     <message>
         <source>Page width</source>
@@ -7331,7 +7331,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Column value of the dry pixel</source>
         <extracomment>i.eb.hsebal01</extracomment>
-        <translation>Kolumnvärde för den torra pixeln</translation>
+        <translation>Kolumnvärde för den torra bildpunkten</translation>
     </message>
     <message>
         <source>Pad Range</source>
@@ -7346,7 +7346,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>String to represent null cell (GRASS grid only)</source>
         <extracomment>r.out.ascii</extracomment>
-        <translation>Sträng för att representera nollcell (endast GRASS-rutnät)</translation>
+        <translation>Sträng som representerar en NULL-cell (endast GRASS-rutnät)</translation>
     </message>
     <message>
         <source>Field separator. Special characters: pipe, comma, space, tab, newline</source>
@@ -7356,7 +7356,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Use start raster map values in output spread time raster map</source>
         <extracomment>r.spread</extracomment>
-        <translation>Använda värden för startrasterkarta i rasterkarta för spridningstid i utdata</translation>
+        <translation>Använd startkartans rastervärden i utdatarasterkartan för spridningstid</translation>
     </message>
     <message>
         <source>Print raw indexes of fp ranges (fp maps only)</source>
@@ -7376,7 +7376,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Column definition in SQL style (example: &apos;x double precision, y double precision, cat int, name varchar(10)&apos;)</source>
         <extracomment>v.in.ascii</extracomment>
-        <translation>Kolumndefinition i SQL-stil (exempel: &apos;x dubbel precision, y dubbel precision, cat int, name varchar(10)&apos;)</translation>
+        <translation>Kolumndefinition i SQL-stil (exempel: &apos;x double precision, y double precision&apos;)</translation>
     </message>
     <message>
         <source>Delete stream segments shorter than cells</source>
@@ -7386,7 +7386,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Only &apos;terrain&apos; points</source>
         <extracomment>v.lidar.correction</extracomment>
-        <translation>Endast &quot;terräng&quot;-poäng</translation>
+        <translation>Endast terrängpunkter</translation>
     </message>
     <message>
         <source>Number of times to repeat the filter</source>
@@ -7401,7 +7401,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Rayleigh atmosphere (diffuse sky irradiance)</source>
         <extracomment>i.landsat.toar</extracomment>
-        <translation>Rayleigh-atmosfär (diffus himmelsbestrålning)</translation>
+        <translation>Rayleigh-atmosfär (diffus strålning från himlen)</translation>
     </message>
     <message>
         <source>Do not incorporate the shadowing effect of terrain</source>
@@ -7416,7 +7416,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>SFD (D8) flow (default is MFD)</source>
         <extracomment>r.terraflow</extracomment>
-        <translation>SFD (D8) flöde (standard är MFD)</translation>
+        <translation>SFD-flöde (D8), standard är MFD</translation>
     </message>
     <message>
         <source>Topographic convergence index (tci)</source>
@@ -7431,7 +7431,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>X shift</source>
         <extracomment>v.transform</extracomment>
-        <translation>X-skift</translation>
+        <translation>X-förskjutning</translation>
     </message>
     <message>
         <source>Finds shortest path on vector network</source>
@@ -7456,7 +7456,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Number of column used as z coordinate</source>
         <extracomment>v.in.ascii</extracomment>
-        <translation>Antal kolumner som används som z-koordinat</translation>
+        <translation>Nummer på kolumnen som används som z-koordinat</translation>
     </message>
     <message>
         <source>Threshold for connecting centers to the network (in map unit)</source>
@@ -7501,7 +7501,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input file with one input raster map name and data point position per line, field separator between name and sample point is &apos;pipe&apos;</source>
         <extracomment>r.series.interp</extracomment>
-        <translation>Indatafil med ett rasterkartnamn och en datapunktsposition per rad, fältavgränsare mellan namn och provpunkt är &quot;pipe</translation>
+        <translation>Indatafil med ett rasterkartnamn och en datapunktsposition per rad, fältavgränsaren mellan namn och provpunkt är lodstreck</translation>
     </message>
     <message>
         <source>Name of vector map</source>
@@ -7531,7 +7531,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Shifting value for z coordinates</source>
         <extracomment>v.extrude</extracomment>
-        <translation>Skiftande värde för z-koordinater</translation>
+        <translation>Förskjutningsvärde för z-koordinater</translation>
     </message>
     <message>
         <source>Name for input raster map (green)</source>
@@ -7561,7 +7561,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Color using standard deviation bands</source>
         <extracomment>r.colors.stddev</extracomment>
-        <translation>Färg med hjälp av standardavvikelseband</translation>
+        <translation>Färglägg med standardavvikelseband</translation>
     </message>
     <message>
         <source>r.li.mps.ascii - Calculates mean patch size index on a raster map, using a 4 neighbour algorithm</source>
@@ -7591,12 +7591,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of input soil heat flux raster map [W/m2]</source>
         <extracomment>i.evapo.pt</extracomment>
-        <translation>Namn på rasterkarta över ingående markvärmeflöde [W/m2]</translation>
+        <translation>Namn på indatarasterkarta med markvärmeflöde [W/m2]</translation>
     </message>
     <message>
         <source>East positive, offset from GMT</source>
         <extracomment>r.sunmask.datetime</extracomment>
-        <translation>Öst positiv, förskjutning från GMT</translation>
+        <translation>Österut är positivt, förskjutning från GMT</translation>
     </message>
     <message>
         <source>Apply filter only to zero data values</source>
@@ -7606,7 +7606,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Runoff infiltration rate unique value [mm/hr]</source>
         <extracomment>r.sim.water</extracomment>
-        <translation>Avrinningens infiltrationshastighet unikt värde [mm/tim]</translation>
+        <translation>Unikt värde för infiltrationstakt vid avrinning [mm/tim]</translation>
     </message>
     <message>
         <source>v.build.check - Checks for topological errors.</source>
@@ -7616,12 +7616,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Erosion-deposition [kg/m2s]</source>
         <extracomment>r.sim.sediment</extracomment>
-        <translation>Erosion-deposition [kg/m2s]</translation>
+        <translation>Erosion och avlagring [kg/m2s]</translation>
     </message>
     <message>
         <source>Swap coordinates x, z and then apply other parameters</source>
         <extracomment>v.transform</extracomment>
-        <translation>Byt koordinater x, z och använd sedan andra parametrar</translation>
+        <translation>Byt plats på koordinaterna x och z och tillämpa sedan övriga parametrar</translation>
     </message>
     <message>
         <source>Emissivity</source>
@@ -7641,7 +7641,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Coordinate identifying the viewing position</source>
         <extracomment>r.viewshed</extracomment>
-        <translation>Koordinera identifieringen av visningspositionen</translation>
+        <translation>Koordinat som anger visningspositionen</translation>
     </message>
     <message>
         <source>Name of raster map to be used for &lt;green&gt;</source>
@@ -7681,7 +7681,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>For horizon rasters, read from the DEM an extra buffer eastward the present region</source>
         <extracomment>r.horizon</extracomment>
-        <translation>För horisontraster, läs från DEM en extra buffert österut den aktuella regionen</translation>
+        <translation>Läs för horisontraster in ett extra buffertområde öster om den aktuella regionen från höjdmodellen (DEM)</translation>
     </message>
     <message>
         <source>Input map: elevation map</source>
@@ -7736,7 +7736,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input vector point layer (flow nodes)</source>
         <extracomment>v.net.flow</extracomment>
-        <translation>Ingångsvektor punktlager (flödesnoder)</translation>
+        <translation>Indatalager med vektorpunkter (flödesnoder)</translation>
     </message>
     <message>
         <source>Maximum number of segments per flowline</source>
@@ -7761,17 +7761,17 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>To WHERE conditions of SQL statement without &apos;where&apos; keyword</source>
         <extracomment>v.net.distance</extracomment>
-        <translation>Till WHERE-villkor i SQL-satsen utan nyckelordet &quot;where&quot;</translation>
+        <translation>WHERE-villkor för ”to” i SQL-satsen utan nyckelordet ”where”</translation>
     </message>
     <message>
         <source>Neighborhood size (must be odd)</source>
         <extracomment>r.neighbors</extracomment>
-        <translation>Kvarterets storlek (måste vara udda)</translation>
+        <translation>Grannskapets storlek (måste vara udda)</translation>
     </message>
     <message>
         <source>Filter radius (horizontal) for each filter (comma separated list of float if multiple)</source>
         <extracomment>r.resamp.filter</extracomment>
-        <translation>Filterradie (horisontell) för varje filter (kommaseparerad lista med float om flera)</translation>
+        <translation>Filterradie (horisontell) för varje filter (kommaseparerad lista med flyttal om flera)</translation>
     </message>
     <message>
         <source>Input file format</source>
@@ -7786,7 +7786,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Export PostGIS topology instead of simple features</source>
         <extracomment>v.out.postgis</extracomment>
-        <translation>Exportera PostGIS-topologi istället för enkla objekt</translation>
+        <translation>Exportera PostGIS-topologi i stället för enkla objekt</translation>
     </message>
     <message>
         <source>Format for reporting the slope</source>
@@ -7796,7 +7796,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input raster map containing smoothing</source>
         <extracomment>r.resamp.rst</extracomment>
-        <translation>Inmatad rasterkarta som innehåller utjämning</translation>
+        <translation>Indatarasterkarta med utjämning</translation>
     </message>
     <message>
         <source>File containing recode rules</source>
@@ -7831,12 +7831,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Sampling distance step coefficient</source>
         <extracomment>r.horizon</extracomment>
-        <translation>Provtagningsavstånd stegkoefficient</translation>
+        <translation>Stegkoefficient för provtagningsavstånd</translation>
     </message>
     <message>
         <source>Use the low-memory version of the program</source>
         <extracomment>r.sun.insoltime</extracomment>
-        <translation>Använd en version av programmet med lågt minne</translation>
+        <translation>Använd versionen med låg minnesförbrukning</translation>
     </message>
     <message>
         <source>Import GetFeature from WFS</source>
@@ -7976,7 +7976,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of output povray file (TGA height field file)</source>
         <extracomment>r.out.pov</extracomment>
-        <translation>Namn på utmatad povray-fil (TGA-höjdfältfil)</translation>
+        <translation>Namn på utdatafilen för POV-Ray (TGA-höjdfältsfil)</translation>
     </message>
     <message>
         <source>Percentile to calculate (comma separated list if multiple) (requires extended statistics flag)</source>
@@ -7986,7 +7986,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Print raster array information in shell script style</source>
         <extracomment>r.info</extracomment>
-        <translation>Skriv ut information om rasterarray i shellskriptformat</translation>
+        <translation>Skriv ut information om rasterarrayen i skalskriptformat</translation>
     </message>
     <message>
         <source>The longitudinal dispersivity length. [m]</source>
@@ -8011,7 +8011,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>incidence angle raster map</source>
         <extracomment>r.sun.incidout</extracomment>
-        <translation>infallsvinkel rasterkarta</translation>
+        <translation>Rasterkarta över infallsvinkel</translation>
     </message>
     <message>
         <source>Aspect</source>
@@ -8116,7 +8116,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Seed point coordinates</source>
         <extracomment>r.lake</extracomment>
-        <translation>Koordinater för utsädespunkt</translation>
+        <translation>Koordinater för startpunkten</translation>
     </message>
     <message>
         <source>Time step. Generate output for this time step</source>
@@ -8146,7 +8146,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of raster to drape over relief raster map</source>
         <extracomment>r.shade</extracomment>
-        <translation>Namn på raster som ska draperas över reliefrasterkartan</translation>
+        <translation>Namn på raster som ska läggas över reliefrasterkartan</translation>
     </message>
     <message>
         <source>Title for output raster map</source>
@@ -8176,7 +8176,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of the single-way atmospheric transmissivitymap [-]</source>
         <extracomment>i.eb.netrad</extracomment>
-        <translation>Namn på den enkelriktade atmosfäriska transmissivitetskartan [-]</translation>
+        <translation>Namn på kartan för atmosfärisk transmissivitet i en riktning [-]</translation>
     </message>
     <message>
         <source>Colors file</source>
@@ -8191,7 +8191,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Betweenness threshold in network generalization</source>
         <extracomment>v.generalize</extracomment>
-        <translation>Betweenness-tröskel i generalisering av nätverk</translation>
+        <translation>Tröskelvärde för mellanliggande centralitet vid generalisering av nätverk</translation>
     </message>
     <message>
         <source>Shadows</source>
@@ -8201,12 +8201,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>The x-part of the hydraulic conductivity tensor in [m/s]</source>
         <extracomment>r.solute.transport</extracomment>
-        <translation>X-delen av den hydrauliska ledningsförmågans tensor i [m/s]</translation>
+        <translation>X-delen av den hydrauliska konduktivitetstensorn i [m/s]</translation>
     </message>
     <message>
         <source>Threshold distance (coords,snap,query)</source>
         <extracomment>v.edit</extracomment>
-        <translation>Tröskelavstånd (koorder,snap,query)</translation>
+        <translation>Tröskelavstånd (coords,snap,query)</translation>
     </message>
     <message>
         <source>Offset for target elevation above the ground</source>
@@ -8216,7 +8216,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Number of vertex points per grid cell</source>
         <extracomment>v.mkgrid</extracomment>
-        <translation>Antal vertexpunkter per gridcell</translation>
+        <translation>Antal hörnpunkter per rutnätscell</translation>
     </message>
     <message>
         <source>Create buffer-like parallel lines</source>
@@ -8246,7 +8246,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>File containing reclass rules</source>
         <extracomment>r.reclass</extracomment>
-        <translation>Fil som innehåller regler för omplacering</translation>
+        <translation>Fil med regler för omklassificering</translation>
     </message>
     <message>
         <source>Import ASCII x,y[,z] coordinates as a series of lines.</source>
@@ -8271,7 +8271,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Threshold for connecting nodes to the network (in map unit)</source>
         <extracomment>v.net.distance</extracomment>
-        <translation>Tröskelvärde för anslutning av noder till nätverket (i kartanhet)</translation>
+        <translation>Tröskelvärde för anslutning av noder till nätverket (i kartenheter)</translation>
     </message>
     <message>
         <source>MODIS (7 input bands:1,2,3,4,5,6,7)</source>
@@ -8316,7 +8316,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Calculate and store the groundwater filter velocity vector part in x direction [m/s]</source>
         <extracomment>r.solute.transport</extracomment>
-        <translation>Beräkna och lagra grundvattenfiltrets hastighetsvektordel i x-riktningen [m/s]</translation>
+        <translation>Beräkna och lagra grundvattnets filterhastighetsvektors komponent i x-led [m/s]</translation>
     </message>
     <message>
         <source>Name of reflectance raster maps to be corrected topographically</source>
@@ -8351,7 +8351,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Quantile to calculate for method=quantile</source>
         <extracomment>r.series</extracomment>
-        <translation>Kvantipel att beräkna för method=kvantipel</translation>
+        <translation>Kvantil att beräkna för method=quantile</translation>
     </message>
     <message>
         <source>Count points in areas and calculate statistics.</source>
@@ -8361,7 +8361,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Swap coordinates x, y and then apply other parameters</source>
         <extracomment>v.transform</extracomment>
-        <translation>Byt koordinater x, y och använd sedan andra parametrar</translation>
+        <translation>Byt plats på koordinaterna x och y och tillämpa sedan övriga parametrar</translation>
     </message>
     <message>
         <source>Voronoi</source>
@@ -8381,7 +8381,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Import polyface meshes as 3D wire frame</source>
         <extracomment>v.in.dxf</extracomment>
-        <translation>Importera polyface-mesh som 3D-trådram</translation>
+        <translation>Importera polyface-nät som trådram i 3D</translation>
     </message>
     <message>
         <source>Detects the object&apos;s edges from a LIDAR data set.</source>
@@ -8471,17 +8471,17 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Raster map containing midflame wind velocities (ft/min)</source>
         <extracomment>r.ros</extracomment>
-        <translation>Rasterkarta som innehåller vindhastigheter vid mitten av flamman (ft/min)</translation>
+        <translation>Rasterkarta med vindhastigheter vid lågans mitt (ft/min)</translation>
     </message>
     <message>
         <source>Print range only</source>
         <extracomment>r.info</extracomment>
-        <translation>Endast utskriftsområde</translation>
+        <translation>Skriv endast ut intervallet</translation>
     </message>
     <message>
         <source>Bypass second-pass processing, and merge warm (not ambiguous) and cold clouds</source>
         <extracomment>i.landsat.acca</extracomment>
-        <translation>Förbikoppla second-pass processing och sammanfoga varma (inte tvetydiga) och kalla moln</translation>
+        <translation>Hoppa över den andra bearbetningsomgången och sammanfoga varma (entydiga) och kalla moln</translation>
     </message>
     <message>
         <source>Output distances in meters instead of map units</source>
@@ -8501,12 +8501,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Output greyscale instead of color</source>
         <extracomment>r.out.ppm</extracomment>
-        <translation>Utmatning av gråskala istället för färg</translation>
+        <translation>Mata ut gråskala i stället för färg</translation>
     </message>
     <message>
         <source>Enable Single Flow Direction (D8) flow (default is Multiple Flow Direction)</source>
         <extracomment>r.watershed</extracomment>
-        <translation>Aktivera flöde med enkel flödesriktning (D8) (standard är flöde med multipel flödesriktning)</translation>
+        <translation>Aktivera enkel flödesriktning (D8) (standard är flera flödesriktningar)</translation>
     </message>
     <message>
         <source>Split lines to shorter segments by length.</source>
@@ -8531,7 +8531,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Inline category label rules</source>
         <extracomment>r.category</extracomment>
-        <translation>Inline-regler för kategorietiketter</translation>
+        <translation>Inbäddade regler för kategorietiketter</translation>
     </message>
     <message>
         <source>Raster Value File</source>
@@ -8541,7 +8541,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of the output walkers vector points layer</source>
         <extracomment>r.sim.water</extracomment>
-        <translation>Namn på utdatalagret för vandringsledarnas vektorpunkter</translation>
+        <translation>Namn på utdatalagret med vektorpunkter för vandrare</translation>
     </message>
     <message>
         <source>Use negative depth values for lake raster layer</source>
@@ -8551,7 +8551,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input vector point layer (nodes)</source>
         <extracomment>v.net</extracomment>
-        <translation>Ingångsvektor punktlager (noder)</translation>
+        <translation>Indatavektorlager med punkter (noder)</translation>
     </message>
     <message>
         <source>Use this number of time loops if the CFL flag is off. The timestep will become dt/loops.</source>
@@ -8561,7 +8561,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Maximum number of columns for a tile in the source projection</source>
         <extracomment>r.tileset</extracomment>
-        <translation>Maximalt antal kolumner för en kakelplatta i källprojektionen</translation>
+        <translation>Maximalt antal kolumner för en ruta i källprojektionen</translation>
     </message>
     <message>
         <source>Distance threshold (default: in cells) for interpolation</source>
@@ -8596,7 +8596,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Network_Cut</source>
         <extracomment>v.net.flow</extracomment>
-        <translation>Nätverk_Cut</translation>
+        <translation>Network_Cut</translation>
     </message>
     <message>
         <source>Maximum memory to be used in MB</source>
@@ -8701,7 +8701,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input layer (A) Type</source>
         <extracomment>v.select</extracomment>
-        <translation>Inmatningslager (A) Typ</translation>
+        <translation>Indatalagrets typ (A)</translation>
     </message>
     <message>
         <source>Creates a cross product of the category values from multiple raster map layers.</source>
@@ -8711,7 +8711,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Diffuse irradiance [W.m-2]</source>
         <extracomment>r.sun.incidout</extracomment>
-        <translation>Diffus bestrålning [W.m-2]</translation>
+        <translation>Diffus irradians [W/m²]</translation>
     </message>
     <message>
         <source>Desired east-west resolution</source>
@@ -8731,7 +8731,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Create VTK point data instead of VTK cell data</source>
         <extracomment>r.out.vtk</extracomment>
-        <translation>Skapa VTK-punktdata istället för VTK-celldata</translation>
+        <translation>Skapa VTK-punktdata i stället för VTK-celldata</translation>
     </message>
     <message>
         <source>The height of the river bed in [m]</source>
@@ -8746,7 +8746,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Where to place the grid</source>
         <extracomment>v.mkgrid</extracomment>
-        <translation>Var du ska placera gallret</translation>
+        <translation>Var rutnätet ska placeras</translation>
     </message>
     <message>
         <source>Name of altitude corrected surface temperature raster map [K]</source>
@@ -8776,7 +8776,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Length of each spline step in the east-west direction</source>
         <extracomment>v.surf.bspline</extracomment>
-        <translation>Längd på varje spline-steg i öst-västlig riktning</translation>
+        <translation>Längd på varje splinesteg i öst–västlig riktning</translation>
     </message>
     <message>
         <source>Layer without outliers</source>
@@ -8836,7 +8836,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Report for cats fp ranges (fp maps only)</source>
         <extracomment>r.stats</extracomment>
-        <translation>Rapport för katters fp-områden (endast fp-kartor)</translation>
+        <translation>Rapport för kategoriernas flyttalsintervall (endast flyttalskartor)</translation>
     </message>
     <message>
         <source>Show the category labels of the grid cell(s)</source>
@@ -8851,7 +8851,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Residual Map</source>
         <extracomment>r.regression.multi</extracomment>
-        <translation>Återstående karta</translation>
+        <translation>Residualkarta</translation>
     </message>
     <message>
         <source>r.stats.quantile.out - Compute category quantiles using two passes and output statistics</source>
@@ -8886,7 +8886,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>The x-part of the diffusion tensor in [m^2/s]</source>
         <extracomment>r.solute.transport</extracomment>
-        <translation>X-delen av diffusionstensorn i [m^2/s]</translation>
+        <translation>X-delen av diffusionstensorn i [m²/s]</translation>
     </message>
     <message>
         <source>Raster map from which to copy color table</source>
@@ -8901,7 +8901,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Use circular neighborhood</source>
         <extracomment>r.neighbors</extracomment>
-        <translation>Använd cirkulär grannskap</translation>
+        <translation>Använd ett cirkulärt grannskap</translation>
     </message>
     <message>
         <source>Converts a raster layer to a PPM image file at the pixel resolution of the currently defined region.</source>
@@ -8926,7 +8926,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Sensible Heat Flux</source>
         <extracomment>i.eb.hsebal01</extracomment>
-        <translation>Känsligt värmeflöde</translation>
+        <translation>Sensibelt värmeflöde</translation>
     </message>
     <message>
         <source>point vector defining sample points</source>
@@ -8936,7 +8936,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Minimum size of exterior watershed basin</source>
         <extracomment>r.watershed</extracomment>
-        <translation>Minsta storlek på utvändigt vattenavledningsbassäng</translation>
+        <translation>Minsta storlek på det yttre avrinningsområdet</translation>
     </message>
     <message>
         <source>Preserve only every n-th point</source>
@@ -8966,7 +8966,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>&apos;from&apos; vector map</source>
         <extracomment>v.distance</extracomment>
-        <translation>&quot;från&quot; vektor karta</translation>
+        <translation>Vektorkarta för ”from”</translation>
     </message>
     <message>
         <source>List</source>
@@ -8981,12 +8981,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Rast stats</source>
         <extracomment>v.rast.stats</extracomment>
-        <translation>Rast statistik</translation>
+        <translation>Rasterstatistik</translation>
     </message>
     <message>
         <source>Name for output raster path map</source>
         <extracomment>r.path</extracomment>
-        <translation>Namn för utmatad rastervägskarta</translation>
+        <translation>Namn på utgående rasterkarta med sökväg</translation>
     </message>
     <message>
         <source>OIF File</source>
@@ -9011,7 +9011,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of single-way transmissivity raster map [0.0-1.0]</source>
         <extracomment>i.biomass</extracomment>
-        <translation>Namn på rasterkarta över transmissivitet i en riktning [0,0-1,0]</translation>
+        <translation>Namn på rasterkartan för transmissivitet i en riktning [0.0-1.0]</translation>
     </message>
     <message>
         <source>Satellite sensor</source>
@@ -9041,12 +9041,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Output vertical record separator</source>
         <extracomment>v.db.select</extracomment>
-        <translation>Vertikal skivavskiljare för utdata</translation>
+        <translation>Vertikal postavgränsare för utdata</translation>
     </message>
     <message>
         <source>Name of MODIS product type</source>
         <extracomment>i.modis.qc</extracomment>
-        <translation>Namn på MODIS produkttyp</translation>
+        <translation>Namn på MODIS-produkttyp</translation>
     </message>
     <message>
         <source>Builds polylines from lines or boundaries.</source>
@@ -9071,7 +9071,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Assume z coordinate is ellipsoidal height and transform if possible</source>
         <extracomment>v.proj</extracomment>
-        <translation>Antag att z-koordinaten är ellipsoidhöjd och transformera om möjligt</translation>
+        <translation>Antag att z-koordinaten är ellipsoidhöjd och transformera den om möjligt</translation>
     </message>
     <message>
         <source>Landsat input rasters</source>
@@ -9081,12 +9081,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Dynamic label coefficients. Two pairs of category multiplier and offsets, for $1 and $2</source>
         <extracomment>r.category</extracomment>
-        <translation>Dynamiska etikettkoefficienter. Två par kategorimultiplikatorer och offsets, för $1 och $2</translation>
+        <translation>Dynamiska etikettkoefficienter. Två par kategorimultiplikatorer och förskjutningar för $1 och $2</translation>
     </message>
     <message>
         <source>Neighborhood operation</source>
         <extracomment>r.neighbors</extracomment>
-        <translation>Operation i grannskapet</translation>
+        <translation>Åtgärd i grannskapet</translation>
     </message>
     <message>
         <source>Base layer to take quant rules from</source>
@@ -9131,7 +9131,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Field separator. Special characters: pipe, comma, space, tab, newlineString representing NULL value</source>
         <extracomment>r.what.coords</extracomment>
-        <translation>Fältavgränsare. Specialtecken: pipe, kommatecken, mellanslag, tabb, newlineString som representerar NULL-värde</translation>
+        <translation>Fältavgränsare. Specialtecken: lodstreck, kommatecken, mellanslag, tabb, radbrytning</translation>
     </message>
     <message>
         <source>Sets color rules based on stddev from a raster map&apos;s mean value.</source>
@@ -9146,7 +9146,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Floating point range: dmin,dmax</source>
         <extracomment>r.quant</extracomment>
-        <translation>Flytande punktintervall: dmin,dmax</translation>
+        <translation>Flyttalsintervall: dmin,dmax</translation>
     </message>
     <message>
         <source>Generates watershed subbasins raster map.</source>
@@ -9156,7 +9156,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Number of column used as category</source>
         <extracomment>v.in.ascii</extracomment>
-        <translation>Antal kolumner som används som kategori</translation>
+        <translation>Nummer på kolumnen som används som kategori</translation>
     </message>
     <message>
         <source>Contours</source>
@@ -9171,7 +9171,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Diffusion increase constant</source>
         <extracomment>r.sim.water</extracomment>
-        <translation>Diffusionsökning konstant</translation>
+        <translation>Konstant för ökning av diffusion</translation>
     </message>
     <message>
         <source>Creates a vector map from an ASCII points file or ASCII vector file.</source>
@@ -9216,7 +9216,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Write output as original input segments, not each path as one line</source>
         <extracomment>v.net.path</extracomment>
-        <translation>Skriv utdata som ursprungliga inmatningssegment, inte varje väg som en rad</translation>
+        <translation>Skriv utdata som de ursprungliga indatasegmenten, inte som en enda linje per väg</translation>
     </message>
     <message>
         <source>Stream power index a * tan(b)</source>
@@ -9231,12 +9231,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Calculate and store the groundwater filter velocity vector part in y direction [m/s]</source>
         <extracomment>r.solute.transport</extracomment>
-        <translation>Beräkna och lagra grundvattenfiltrets hastighetsvektordel i y-riktningen [m/s]</translation>
+        <translation>Beräkna och lagra grundvattnets filterhastighetsvektors komponent i y-led [m/s]</translation>
     </message>
     <message>
         <source>A single value of inclination (slope)</source>
         <extracomment>r.sun.insoltime</extracomment>
-        <translation>Ett enda värde för lutning (slope)</translation>
+        <translation>Ett enda lutningsvärde</translation>
     </message>
     <message>
         <source>B45ratio: Desert detection (step 10)</source>
@@ -9261,12 +9261,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of input temperature raster map [C]</source>
         <extracomment>i.evapo.pm</extracomment>
-        <translation>Namn på rasterkarta för inmatningstemperatur [C]</translation>
+        <translation>Namn på rasterkartan för indatatemperatur [°C]</translation>
     </message>
     <message>
         <source>Field separator (Special characters: pipe, comma, space, tab, newline)</source>
         <extracomment>r.distance</extracomment>
-        <translation>Fältavgränsare (specialtecken: pip, kommatecken, mellanslag, tabb, ny rad)</translation>
+        <translation>Fältavgränsare (specialtecken: lodstreck, kommatecken, mellanslag, tabb, radbrytning)</translation>
     </message>
     <message>
         <source>Set computation region to match the new raster map</source>
@@ -9296,7 +9296,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Create NULL-value bitmap file validating all data cells</source>
         <extracomment>r.null</extracomment>
-        <translation>Skapa bitmapfil med NULL-värde som validerar alla dataceller</translation>
+        <translation>Skapa en bitmappsfil med NULL-värden som validerar alla dataceller</translation>
     </message>
     <message>
         <source>Do not automatically add unique ID as category to each point</source>
@@ -9326,7 +9326,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>String representing no data cell value</source>
         <extracomment>r.stats</extracomment>
-        <translation>Sträng som representerar inget värde för datacell</translation>
+        <translation>Sträng som representerar en cell utan data</translation>
     </message>
     <message>
         <source>Blended</source>
@@ -9341,7 +9341,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Dip of plane</source>
         <extracomment>r.plane</extracomment>
-        <translation>Lutning av planet</translation>
+        <translation>Planets lutning</translation>
     </message>
     <message>
         <source>Do not export attribute table</source>
@@ -9376,7 +9376,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Stddev Colors</source>
         <extracomment>r.colors.stddev</extracomment>
-        <translation>Stddev Färger</translation>
+        <translation>Färger efter standardavvikelse</translation>
     </message>
     <message>
         <source>Input map: map with real depressions</source>
@@ -9386,7 +9386,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Read the input files in this number of chunks</source>
         <extracomment>r.sun.insoltime</extracomment>
-        <translation>Läs inmatningsfilerna i detta antal bitar</translation>
+        <translation>Läs indatafilerna i så många delar</translation>
     </message>
     <message>
         <source>minute</source>
@@ -9421,7 +9421,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Inline control points</source>
         <extracomment>v.rectify</extracomment>
-        <translation>Inline-kontrollpunkter</translation>
+        <translation>Inbäddade kontrollpunkter</translation>
     </message>
     <message>
         <source>v.voronoi.skeleton - Creates a Voronoi diagram for polygons or compute the center line/skeleton of polygons.</source>
@@ -9436,7 +9436,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input vector line layer (arcs)</source>
         <extracomment>v.net.visibility</extracomment>
-        <translation>Ingångsvektor linjelager (bågar)</translation>
+        <translation>Indatalager med vektorlinjer (bågar)</translation>
     </message>
     <message>
         <source>Name of input raster map (saturation)</source>
@@ -9451,7 +9451,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input vector to reproject</source>
         <extracomment>v.proj</extracomment>
-        <translation>Ingångsvektor för att omprojicera</translation>
+        <translation>Indatavektor som ska omprojiceras</translation>
     </message>
     <message>
         <source>Elevation units (overrides scale factor)</source>
@@ -9461,7 +9461,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input vector</source>
         <extracomment>v.decimate</extracomment>
-        <translation>Inmatningsvektor</translation>
+        <translation>Indatavektor</translation>
     </message>
     <message>
         <source>Name of input raster layer</source>
@@ -9536,7 +9536,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Percentage weight of first map for color blending</source>
         <extracomment>r.blend.rgb</extracomment>
-        <translation>Procentuell vikt av första kartan för färgblandning</translation>
+        <translation>Första kartans procentuella vikt vid färgblandning</translation>
     </message>
     <message>
         <source>The transversal dispersivity length. [m]</source>
@@ -9606,7 +9606,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Resampled aggregated</source>
         <extracomment>r.resamp.stats</extracomment>
-        <translation>Återsamlad aggregerad</translation>
+        <translation>Omsamplad och aggregerad</translation>
     </message>
     <message>
         <source>Maximum cumulative cost</source>
@@ -9616,7 +9616,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Raster map containing maximal spotting distance (m, required with -s)</source>
         <extracomment>r.spread</extracomment>
-        <translation>Rasterkarta som innehåller maximalt avstånd för spotting (m, krävs med -s)</translation>
+        <translation>Rasterkarta med maximalt avstånd för flygbrand (m, krävs med -s)</translation>
     </message>
     <message>
         <source>Length (float) of each spline step in the north-south direction</source>
@@ -9646,7 +9646,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Raster map containing the 100-hour fuel moisture (%)</source>
         <extracomment>r.ros</extracomment>
-        <translation>Rasterkarta som innehåller 100-timmars fukthalt i bränslet (%)</translation>
+        <translation>Rasterkarta med bränslets fukthalt efter 100 timmar (%)</translation>
     </message>
     <message>
         <source>r.li.padrange.ascii - Calculates range of patch area size on a raster map</source>
@@ -9676,7 +9676,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of soil sand fraction raster map [0.0-1.0]</source>
         <extracomment>r.uslek</extracomment>
-        <translation>Namn på rasterkarta över sandfraktion i jord [0,0-1,0]</translation>
+        <translation>Namn på rasterkarta över jordens sandandel [0.0-1.0]</translation>
     </message>
     <message>
         <source>GRASS Ascii</source>
@@ -9686,7 +9686,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Modify only first found feature in bounding box</source>
         <extracomment>v.edit</extracomment>
-        <translation>Modifiera endast den först funna funktionen i begränsningsrutan</translation>
+        <translation>Ändra endast det första objekt som hittas i begränsningsrutan</translation>
     </message>
     <message>
         <source>Generates a raster layer of distance to features in input layer.</source>
@@ -9706,7 +9706,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Error break criteria for iterative solver</source>
         <extracomment>v.surf.bspline</extracomment>
-        <translation>Felbrytningskriterier för iterativ lösare</translation>
+        <translation>Avbrottskriterier för iterativ lösare</translation>
     </message>
     <message>
         <source>Filtering option</source>
@@ -9726,7 +9726,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Print in shell script style (with Git commit reference)</source>
         <extracomment>g.version</extracomment>
-        <translation>Skriv ut i shell-skriptformat (med referens till Git commit)</translation>
+        <translation>Skriv ut i skalskriptformat (med referens till Git-incheckning)</translation>
     </message>
     <message>
         <source>Biomass</source>
@@ -9756,7 +9756,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Node cost column (number)</source>
         <extracomment>v.net.timetable</extracomment>
-        <translation>Kolumn för nodkostnad (antal)</translation>
+        <translation>Kolumn för nodkostnad (nummer)</translation>
     </message>
     <message>
         <source>Compute output at edges and near NULL values</source>
@@ -9766,7 +9766,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Movement Directions</source>
         <extracomment>r.walk.rast</extracomment>
-        <translation>Rörelse Riktningar</translation>
+        <translation>Rörelseriktningar</translation>
     </message>
     <message>
         <source>Principal components analysis (PCA) for image processing.</source>
@@ -9791,7 +9791,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Print extended metadata info in shell script style</source>
         <extracomment>v.info</extracomment>
-        <translation>Skriv ut utökad metadatainformation i shell-skriptformat</translation>
+        <translation>Skriv ut utökad metadatainformation i skalskriptformat</translation>
     </message>
     <message>
         <source>Raster map containing live fuel moisture (%)</source>
@@ -9841,7 +9841,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Only one point per cat in grid cell</source>
         <extracomment>v.decimate</extracomment>
-        <translation>Endast en poäng per kategori i gridcellen</translation>
+        <translation>Endast en punkt per kategori i rutnätscellen</translation>
     </message>
     <message>
         <source>Shift all z values to bottom=0</source>
@@ -9861,7 +9861,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Read floating-point map as integer (use map&apos;s quant rules)</source>
         <extracomment>r.report</extracomment>
-        <translation>Läs kartan med flyttal som heltal (använd kartans kvantregler)</translation>
+        <translation>Läs flyttalskartan som heltal (använd kartans quant-regler)</translation>
     </message>
     <message>
         <source>Resamples raster layers to a coarser grid using aggregation.</source>
@@ -9966,12 +9966,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Sink-watershed</source>
         <extracomment>r.terraflow</extracomment>
-        <translation>Sänka vattendelare</translation>
+        <translation>Avrinningsområde för sänka</translation>
     </message>
     <message>
         <source>Movement directions</source>
         <extracomment>r.cost</extracomment>
-        <translation>Rörelsens riktning</translation>
+        <translation>Rörelseriktningar</translation>
     </message>
     <message>
         <source>g.extension.manage - Install or uninstall GRASS addons.</source>
@@ -9991,7 +9991,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Maximum number of rows for a tile in the source projection</source>
         <extracomment>r.tileset</extracomment>
-        <translation>Maximalt antal rader för en tile i källprojektionen</translation>
+        <translation>Maximalt antal rader för en ruta i källprojektionen</translation>
     </message>
     <message>
         <source>Canonical components analysis (CCA) program for image processing.</source>
@@ -10021,7 +10021,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Extend colors to full range of data on each channel</source>
         <extracomment>i.colors.enhance</extracomment>
-        <translation>Utöka färgerna till hela datautbudet på varje kanal</translation>
+        <translation>Utöka färgerna till hela dataintervallet i varje kanal</translation>
     </message>
     <message>
         <source>B56composite (step 6)</source>
@@ -10031,7 +10031,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Swap coordinates y, z and then apply other parameters</source>
         <extracomment>v.transform</extracomment>
-        <translation>Byt ut koordinaterna y, z och använd sedan andra parametrar</translation>
+        <translation>Byt plats på koordinaterna y och z och tillämpa sedan övriga parametrar</translation>
     </message>
     <message>
         <source>Use less memory, at a performance penalty</source>
@@ -10046,7 +10046,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Do not perform region cropping optimization</source>
         <extracomment>r.proj</extracomment>
-        <translation>Utför inte optimering av regionbeskärning</translation>
+        <translation>Optimera inte områdesbeskärning</translation>
     </message>
     <message>
         <source>Invert colors</source>
@@ -10151,7 +10151,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Power coefficient for IDW interpolation</source>
         <extracomment>r.fill.stats</extracomment>
-        <translation>Effektkoefficient för IDW-interpolation</translation>
+        <translation>Potenskoefficient för IDW-interpolation</translation>
     </message>
     <message>
         <source>Shannon</source>
@@ -10176,7 +10176,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input raster layer to thin</source>
         <extracomment>r.thin</extracomment>
-        <translation>Inmatning av rasterlager för gallring</translation>
+        <translation>Indatarasterlager som ska gallras</translation>
     </message>
     <message>
         <source>Creation options</source>
@@ -10221,7 +10221,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Transect definition: east,north,azimuth,distance[,east,north,azimuth,distance,...]</source>
         <extracomment>r.transect</extracomment>
-        <translation>Transektdefinition: east,north,azimuth,distance[,east,north,azimuth,distance,…]</translation>
+        <translation>Transektdefinition: east,north,azimuth,distance[,east,north,azimuth,distance,...]</translation>
     </message>
     <message>
         <source>Field separator</source>
@@ -10261,7 +10261,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Character representing no data cell value</source>
         <extracomment>r.report</extracomment>
-        <translation>Tecken som inte representerar något datacellvärde</translation>
+        <translation>Tecken som representerar ett cellvärde för saknade data</translation>
     </message>
     <message>
         <source>Segments</source>
@@ -10306,7 +10306,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Arc backward direction cost column (name)</source>
         <extracomment>v.net.bridge</extracomment>
-        <translation>Båge bakåt riktning kostnad kolumn (namn)</translation>
+        <translation>Kostnadskolumn för bågens bakåtriktning (namn)</translation>
     </message>
     <message>
         <source>Distribution of perturbation</source>
@@ -10316,17 +10316,17 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of input surface reflectance QC layer [bit array]</source>
         <extracomment>i.modis.qc</extracomment>
-        <translation>Namn på QC-lager för inmatad ytreflektans [bitmatris]</translation>
+        <translation>Namn på indatalager för kvalitetskontroll av ytreflektans [bitfält]</translation>
     </message>
     <message>
         <source>Real part arrays</source>
         <extracomment>i.fft</extracomment>
-        <translation>Real part arrays</translation>
+        <translation>Arrayer med realdelar</translation>
     </message>
     <message>
         <source>Format of the input direction map</source>
         <extracomment>r.path</extracomment>
-        <translation>Format för inmatningens riktningskarta</translation>
+        <translation>Format för riktningskartan i indata</translation>
     </message>
     <message>
         <source>Output file</source>
@@ -10366,7 +10366,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Value to write for &quot;grown&quot; cells</source>
         <extracomment>r.grow</extracomment>
-        <translation>Värde att skriva för &quot;odlade&quot; celler</translation>
+        <translation>Värde att skriva för de utvidgade cellerna</translation>
     </message>
     <message>
         <source>Selects vector objects from a vector layer and creates a new layer containing only the selected objects.</source>
@@ -10376,7 +10376,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Raster map containing the 1-hour fuel moisture (%)</source>
         <extracomment>r.ros</extracomment>
-        <translation>Rasterkarta som innehåller 1 timmes bränslefuktighet (%)</translation>
+        <translation>Rasterkarta med bränslets fukthalt efter 1 timme (%)</translation>
     </message>
     <message>
         <source>Gaussian deviates</source>
@@ -10416,12 +10416,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Sampling distance step coefficient (0.5-1.5)</source>
         <extracomment>r.sun.insoltime</extracomment>
-        <translation>Provtagningsavstånd stegkoefficient (0,5-1,5)</translation>
+        <translation>Stegkoefficient för provtagningsavstånd (0,5–1,5)</translation>
     </message>
     <message>
         <source>Do not report no data cells</source>
         <extracomment>r.report</extracomment>
-        <translation>Rapportera inte inga dataceller</translation>
+        <translation>Rapportera inte celler utan data</translation>
     </message>
     <message>
         <source>Creates topographic index layer from elevation raster layer</source>
@@ -10451,12 +10451,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Create reclass map with statistics as category labels</source>
         <extracomment>r.stats.zonal</extracomment>
-        <translation>Skapa omklassificeringskarta med statistik som kategoribeteckningar</translation>
+        <translation>Skapa en omklassificeringskarta med statistik som kategorietiketter</translation>
     </message>
     <message>
         <source>Remove NULL-value bitmap file</source>
         <extracomment>r.null</extracomment>
-        <translation>Ta bort bitmappfil med NULL-värde</translation>
+        <translation>Ta bort bitmappsfilen med NULL-värden</translation>
     </message>
     <message>
         <source>Slope steepness (S) factor for USLE</source>
@@ -10466,7 +10466,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of input diurnal net radiation raster map [W/m2/d]</source>
         <extracomment>i.evapo.mh</extracomment>
-        <translation>Namn på rasterkarta över inmatad dagsnettostrålning [W/m2/d]</translation>
+        <translation>Namn på rasterkartan för indata för daglig nettostrålning [W/m²/d]</translation>
     </message>
     <message>
         <source>Simulates elliptically anisotropic spread.</source>
@@ -10501,12 +10501,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Arc forward/both direction(s) cost column (name)</source>
         <extracomment>v.net.bridge</extracomment>
-        <translation>Båge framåt/ åt båda hållen kostnadskolumn (namn)</translation>
+        <translation>Kostnadskolumn för bågens framåtriktning eller båda riktningarna (namn)</translation>
     </message>
     <message>
         <source>Percent of solar radiance in path radiance</source>
         <extracomment>i.landsat.toar</extracomment>
-        <translation>Procent av solstrålning i strålningsväg</translation>
+        <translation>Procentandel av solstrålningen i strålningen längs siktlinjen</translation>
     </message>
     <message>
         <source>Name of input raster maps</source>
@@ -10521,7 +10521,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Basic sampling window size needed to meet certain accuracy (3)</source>
         <extracomment>r.spread</extracomment>
-        <translation>Grundläggande provtagning fönsterstorlek som behövs för att uppfylla viss noggrannhet (3)</translation>
+        <translation>Grundläggande fönsterstorlek för provtagning som krävs för att uppnå en viss noggrannhet (3)</translation>
     </message>
     <message>
         <source>Use maximum likelihood estimation (instead of smap)</source>
@@ -10581,12 +10581,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Offset along minor axis in map units</source>
         <extracomment>v.parallel</extracomment>
-        <translation>Förskjutning längs mindre axel i kartenheter</translation>
+        <translation>Förskjutning längs den mindre axeln i kartenheter</translation>
     </message>
     <message>
         <source>Generates raster layers of slope, aspect, curvatures and partial derivatives from a elevation raster layer.</source>
         <extracomment>r.slope.aspect</extracomment>
-        <translation>Skapar rasterlager med lutning, lutningsriktning , krökning och del-derivat av höjdrasterlager.</translation>
+        <translation>Skapar rasterlager med lutning, lutningsriktning, krökning och partiella derivator</translation>
     </message>
     <message>
         <source>Creates points/segments from input vector lines and positions.</source>
@@ -10651,7 +10651,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>r.path.coordinate.txt - Traces paths from starting points following input directions.</source>
         <extracomment>r.path.coordinate</extracomment>
-        <translation>r.path.coordinate.txt - Spårar vägar från startpunkter som följer inmatade riktningar.</translation>
+        <translation>r.path.coordinate.txt - Spårar vägar från startpunkter längs angivna riktningar.</translation>
     </message>
     <message>
         <source>No. of day of the year (1-365)</source>
@@ -10666,7 +10666,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>X scale</source>
         <extracomment>v.transform</extracomment>
-        <translation>X skala</translation>
+        <translation>X-skala</translation>
     </message>
     <message>
         <source>Transforms raster maps from RGB (Red-Green-Blue) color space to HIS (Hue-Intensity-Saturation) color space.</source>
@@ -10701,7 +10701,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Richness</source>
         <extracomment>r.li.richness</extracomment>
-        <translation>Rikedom</translation>
+        <translation>Artrikedom</translation>
     </message>
     <message>
         <source>Skip first n points</source>
@@ -10716,12 +10716,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Scale to apply to z data</source>
         <extracomment>r.in.lidar</extracomment>
-        <translation>Skala för att applicera på z-data</translation>
+        <translation>Skalning som ska tillämpas på z-data</translation>
     </message>
     <message>
         <source>Name of input raster values to be used for output</source>
         <extracomment>r.path</extracomment>
-        <translation>Namn på ingående rastervärden som ska användas för utdata</translation>
+        <translation>Namn på indatarastervärden som ska användas för utdata</translation>
     </message>
     <message>
         <source>Perform 3D transformation</source>
@@ -10741,7 +10741,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Reverse selection</source>
         <extracomment>v.select</extracomment>
-        <translation>Omvänt val</translation>
+        <translation>Omvänd markering</translation>
     </message>
     <message>
         <source>Modifier for z coordinates, this string is appended to each z coordinate</source>
@@ -10751,7 +10751,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Use polydata-trianglestrips for elevation grid creation</source>
         <extracomment>r.out.vtk</extracomment>
-        <translation>Använda polydata-trianglestrips för att skapa höjdnät</translation>
+        <translation>Använd polydata-triangellister för att skapa ett höjdnät</translation>
     </message>
     <message>
         <source>Groundwater budget for each cell [m^3/s]</source>
@@ -10766,7 +10766,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>x-y extent of the Gaussian filter</source>
         <extracomment>i.zc</extracomment>
-        <translation>x-y-utbredning av Gauss-filtret</translation>
+        <translation>Gaussfiltrets utsträckning i x- och y-led</translation>
     </message>
     <message>
         <source>Output Directory</source>
@@ -10801,7 +10801,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Height for sampled raster NULL values</source>
         <extracomment>v.extrude</extracomment>
-        <translation>Höjd för samplad raster NULL-värden</translation>
+        <translation>Höjd för samplade NULL-värden i raster</translation>
     </message>
     <message>
         <source>Raster layer to select the cells which should be processed</source>
@@ -10861,7 +10861,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Coordinates of stopping point(s) (E,N)</source>
         <extracomment>r.cost</extracomment>
-        <translation>Hållplatsens/hållplatsernas koordinater (E,N)</translation>
+        <translation>Koordinater för stoppunkter (E,N)</translation>
     </message>
     <message>
         <source>Name of first raster map for blending</source>
@@ -10876,7 +10876,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Skip earlier feature IDs and start downloading at this one</source>
         <extracomment>v.in.wfs</extracomment>
-        <translation>Hoppa över tidigare funktions-ID:n och börja ladda ner på det här</translation>
+        <translation>Hoppa över tidigare objekt-id:n och börja ladda ner vid detta id</translation>
     </message>
     <message>
         <source>Column name</source>
@@ -10891,7 +10891,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Output vector map</source>
         <extracomment>v.proj</extracomment>
-        <translation>Utgångsvektor karta</translation>
+        <translation>Utdatavektorkarta</translation>
     </message>
     <message>
         <source>Formula</source>
@@ -10901,7 +10901,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input thinned ridge network raster layer</source>
         <extracomment>r.basins.fill</extracomment>
-        <translation>Inmatat rasterlager med gallrat höjdryggsnätverk</translation>
+        <translation>Indatarasterlager med gallrat nätverk av höjdryggar</translation>
     </message>
     <message>
         <source>Only write new color table if it does not already exist</source>
@@ -10956,7 +10956,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Clump also diagonal cells</source>
         <extracomment>r.clump</extracomment>
-        <translation>Klump även diagonala celler</translation>
+        <translation>Sammanfoga även diagonalt angränsande celler</translation>
     </message>
     <message>
         <source>Maximum bits for digital numbers</source>
@@ -10976,7 +10976,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of raster map for which to edit null values</source>
         <extracomment>r.null</extracomment>
-        <translation>Namn på rasterkarta för vilken null-värden ska redigeras</translation>
+        <translation>Namn på rasterkartan vars nollvärden ska redigeras</translation>
     </message>
     <message>
         <source>Use the current region</source>
@@ -11006,7 +11006,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Random seed (SEED_MIN &gt;= value &gt;= SEED_MAX)</source>
         <extracomment>r.random.surface</extracomment>
-        <translation>Slumpmässigt utsäde (SEED_MIN &gt;= värde &gt;= SEED_MAX)</translation>
+        <translation>Slumpfrö (SEED_MIN &gt;= value &gt;= SEED_MAX)</translation>
     </message>
     <message>
         <source>Do not import every n-th point</source>
@@ -11016,7 +11016,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Ignore broken line(s) in points mode</source>
         <extracomment>v.in.ascii</extracomment>
-        <translation>Ignorera streckade linjer i punktläge</translation>
+        <translation>Ignorera brutna linjer i punktläge</translation>
     </message>
     <message>
         <source>Low threshold for terrain to object reclassification</source>
@@ -11046,7 +11046,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Centers point layer (nodes)</source>
         <extracomment>v.net.timetable</extracomment>
-        <translation>Centers punktlager (noder)</translation>
+        <translation>Punktlager med centrum (noder)</translation>
     </message>
     <message>
         <source>Altitude of the sun in degrees above the horizon</source>
@@ -11066,7 +11066,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Regularization weight in reclassification evaluation</source>
         <extracomment>v.lidar.correction</extracomment>
-        <translation>Regulariseringsvikt i utvärdering av omklassificering</translation>
+        <translation>Regulariseringsvikt vid utvärdering av omklassificering</translation>
     </message>
     <message>
         <source>Scale factor for elevation</source>
@@ -11081,12 +11081,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Null value indicator</source>
         <extracomment>v.db.select</extracomment>
-        <translation>Indikator för nollvärde</translation>
+        <translation>Indikator för NULL-värde</translation>
     </message>
     <message>
         <source>Print raster history instead of info</source>
         <extracomment>r.info</extracomment>
-        <translation>Skriv ut rasterhistorik istället för information</translation>
+        <translation>Skriv ut rasterhistoriken i stället för information</translation>
     </message>
     <message>
         <source>Name of time of satellite overpass raster map [local time in UTC]</source>
@@ -11096,7 +11096,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Print in shell script style</source>
         <extracomment>i.oif</extracomment>
-        <translation>Skriv ut i shell script-stil</translation>
+        <translation>Skriv ut i skalskriptformat</translation>
     </message>
     <message>
         <source>3D</source>
@@ -11131,7 +11131,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Read fp map as integer (use map&apos;s quant rules)</source>
         <extracomment>r.stats</extracomment>
-        <translation>Läs fp-kartan som heltal (använd kartans quant-regler)</translation>
+        <translation>Läs flyttalskartan som heltal (använd kartans quant-regler)</translation>
     </message>
     <message>
         <source>Simulating time duration LAG (fill the region) (min)</source>
@@ -11146,7 +11146,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Elevation raster layer [meters]</source>
         <extracomment>r.sunmask.position</extracomment>
-        <translation>Höjd rasterlager [meter]</translation>
+        <translation>Höjdrasterlager [meter]</translation>
     </message>
     <message>
         <source>Method used for reclassification</source>
@@ -11226,12 +11226,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Ground truth training map</source>
         <extracomment>i.gensigset</extracomment>
-        <translation>Sanningsenlig träningskarta</translation>
+        <translation>Referenskarta för träning</translation>
     </message>
     <message>
         <source>Outliers</source>
         <extracomment>v.outlier</extracomment>
-        <translation>Outliers</translation>
+        <translation>Avvikande värden</translation>
     </message>
     <message>
         <source>Truncate floating point data</source>
@@ -11316,7 +11316,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Column name to upload points count (integer, created if doesn&apos;t exists)</source>
         <extracomment>v.vect.stats</extracomment>
-        <translation>Kolumnnamn för att ladda upp poängantal (heltal, skapas om det inte finns)</translation>
+        <translation>Kolumnnamn för antalet punkter som ska lagras (heltal, skapas om kolumnen saknas)</translation>
     </message>
     <message>
         <source>Takes vector stream data, transforms it to raster and subtracts depth from the output DEM.</source>
@@ -11376,7 +11376,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Goodness Raster</source>
         <extracomment>i.segment</extracomment>
-        <translation>Godhet Raster</translation>
+        <translation>Kvalitetsraster</translation>
     </message>
     <message>
         <source>Problem areas</source>
@@ -11391,7 +11391,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Fixed height for 3D vector features</source>
         <extracomment>v.to.3d</extracomment>
-        <translation>Fast höjd för 3D-vektorfunktioner</translation>
+        <translation>Fast höjd för 3D-vektorobjekt</translation>
     </message>
     <message>
         <source>Estimate point density and distance</source>
@@ -11401,7 +11401,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Bridge</source>
         <extracomment>v.net.bridge</extracomment>
-        <translation>Bridge</translation>
+        <translation>Bro</translation>
     </message>
     <message>
         <source>ASCII</source>
@@ -11416,12 +11416,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Use base raster resolution instead of computational region</source>
         <extracomment>r.in.lidar</extracomment>
-        <translation>Använd basrasterupplösning istället för beräkningsregion</translation>
+        <translation>Använd basrastrets upplösning i stället för beräkningsområdets</translation>
     </message>
     <message>
         <source>X Back Coordinates</source>
         <extracomment>r.spread</extracomment>
-        <translation>X Back Koordinater</translation>
+        <translation>X-koordinater för baksidan</translation>
     </message>
     <message>
         <source>Create Voronoi diagram for input areas</source>
@@ -11431,7 +11431,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Sampling locations vector points</source>
         <extracomment>r.sim.water</extracomment>
-        <translation>Provtagningsplatser vektorpunkter</translation>
+        <translation>Vektorpunkter för provtagningsplatser</translation>
     </message>
     <message>
         <source>Input vector layer</source>
@@ -11441,7 +11441,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of input bounding/constraining raster map</source>
         <extracomment>i.segment</extracomment>
-        <translation>Namn på rasterkarta för begränsande/begränsande indata</translation>
+        <translation>Namn på rasterkartan som avgränsar indata</translation>
     </message>
     <message>
         <source>Classifies attribute data, e.g. for thematic mapping.</source>
@@ -11456,7 +11456,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>For horizon rasters, read from the DEM an extra buffer northward the present region</source>
         <extracomment>r.horizon</extracomment>
-        <translation>För horisontraster, läs från DEM en extra buffert norr om den aktuella regionen</translation>
+        <translation>Läs in en extra buffert norr om det aktuella området från höjdmodellen för horisontraster</translation>
     </message>
     <message>
         <source>The input data range to be rescaled</source>
@@ -11486,7 +11486,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name for input raster map with starting seeds</source>
         <extracomment>i.segment</extracomment>
-        <translation>Namn för inmatad rasterkarta med startfrön</translation>
+        <translation>Namn på indatarasterkarta med startpunkter</translation>
     </message>
     <message>
         <source>List of cell values to be set to NULL</source>
@@ -11501,7 +11501,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input vector line layer (network)</source>
         <extracomment>v.net.flow</extracomment>
-        <translation>Ingångsvektor linjelager (nätverk)</translation>
+        <translation>Indatalager med vektorlinjer (nätverk)</translation>
     </message>
     <message>
         <source>r.blend.combine - Blends color components of two raster maps by a given ratio and export into a unique raster.</source>
@@ -11531,12 +11531,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of output closeness centrality column</source>
         <extracomment>v.net.centrality</extracomment>
-        <translation>Namn på kolumnen för utmatad närhetskänslighet (closeness centrality)</translation>
+        <translation>Namn på utdatakolumnen för närhetscentralitet</translation>
     </message>
     <message>
         <source>Keep null values in output raster layer</source>
         <extracomment>r.walk.rast</extracomment>
-        <translation>Behåll nullvärden i utgående rasterlager</translation>
+        <translation>Behåll NULL-värden i utdatarasterlagret</translation>
     </message>
     <message>
         <source>Size of processing window (odd number only, max: 499)</source>
@@ -11561,7 +11561,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Maximum number of vertices in segment</source>
         <extracomment>v.split</extracomment>
-        <translation>Maximalt antal toppar i segmentet</translation>
+        <translation>Maximalt antal hörnpunkter i segmentet</translation>
     </message>
     <message>
         <source>Miscellaneous (m.*)</source>
@@ -11581,7 +11581,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of aerodynamic resistance to heat momentum raster map [s/m]</source>
         <extracomment>i.eb.hsebal01</extracomment>
-        <translation>Namn på rasterkarta över aerodynamiskt motstånd mot värmemängdsmoment [s/m]</translation>
+        <translation>Namn på rasterkartan för aerodynamiskt motstånd mot värmetransport [s/m]</translation>
     </message>
     <message>
         <source>Maximum query distance in map units</source>
@@ -11591,7 +11591,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Unique stream ids (rast)</source>
         <extracomment>r.stream.extract</extracomment>
-        <translation>Unika ström-id:n (rast)</translation>
+        <translation>Unika vattendrags-id:n (rast)</translation>
     </message>
     <message>
         <source>Add points on nodes</source>
@@ -11626,7 +11626,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Consider spotting effect (for wildfires)</source>
         <extracomment>r.spread</extracomment>
-        <translation>Beakta spotting-effekten (för skogsbränder)</translation>
+        <translation>Beakta flygbrandsrisken (för skogsbränder)</translation>
     </message>
     <message>
         <source>Input vector layer (v.lidar.growing output)</source>
@@ -11651,7 +11651,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Only interpolate null cells in input raster map</source>
         <extracomment>r.resamp.bspline</extracomment>
-        <translation>Interpolerar endast nollceller i rasterkartan</translation>
+        <translation>Interpolera endast NULL-celler i indatarastret</translation>
     </message>
     <message>
         <source>Random raster</source>
@@ -11686,7 +11686,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Raster map containing the 10-hour fuel moisture (%)</source>
         <extracomment>r.ros</extracomment>
-        <translation>Rasterkarta som innehåller 10-timmars bränslefuktighet (%)</translation>
+        <translation>Rasterkarta med bränslets fukthalt efter 10 timmar (%)</translation>
     </message>
     <message>
         <source>Tileset</source>
@@ -11721,7 +11721,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Operate on toolboxes instead of single modules (experimental)</source>
         <extracomment>g.extension.manage</extracomment>
-        <translation>Arbeta med verktygslådor istället för enskilda moduler (experimentellt)</translation>
+        <translation>Arbeta med verktygslådor i stället för enskilda moduler (experimentellt)</translation>
     </message>
     <message>
         <source>Input layer (B)</source>
@@ -11736,12 +11736,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Exponent for distance weighting (0.0-4.0)</source>
         <extracomment>r.param.scale</extracomment>
-        <translation>Exponent för avståndsvägning (0,0-4,0)</translation>
+        <translation>Exponent för avståndsviktning (0.0-4.0)</translation>
     </message>
     <message>
         <source>Vertical output (instead of horizontal)</source>
         <extracomment>v.db.select</extracomment>
-        <translation>Vertikal utmatning (istället för horisontell)</translation>
+        <translation>Vertikal utmatning (i stället för horisontell)</translation>
     </message>
     <message>
         <source>Name of USLE R equation</source>
@@ -11756,7 +11756,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Minimum random value</source>
         <extracomment>r.surf.random</extracomment>
-        <translation>Lägsta slumpmässiga värde</translation>
+        <translation>Lägsta slumpvärde</translation>
     </message>
     <message>
         <source>From WHERE conditions of SQL statement without &apos;where&apos; keyword</source>
@@ -11806,7 +11806,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name for output vector path map</source>
         <extracomment>r.path</extracomment>
-        <translation>Namn för utmatad vektorvägskarta</translation>
+        <translation>Namn på utdatavektorkartan för vägar</translation>
     </message>
     <message>
         <source>Feature type to convert from</source>
@@ -11826,7 +11826,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Cost assigned to null cells. By default, null cells are excluded</source>
         <extracomment>r.walk.rast</extracomment>
-        <translation>Kostnad som tilldelas nollceller. Som standard är nollceller exkluderade</translation>
+        <translation>Kostnad som tilldelas NULL-celler. Som standard utesluts NULL-celler</translation>
     </message>
     <message>
         <source>Computes shortest distance via the network between the given sets of features.</source>
@@ -11891,7 +11891,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Number of bins to use</source>
         <extracomment>r.stats.quantile.rast</extracomment>
-        <translation>Antal behållare som ska användas</translation>
+        <translation>Antal intervall som ska användas</translation>
     </message>
     <message>
         <source>For horizon rasters, read from the DEM an extra buffer around the present region</source>
@@ -11901,7 +11901,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Use polydata-vertices for elevation grid creation</source>
         <extracomment>r.out.vtk</extracomment>
-        <translation>Använda polydata-vertices för att skapa höjdnät</translation>
+        <translation>Använd polydata-hörnpunkter för att skapa ett höjdnät</translation>
     </message>
     <message>
         <source>Basic information</source>
@@ -11916,7 +11916,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Reclassifies a raster layer, greater or less than user specified area size (in hectares)</source>
         <extracomment>r.reclass.area</extracomment>
-        <translation>Omklassificerar ett rasterlager, större eller mindre än användarens angivna områdesstorlek (i hektar)</translation>
+        <translation>Omklassificerar ett rasterlager efter om områdena är större eller mindre än den angivna storleken (i hektar)</translation>
     </message>
     <message>
         <source>Alternate spatial reference system</source>
@@ -11961,7 +11961,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Raster Values File</source>
         <extracomment>r.what.points</extracomment>
-        <translation>Raster Värdefil</translation>
+        <translation>Fil med rastervärden</translation>
     </message>
     <message>
         <source>Folder to get horizon rasters</source>
@@ -11971,7 +11971,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Categories layer</source>
         <extracomment>r.mode</extracomment>
-        <translation>Kategorier lager</translation>
+        <translation>Kategorilager</translation>
     </message>
     <message>
         <source>Input elevation raster map</source>
@@ -12021,12 +12021,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Filter radius (vertical) for each filter (comma separated list of float if multiple)</source>
         <extracomment>r.resamp.filter</extracomment>
-        <translation>Filterradie (vertikal) för varje filter (kommaseparerad lista med float om flera)</translation>
+        <translation>Filterradie (vertikal) för varje filter (kommaseparerad lista med flyttal om flera anges)</translation>
     </message>
     <message>
         <source>Snap added or modified features in the given threshold to the nearest existing feature</source>
         <extracomment>v.edit</extracomment>
-        <translation>Snappa tillagda eller modifierade funktioner i det givna tröskelvärdet till närmaste befintliga funktion</translation>
+        <translation>Fäst tillagda eller ändrade objekt vid närmaste objekt inom angivet avstånd</translation>
     </message>
     <message>
         <source>Preserve only n points per grid cell</source>
@@ -12036,7 +12036,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Arc backward direction cost column (number)</source>
         <extracomment>v.net.timetable</extracomment>
-        <translation>Båge bakåt riktning kostnad kolumn (antal)</translation>
+        <translation>Kolumn för bågens kostnad i bakåtriktningen (nummer)</translation>
     </message>
     <message>
         <source>Name for sampling points output text file.</source>
@@ -12056,7 +12056,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Include column names in output (points mode)</source>
         <extracomment>v.out.ascii</extracomment>
-        <translation>Inkludera kolumnnamn i utdata (poängläge)</translation>
+        <translation>Inkludera kolumnnamn i utdata (punktläge)</translation>
     </message>
     <message>
         <source>Smoothing parameter</source>
@@ -12071,7 +12071,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input coded stream network raster layer</source>
         <extracomment>r.basins.fill</extracomment>
-        <translation>Inmatning kodad ström nätverk rasterlager</translation>
+        <translation>Indatarasterlager med kodat vattendragsnät</translation>
     </message>
     <message>
         <source>The type of solver which should solve the symmetric linear equation system</source>
@@ -12101,7 +12101,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Force output to &apos;double&apos; raster map type (DCELL)</source>
         <extracomment>r.recode</extracomment>
-        <translation>Tvinga utdata till rasterkarttypen &quot;dubbel&quot; (DCELL)</translation>
+        <translation>Tvinga utdata till rasterkarttypen ”double” (DCELL)</translation>
     </message>
     <message>
         <source>Query tool</source>
@@ -12171,7 +12171,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Swap coordinates after the other transformations</source>
         <extracomment>v.transform</extracomment>
-        <translation>Byt koordinater efter de andra transformationerna</translation>
+        <translation>Byt plats på koordinaterna efter övriga transformationer</translation>
     </message>
     <message>
         <source>Profile coordinate pairs</source>
@@ -12181,7 +12181,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of column used to dissolve common boundaries</source>
         <extracomment>v.dissolve</extracomment>
-        <translation>Namn på den kolumn som används för att lösa upp gemensamma gränser</translation>
+        <translation>Namn på kolumnen som används för att lösa upp gemensamma gränser</translation>
     </message>
     <message>
         <source>Name of first raster map</source>
@@ -12201,12 +12201,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of sensible heat flux raster map [W/m2]</source>
         <extracomment>i.eb.evapfr</extracomment>
-        <translation>Namn på rasterkarta över känsligt värmeflöde [W/m2]</translation>
+        <translation>Namn på rasterkartan för sensibelt värmeflöde [W/m²]</translation>
     </message>
     <message>
         <source>The y-part of the hydraulic conductivity tensor in [m/s]</source>
         <extracomment>r.solute.transport</extracomment>
-        <translation>Y-delen av den hydrauliska ledningsförmågans tensor i [m/s]</translation>
+        <translation>Y-delen av den hydrauliska konduktivitetstensorn i [m/s]</translation>
     </message>
     <message>
         <source>High threshold for object to terrain reclassification</source>
@@ -12226,7 +12226,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Raster map containing fine fuel moisture of the cell receiving a spotting firebrand (%, required with -s)</source>
         <extracomment>r.spread</extracomment>
-        <translation>Rasterkarta som innehåller fin bränslefuktighet i den cell som får en spotting firebrand (%, krävs med -s)</translation>
+        <translation>Rasterkarta med fuktighet i fint bränsle i cellen som tar emot en flygbrand (%, krävs med -s)</translation>
     </message>
     <message>
         <source>Outputs a covariance/correlation matrix for user-specified raster layer(s).</source>
@@ -12256,7 +12256,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>The input raster map is a cost surface (direction surface must also be specified)</source>
         <extracomment>r.drain</extracomment>
-        <translation>Den ingående rasterkartan är en kostnadsyta (riktningsytan måste också anges)</translation>
+        <translation>Indatarasterkartan är en kostnadsyta (en riktningsyta måste också anges)</translation>
     </message>
     <message>
         <source>Produces a convex hull for a given vector map.</source>
@@ -12266,7 +12266,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Maximum dangle length of skeletons (-1 will extract the center line)</source>
         <extracomment>v.voronoi.skeleton</extracomment>
-        <translation>Maximal hängande längd på skelett (-1 kommer att extrahera mittlinjen)</translation>
+        <translation>Maximal längd på hängande grenar i skeletten (-1 extraherar mittlinjen)</translation>
     </message>
     <message>
         <source>Creates a raster layer of cumulative cost of moving across a raster layer whose cell values represent cost.</source>
@@ -12286,7 +12286,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of input raster map representing data that will be summed within clumps</source>
         <extracomment>r.volume</extracomment>
-        <translation>Namn på rasterkarta för indata som representerar data som ska summeras inom klumpar</translation>
+        <translation>Namn på rasterkarta med data som ska summeras inom varje sammanhängande grupp</translation>
     </message>
     <message>
         <source>Name of the y-derivatives raster map [m/m]</source>
@@ -12326,7 +12326,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Maximum number of sub-signatures in any class</source>
         <extracomment>i.gensigset</extracomment>
-        <translation>Högsta antal signaturer i varje klass</translation>
+        <translation>Högsta antal undersignaturer i en klass</translation>
     </message>
     <message>
         <source>Overlap of tiles</source>
@@ -12376,7 +12376,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Clumps including diagonal neighbors</source>
         <extracomment>r.reclass.area</extracomment>
-        <translation>Klumpar inklusive diagonala grannar</translation>
+        <translation>Sammanhängande grupper inklusive diagonala grannar</translation>
     </message>
     <message>
         <source>Polygon for selecting features</source>
@@ -12386,12 +12386,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input map: accumulation map</source>
         <extracomment>r.stream.extract</extracomment>
-        <translation>Inmatningskarta: ackumuleringskarta</translation>
+        <translation>Indatakarta för ackumulering</translation>
     </message>
     <message>
         <source>Suppress page headers</source>
         <extracomment>r.report</extracomment>
-        <translation>Undertrycka sidhuvud</translation>
+        <translation>Dölj sidhuvuden</translation>
     </message>
     <message>
         <source>Mean curvature raster</source>
@@ -12416,12 +12416,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Print citation options</source>
         <extracomment>g.version</extracomment>
-        <translation>Alternativ för utskrift av citeringar</translation>
+        <translation>Alternativ för utskrift av citeringsinformation</translation>
     </message>
     <message>
         <source>Snakes beta parameter</source>
         <extracomment>v.generalize</extracomment>
-        <translation>Snakes betaparameter</translation>
+        <translation>Betaparameter för konturer (snakes)</translation>
     </message>
     <message>
         <source>Only import points of selected return type</source>
@@ -12456,7 +12456,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Generate points also for NULL category</source>
         <extracomment>r.random</extracomment>
-        <translation>Generera poäng även för NULL-kategorin</translation>
+        <translation>Generera punkter även för NULL-kategorin</translation>
     </message>
     <message>
         <source>Type of column for z values</source>
@@ -12531,7 +12531,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Net Radiation</source>
         <extracomment>i.eb.netrad</extracomment>
-        <translation>Netto strålning</translation>
+        <translation>Nettostrålning</translation>
     </message>
     <message>
         <source>Profile curvature</source>
@@ -12546,17 +12546,17 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Patched</source>
         <extracomment>r.patch</extracomment>
-        <translation>Patchad</translation>
+        <translation>Sammanfogad</translation>
     </message>
     <message>
         <source>Clumps layer (preferably the output of r.clump)</source>
         <extracomment>r.volume</extracomment>
-        <translation>Klumplager (helst utdata från r.clump)</translation>
+        <translation>Lager med sammanhängande områden (helst utdata från r.clump)</translation>
     </message>
     <message>
         <source>Report null objects as *</source>
         <extracomment>r.distance</extracomment>
-        <translation>Rapportera nollobjekt som *</translation>
+        <translation>Rapportera NULL-objekt som *</translation>
     </message>
     <message>
         <source>MPEG file</source>
@@ -12576,7 +12576,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Add new vertices, but do not split</source>
         <extracomment>v.split</extracomment>
-        <translation>Lägg till nya toppar, men dela inte</translation>
+        <translation>Lägg till nya brytpunkter, men dela inte</translation>
     </message>
     <message>
         <source>Name of raster map to use for masking. Only cells that are not NULL and not zero are interpolated</source>
@@ -12591,12 +12591,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Edge Density</source>
         <extracomment>r.li.edgedensity</extracomment>
-        <translation>Kant Densitet</translation>
+        <translation>Kanttäthet</translation>
     </message>
     <message>
         <source>Character to represent no data cell</source>
         <extracomment>r.profile</extracomment>
-        <translation>Tecken för att representera ingen data-cell</translation>
+        <translation>Tecken som representerar en cell utan data</translation>
     </message>
     <message>
         <source>Name of attribute column(s) to be exported</source>
@@ -12646,12 +12646,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Recharge map e.g: 6*10^-9 per cell in [m^3/s*m^2]</source>
         <extracomment>r.gwflow</extracomment>
-        <translation>Laddningskarta, t.ex.: 6*10^-9 per cell i [m^3/s*m^2]</translation>
+        <translation>Grundvattenbildningskarta, t.ex. 6*10^-9 per cell i [m^3/s*m^2]</translation>
     </message>
     <message>
         <source>Value to represent no data cell</source>
         <extracomment>r.out.vtk</extracomment>
-        <translation>Värde för att representera ingen data-cell</translation>
+        <translation>Värde som representerar en cell utan data</translation>
     </message>
     <message>
         <source>Elevation bias</source>
@@ -12661,7 +12661,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Report zero distance if rasters are overlapping</source>
         <extracomment>r.distance</extracomment>
-        <translation>Rapportera noll avstånd om raster är överlappande</translation>
+        <translation>Rapportera avståndet noll om rastren överlappar</translation>
     </message>
     <message>
         <source>Azimuth of the sun in degrees from north</source>
@@ -12711,7 +12711,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Partition</source>
         <extracomment>v.kcv</extracomment>
-        <translation>Område</translation>
+        <translation>Partition</translation>
     </message>
     <message>
         <source>Fills lake at given point to given level.</source>
@@ -12726,7 +12726,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of real-sky diffuse radiation coefficient input raster map</source>
         <extracomment>r.sun.insoltime</extracomment>
-        <translation>Namn på rasterkarta för inmatning av koefficient för diffus strålning från den verkliga himlen</translation>
+        <translation>Namn på indatarasterkarta med koefficient för diffus strålning under verklig himmel</translation>
     </message>
     <message>
         <source>Direction ROS</source>
@@ -12741,7 +12741,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input vector from points layer (from)</source>
         <extracomment>v.net.distance</extracomment>
-        <translation>Ingångsvektor från punktlager (från)</translation>
+        <translation>Indatavektor från punktlager (from)</translation>
     </message>
     <message>
         <source>Unique label for each watershed basin</source>
@@ -12751,12 +12751,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Computes degree, centrality, betweenness, closeness and eigenvector centrality measures in the network.</source>
         <extracomment>v.net.centrality</extracomment>
-        <translation>Beräknar mått på grad, centralitet, betweenness, closeness och eigenvector centrality i nätverket.</translation>
+        <translation>Beräknar mått på gradcentralitet, mellanliggandecentralitet, närhetscentralitet och egenvektorcentralitet i nätverket.</translation>
     </message>
     <message>
         <source>Goodness_of_fit</source>
         <extracomment>i.smap</extracomment>
-        <translation>Godhet_av_passform</translation>
+        <translation>Anpassningsgodhet</translation>
     </message>
     <message>
         <source>Sampling density for additional computing (range: 0.0 - 1.0 (0.5))</source>
@@ -12786,7 +12786,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of the input slope raster map (terrain slope or solar panel inclination) [decimal degrees]</source>
         <extracomment>r.sun.insoltime</extracomment>
-        <translation>Namn på rasterkartan för inmatad lutning (terränglutning eller solpanelens lutning) [decimalgrader]</translation>
+        <translation>Namn på indatarasterkarta med lutning (terränglutning eller solpanelens lutning) [decimalgrader]</translation>
     </message>
     <message>
         <source>Input elevation layer</source>
@@ -12796,12 +12796,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Slope raster</source>
         <extracomment>r.resamp.rst</extracomment>
-        <translation>Lutning raster</translation>
+        <translation>Lutningsraster</translation>
     </message>
     <message>
         <source>Longitude output</source>
         <extracomment>r.latlong</extracomment>
-        <translation>Longitudutgång</translation>
+        <translation>Longitud som utdata</translation>
     </message>
     <message>
         <source>Output integer category values, not cell values</source>
@@ -12881,7 +12881,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Imaginary part arrays</source>
         <extracomment>i.fft</extracomment>
-        <translation>Arrayer av imaginära delar</translation>
+        <translation>Arrayer med imaginärdelar</translation>
     </message>
     <message>
         <source>Layer number or name with walking connections</source>
@@ -12896,7 +12896,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Y-part of the hydraulic conductivity tensor in [m/s]</source>
         <extracomment>r.gwflow</extracomment>
-        <translation>Y-del av den hydrauliska ledningsförmågans tensor i [m/s]</translation>
+        <translation>Y-delen av den hydrauliska konduktivitetstensorn i [m/s]</translation>
     </message>
     <message>
         <source>Amount of memory to use in MB</source>
@@ -12916,17 +12916,17 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Reverse transformation; 3D vector features to 2D</source>
         <extracomment>v.to.3d</extracomment>
-        <translation>Omvänd transformation; 3D-vektorfunktioner till 2D</translation>
+        <translation>Omvänd transformation av 3D-vektorobjekt till 2D</translation>
     </message>
     <message>
         <source>Metric</source>
         <extracomment>r.grow</extracomment>
-        <translation>Metriska</translation>
+        <translation>Metrisk</translation>
     </message>
     <message>
         <source>Vector points to be spatially perturbed</source>
         <extracomment>v.perturb</extracomment>
-        <translation>Vektorpunkter som ska störas rumsligt</translation>
+        <translation>Vektorpunkter som ska förskjutas rumsligt</translation>
     </message>
     <message>
         <source>Performs contextual image classification using sequential maximum a posteriori (SMAP) estimation.</source>
@@ -12971,7 +12971,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Terrain blocking overland surface flow, for USLE</source>
         <extracomment>r.watershed</extracomment>
-        <translation>Terräng som blockerar ytflöde från land, för USLE</translation>
+        <translation>Terräng som blockerar ytavrinning, för USLE</translation>
     </message>
     <message>
         <source>Radius of sphere for points and tube for lines</source>
@@ -12981,7 +12981,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of input movement direction map associated with the cost surface</source>
         <extracomment>r.drain</extracomment>
-        <translation>Namn på inmatad karta över rörelseriktning som är associerad med kostnadsytan</translation>
+        <translation>Namn på indatakarta över rörelseriktning som hör till kostnadsytan</translation>
     </message>
     <message>
         <source>Consider earth curvature (current ellipsoid)</source>
@@ -13001,7 +13001,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input map is clumped</source>
         <extracomment>r.reclass.area</extracomment>
-        <translation>Inmatningskartan är klumpad</translation>
+        <translation>Indatakartan är indelad i sammanhängande grupper</translation>
     </message>
     <message>
         <source>Map for y coefficient</source>
@@ -13041,22 +13041,22 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Compute upslope flowlines instead of default downhill flowlines</source>
         <extracomment>r.flow</extracomment>
-        <translation>Beräkna flödeslinjer i uppförsbacke istället för standardflödeslinjer i nedförsbacke</translation>
+        <translation>Beräkna flödeslinjer uppför sluttningen i stället för standardlägets linjer nedför</translation>
     </message>
     <message>
         <source>Remove existing color table</source>
         <extracomment>r.colors</extracomment>
-        <translation>Ta bort befintligt färgtabell</translation>
+        <translation>Ta bort befintlig färgtabell</translation>
     </message>
     <message>
         <source>Resampled RST</source>
         <extracomment>r.resamp.rst</extracomment>
-        <translation>Återsamlad RST</translation>
+        <translation>Omsamplad RST</translation>
     </message>
     <message>
         <source>Name of Net Radiation raster map [W/m2]</source>
         <extracomment>i.eb.soilheatflux</extracomment>
-        <translation>Namn på rasterkartan för nettostrålning [W/m2]</translation>
+        <translation>Namn på rasterkartan för nettostrålning [W/m²]</translation>
     </message>
     <message>
         <source>Type of vegetation index</source>
@@ -13166,22 +13166,22 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Output easting and northing in first two columns of four column output</source>
         <extracomment>r.transect</extracomment>
-        <translation>Utmatning av easting och northing i de två första kolumnerna i utmatningen med fyra kolumner</translation>
+        <translation>Mata ut öst- och nordkoordinater i de två första kolumnerna av fyra</translation>
     </message>
     <message>
         <source>Factor for exaggerating relief</source>
         <extracomment>r.relief</extracomment>
-        <translation>Faktor för överdriven lättnad</translation>
+        <translation>Faktor för överdrift av relief</translation>
     </message>
     <message>
         <source>Only import points of selected return type Options: first, last, mid</source>
         <extracomment>r.in.lidar</extracomment>
-        <translation>Importerar endast punkter av vald returtyp Alternativ: först, sist, mitt</translation>
+        <translation>Importera endast punkter av vald returtyp. Alternativ: först, sist, mitten</translation>
     </message>
     <message>
         <source>Name of starting raster points map</source>
         <extracomment>r.cost</extracomment>
-        <translation>Namn på karta med startpunkter för raster</translation>
+        <translation>Namn på kartan med rasterbaserade startpunkter</translation>
     </message>
     <message>
         <source>Reinterpolates using regularized spline with tension and smoothing.</source>
@@ -13201,12 +13201,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Quantized raster(s)</source>
         <extracomment>r.quant</extracomment>
-        <translation>Kvantiserad(e) raster</translation>
+        <translation>Kvantiserat raster</translation>
     </message>
     <message>
         <source>Soil Heat Flux</source>
         <extracomment>i.eb.soilheatflux</extracomment>
-        <translation>Värmeflöde i jord</translation>
+        <translation>Markvärmeflöde</translation>
     </message>
     <message>
         <source>r.sunmask.datetime - Calculates cast shadow areas from sun position and elevation raster map.</source>
@@ -13246,12 +13246,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of output eigenvector centrality column</source>
         <extracomment>v.net.centrality</extracomment>
-        <translation>Namn på kolumnen för den utgående egenvektorns centralitet</translation>
+        <translation>Namn på utdatakolumnen för egenvektorcentralitet</translation>
     </message>
     <message>
         <source>Names of satellite ETa raster maps [mm/d or cm/d]</source>
         <extracomment>i.evapo.time</extracomment>
-        <translation>Namn på ETa-rasterkartor för satelliter [mm/d eller cm/d]</translation>
+        <translation>Namn på satelliternas ETa-rasterkartor [mm/d eller cm/d]</translation>
     </message>
     <message>
         <source>Calculates Renyi&apos;s diversity index on a raster map</source>
@@ -13266,7 +13266,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Input imagery range [0,255]</source>
         <extracomment>i.atcorr</extracomment>
-        <translation>Område för inmatning av bilder [0,255]</translation>
+        <translation>Intervall för indatabilder [0,255]</translation>
     </message>
     <message>
         <source>Length units</source>
@@ -13291,7 +13291,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Sink WHERE conditions of SQL statement without &apos;where&apos; keyword</source>
         <extracomment>v.net.flow</extracomment>
-        <translation>Sink WHERE-villkor i SQL-satsen utan nyckelordet &quot;where&quot;</translation>
+        <translation>WHERE-villkor för ”sink” i SQL-satsen utan nyckelordet ”where”</translation>
     </message>
     <message>
         <source>r.sun.incidout - Solar irradiance and irradiation model ( for the set local time).</source>
@@ -13321,7 +13321,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Resultant raster</source>
         <extracomment>r.stats.zonal</extracomment>
-        <translation>Resultat raster</translation>
+        <translation>Resulterande raster</translation>
     </message>
     <message>
         <source>Allow asymmetric hexagons</source>
@@ -13331,17 +13331,17 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of input nir channel surface reflectance map [0.0-1.0]</source>
         <extracomment>i.vi</extracomment>
-        <translation>Namn på indata för nir-kanalens ytreflektanskarta [0,0-1,0]</translation>
+        <translation>Namn på ytreflektanskartan för NIR-indatakanalen [0.0-1.0]</translation>
     </message>
     <message>
         <source>Cropping intensity (upper brightness level)</source>
         <extracomment>i.colors.enhance</extracomment>
-        <translation>Beskärningsintensitet (övre ljusstyrkanivå)</translation>
+        <translation>Beskärningsintensitet (övre ljusstyrkenivå)</translation>
     </message>
     <message>
         <source>Width of tiles (columns)</source>
         <extracomment>r.tile</extracomment>
-        <translation>Bredd på plattorna (kolumner)</translation>
+        <translation>Rutornas bredd (kolumner)</translation>
     </message>
     <message>
         <source>Surface interpolation from vector point data by Inverse Distance Squared Weighting.</source>
@@ -13356,12 +13356,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Time is local sidereal time, not Greenwich standard time</source>
         <extracomment>r.sunhours</extracomment>
-        <translation>Tiden är lokal sidotid, inte Greenwich standardtid</translation>
+        <translation>Tiden är lokal stjärntid, inte Greenwich standardtid</translation>
     </message>
     <message>
         <source>Close added boundaries (using threshold distance)</source>
         <extracomment>v.edit</extracomment>
-        <translation>Stäng tillagda gränser (med hjälp av tröskelavstånd)</translation>
+        <translation>Slut tillagda gränser (med hjälp av tröskelavstånd)</translation>
     </message>
     <message>
         <source>Export a raster layer to the Virtual Reality Modeling Language (VRML)</source>
@@ -13426,7 +13426,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of vector points map for which to edit attributes</source>
         <extracomment>v.what.vect</extracomment>
-        <translation>Namn på karta med vektorpunkter för vilka attribut ska redigeras</translation>
+        <translation>Namn på vektorpunktkartan vars attribut ska redigeras</translation>
     </message>
     <message>
         <source>PADCV</source>
@@ -13476,7 +13476,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>The distance between two samples (&gt;= 1)</source>
         <extracomment>r.texture</extracomment>
-        <translation>Avståndet mellan två prover (&gt;= 1)</translation>
+        <translation>Avståndet mellan två stickprov (&gt;= 1)</translation>
     </message>
     <message>
         <source>Set1 WHERE conditions of SQL statement without &apos;where&apos; keyword</source>
@@ -13626,7 +13626,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Drapes a color raster over an shaded relief or aspect map. </source>
         <extracomment>r.shade</extracomment>
-        <translation>Draperar en färgraster över en skuggad relief eller lutningsriktningskarta.</translation>
+        <translation>Lägger ett färgraster över en skuggrelief- eller lutningsriktningskarta.</translation>
     </message>
     <message>
         <source>Scale factor for output</source>
@@ -13661,7 +13661,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Reclass rule file</source>
         <extracomment>v.reclass</extracomment>
-        <translation>Omklassificering av regelfil</translation>
+        <translation>Fil med omklassificeringsregler</translation>
     </message>
     <message>
         <source>Finds shortest path using timetables.</source>
@@ -13731,7 +13731,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Cross product</source>
         <extracomment>r.cross</extracomment>
-        <translation>Korsad produkt</translation>
+        <translation>Kryssprodukt</translation>
     </message>
     <message>
         <source>Sediment transport and erosion/deposition simulation using path sampling method (SIMWE).</source>
@@ -13746,7 +13746,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Number of floating-point subranges to collect stats from</source>
         <extracomment>r.stats</extracomment>
-        <translation>Antal subranges med flyttal för att samla in statistik från</translation>
+        <translation>Antal flyttalsdelintervall att samla in statistik från</translation>
     </message>
     <message>
         <source>Print grid coordinates (east and north)</source>
@@ -13761,12 +13761,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Error break criteria for iterative solvers (jacobi, sor, cg or bicgstab)</source>
         <extracomment>r.gwflow</extracomment>
-        <translation>Felbrytningskriterier för iterativa lösare (jacobi, sor, cg eller bicgstab)</translation>
+        <translation>Avbrottskriterier för iterativa lösare (jacobi, sor, cg eller bicgstab)</translation>
     </message>
     <message>
         <source>Disable loop support</source>
         <extracomment>v.generalize</extracomment>
-        <translation>Avaktivera loop-stöd</translation>
+        <translation>Inaktivera stöd för loopar</translation>
     </message>
     <message>
         <source>Generalized</source>
@@ -13776,17 +13776,17 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of the Mannings n raster map</source>
         <extracomment>r.sim.water</extracomment>
-        <translation>Namn på rasterkartan Mannings n</translation>
+        <translation>Namn på rasterkartan med Mannings n</translation>
     </message>
     <message>
         <source>Use the extent of the input for the raster extent</source>
         <extracomment>r.in.lidar</extracomment>
-        <translation>Använd inmatningens utsträckning för rasterutsträckningen</translation>
+        <translation>Använd indatas utsträckning som rasterutsträckning</translation>
     </message>
     <message>
         <source>Value of DOY for ETo first day</source>
         <extracomment>i.evapo.time</extracomment>
-        <translation>Värdet av DOY för ETo första dagen</translation>
+        <translation>Dag på året för ETo:s första dag</translation>
     </message>
     <message>
         <source>Neighbors</source>
@@ -13856,17 +13856,17 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Boundary condition status, 0-inactive, 1-active, 2-dirichlet</source>
         <extracomment>r.gwflow</extracomment>
-        <translation>Status för gränsvillkor, 0-inaktiv, 1-aktiv, 2-dirichlet</translation>
+        <translation>Status för gränsvillkor, 0-inaktiv, 1-aktiv, 2-Dirichlet</translation>
     </message>
     <message>
         <source>Perturbed</source>
         <extracomment>v.perturb</extracomment>
-        <translation>Perturbed</translation>
+        <translation>Störd</translation>
     </message>
     <message>
         <source>Estimates Map</source>
         <extracomment>r.regression.multi</extracomment>
-        <translation>Uppskattningar Karta</translation>
+        <translation>Uppskattningskarta</translation>
     </message>
     <message>
         <source>Generate images with textural features from a raster map.</source>
@@ -13886,7 +13886,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Name of the evaporative fraction map</source>
         <extracomment>i.eb.eta</extracomment>
-        <translation>Namn på kartan över evaporativ fraktion</translation>
+        <translation>Namn på kartan över avdunstningsfraktionen</translation>
     </message>
     <message>
         <source>Suppress reporting of NULLs when all values are NULL</source>
@@ -13911,7 +13911,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>For horizon rasters, read from the DEM an extra buffer westward the present region</source>
         <extracomment>r.horizon</extracomment>
-        <translation>För horisontraster, läs från DEM en extra buffert västerut den aktuella regionen</translation>
+        <translation>Läs in en extra buffert väster om det aktuella området från höjdmodellen för horisontraster</translation>
     </message>
     <message>
         <source>Elevation layer</source>
@@ -13931,12 +13931,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Raster map to query colors</source>
         <extracomment>r.what.color</extracomment>
-        <translation>Rasterkarta för att söka färger</translation>
+        <translation>Rasterkarta att hämta färger från</translation>
     </message>
     <message>
         <source>Include no data values</source>
         <extracomment>r.out.xyz</extracomment>
-        <translation>Inkluderar inga datavärden</translation>
+        <translation>Inkludera värden för saknade data</translation>
     </message>
     <message>
         <source>Basin</source>
@@ -13996,12 +13996,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Filter radius for each filter (comma separated list of float if multiple)</source>
         <extracomment>r.resamp.filter</extracomment>
-        <translation>Filterradie för varje filter (kommaseparerad lista med float om flera)</translation>
+        <translation>Filterradie för varje filter (kommaseparerad lista med flyttal om flera anges)</translation>
     </message>
     <message>
         <source>For horizon rasters, read from the DEM an extra buffer southward the present region</source>
         <extracomment>r.horizon</extracomment>
-        <translation>För horisontraster, läs från DEM en extra buffert söderut den aktuella regionen</translation>
+        <translation>Läs in en extra buffert söder om det aktuella området från höjdmodellen för horisontraster</translation>
     </message>
     <message>
         <source>Cleaning tool</source>
@@ -14011,12 +14011,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Value of water availability raster map [0.0-1.0]</source>
         <extracomment>i.biomass</extracomment>
-        <translation>Värde för rasterkarta över vattentillgång [0,0-1,0]</translation>
+        <translation>Värde för rasterkarta över vattentillgång [0.0-1.0]</translation>
     </message>
     <message>
         <source>Mean Pixel Attribute</source>
         <extracomment>r.li.mpa</extracomment>
-        <translation>Medelvärde Pixel Attribut</translation>
+        <translation>Medelvärde för bildpunktsattribut</translation>
     </message>
     <message>
         <source>Constrain model through central window cell</source>
@@ -14066,7 +14066,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Source WHERE conditions of SQL statement without &apos;where&apos; keyword</source>
         <extracomment>v.net.flow</extracomment>
-        <translation>Källa WHERE-villkor i SQL-satsen utan nyckelordet &quot;where&quot;</translation>
+        <translation>Källans WHERE-villkor i SQL-satsen utan nyckelordet ”where”</translation>
     </message>
     <message>
         <source>Maximum cell value of distribution</source>
@@ -14086,7 +14086,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Groundwater filter velocity vector part in x direction [m/s]</source>
         <extracomment>r.gwflow</extracomment>
-        <translation>Grundvattenfilter hastighetsvektor del i x-riktning [m/s]</translation>
+        <translation>Grundvattenfiltrets hastighetsvektors x-komponent [m/s]</translation>
     </message>
     <message>
         <source>Correction of the v.lidar.growing output. It is the last of the three algorithms for LIDAR filtering.</source>
@@ -14101,12 +14101,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Output field separator</source>
         <extracomment>v.db.select</extracomment>
-        <translation>Separator för utmatningsfält</translation>
+        <translation>Avgränsare för utdatafält</translation>
     </message>
     <message>
         <source>Raster value (for use=val)</source>
         <extracomment>v.to.rast</extracomment>
-        <translation>Rastervärde (för användning=val)</translation>
+        <translation>Rastervärde (för use=val)</translation>
     </message>
     <message>
         <source>The leakage coefficient of the river bed in [1/s]</source>
@@ -14116,7 +14116,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Root Mean Square errors file</source>
         <extracomment>v.rectify</extracomment>
-        <translation>Kvadratrotmedelfel-fil</translation>
+        <translation>Fil med kvadratiska medelfel</translation>
     </message>
     <message>
         <source>r.li.pielou.ascii - Calculates Pielou&apos;s diversity index on a raster map</source>
@@ -14141,7 +14141,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Perform orthogonal 3D transformation</source>
         <extracomment>v.rectify</extracomment>
-        <translation>Utföra ortogonal 3D-transformation</translation>
+        <translation>Utför ortogonal 3D-transformation</translation>
     </message>
     <message>
         <source>Could not open GRASS algorithm: {0}</source>
@@ -14149,15 +14149,15 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     </message>
     <message>
         <source>GRASS region extent</source>
-        <translation>GRASS områdesutsträckning</translation>
+        <translation>GRASS-regionens utsträckning</translation>
     </message>
     <message>
         <source>GRASS region cellsize (leave 0 for default)</source>
-        <translation>GRASS områdets cellstorlek (använd 0 för standard)</translation>
+        <translation>Cellstorlek för GRASS-regionen (ange 0 för standardvärdet)</translation>
     </message>
     <message>
         <source>GRASS folder is not configured. Please configure it before running GRASS algorithms.</source>
-        <translation>GRASS katalog är inte konfigurerad. Var vänlig konfigurera den innan du kör GRASS-algoritmer.</translation>
+        <translation>GRASS-katalogen är inte konfigurerad. Konfigurera den innan du kör GRASS-algoritmer.</translation>
     </message>
     <message>
         <source>GRASS execution commands</source>
@@ -14166,12 +14166,12 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Exports a vector map as GRASS specific archive file.</source>
         <extracomment>v.pack</extracomment>
-        <translation>Exporterar en vektorkarta som GRASS-specifik arkivfil.</translation>
+        <translation>Exporterar en vektorkarta som en GRASS-specifik arkivfil.</translation>
     </message>
     <message>
         <source>g.version - Display GRASS version info. &lt;p&gt;Prints only version if run with no options checked.</source>
         <extracomment>g.version</extracomment>
-        <translation>g.version - Visar GRASS versionsinformation. &lt;p&gt;Skriver endast ut version om den körs utan att några alternativ markeras.</translation>
+        <translation>g.version - Visar versionsinformation för GRASS. &lt;p&gt;Skriver endast ut versionen om den körs utan markerade alternativ.</translation>
     </message>
 </context>
 <context>
@@ -14182,15 +14182,15 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     </message>
     <message>
         <source>You need to set either a rules file or write directly the rules!</source>
-        <translation>Du måste antingen ställa in en regelfil eller skriva reglerna direkt!</translation>
+        <translation>Du måste antingen ange en regelfil eller skriva reglerna direkt!</translation>
     </message>
     <message>
         <source>You need to set either start coordinates OR a start points vector layer!</source>
-        <translation>Du måste ange antingen startkoordinater ELLER ett vektorlager för startpunkter!</translation>
+        <translation>Du måste ange antingen startkoordinater ELLER ett vektorlager med startpunkter!</translation>
     </message>
     <message>
         <source>-c, -a, -n parameters are mutually exclusive!</source>
-        <translation>-c, -a, -n parametrarna är ömsesidigt uteslutande!</translation>
+        <translation>Parametrarna -c, -a och -n utesluter varandra!</translation>
     </message>
     <message>
         <source>You need to set either radius or x_radius and y_radius!</source>
@@ -14198,19 +14198,19 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     </message>
     <message>
         <source>You need to set x_radius and y_radius!</source>
-        <translation>Du måste ställa in x_radius och y_radius!</translation>
+        <translation>Du måste ange x_radius och y_radius!</translation>
     </message>
     <message>
         <source>You need to set at least setX_where or setX_cats parameters for each set!</source>
-        <translation>Du måste ange minst parametrarna setX_where eller setX_cats för varje uppsättning!</translation>
+        <translation>Du måste ange minst en av parametrarna setX_where och setX_cats för varje uppsättning!</translation>
     </message>
     <message>
         <source>You need to set either an input ASCII file or inline data!</source>
-        <translation>Du måste ange antingen en ASCII-fil som indata eller inline-data!</translation>
+        <translation>Du måste ange antingen en ASCII-fil som indata eller inbäddade data!</translation>
     </message>
     <message>
         <source>The &apos;Swap coordinates&apos; parameters -w, -x and -y are mutually exclusive. You need to set either none or only one of them!</source>
-        <translation>Parametrarna för &quot;Byt koordinater&quot; -w, -x och -y utesluter varandra. Du måste ställa in antingen ingen eller bara en av dem!</translation>
+        <translation>Parametrarna för ”Byt plats på koordinater” -w, -x och -y utesluter varandra. Ange högst en av dem!</translation>
     </message>
     <message>
         <source>The neighborhood size must be odd!</source>
@@ -14230,7 +14230,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     </message>
     <message>
         <source>You need to set at least &apos;setnull&apos; or &apos;null&apos; parameters for this algorithm!</source>
-        <translation>Du måste ange minst parametrarna &quot;setnull&quot; eller &quot;null&quot; för den här algoritmen!</translation>
+        <translation>Du måste ange minst en av parametrarna ”setnull” och ”null” för den här algoritmen!</translation>
     </message>
     <message>
         <source>You need to set at least source/sink_where or source/sink_cats parameters for each set!</source>
@@ -14238,7 +14238,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     </message>
     <message>
         <source>You need to set either inline configuration or a configuration file!</source>
-        <translation>Du måste ange antingen inline-konfiguration eller en konfigurationsfil!</translation>
+        <translation>Du måste ange antingen en inbäddad konfiguration eller en konfigurationsfil!</translation>
     </message>
     <message>
         <source>Your configuration needs to be a &quot;moving window&quot; configuration!</source>
@@ -14262,11 +14262,11 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     </message>
     <message>
         <source>You can&apos;t use original Hargreaves flag and precipitation parameter together!</source>
-        <translation>Du kan inte använda Hargreaves originalflagga och utskiljningsparameter tillsammans!</translation>
+        <translation>Du kan inte använda flaggan för ursprunglig Hargreaves-formulering och nederbördsparametern samtidigt!</translation>
     </message>
     <message>
         <source>If you don&apos;t use original Hargreaves flag, you must set the precipitation raster parameter!</source>
-        <translation>Om du inte använder Hargreaves originalflagga måste du ställa in parametern för nederbördsraster!</translation>
+        <translation>Om du inte använder flaggan för ursprunglig Hargreaves-formulering måste du ange parametern för nederbördsraster!</translation>
     </message>
     <message>
         <source>You need to set either a rules file or a column!</source>
@@ -14318,7 +14318,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     <message>
         <source>Could not open GRASS algorithm: {0}
 {1}</source>
-        <translation>Kunde inte öppna GRASS algoritm: {0}
+        <translation>Kunde inte öppna GRASS-algoritm: {0}
 {1}</translation>
     </message>
 </context>
@@ -14350,11 +14350,11 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     </message>
     <message>
         <source>You need to set either inline data positions or an input data positions file!</source>
-        <translation>Du behöver ange antingen inline datapositioner eller en fil med indatapositioner!</translation>
+        <translation>Du måste ange antingen inbäddade datalägen eller en fil med indatalägen!</translation>
     </message>
     <message>
         <source>You need to set either sampling data positions or an output sampling data positions file!</source>
-        <translation>Du behöver ange antingen datasamplingspositioner eller en fil med datasamplingspositioner!</translation>
+        <translation>Du måste ange antingen lägen för provtagningsdata eller en utdatafil med provtagningslägen!</translation>
     </message>
     <message>
         <source>You need to set input and output data positions parameters!</source>
@@ -14362,7 +14362,7 @@ Fältkodblock returnerar inte &apos;{0}&apos; variabel! Var vänlig deklarera de
     </message>
     <message>
         <source>GRASS execution console output</source>
-        <translation>Utdatakonsol för körning av GRASS</translation>
+        <translation>Konsolutdata från GRASS-körningen</translation>
     </message>
     <message>
         <source>The GRASS folder &quot;{}&quot; does not contain a valid set of GRASS modules.
@@ -14869,7 +14869,7 @@ Kontrollera att GRASS är korrekt installerat och tillgängligt på ditt system.
     </message>
     <message>
         <source>Output raster size</source>
-        <translation>Utdatas rasterstorlek</translation>
+        <translation>Utdatarastrets storlek</translation>
     </message>
     <message>
         <source>Weight from field</source>
@@ -15430,7 +15430,7 @@ Kontrollera att GRASS är korrekt installerat och tillgängligt på ditt system.
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
         <source>&amp;Plugins</source>
-        <translation>&amp;Tillägg</translation>
+        <translation>&amp;Insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
@@ -17008,7 +17008,7 @@ Verkar på alla lager.</translation>
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
         <source>Plugins</source>
-        <translation>Tillägg</translation>
+        <translation>Insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
@@ -17439,7 +17439,7 @@ Visar platshållare för etiketter som inte kunde placeras, t.ex på grund av ö
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
         <source>PyQGIS API Documentation</source>
-        <translation>PyQGIS API Dokumentation</translation>
+        <translation>PyQGIS API-dokumentation</translation>
     </message>
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
@@ -17499,7 +17499,7 @@ Shift+O för att förvandla segment till raka eller kurviga linjer.</translation
 - Click on another segment to trim it or extend it to the reference segment (Use Shift to keep the reference segment active)</source>
         <translation>Trimma/förläng objekt
 - Klicka för att välja referenssegmentet
-- Klicka på ett annat segment för att trimma eller förlänga det till referenssegmentet. (Använd Shift för att behålla referenssegmentet aktivt)</translation>
+- Klicka på ett annat segment för att trimma eller förlänga det till referenssegmentet (använd Shift för att behålla referenssegmentet aktivt)</translation>
     </message>
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
@@ -18555,7 +18555,7 @@ Shift+klick på befintlig hål för att fylla det.</translation>
     </message>
     <message>
         <source>This model can&apos;t be saved in its original location (probably you do not have permission to do it). Please, use the &apos;Save as…&apos; option.</source>
-        <translation>Den här modellen kan inte sparas på sin orginalplats (antagligen har du inte tillräckliga rättigheter för det) Välj alternativet ‘Spara som…’.</translation>
+        <translation>Den här modellen kan inte sparas på sin ursprungliga plats. Du saknar förmodligen rättigheter där. Välj alternativet ”Spara som…”.</translation>
     </message>
     <message>
         <source>Model was saved to &lt;a href=&quot;{}&quot;&gt;{}&lt;/a&gt;</source>
@@ -20002,7 +20002,7 @@ Shift+klick på befintlig hål för att fylla det.</translation>
     </message>
     <message>
         <source>Done</source>
-        <translation>Klar</translation>
+        <translation>Klart</translation>
     </message>
 </context>
 <context>
@@ -20796,7 +20796,7 @@ This can cause unexpected results.</source>
     </message>
     <message>
         <source>The algorithm &quot;{}&quot; is no longer available. (Perhaps a plugin was uninstalled?)</source>
-        <translation>Algoritmen &quot;{}&quot; är ej längre tillgänglig. Kanske är ett plugin avinstallerat?</translation>
+        <translation>Algoritmen &quot;{}&quot; är ej längre tillgänglig. Kanske är ett insticksmodul avinstallerat?</translation>
     </message>
     <message>
         <source>Missing Dependency</source>
@@ -21062,7 +21062,7 @@ This can cause unexpected results.</source>
     </message>
     <message>
         <source>Done</source>
-        <translation>Klar</translation>
+        <translation>Klart</translation>
     </message>
     <message>
         <source>Hide Editor</source>
@@ -22190,7 +22190,7 @@ Du ser antagligen detta meddelande eftersom du inte har satt någon DISPLAY-milj
         <location filename="../src/app/qgspluginregistry.cpp" line="716"/>
         <location filename="../src/plugins/grass/qgsgrassplugin.cpp" line="60"/>
         <source>Plugins</source>
-        <translation>Tillägg</translation>
+        <translation>Insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/app/qgspluginregistry.cpp" line="293"/>
@@ -22642,19 +22642,25 @@ Avståndet är angivet i lagrets enheter, och riktningen är i grader medurs fr�
         <translation>Kan inte konvertera &apos;%1&apos; till native int</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1317"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1320"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="283"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="300"/>
         <location filename="../src/core/expression/qgsexpressionutils.h" line="290"/>
         <source>Cannot convert &apos;%1&apos; to DateTime</source>
         <translation>Kan inte konvertera &apos;%1&apos; till DateTime</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2723"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2726"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="329"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="346"/>
         <location filename="../src/core/expression/qgsexpressionutils.h" line="305"/>
         <source>Cannot convert &apos;%1&apos; to Date</source>
         <translation>Kan inte konvertera &apos;%1&apos; till Date</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2752"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2755"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="368"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="385"/>
         <location filename="../src/core/expression/qgsexpressionutils.h" line="320"/>
         <source>Cannot convert &apos;%1&apos; to Time</source>
         <translation>Kan inte konvertera &apos;%1&apos; till Time</translation>
@@ -22729,490 +22735,490 @@ Avståndet är angivet i lagrets enheter, och riktningen är i grader medurs fr�
     </message>
     <message>
         <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="681"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="877"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="878"/>
         <source>No such aggregate &apos;%1&apos;</source>
         <translation>Ingen sådan aggregering &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="812"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="936"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1073"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="813"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="938"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1076"/>
         <source>Could not calculate aggregate for: %1 (%2)</source>
         <translation>Kunde inte beräkna aggregering för: %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="814"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="938"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1075"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="815"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="940"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1078"/>
         <source>Could not calculate aggregate for: %1</source>
         <translation>Kunde inte beräkna aggregering för: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="825"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="837"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="826"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="838"/>
         <source>Cannot use relation aggregate function in this context</source>
         <translation>Kan inte använda funktion för aggregerad relation i detta sammanhang</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="857"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="858"/>
         <source>Cannot find relation with id &apos;%1&apos;</source>
         <translation>Kan inte hitta relation med id &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="952"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="964"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="954"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="966"/>
         <source>Cannot use aggregate function in this context</source>
         <translation>Kan inte använda funktionen aggregera i detta sammanhang</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1300"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1303"/>
         <source>A format is required to convert to DateTime when the language is specified</source>
         <translation>Ett format krävs för att konvertera DateTime när ett språk är angett</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1332"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1365"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1335"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1368"/>
         <source>&apos;%1-%2-%3&apos; is not a valid date</source>
         <translation>&apos;%1-%2-%3&apos;är inte ett giltigt datum</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1347"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1371"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1350"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1374"/>
         <source>&apos;%1-%2-%3&apos; is not a valid time</source>
         <translation>&apos;%1-%2-%3&apos;är inte en giltigt tid</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1632"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7318"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1635"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7321"/>
         <source>Invalid pair of array, length not identical</source>
         <translation>Otillåtet Array-par, längderna är inte identiska</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1645"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1648"/>
         <source>Function replace requires 2 or 3 arguments</source>
         <translation>Funktionen ersätt kräver 2 eller 3 argument</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1659"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1673"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1688"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1720"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1662"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1676"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1691"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1723"/>
         <source>Invalid regular expression &apos;%1&apos;: %2</source>
         <translation>Ogiltigt reguljärt uttryck &apos;%1&apos;: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1811"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1849"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1814"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1852"/>
         <source>Function `raster_value` requires a valid raster layer.</source>
         <translation>Funktionen &apos;raster_value&apos; kräver ett giltigt rasterlager.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1817"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1820"/>
         <source>Function `raster_value` requires a valid raster band number.</source>
         <translation>Funktionen &apos;raster_value&apos; kräver ett giltigt rasterbandsnummer.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1823"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1826"/>
         <source>Function `raster_value` requires a valid point geometry.</source>
         <translation>Funktionen &apos;raster_value&apos; kräver en giltig punktgeometri.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1869"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1913"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1872"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1916"/>
         <source>Function `raster_attributes` requires a valid raster layer.</source>
         <translation>Funktionen &apos;raster_attributes&apos; kräver ett giltigt rasterlager.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1875"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1878"/>
         <source>Function `raster_attributes` requires a valid raster band number.</source>
         <translation>Funktionen &apos;raster_attributes&apos; kräver ett giltigt rasterbandsnummer.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1881"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1884"/>
         <source>Function `raster_attributes` requires a valid raster value.</source>
         <translation>Funktionen &apos;raster_attributes&apos; kräver ett giltigt rastervärde.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1946"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1949"/>
         <source>Function `attribute` requires one or two parameters. %n given.</source>
         <translation><numerusform>Funktionen &apos;attribute&apos; kräver en eller två parametrar. %n angiven.</numerusform><numerusform>Funktionen &apos;attribute&apos; kräver en eller två parametrar. %n angiven.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1971"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1974"/>
         <source>Function `map_to_html_table` requires one parameter. %n given.</source>
         <translation><numerusform>Funktionen &apos;map_to_html_table&apos; kräver en parametrar. %n angiven.</numerusform><numerusform>Funktionen &apos;map_to_html_table&apos; kräver en parametrar. %n angiven.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2005"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2008"/>
         <source>Function `map_to_html_dl` requires one parameter. %n given.</source>
         <translation><numerusform>Funktionen &apos;map_to_html_dl&apos; kräver en parametrar. %n angiven.</numerusform><numerusform>Funktionen &apos;map_to_html_dl&apos; kräver en parametrar. %n angiven.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2067"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2088"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2157"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2070"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2091"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2160"/>
         <source>No layer provided to conduct constraints checks</source>
         <translation>Inget lager angivet för att kontrollera regler</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2146"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2149"/>
         <source>The attribute name did not match any field for the given feature</source>
         <translation>Attributnamnet matchade inget fält för det angivna objektet</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2209"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2212"/>
         <source>Function `represent_attributes` requires no more than two parameters. %n given.</source>
         <translation><numerusform>Funktionen `represent_attributes` kräver inte mer än två parametrar. %n angivna.</numerusform><numerusform>Funktionen `represent_attributes` kräver inte mer än två parametrar. %n angivna.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2216"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2219"/>
         <source>Cannot use represent attributes function: layer could not be resolved.</source>
         <translation>Kan inte använda funktionen representera attribut: lagret kunde inte lösas.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2222"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2225"/>
         <source>Cannot use represent attributes function: feature could not be resolved.</source>
         <translation>Kan inte använda funktionen representera attribut: objektet kunde inte lösas.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2303"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2306"/>
         <source>Function `maptip` requires no more than three parameters. %n given.</source>
         <translation><numerusform>Funktionen `maptip` kräver inte mer än tre parametrar. %n angivna.</numerusform><numerusform>Funktionen `maptip` kräver inte mer än tre parametrar. %n angivna.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2307"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2310"/>
         <source>Function `display` requires no more than three parameters. %n given.</source>
         <translation><numerusform>Funktionen `display` kräver inte mer än tre parametrar. %n angivna.</numerusform><numerusform>Funktionen `display` kräver inte mer än tre parametrar. %n angivna.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2314"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2317"/>
         <source>The layer is not valid.</source>
         <translation>Lagret är ej giltigt.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2321"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2324"/>
         <source>The feature is not valid.</source>
         <translation>Objektet är ej giltigt.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2384"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2387"/>
         <source>Function `is_selected` requires no more than two parameters. %n given.</source>
         <translation><numerusform>Funktionen `is_selected` kräver inte mer än två parametrar. %n angivna.</numerusform><numerusform>Funktionen `is_selected` kräver inte mer än två parametrar. %n angivna.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2415"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2418"/>
         <source>Function `num_selected` requires no more than one parameter. %n given.</source>
         <translation><numerusform>Funktionen `num_selected` kräver inte mer än en parameter. %n angivna.</numerusform><numerusform>Funktionen `num_selected` kräver inte mer än en parameter. %n angivna.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2453"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2456"/>
         <source>Could not extract file path from layer `%1`.</source>
         <translation>Kunde inte hämta filsökväg från lager `%1`.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2473"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2476"/>
         <source>Could not open sqlite database %1. Error %2. </source>
         <translation>Kunde inte öppna sqlite-databas %1. Fel %2. </translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2625"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2628"/>
         <source>Cannot convert &apos;%1&apos; to cordinate reference system</source>
         <translation>Kan inte konvertera &apos;%1&apos; till koordinatsystem</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2682"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2685"/>
         <source>Function format requires at least 1 argument</source>
         <translation>Funktionens format kräver minst 1 argument</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2706"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2709"/>
         <source>A format is required to convert to Date when the language is specified</source>
         <translation>Ett format krävs för att konvertera Date när ett språk är angett</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2735"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2738"/>
         <source>A format is required to convert to Time when the language is specified</source>
         <translation>Ett format krävs för att konvertera Time när ett språk är angett</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2788"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2791"/>
         <source>Invalid formatting parameter: &apos;%1&apos;. It must be empty, or &apos;suffix&apos; or &apos;aligned&apos;.</source>
         <translation>Ogiltigt formatterad parameter: &apos;%1&apos;. Den måste vara tom, eller &apos;suffix&apos; eller &apos;aligned&apos;.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2802"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2805"/>
         <source>Invalid axis name: &apos;%1&apos;. It must be either &apos;x&apos; or &apos;y&apos;.</source>
         <translation>Ogiltigt axelnamn: &apos;%1&apos;. Det måste vara antingen &apos;x&apos; eller &apos;y&apos;.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2980"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2992"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7588"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7599"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7610"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7621"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7632"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7643"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7654"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7665"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2983"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2995"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7591"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7602"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7613"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7624"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7635"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7646"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7657"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7668"/>
         <source>Function `%1` requires a value which represents a possible file path</source>
         <translation>Funktionen &quot;%1&quot; kräver ett värde vilket representerar en möjlig filsökväg</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3105"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3108"/>
         <source>The make_valid parameters require a newer GEOS library version</source>
         <translation>Parametrarna för make_valid kräver en nyare version av GEOS-biblioteket</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3250"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3253"/>
         <source>Point index is out of range</source>
         <translation>Punktindex utanför intervall</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3775"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3778"/>
         <source>Function make_point requires 2-4 arguments</source>
         <translation>Funktionen make_point kräver 2-4 argument</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3854"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3857"/>
         <source>Function make_polygon requires an argument</source>
         <translation>Funktionen make_polygon kräver ett argument</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3968"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4004"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3971"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4007"/>
         <source>Segment must be greater than 2</source>
         <translation>Segmentet måste vara större än 2</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4045"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4048"/>
         <source>Number of edges/sides must be greater than 2</source>
         <translation>Antalet hörn/sidor måste vara större än 2</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4052"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4055"/>
         <source>Option can be 0 (inscribed) or 1 (circumscribed)</source>
         <translation>Alternativen kan vara 0 (inskriven) eller 1 (omskriven)</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4134"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4137"/>
         <source>Option can be 0 (distance) or 1 (projected)</source>
         <translation>Alternativet kan vara 0 (avstånd) eller 1 (projicerad)</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4155"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4158"/>
         <source>Index is out of range</source>
         <translation>Index utanför intervall</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4387"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4390"/>
         <source>An error occurred while calculating perimeter</source>
         <translation>Ett fel inträffade när omkretsen beräknades</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4657"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4660"/>
         <source>Function `sinuosity` requires a line geometry.</source>
         <translation>Funktionen `sinuosity` förutsätter en linjegeometri.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4670"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4673"/>
         <source>Function `straight_distance_2d` requires a line geometry or a multi line geometry with a single part.</source>
         <translation>Funktionen `straight_distance_2d` kräver en linjegeometri eller en multilinjegeometri med en del.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4684"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4687"/>
         <source>Function `roundness` requires a polygon geometry or a multi polygon geometry with a single part.</source>
         <translation>Funktionen `roundness` kräver en polygongeometri eller en multipolygongeometri med en del.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4931"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4934"/>
         <source>Function `wedge_buffer` requires a point value for the center.</source>
         <translation>Funktionen &apos;kilbuffert&apos; kräver ett punktvärde som centrum.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4950"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4953"/>
         <source>Function `tapered_buffer` requires a line geometry.</source>
         <translation>Funktionen `tapered_buffer` förutsätter en linjegeometri.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4968"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4971"/>
         <source>Function `buffer_by_m` requires a line geometry.</source>
         <translation>Funktionen `buffer_by_m` förutsätter en linjegeometri.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5068"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5071"/>
         <source>Function &apos;rotate&apos; requires a point value for the center</source>
         <translation>Funktionen &apos;rotera&apos; kräver ett punktvärde för centrum</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5097"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5100"/>
         <source>Function &apos;scale&apos; requires a point value for the center</source>
         <translation>Funktionen &apos;scale&apos; kräver ett punktvärde för centrum</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5198"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5201"/>
         <source>Error caught in concave_hull() function: %1</source>
         <translation>Fel upptäckt i funktionen concave_hull(): %1</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5212"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5215"/>
         <source>Parameter can not be negative.</source>
         <translation>Parameter kan inte vara negativ.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5242"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5245"/>
         <source>Error calculating polygon main angle: %1</source>
         <translation>Fel vid beräkning av polygonens huvudvinkel: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5404"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5407"/>
         <source>Function `azimuth` requires exactly two parameters. %n given.</source>
         <translation><numerusform>Funktionen &apos;azimuth&apos; kräver exakt två parametrar. %n angiven.</numerusform><numerusform>Funktionen &apos;azimuth&apos; kräver exakt två parametrar. %n angiven.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5437"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5440"/>
         <source>Function `azimuth` requires two points as arguments.</source>
         <translation>Funktionen &apos;azimuth&apos; kräver två punkter som argument.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5499"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5502"/>
         <source>Function `bearing` requires two valid point geometries.</source>
         <translation>Funktionen &apos;bearing` kräver två giltiga punktgeometrier.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5507"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5510"/>
         <source>Function `bearing` requires point geometries or multi point geometries with a single part.</source>
         <translation>Funktionen `bearing` kräver punktgeometrier eller multipunktgeometrier med en del.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5529"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5532"/>
         <source>Function `bearing` requires a valid source CRS.</source>
         <translation>Funktionen &apos;bearing` kräver ett giltigt målkoordinatsystem.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5537"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5540"/>
         <source>Function `bearing` requires a valid ellipsoid acronym or ellipsoid authority ID.</source>
         <translation>Funktionen &apos;bearing` kräver en giltig akronym för ellipsoid eller ID för ellipsoid.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5551"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5554"/>
         <source>Error caught in bearing() function: %1</source>
         <translation>Fel upptäckt i funktionen  bearing(): %1</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5773"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5776"/>
         <source>line_substring requires a curve geometry input</source>
         <translation>line_substring kräver en kurvgeometri som indata</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5896"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5899"/>
         <source>Number of places must be positive</source>
         <translation>Antal positioner som måste vara positiva</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6006"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6009"/>
         <source>Both color arguments must have the same type (string or color object)</source>
         <translation>Båda färgargumenten måste ha samma typ (textsträng eller objekt)</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6021"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6024"/>
         <source>Both color arguments must have compatible color type (CMYK or RGB/HSV/HSL)</source>
         <translation>Båda färgargumenten måste ha kompatibla färgtyper (CMYK eller RGB/HSV/HSL)</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6061"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6181"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6238"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6064"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6184"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6241"/>
         <source>Cannot convert &apos;%1:%2:%3&apos; to color</source>
         <translation>Kan inte konvertera &apos;%1:%2:%3&apos; till färg</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6077"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6131"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6202"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6218"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6259"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6275"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6315"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6080"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6134"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6205"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6221"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6262"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6278"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6318"/>
         <source>Cannot convert &apos;%1:%2:%3:%4&apos; to color</source>
         <translation>Kan inte konvertera &apos;%1:%2:%3:%4&apos; till färg</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6152"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6155"/>
         <source>&quot;%1&quot; is not a valid color ramp</source>
         <translation>&quot;%1&quot; är inte en giltig färggradient</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6293"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6338"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6296"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6341"/>
         <source>Cannot convert &apos;%1:%2:%3:%4:%5&apos; to color</source>
         <translation>Kan inte konvertera &apos;%1:%2:%3:%4:%5&apos; till färg</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6402"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6405"/>
         <location filename="../src/core/expression/qgsexpressionutils.cpp" line="51"/>
         <source>Cannot convert &apos;%1&apos; to color</source>
         <translation>Kan inte konvertera &apos;%1&apos; till färg</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6876"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6879"/>
         <source>Function `decode_uri` requires a valid layer.</source>
         <translation>Funktionen &apos;decode_uri&apos; kräver ett giltigt lager.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6899"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6902"/>
         <source>Invalid band number %1 for layer</source>
         <translation>Ogiltigt bandnummer %1 för lager</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6382"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6470"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6385"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6473"/>
         <source>Unknown color component &apos;%1&apos;</source>
         <translation>Okänd färgkomponent &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6391"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6394"/>
         <source>A minimum of two colors is required to create a ramp</source>
         <translation>Ett minimum av två färger krävs för att skapa en gradient</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6542"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6545"/>
         <source>Transform error caught in transform() function: %1</source>
         <translation>Koordinattransformeringsfel fångades i transform() funktionen: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6858"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6861"/>
         <source>Layer %1 has invalid data provider</source>
         <translation>Lager %1 har en ogiltig datakälla</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6919"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6922"/>
         <source>Invalid raster statistic: &apos;%1&apos;</source>
         <translation>Ogiltig rasterstatistik: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6947"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6950"/>
         <source>Function `raster_statistic` requires a valid raster layer.</source>
         <translation>Funktionen &apos;raster_statistic&apos; kräver ett giltigt rasterlager.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7164"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7213"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7167"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7216"/>
         <source>No such option &apos;%1&apos;</source>
         <translation>Inget sådant alternativ &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7337"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7340"/>
         <source>Function array_replace requires 2 or 3 arguments</source>
         <translation>Funktionen array_replace kräver 2 eller 3 argument</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7744"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7747"/>
         <source>Hash method %1 is not available on this system.</source>
         <translation>Hashningsmetoden %1 är inte tillgängligt på detta system.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7826"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7829"/>
         <source>Layer &apos;%1&apos; could not be loaded.</source>
         <translation>Lager &apos;%1&apos; kunde inte läsas in.</translation>
     </message>
@@ -23220,7 +23226,7 @@ Avståndet är angivet i lagrets enheter, och riktningen är i grader medurs fr�
         <location filename="../src/core/pal/feature.cpp" line="430"/>
         <location filename="../src/core/pal/feature.cpp" line="2451"/>
         <location filename="../src/core/pal/feature.cpp" line="2492"/>
-        <location filename="../src/core/pal/geomfunction.cpp" line="343"/>
+        <location filename="../src/core/pal/geomfunction.cpp" line="348"/>
         <location filename="../src/core/pal/labelposition.cpp" line="189"/>
         <location filename="../src/core/pal/labelposition.cpp" line="216"/>
         <location filename="../src/core/pal/labelposition.cpp" line="317"/>
@@ -23244,7 +23250,7 @@ Avståndet är angivet i lagrets enheter, och riktningen är i grader medurs fr�
         <location filename="../src/core/pal/feature.cpp" line="430"/>
         <location filename="../src/core/pal/feature.cpp" line="2451"/>
         <location filename="../src/core/pal/feature.cpp" line="2492"/>
-        <location filename="../src/core/pal/geomfunction.cpp" line="343"/>
+        <location filename="../src/core/pal/geomfunction.cpp" line="348"/>
         <location filename="../src/core/pal/labelposition.cpp" line="189"/>
         <location filename="../src/core/pal/labelposition.cpp" line="216"/>
         <location filename="../src/core/pal/labelposition.cpp" line="317"/>
@@ -25296,7 +25302,7 @@ Om YES:  RFC 8142 standard: GeoJSON Text Sequences  (geojsons).</translation>
     <message>
         <location filename="../src/core/providers/qgsprovidermetadata.cpp" line="222"/>
         <source>The %1 provider does not support database creation</source>
-        <translation>Datakällan %1 stödjer inte skapande av databas</translation>
+        <translation>Datakällan %1 stöder inte skapande av databaser</translation>
     </message>
     <message>
         <location filename="../src/core/providers/qgsprovidermetadata.cpp" line="310"/>
@@ -25939,7 +25945,7 @@ Det går att välja om lagren ska läggas till till ett befintligt kalkylark som
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmpackage.cpp" line="360"/>
         <source>Packaging plugin layers is not supported.</source>
-        <translation>Packning av tillägg-lager stöds inte.</translation>
+        <translation>Paketering av tilläggslager stöds inte.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmpackage.cpp" line="61"/>
@@ -26563,31 +26569,31 @@ stderr: %4</translation>
         <translation>Kan inte infoga, uttryck: &apos;%1&apos; fel: &apos;%2&apos;</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2294"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2329"/>
         <source>Loading of the MSSQL provider failed</source>
         <translation>Laddning av MSSQL-datapluginet misslyckades</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2429"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2464"/>
         <source>Error connecting to database: %1</source>
         <translation>Fel vid anslutning till databas: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2439"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2474"/>
         <source>Could not check if layer_styles table exists: %1</source>
         <translation>Kunde inte kontrollera om tabell layer_styles finns: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2466"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2501"/>
         <source>Checking for style failed: %1</source>
         <translation>Sökandet efter stil misslyckades: %1</translation>
     </message>
     <message>
         <location filename="../src/core/qgsvectorfilewriter.cpp" line="845"/>
         <location filename="../src/providers/hana/qgshanaprovider.cpp" line="1803"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2333"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2368"/>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3392"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4682"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4693"/>
         <source>Unsupported type for field %1</source>
         <translation>Fälttyp för fält %1 ej stödd</translation>
     </message>
@@ -26623,7 +26629,7 @@ stderr: %4</translation>
     </message>
     <message>
         <location filename="../src/providers/hana/qgshanaprovider.cpp" line="1818"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2346"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2381"/>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3404"/>
         <source>Creation of fields failed</source>
         <translation>Skapandet av fält misslyckades</translation>
@@ -26912,7 +26918,7 @@ please provide a new name:</source>
 ange ett nytt namn:</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsogrutils.cpp" line="3062"/>
+        <location filename="../src/core/qgsogrutils.cpp" line="3064"/>
         <source>Error updating style</source>
         <translation>Fel vid uppdatering av stil</translation>
     </message>
@@ -27073,10 +27079,10 @@ Fel: %2</translation>
         <location filename="../src/providers/hana/qgshanaprovider.cpp" line="1659"/>
         <location filename="../src/providers/oracle/qgsoracledataitems.cpp" line="51"/>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3141"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4420"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5166"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5226"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5380"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4431"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5177"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5237"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5391"/>
         <location filename="../src/providers/postgres/qgspostgresprovidermetadatautils.cpp" line="163"/>
         <location filename="../src/providers/postgres/qgspostgresutils.cpp" line="358"/>
         <location filename="../src/providers/postgres/qgspostgresutils.cpp" line="460"/>
@@ -27101,7 +27107,7 @@ Fel: %2</translation>
     </message>
     <message>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3282"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4602"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4613"/>
         <source>Creation of data source %1 failed: 
 %2</source>
         <translation>Skapandet av datakälla %1 misslyckades:
@@ -27110,7 +27116,7 @@ Fel: %2</translation>
     <message>
         <location filename="../src/providers/hana/qgshanaprovider.cpp" line="1780"/>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3320"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4622"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4633"/>
         <source>Loading of the layer %1 failed</source>
         <translation>Inladdning av lagret %1 misslyckades</translation>
     </message>
@@ -27280,26 +27286,26 @@ Databasfel: %2</translation>
 %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5234"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5245"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2579"/>
         <source>Unable to save layer style. It&apos;s not possible to create the destination table on the database. Maybe this is due to table permissions (user=%1). Please contact your database admin</source>
         <translation>Kan inte spara ner lagerstil. Det är inte möjligt att skapa destinationstabellen i databasen. Kanske beror detta på åtkomsträttigheter (användare=%1). Vänligen kontakta din databasadministrerare</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2526"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2561"/>
         <source>Unable to save layer style. It&apos;s not possible to create the destination table on the database. Maybe this is due to table permissions. Please contact your database admin</source>
         <translation>Kan inte spara ner lagerstil. Det är inte möjligt att skapa destinationstabellen i databasen. Kanske beror detta på åtkomsträttigheter. Vänligen kontakta din databasadministratör</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="374"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="381"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="449"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="380"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="387"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="455"/>
         <location filename="../src/gui/vector/qgsvectorlayerproperties.cpp" line="1065"/>
         <source>Save style in database</source>
         <translation>Spara stil i databas</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2632"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2667"/>
         <source>Unable to save layer style. It&apos;s not possible to insert a new record into the style table. Maybe this is due to table permissions. Please contact your database administrator.</source>
         <translation>Kan inte spara lagerstil. Det är inte möjligt att lägga till en ny rad i stiltabellen. Detta beror kanske på tabellrättigheter. Vänligen kontakta din databasadministratör.</translation>
     </message>
@@ -27311,28 +27317,28 @@ Databasfel: %2</translation>
 %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4697"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4708"/>
         <source>Creation of fields failed:
 %1</source>
         <translation>Skapandet av fält misslyckades:
 %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5246"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5257"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2591"/>
         <source>Unable to add column type to layer_styles table. Maybe this is due to table permissions (user=%1). Please contact your database admin</source>
         <translation>Kan inte lägga till kolumn typ till layer_styles-tabellen. Kanske beror detta på åtkomsträttigheter för tabellen (användare=%1). Vänligen kontakta din databasadministratör</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5358"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5369"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2717"/>
         <source>Unable to save layer style. It&apos;s not possible to insert a new record into the style table. Maybe this is due to table permissions (user=%1). Please contact your database administrator.</source>
         <translation>Kan inte spara lagerstil. Det är inte möjligt att lägga till en ny rad i stiltabellen. Detta beror kanske på tabellrättigheter (användare=%1). Vänligen kontakta din databasadministratör.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5460"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5546"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5581"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5471"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5557"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5592"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2813"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2903"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2938"/>
@@ -27340,10 +27346,10 @@ Databasfel: %2</translation>
         <translation>Anslutning till databas misslyckades med användarnamn: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5493"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5520"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5561"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5597"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5504"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5531"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5572"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5608"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2850"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2877"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2918"/>
@@ -27354,33 +27360,33 @@ Databasfel: %2</translation>
         <translation>Fel vid körning av fråga: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5494"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5505"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2851"/>
         <source>Error executing the select query for related styles. The query was logged</source>
         <translation>Fel vid körning av urval för relaterade stilar. Frågan loggades</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5521"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5532"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2878"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6417"/>
         <source>Error executing the select query for unrelated styles. The query was logged</source>
         <translation>Fel vid körning av urval för orelaterade stilar. Frågan loggades</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5562"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5573"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2919"/>
         <source>Error executing the delete query. The query was logged</source>
         <translation>Fel vid körning av raderingsfrågan. Frågan loggades</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5598"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5609"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2955"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6468"/>
         <source>Error executing the select query. The query was logged</source>
         <translation>Fel vid körning av urvalsfrågan. Frågan loggades</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5593"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5604"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2950"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6462"/>
         <source>Consistency error in table &apos;%1&apos;. Style id should be unique</source>
@@ -27460,7 +27466,7 @@ SQL: %1</translation>
         <translation>Stil med id %1 kunde inte hittas i %2 (Fråga: %3)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsogrutils.cpp" line="3063"/>
+        <location filename="../src/core/qgsogrutils.cpp" line="3065"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6050"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6124"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6206"/>
@@ -27470,8 +27476,8 @@ SQL: %1</translation>
         <translation>Fel vid sökning efter stil- Frågan loggades</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsogrutils.cpp" line="2901"/>
-        <location filename="../src/core/qgsogrutils.cpp" line="2964"/>
+        <location filename="../src/core/qgsogrutils.cpp" line="2902"/>
+        <location filename="../src/core/qgsogrutils.cpp" line="2965"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6158"/>
         <source>Unable to save layer style. It&apos;s not possible to create the destination table on the database.</source>
         <translation>Kan inte spara lagerstil. Det är inte möjligt att skapa tabellen i databasen.</translation>
@@ -27860,7 +27866,7 @@ Lämnar tomma indatafält oförändrade i målet.</translation>
     <message>
         <location filename="../src/analysis/processing/qgsmetadataalgorithms.cpp" line="473"/>
         <source>Coordinate reference system</source>
-        <translation>Koordinatsystem</translation>
+        <translation>Koordinatreferenssystem</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsmetadataalgorithms.cpp" line="474"/>
@@ -28311,14 +28317,14 @@ De tillagda attributen och deras värden tas från ett andra vektorlager. Ett ru
         <translation>Spara standardmetadata</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="374"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="449"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="380"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="455"/>
         <location filename="../src/gui/vector/qgsvectorlayerproperties.cpp" line="1065"/>
         <source>A matching style already exists in the database for this layer. Do you want to overwrite it?</source>
         <translation>En matchande stil finns redan i databasen för detta lager. Vill du skriva över den?</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="443"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="449"/>
         <source>Save style to DB (%1)</source>
         <translation>Spara stil till databas (%1)</translation>
     </message>
@@ -28817,7 +28823,7 @@ De tillagda attributen och deras värden tas från ett andra vektorlager. Ett ru
     </message>
     <message>
         <location filename="../src/core/expression/qgsexpressioncontextutils.cpp" line="1289"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4327"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4330"/>
         <source>An error occurred while calculating area</source>
         <translation>Ett fel inträffade när arean beräknades</translation>
     </message>
@@ -29105,7 +29111,7 @@ Svaret blev:
     <message>
         <location filename="../src/plugins/grass/qgsgrassplugin.cpp" line="58"/>
         <source>GRASS %1 (deprecated plugin)</source>
-        <translation>GRASS %1 (föråldrad tillägg)</translation>
+        <translation>GRASS %1 (föråldrad insticksmodul)</translation>
     </message>
     <message>
         <location filename="../src/plugins/grass/qgsgrassplugin.cpp" line="59"/>
@@ -29257,7 +29263,7 @@ Svaret blev:
         <location filename="../src/analysis/processing/qgsalgorithmbasicstatistics.cpp" line="73"/>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="245"/>
         <location filename="../src/analysis/processing/qgsalgorithmpointsinpolygon.cpp" line="132"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="217"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="226"/>
         <location filename="../src/core/qgsdatetimestatisticalsummary.cpp" line="170"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="303"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="197"/>
@@ -29297,14 +29303,14 @@ Svaret blev:
         <location filename="../src/analysis/processing/qgsalgorithmbasicstatistics.cpp" line="83"/>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="244"/>
         <location filename="../src/analysis/processing/qgsalgorithmrasterstatistics.cpp" line="73"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="219"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="228"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="307"/>
         <source>Sum</source>
         <translation>Summa</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="246"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="221"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="230"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="309"/>
         <source>Mean</source>
         <translation>Medelvärde</translation>
@@ -29313,7 +29319,7 @@ Svaret blev:
         <location filename="../src/analysis/processing/qgsalgorithmalignsingleraster.cpp" line="85"/>
         <location filename="../src/analysis/processing/qgsalgorithmbasicstatistics.cpp" line="87"/>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="247"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="223"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="232"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="311"/>
         <source>Median</source>
         <translation>Median</translation>
@@ -29782,7 +29788,7 @@ Som standard kommer en &quot;NoData&quot;-pixel i något av indatalagren att res
         <location filename="../src/analysis/processing/qgsalgorithmrasterminmax.cpp" line="51"/>
         <location filename="../src/analysis/processing/qgsalgorithmrasterminmax.cpp" line="55"/>
         <location filename="../src/analysis/processing/qgsalgorithmreclassifybylayer.cpp" line="321"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="227"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="236"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="317"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="203"/>
         <location filename="../src/core/symbology/qgsheatmaprenderer.cpp" line="35"/>
@@ -29803,7 +29809,7 @@ Som standard kommer en &quot;NoData&quot;-pixel i något av indatalagren att res
         <location filename="../src/analysis/processing/qgsalgorithmrasterminmax.cpp" line="51"/>
         <location filename="../src/analysis/processing/qgsalgorithmrasterminmax.cpp" line="56"/>
         <location filename="../src/analysis/processing/qgsalgorithmreclassifybylayer.cpp" line="321"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="229"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="238"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="319"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="205"/>
         <location filename="../src/core/symbology/qgsheatmaprenderer.cpp" line="36"/>
@@ -29875,7 +29881,7 @@ Beroende på geometriernas attribut i indata och använda filter kan det hända 
         <location filename="../src/analysis/processing/qgsalgorithmbasicstatistics.cpp" line="86"/>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="254"/>
         <location filename="../src/analysis/processing/qgsalgorithmrasterstatistics.cpp" line="72"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="235"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="244"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="321"/>
         <location filename="../src/core/vector/qgsfielddomain.cpp" line="120"/>
         <source>Range</source>
@@ -29883,7 +29889,7 @@ Beroende på geometriernas attribut i indata och använda filter kan det hända 
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="252"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="237"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="246"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="323"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="213"/>
         <source>Minority</source>
@@ -30045,13 +30051,13 @@ Utdatarastrets utsträckning och upplösning definieras av ett referensraster. D
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="249"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="243"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="252"/>
         <source>Variance</source>
         <translation>Varians</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="253"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="239"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="248"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="325"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="215"/>
         <source>Majority</source>
@@ -30059,7 +30065,7 @@ Utdatarastrets utsträckning och upplösning definieras av ett referensraster. D
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="255"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="241"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="250"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="327"/>
         <source>Variety</source>
         <translation>Mångfald</translation>
@@ -30205,7 +30211,7 @@ Utdatarastrets utsträckning och upplösning definieras av ett referensraster. D
     <message>
         <location filename="../src/providers/oracle/qgsoracledataitems.cpp" line="471"/>
         <source>Delete Table</source>
-        <translation>Radera Tabell</translation>
+        <translation>Ta bort tabell</translation>
     </message>
     <message>
         <location filename="../src/providers/mssql/qgsmssqldataitemguiprovider.cpp" line="138"/>
@@ -31174,7 +31180,7 @@ Detta kan INTE ångras!
         <location filename="../src/analysis/processing/qgsalgorithmannotations.cpp" line="70"/>
         <location filename="../src/core/project/qgsproject.cpp" line="396"/>
         <source>Annotations</source>
-        <translation>Anteckningar</translation>
+        <translation>Annoteringar</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmannotations.cpp" line="70"/>
@@ -33595,7 +33601,7 @@ De tillagda attributen och deras värden tas från ett andra vektorlager. Ett at
     <message numerus="yes">
         <location filename="../src/analysis/processing/qgsalgorithmjoinbyattribute.cpp" line="260"/>
         <source>%n feature(s) from input layer were successfully matched</source>
-        <translation><numerusform>%n objekt från indatalagret matchades framgångsrikt</numerusform><numerusform>%n objekt från indatalagret matchades framgångsrikt</numerusform></translation>
+        <translation><numerusform>%n objekt från indatalagret matchades</numerusform><numerusform>%n objekt från indatalagret matchades</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/analysis/processing/qgsalgorithmjoinbyattribute.cpp" line="262"/>
@@ -34938,7 +34944,7 @@ Vinkar under den minsta vinkeln är fel.</translation>
         <location filename="../src/analysis/processing/qgsalgorithmcheckgeometryselfintersection.cpp" line="177"/>
         <location filename="../src/analysis/processing/qgsalgorithmcheckgeometrysliverpolygon.cpp" line="190"/>
         <source>Errors collected successfully.</source>
-        <translation>Fel samlades framgångsrikt.</translation>
+        <translation>Felen samlades in.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcheckgeometryangle.cpp" line="179"/>
@@ -34963,7 +34969,7 @@ Vinkar under den minsta vinkeln är fel.</translation>
         <location filename="../src/analysis/processing/qgsalgorithmcheckgeometryselfintersection.cpp" line="181"/>
         <location filename="../src/analysis/processing/qgsalgorithmcheckgeometrysliverpolygon.cpp" line="194"/>
         <source>Operation was canceled.</source>
-        <translation>Operation blev avbruten</translation>
+        <translation>Åtgärden avbröts.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcheckgeometryangle.cpp" line="183"/>
@@ -34988,7 +34994,7 @@ Vinkar under den minsta vinkeln är fel.</translation>
         <location filename="../src/analysis/processing/qgsalgorithmcheckgeometryselfintersection.cpp" line="185"/>
         <location filename="../src/analysis/processing/qgsalgorithmcheckgeometrysliverpolygon.cpp" line="198"/>
         <source>Field &apos;%1&apos; contains non-unique values and can not be used as unique ID.</source>
-        <translation>Fältet &apos;%1&apos; innehåller icke-unika värden och kan inte användas som unika ID.</translation>
+        <translation>Fältet &apos;%1&apos; innehåller värden som inte är unika och kan inte användas som unik identifierare.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcheckgeometryangle.cpp" line="187"/>
@@ -36562,12 +36568,12 @@ Attributen ändras inte av denna algoritm.</translation>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmxyztiles.cpp" line="300"/>
         <source>Tile width</source>
-        <translation>Bredden</translation>
+        <translation>Rutbredd</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmxyztiles.cpp" line="301"/>
         <source>Tile height</source>
-        <translation>Höjden</translation>
+        <translation>Ruthöjd</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmxyztiles.cpp" line="302"/>
@@ -37544,7 +37550,7 @@ Extraherad etikettinformation inkluderar: position (som punktgeometrier), lagern
     <message numerus="yes">
         <location filename="../src/core/processing/models/qgsprocessingmodelalgorithm.cpp" line="737"/>
         <source>Model processed OK. Executed %n algorithm(s) total in %1 s.</source>
-        <translation><numerusform>Modellen kördes korrekt. Exekverade %n algoritm(er) totalt på %1 s.</numerusform><numerusform>Modellen kördes korrekt. Exekverade %n algoritm(er) totalt på %1 s.</numerusform></translation>
+        <translation><numerusform>Modellen kördes korrekt. Totalt kördes %n algoritmer på %1 s.</numerusform><numerusform>Modellen kördes korrekt. Totalt kördes %n algoritmer på %1 s.</numerusform></translation>
     </message>
     <message>
         <location filename="../src/core/processing/models/qgsprocessingmodelalgorithm.cpp" line="1191"/>
@@ -37895,12 +37901,12 @@ Extraherad etikettinformation inkluderar: position (som punktgeometrier), lagern
     <message numerus="yes">
         <location filename="../src/core/processing/qgsprocessingutils.cpp" line="2119"/>
         <source>%n feature(s) could not be written to %1: %2</source>
-        <translation><numerusform>%n objekt(en) kunde inte skrivas till %1: %2</numerusform><numerusform>%n objekt(en) kunde inte skrivas till %1: %2</numerusform></translation>
+        <translation><numerusform>%n objekt kunde inte skrivas till %1: %2</numerusform><numerusform>%n objekt kunde inte skrivas till %1: %2</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/core/processing/qgsprocessingutils.cpp" line="2121"/>
         <source>%n feature(s) could not be written to %1</source>
-        <translation><numerusform>%n objekt(en) kunde inte skrivas till %1</numerusform><numerusform>%n objekt(en) kunde inte skrivas till %1</numerusform></translation>
+        <translation><numerusform>%n objekt kunde inte skrivas till %1</numerusform><numerusform>%n objekt kunde inte skrivas till %1</numerusform></translation>
     </message>
     <message>
         <location filename="../src/core/processing/qgsprocessingutils.cpp" line="2133"/>
@@ -41722,7 +41728,7 @@ Om indatalagret består av cirkelbågar eller sammansatt kurva, kommer utdatalag
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmswapxy.cpp" line="35"/>
         <source>invert,flip,swap,switch,latitude,longitude,reverse</source>
-        <translation>invertera,växla,ombytta,byta,latitud,longitud,omvänd</translation>
+        <translation>invertera,vänd,byt plats,växla,latitud,longitud,omvänd</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmswapxy.cpp" line="50"/>
@@ -42860,12 +42866,12 @@ Bhattacharya, Anup &amp; Eube, Jan &amp; Röglin, Heiko &amp; Schmidt, Melanie. 
     <message numerus="yes">
         <location filename="../src/analysis/processing/qgsalgorithmkmeansclustering.cpp" line="484"/>
         <source>Clustering did not converge after %n iteration(s)</source>
-        <translation><numerusform>Klustringen konvergerade inte efter %n upprepning(ar).</numerusform><numerusform>Klustringen konvergerade inte efter %n upprepning(ar).</numerusform></translation>
+        <translation><numerusform>Klustringen konvergerade inte efter %n iterationer</numerusform><numerusform>Klustringen konvergerade inte efter %n iterationer</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/analysis/processing/qgsalgorithmkmeansclustering.cpp" line="486"/>
         <source>Clustering converged after %n iteration(s)</source>
-        <translation><numerusform>Klustringen konvergerade efter %n upprepning(ar).</numerusform><numerusform>Klustringen konvergerade efter %n upprepning(ar).</numerusform></translation>
+        <translation><numerusform>Klustringen konvergerade efter %n iterationer</numerusform><numerusform>Klustringen konvergerade efter %n iterationer</numerusform></translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmvectorize.cpp" line="146"/>
@@ -44207,7 +44213,7 @@ Om så önskas kan också tabeller innehållande kategorier som inte kunde match
     <message>
         <location filename="../src/analysis/raster/qgsrastercalculator.cpp" line="555"/>
         <source>Error compiling OpenCL kernel: %1</source>
-        <translation>Fel kompilering av OpenCL kernel: %1</translation>
+        <translation>Fel vid kompilering av OpenCL-kärna: %1</translation>
     </message>
     <message>
         <location filename="../src/analysis/raster/qgsrastercalculator.cpp" line="179"/>
@@ -44600,7 +44606,7 @@ Filnamn kan skapas med hjälp av värden från ett attribut i källtabellen elle
         <location filename="../src/core/labeling/qgspallabeling.cpp" line="259"/>
         <location filename="../src/core/layout/qgslayoutobject.cpp" line="125"/>
         <source>Maximum distance</source>
-        <translation>Maximundistans</translation>
+        <translation>Maximalt avstånd</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmjoinbynearest.cpp" line="81"/>
@@ -46343,12 +46349,12 @@ Ett attribut eller uttryck kan väljas för att gruppera punkter med samma värd
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmpointstopaths.cpp" line="174"/>
         <source>Order by field %1 does not exist in input layer.</source>
-        <translation>Fält som används för att sortera %1 finns inte i indatalagret</translation>
+        <translation>Sorteringsfältet %1 finns inte i indatalagret.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmpointstopaths.cpp" line="199"/>
         <source>Group field %1 does not exist in input layer.</source>
-        <translation>Fält som används för att gruppera %1 finns inte i indatalagret</translation>
+        <translation>Grupperingsfältet %1 finns inte i indatalagret.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmpointstopaths.cpp" line="229"/>
@@ -47354,7 +47360,7 @@ Skapar ett raster där NoData i indata är fyllt med ett angivet värde. </trans
     <message numerus="yes">
         <location filename="../src/analysis/processing/qgsalgorithmflattenrelationships.cpp" line="96"/>
         <source>Found %n relation(s). This algorithm currently supports only a single relation.</source>
-        <translation><numerusform>Hittade %n relationer. Algoritmen stödjer för närvarande bara en enkel relation.</numerusform><numerusform>Hittade %n relationer. Algoritmen stödjer för närvarande bara en enkel relation.</numerusform></translation>
+        <translation><numerusform>Hittade %n relationer. Algoritmen stöder för närvarande endast en relation.</numerusform><numerusform>Hittade %n relationer. Algoritmen stöder för närvarande endast en relation.</numerusform></translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmflattenrelationships.cpp" line="98"/>
@@ -48135,7 +48141,7 @@ Utdata genereras som en HTML-fil med de beräknade statistiska värdena.</transl
         <location filename="../src/analysis/processing/qgsalgorithmshortestpathpointtolayer.cpp" line="173"/>
         <location filename="../src/analysis/processing/qgsalgorithmshortestpathpointtopoint.cpp" line="105"/>
         <location filename="../src/analysis/processing/qgsalgorithmshortestpathpointtopoint.cpp" line="120"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4362"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4365"/>
         <source>An error occurred while calculating length</source>
         <translation>Ett fel inträffade när längd beräknades</translation>
     </message>
@@ -48297,22 +48303,22 @@ Algoritmen är iterativ. Att ställa in ett större antal maximala upprepningar 
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmpointslayerfromtable.cpp" line="96"/>
         <source>X field “%1” does not exist</source>
-        <translation>X-fältet &quot;%&quot;&apos; finns inte</translation>
+        <translation>X-fältet ”%1” finns inte</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmpointslayerfromtable.cpp" line="101"/>
         <source>Y field “%1” does not exist</source>
-        <translation>Y-fältet &quot;%&quot;&apos; finns inte</translation>
+        <translation>Y-fältet ”%1” finns inte</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmpointslayerfromtable.cpp" line="109"/>
         <source>Z field “%1” does not exist</source>
-        <translation>Z-fältet &quot;%&quot;&apos; finns inte</translation>
+        <translation>Z-fältet ”%1” finns inte</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmpointslayerfromtable.cpp" line="118"/>
         <source>M field “%1” does not exist</source>
-        <translation>M-fältet &quot;%&quot;&apos; finns inte</translation>
+        <translation>M-fältet ”%1” finns inte</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmpolygonize.cpp" line="30"/>
@@ -49080,7 +49086,7 @@ Minsta utsträckning som matas in kommer internt att förstoras till att bli en 
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmrasterize.cpp" line="152"/>
         <source>Tile size must be &gt; 0</source>
-        <translation>Tilestorlek måste vara &gt; 0</translation>
+        <translation>Rutstorleken måste vara &gt; 0</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmrasterize.cpp" line="158"/>
@@ -49893,7 +49899,7 @@ Både teckenkodningen specificerad i en eventuell .cpg-fil och detaljer som finn
     <message numerus="yes">
         <location filename="../src/analysis/processing/qgsalgorithmsnapgeometries.cpp" line="171"/>
         <source>Snapped %n geometries.</source>
-        <translation><numerusform>Snappade %n geometrier.</numerusform><numerusform>Snappade %n geometrier.</numerusform></translation>
+        <translation><numerusform>Snäppte %n geometrier.</numerusform><numerusform>Snäppte %n geometrier.</numerusform></translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmexporttopostgresql.cpp" line="38"/>
@@ -50119,7 +50125,7 @@ För detta krävs att en anslutning mellan QGIS och PostgreSQL har skapats i fö
     <message numerus="yes">
         <location filename="../src/analysis/processing/qgsalgorithmsplitvectorlayer.cpp" line="166"/>
         <source>Added %n feature(s) to layer</source>
-        <translation><numerusform>Lagt till %n objekt till lager</numerusform><numerusform>Lagt till %n objekt till lager</numerusform></translation>
+        <translation><numerusform>Lade till %n objekt i lagret</numerusform><numerusform>Lade till %n objekt i lagret</numerusform></translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmsumlinelength.cpp" line="33"/>
@@ -50518,6 +50524,7 @@ Det skapade punktlagret kommer att vara i samma spatiala koordinatsystem som det
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmzonalstatisticsfeaturebased.cpp" line="93"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="107"/>
         <source>Zonal Statistics</source>
         <translation>Zonstatistik</translation>
     </message>
@@ -50538,17 +50545,22 @@ Det skapade punktlagret kommer att vara i samma spatiala koordinatsystem som det
         <translation>QGIS inbyggda algoritmer</translation>
     </message>
     <message>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="225"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="107"/>
+        <source>Could not find field &apos;%1&apos;. A new field will be created instead.</source>
+        <translation>Det gick inte att hitta fältet ”%1”. Ett nytt fält skapas i stället.</translation>
+    </message>
+    <message>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="234"/>
         <source>St dev</source>
         <translation>Std. avv.</translation>
     </message>
     <message>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="231"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="240"/>
         <source>Minimum point</source>
         <translation>Minimumpunkt</translation>
     </message>
     <message>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="233"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="242"/>
         <source>Maximum point</source>
         <translation>Maximumpunkt</translation>
     </message>
@@ -53133,7 +53145,7 @@ För mer detaljer, se följande dokument :
     <message numerus="yes">
         <location filename="../src/core/mesh/qgsmeshadvancedediting.cpp" line="805"/>
         <source>Transform %n vertices by expression</source>
-        <translation><numerusform>Transformera %n mesh-brytpunkter med uttryck</numerusform><numerusform>Transformera %n mesh-brytpunkter med uttryck</numerusform></translation>
+        <translation><numerusform>Transformera %n brytpunkter i nätet med ett uttryck</numerusform><numerusform>Transformera %n brytpunkter i nätet med ett uttryck</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/core/mesh/qgsmesheditor.cpp" line="1075"/>
@@ -53700,7 +53712,7 @@ För mer detaljer, se följande dokument :
     <message>
         <location filename="../src/providers/hana/qgshanaprimarykeys.cpp" line="97"/>
         <source>Key field &apos;%1&apos; for view/query not found.</source>
-        <translation>Nyckelfält &apos;%1&apos; för visning/fråga ej funnet.</translation>
+        <translation>Nyckelfältet &apos;%1&apos; för vyn/frågan hittades inte.</translation>
     </message>
     <message>
         <location filename="../src/providers/hana/qgshanaprimarykeys.cpp" line="106"/>
@@ -54778,7 +54790,7 @@ För mer detaljer, se följande dokument :
     <message>
         <location filename="../src/core/proj/qgscoordinatereferencesystemutils.cpp" line="447"/>
         <source>Transverse Mercator Zoned Grid System</source>
-        <translation>Transversellt Mercator-zonindelat rutnätssystem</translation>
+        <translation>Zonindelat rutnätssystem med transversell Mercatorprojektion</translation>
     </message>
     <message>
         <location filename="../src/core/proj/qgscoordinatereferencesystemutils.cpp" line="449"/>
@@ -55909,7 +55921,7 @@ Utdatalagret för grannar krävs för algoritmen laga geometrier (glapp). Det ä
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcheckgeometrygap.cpp" line="226"/>
         <source>Failed to perform geometry overlay operation.</source>
-        <translation>Misslyckades att utföra operation för geometriöverlägg.</translation>
+        <translation>Det gick inte att utföra överlagringen av geometrier.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcheckgeometryhole.cpp" line="35"/>
@@ -59480,7 +59492,7 @@ Vänligen kontakta utvecklarna.
     <message numerus="yes">
         <location filename="../src/app/qgisapp.cpp" line="10322"/>
         <source>%n geometries collapsed due to intersection avoidance.</source>
-        <translation><numerusform>%n geometrier kollapsade på grund av att överlappningar undviks.</numerusform><numerusform>%n geometrier kollapsade på grund av att överlappningar undviks.</numerusform></translation>
+        <translation><numerusform>%n geometrier kollapsade på grund av undvikande av skärningar.</numerusform><numerusform>%n geometrier kollapsade på grund av undvikande av skärningar.</numerusform></translation>
     </message>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="10383"/>
@@ -59582,13 +59594,13 @@ Alternativt kan du skapa ett nytt mesh-lager från det.</translation>
         <location filename="../src/app/qgisapp.cpp" line="11702"/>
         <source>Remove %n legend entries?</source>
         <comment>number of legend items to remove</comment>
-        <translation><numerusform>Ta bort %n lager?</numerusform><numerusform>Ta bort %n lager?</numerusform></translation>
+        <translation><numerusform>Ta bort %n teckenförklaringsposter?</numerusform><numerusform>Ta bort %n teckenförklaringsposter?</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/app/qgisapp.cpp" line="11733"/>
         <source>%n legend entries removed.</source>
         <comment>number of removed legend entries</comment>
-        <translation><numerusform>%n lager borttagna.</numerusform><numerusform>%n lager borttagna.</numerusform></translation>
+        <translation><numerusform>%n poster i teckenförklaringen togs bort.</numerusform><numerusform>%n poster i teckenförklaringen togs bort.</numerusform></translation>
     </message>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="11813"/>
@@ -60137,7 +60149,7 @@ Avbryt dessa arbetsuppgifter och försök igen.</translation>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="5653"/>
         <source>Active Python plugins</source>
-        <translation>Aktiva python tillägg</translation>
+        <translation>Aktiva Python-insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="5723"/>
@@ -60602,14 +60614,14 @@ Fel: %2</translation>
     <message numerus="yes">
         <location filename="../src/app/qgisapp.cpp" line="8690"/>
         <source>Delete at least %n feature(s) on other layer(s)</source>
-        <translation><numerusform>Radera minst %n objekt från andra lager</numerusform><numerusform>Radera  minst %n objekt från andra lager</numerusform></translation>
+        <translation><numerusform>Radera minst %n objekt i andra lager</numerusform><numerusform>Radera minst %n objekt i andra lager</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/app/qgisapp.cpp" line="8690"/>
         <source>Delete %n feature(s) on layer &quot;%1&quot;, %2 as well and all of its other descendants.
 Delete these features?</source>
-        <translation><numerusform>Radera %n objekt i lager &quot;%1&quot;, %2 såväl och alla av dess ättlingar.
-Radera dessa objekt?</numerusform><numerusform>Radera %n objekt i lager &quot;%1&quot;, %2 såväl och alla av dess ättlingar.
+        <translation><numerusform>Radera %n objekt i lager ”%1”, även %2 och alla dess övriga underordnade objekt.
+Radera dessa objekt?</numerusform><numerusform>Radera %n objekt i lager ”%1”, även %2 och alla dess övriga underordnade objekt.
 Radera dessa objekt?</numerusform></translation>
     </message>
     <message numerus="yes">
@@ -60843,7 +60855,7 @@ Radera dessa objekt?</numerusform></translation>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="1318"/>
         <source>Plugin manager</source>
-        <translation>Tilläggshanterare</translation>
+        <translation>Hanterare för insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="1325"/>
@@ -60883,7 +60895,7 @@ Radera dessa objekt?</numerusform></translation>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="1692"/>
         <source>Plugin installer</source>
-        <translation>Installerare för tillägg</translation>
+        <translation>Installerare för insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="1712"/>
@@ -61695,7 +61707,7 @@ Avbryt dessa arbetsuppgifter och försök igen.</translation>
     <message numerus="yes">
         <location filename="../src/app/qgisapp.cpp" line="17175"/>
         <source>%n children on layer %1 duplicated</source>
-        <translation><numerusform>%n barn i lager %1 duplicerat</numerusform><numerusform>%n barn i lager %1 duplicerat</numerusform></translation>
+        <translation><numerusform>%n underordnade objekt i lager %1 duplicerades</numerusform><numerusform>%n underordnade objekt i lager %1 duplicerades</numerusform></translation>
     </message>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="17178"/>
@@ -62437,7 +62449,7 @@ Avbryt dessa arbetsuppgifter och försök igen.</translation>
     <message numerus="yes">
         <location filename="../src/app/3d/qgs3dmapcanvaswidget.cpp" line="882"/>
         <source>Loading %n tile(s)</source>
-        <translation><numerusform>Laddar %n tiles</numerusform><numerusform>Laddar %n tiles</numerusform></translation>
+        <translation><numerusform>Läser in %n rutor</numerusform><numerusform>Läser in %n rutor</numerusform></translation>
     </message>
     <message>
         <location filename="../src/app/3d/qgs3dmapcanvaswidget.cpp" line="904"/>
@@ -63008,27 +63020,27 @@ Avbryt dessa arbetsuppgifter och försök igen.</translation>
     <message>
         <location filename="../src/app/qgsabout.cpp" line="247"/>
         <source>Available QGIS Data Provider Plugins</source>
-        <translation>Tillgängliga QGIS tillägg för datakällor</translation>
+        <translation>Tillgängliga QGIS-insticksmoduler för datakällor</translation>
     </message>
     <message>
         <location filename="../src/app/qgsabout.cpp" line="249"/>
         <source>Available QGIS Authentication Method Plugins</source>
-        <translation>Tillgängliga QGIS tillägg för Autentiseringsmetoder</translation>
+        <translation>Tillgängliga insticksmoduler för QGIS-autentisering</translation>
     </message>
     <message>
         <location filename="../src/app/qgsabout.cpp" line="252"/>
         <source>Available Qt Database Plugins</source>
-        <translation>Tillgängliga tillägg förQt Database</translation>
+        <translation>Tillgängliga Qt-insticksmoduler för databaser</translation>
     </message>
     <message>
         <location filename="../src/app/qgsabout.cpp" line="258"/>
         <source>Available Qt Image Plugins</source>
-        <translation>Tillgängliga tillägg förQt Image</translation>
+        <translation>Tillgängliga Qt-insticksmoduler för bilder</translation>
     </message>
     <message>
         <location filename="../src/app/qgsabout.cpp" line="259"/>
         <source>Qt Image Plugin Search Paths &lt;br&gt;</source>
-        <translation>Sökväg för tillägg förQt Image &lt;br&gt;</translation>
+        <translation>Sökvägar till Qt-insticksmoduler för bilder &lt;br&gt;</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsabout.ui"/>
@@ -63172,14 +63184,14 @@ Avbryt dessa arbetsuppgifter och försök igen.</translation>
     <message numerus="yes">
         <location filename="../src/gui/qgsabstractrelationeditorwidget.cpp" line="417"/>
         <source>Delete at least %n feature(s) on other layer(s)</source>
-        <translation><numerusform>Radera minst %n objekt från andra lager</numerusform><numerusform>Radera  minst %n objekt från andra lager</numerusform></translation>
+        <translation><numerusform>Radera minst %n objekt i andra lager</numerusform><numerusform>Radera minst %n objekt i andra lager</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/qgsabstractrelationeditorwidget.cpp" line="417"/>
         <source>Delete %n feature(s) on layer &quot;%1&quot;, %2 as well and all of its other descendants.
 Delete these features?</source>
-        <translation><numerusform>Radera %n objekt i lager &quot;%1&quot;, %2 såväl och alla av dess ättlingar.
-Radera dessa objekt?</numerusform><numerusform>Radera %n objekt i lager &quot;%1&quot;, %2 såväl och alla av dess ättlingar.
+        <translation><numerusform>Radera %n objekt i lager ”%1”, även %2 och alla dess övriga underordnade objekt.
+Radera dessa objekt?</numerusform><numerusform>Radera %n objekt i lager ”%1”, även %2 och alla dess övriga underordnade objekt.
 Radera dessa objekt?</numerusform></translation>
     </message>
     <message>
@@ -64553,7 +64565,7 @@ Radera dessa objekt?</numerusform></translation>
     <message>
         <location filename="../src/ui/annotations/qgsannotationcommonpropertieswidgetbase.ui"/>
         <source>Minimum scale, i.e. most &quot;zoomed out&quot;.</source>
-        <translation>Minimumskala, d.v.s. mest &quot;utzoomad”.</translation>
+        <translation>Minsta skala, det vill säga maximalt utzoomad.</translation>
     </message>
     <message>
         <location filename="../src/ui/annotations/qgsannotationcommonpropertieswidgetbase.ui"/>
@@ -64801,7 +64813,7 @@ Radera dessa objekt?</numerusform></translation>
         <location filename="../src/core/annotations/qgsannotationmanager.cpp" line="337"/>
         <location filename="../src/core/annotations/qgsannotationmanager.cpp" line="346"/>
         <source>Annotations</source>
-        <translation>Anteckningar</translation>
+        <translation>Annoteringar</translation>
     </message>
 </context>
 <context>
@@ -65434,7 +65446,7 @@ Radera dessa objekt?</numerusform></translation>
     <message numerus="yes">
         <location filename="../src/app/browser/qgsinbuiltdataitemproviders.cpp" line="697"/>
         <source>Permanently delete %n file(s)?</source>
-        <translation><numerusform>Radera %n fil(er) permanent?</numerusform><numerusform>Radera %n fil(er) permanent?</numerusform></translation>
+        <translation><numerusform>Radera %n filer permanent?</numerusform><numerusform>Radera %n filer permanent?</numerusform></translation>
     </message>
     <message>
         <location filename="../src/app/browser/qgsinbuiltdataitemproviders.cpp" line="697"/>
@@ -65481,7 +65493,7 @@ Radera dessa objekt?</numerusform></translation>
     <message numerus="yes">
         <location filename="../src/app/browser/qgsinbuiltdataitemproviders.cpp" line="797"/>
         <source>Could not delete %n file(s)</source>
-        <translation><numerusform>Kunde inte radera %n fil(er)</numerusform><numerusform>Kunde inte radera %n fil(er)</numerusform></translation>
+        <translation><numerusform>Kunde inte radera %n filer</numerusform><numerusform>Kunde inte radera %n filer</numerusform></translation>
     </message>
     <message>
         <location filename="../src/app/browser/qgsinbuiltdataitemproviders.cpp" line="812"/>
@@ -66471,7 +66483,7 @@ Fel:  %2
     <message>
         <location filename="../src/core/qgsapplication.cpp" line="2819"/>
         <source>Setup plugin layer registry</source>
-        <translation>Starta upp register för tilläggslager</translation>
+        <translation>Konfigurera registret för insticksmodulslager</translation>
     </message>
     <message>
         <location filename="../src/core/qgsapplication.cpp" line="2824"/>
@@ -66952,7 +66964,7 @@ Fel:  %2
     <message>
         <location filename="../src/ui/qgsarcgisvectortileconnectiondialog.ui"/>
         <source>If specified, will override the default style defined for the layer with the entered URL</source>
-        <translation>Om angett, kommer denna URL att åsidosätta standardstilen definierad för lagret</translation>
+        <translation>Om en URL anges åsidosätter den standardstilen för lagret</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsarcgisvectortileconnectiondialog.ui"/>
@@ -67532,7 +67544,7 @@ Klicka på knappen för att välja applikation som kommandot skall köra</transl
         <location filename="../src/gui/qgsattributeform.cpp" line="1613"/>
         <source>Changes to this form will not be saved. %n field(s) don&apos;t meet their constraints.</source>
         <comment>invalid fields</comment>
-        <translation><numerusform>Ändringar i detta formulär kommer inte sparas. %n fält uppfyller inte kraven.</numerusform><numerusform>Ändringar i detta formulär kommer inte sparas. %n fält uppfyller inte kraven.</numerusform></translation>
+        <translation><numerusform>Ändringar i det här formuläret sparas inte. %n fält uppfyller inte kraven.</numerusform><numerusform>Ändringar i det här formuläret sparas inte. %n fält uppfyller inte kraven.</numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/qgsattributeform.cpp" line="2162"/>
@@ -68077,8 +68089,7 @@ Klicka på knappen för att välja applikation som kommandot skall köra</transl
     <message>
         <location filename="../src/app/qgsattributetabledialog.cpp" line="978"/>
         <source>Failed to add field &apos;%1&apos; of type &apos;%2&apos;. Is the field name unique?</source>
-        <translation>Det gick inte att lägga till fältet &apos;%1&apos; av typen &apos;%2&apos;. 
-Är fältnamnet unikt?</translation>
+        <translation>Det gick inte att lägga till fältet &apos;%1&apos; av typen &apos;%2&apos;. Är fältnamnet unikt?</translation>
     </message>
     <message>
         <location filename="../src/app/qgsattributetabledialog.cpp" line="474"/>
@@ -68138,7 +68149,7 @@ Klicka på knappen för att välja applikation som kommandot skall köra</transl
     <message numerus="yes">
         <location filename="../src/app/qgsattributetabledialog.cpp" line="1071"/>
         <source>Delete at least %n feature(s) on other layer(s)</source>
-        <translation><numerusform>Radera minst %n objekt från andra lager</numerusform><numerusform>Radera  minst %n objekt från andra lager</numerusform></translation>
+        <translation><numerusform>Radera minst %n objekt i andra lager</numerusform><numerusform>Radera minst %n objekt i andra lager</numerusform></translation>
     </message>
     <message>
         <location filename="../src/app/qgsattributetabledialog.cpp" line="1071"/>
@@ -68219,22 +68230,22 @@ Radera dessa objekt?</translation>
 <context>
     <name>QgsAttributeTableModel</name>
     <message>
-        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="651"/>
+        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="660"/>
         <source>extra column</source>
         <translation>extra kolumn</translation>
     </message>
     <message>
-        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="659"/>
+        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="668"/>
         <source>Feature ID: %1</source>
         <translation>Objekt ID: %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="734"/>
+        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="743"/>
         <source>... truncated ...</source>
         <translation>… trunkerat …</translation>
     </message>
     <message>
-        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="744"/>
+        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="753"/>
         <source>%1 (Ctrl+click to open)</source>
         <translation>%1 (Ctrl+klick för att öppna)</translation>
     </message>
@@ -68726,9 +68737,9 @@ An example is:
 Reference in function name: my_form_open
 
 </source>
-        <translation>Funktionskoden för funktionen kan laddas från källkoden som matas in i denna dialog, från en extern python-fil eller från miljön (exempelvisfrån ett tillägg eller från startup.py)
+        <translation>Funktionskoden kan läsas in från källkoden som anges i den här dialogrutan, från en extern Python-fil eller från miljön (till exempel från en insticksmodul eller startup.py).
 
-An example is:
+Ett exempel är
 
           from qgis.PyQt.QtWidgets import QWidget
 
@@ -68736,7 +68747,7 @@ An example is:
 	geom = feature.geometry()
 	control = dialog.findChild(QWidget,&quot;MyLineEdit&quot;)
 
-Referera funktionen med namnet: my_form_open
+Referera till funktionen med namnet my_form_open
 
 </translation>
     </message>
@@ -68762,9 +68773,9 @@ An example is:
 Reference in function name: my_form_open
 
 </source>
-        <translation>Funktionskoden för funktionen kan laddas från källkoden som matas in i denna dialog, från en extern python-fil eller från miljön (exempelvisfrån ett tillägg eller från startup.py)
+        <translation>Funktionskoden kan läsas in från källkoden som anges i den här dialogrutan, från en extern Python-fil eller från miljön (till exempel från en insticksmodul eller startup.py).
 
-An example is:
+Ett exempel är
 
           from qgis.PyQt.QtWidgets import QWidget
 
@@ -68772,7 +68783,7 @@ An example is:
 	geom = feature.geometry()
 	control = dialog.findChild(QWidget,&quot;MyLineEdit&quot;)
 
-Referera funktionen med namnet: my_form_open
+Referera till funktionen med namnet my_form_open
 
 </translation>
     </message>
@@ -70312,12 +70323,12 @@ Fel: %2</translation>
     <message>
         <location filename="../src/core/auth/qgsauthconfigurationstoragedb.cpp" line="1988"/>
         <source>Store config: FAILED because config string is empty</source>
-        <translation>Lagra konfiguration: MISSLYCKADES för att konfigurationssträng är tom</translation>
+        <translation>Lagring av konfiguration misslyckades eftersom konfigurationssträngen är tom</translation>
     </message>
     <message>
         <location filename="../src/core/auth/qgsauthconfigurationstoragedb.cpp" line="1994"/>
         <source>Store config: FAILED because config is invalid</source>
-        <translation>Lagra konfiguration: MISSLYCKADES för att konfiguration är ogiltig</translation>
+        <translation>Lagring av konfiguration misslyckades eftersom konfigurationen är ogiltig</translation>
     </message>
     <message>
         <location filename="../src/core/auth/qgsauthconfigurationstoragedb.cpp" line="2014"/>
@@ -70522,7 +70533,7 @@ Fel: %2</translation>
     <message>
         <location filename="../src/ui/auth/qgsautheditorwidgets.ui"/>
         <source>Installed Plugins</source>
-        <translation>Installerade tillägg</translation>
+        <translation>Installerade insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/ui/auth/qgsautheditorwidgets.ui"/>
@@ -70954,17 +70965,17 @@ Auktoriteter/Utfärdare: %1%2</translation>
     <message>
         <location filename="../src/core/auth/qgsauthmanager.cpp" line="234"/>
         <source>QCA&apos;s OpenSSL plugin (qca-ossl) is missing</source>
-        <translation>QCA OpenSSL tillägg (qca-ossl) saknas</translation>
+        <translation>QCA:s OpenSSL-insticksmodul (qca-ossl) saknas</translation>
     </message>
     <message>
         <location filename="../src/core/auth/qgsauthmanager.cpp" line="264"/>
         <source>No authentication method plugins found</source>
-        <translation>Inget tillägg för autentiseringsmetod hittades</translation>
+        <translation>Inga insticksmoduler för autentiseringsmetoder hittades</translation>
     </message>
     <message>
         <location filename="../src/core/auth/qgsauthmanager.cpp" line="271"/>
         <source>No authentication method plugins could be loaded</source>
-        <translation>Inget tillägg för autentiseringsmetod kunde laddas</translation>
+        <translation>Inga insticksmoduler för autentiseringsmetoder kunde läsas in</translation>
     </message>
     <message>
         <location filename="../src/core/auth/qgsauthmanager.cpp" line="306"/>
@@ -71277,7 +71288,7 @@ Auktoriteter/Utfärdare: %1%2</translation>
     <message>
         <location filename="../src/core/auth/qgsauthmanager.cpp" line="2859"/>
         <source>Could not delete pre-existing certificate trust policy.</source>
-        <translation>Kunde inte radera redan befintlig trust policy för certifikat.</translation>
+        <translation>Det gick inte att ta bort den befintliga policyn för certifikattillit.</translation>
     </message>
     <message>
         <location filename="../src/core/auth/qgsauthmanager.cpp" line="2869"/>
@@ -71413,7 +71424,7 @@ Auktoriteter/Utfärdare: %1%2</translation>
     <message>
         <location filename="../src/ui/auth/qgsauthmethodplugins.ui"/>
         <source>Installed authentication method plugins</source>
-        <translation>Installerade tillägg för autentiseringsmetod</translation>
+        <translation>Installerade insticksmoduler för autentiseringsmetoder</translation>
     </message>
     <message>
         <location filename="../src/gui/auth/qgsautheditorwidgets.cpp" line="62"/>
@@ -72287,7 +72298,7 @@ Detta kan INTE ångras!</translation>
     <message>
         <location filename="../src/ui/auth/qgsauthsettingswidget.ui"/>
         <source>Configurations store encrypted credentials in the QGIS authentication storage.</source>
-        <translation>Konfigurationer lagrar krypterade inloggningsuppgifter i QGIS autentiseringslagring.</translation>
+        <translation>Konfigurationerna lagrar krypterade inloggningsuppgifter i QGIS autentiseringslager.</translation>
     </message>
 </context>
 <context>
@@ -72396,7 +72407,7 @@ Detta kan INTE ångras!</translation>
     <message>
         <location filename="../src/ui/auth/qgsauthsslerrorsdialog.ui"/>
         <source>WARNING: Only save SSL configurations when necessary.</source>
-        <translation>VARNING: Spara endast SSL konfigurationer när det är nödvändigt.</translation>
+        <translation>VARNING: Spara SSL-konfigurationer endast när det är nödvändigt.</translation>
     </message>
     <message>
         <location filename="../src/ui/auth/qgsauthsslerrorsdialog.ui"/>
@@ -73764,7 +73775,7 @@ Serverns svar: %1</translation>
     <message numerus="yes">
         <location filename="../src/gui/symbology/qgscategorizedsymbolrendererwidget.cpp" line="915"/>
         <source>High number of classes. Classification would yield %n entries which might not be expected. Continue?</source>
-        <translation><numerusform>Stort antal klasser. Klassificeringen kommer att ge %n klasser vilket kanske inte är förväntat. Fortsätt?</numerusform><numerusform>Stort antal klasser. Klassificeringen kommer att ge %n klasser vilket kanske inte är förväntat. Fortsätt?</numerusform></translation>
+        <translation><numerusform>Stort antal klasser. Klassificeringen ger %n poster, vilket kanske är fler än väntat. Fortsätta?</numerusform><numerusform>Stort antal klasser. Klassificeringen ger %n poster, vilket kanske är fler än väntat. Fortsätta?</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/gui/symbology/qgscategorizedsymbolrendererwidget.cpp" line="1205"/>
@@ -76307,17 +76318,17 @@ You can install the entire cpt-city archive or a selection for QGIS.
 
 This file can be found at [%2]
 and current file is [%3]</source>
-        <translation>Fel - cpt-city gradientfiler finns inte.
+        <translation>Fel: Gradientfilerna för cpt-city hittades inte.
 
-Du har två möjligheter att installera dem:
+Du kan installera dem på två sätt.
 
-1) Installera tillägg &quot;Color Ramp Manager&quot; (Du måste aktivera experimentella tillägg i installeraren) och använd det för att ladda ner senaste paketet från cpt-city.
-Du kan installera hela cpt-city arkivet eller ett urval för QGIS.
+1) Installera Python-insticksmodulen ”Color Ramp Manager” (du måste aktivera experimentella insticksmoduler i hanteraren) och använd den för att hämta det senaste cpt-city-paketet.
+Du kan installera hela cpt-city-arkivet eller ett urval för QGIS.
 
-2) Ladda ner hela arkivet (i SVG-format) och packa upp det i din QGIS-inställningskatalog [%1] .
+2) Ladda ner hela arkivet (i SVG-format) och packa upp det i QGIS inställningskatalog [%1].
 
-Denna fil kan hittas i [%2]
-och nuvarande fil är [%3]</translation>
+Filen finns i [%2]
+och den aktuella filen är [%3]</translation>
     </message>
     <message>
         <location filename="../src/gui/symbology/qgscptcitycolorrampdialog.cpp" line="119"/>
@@ -76349,7 +76360,7 @@ och nuvarande fil är [%3]</translation>
         <source>You can download a more complete set of cpt-city gradients by installing the &quot;Color Ramp Manager&quot; plugin (you must enable Experimental plugins in the plugin manager).
 
 </source>
-        <translation>Du kan ladda ner en mer komplett samling av cpt-city gradienter genom att installera tillägg &quot;Color Ramp Manager&quot; (du måste aktivera experimentella tillägg i installeraren).
+        <translation>Du kan ladda ner en mer komplett samling cpt-city-gradienter genom att installera insticksmodulen ”Color Ramp Manager” (du måste aktivera experimentella insticksmoduler i hanteraren).
 
 </translation>
     </message>
@@ -76510,17 +76521,17 @@ och nuvarande fil är [%3]</translation>
     <message>
         <location filename="../src/crashhandler/qgscrashdialog.cpp" line="80"/>
         <source>Plugin %1 crashed QGIS</source>
-        <translation>Tillägg %1 kraschade QGIS</translation>
+        <translation>Insticksmodul %1 fick QGIS att krascha</translation>
     </message>
     <message>
         <location filename="../src/crashhandler/qgscrashdialog.cpp" line="81"/>
         <source>The plugin &lt;b&gt;%1&lt;/b&gt; caused QGIS to crash.</source>
-        <translation>Tillägget &lt;b&gt;%1&lt;/b&gt; orsakade att QGIS kraschade.</translation>
+        <translation>Insticksmodulen &lt;b&gt;%1&lt;/b&gt; fick QGIS att krascha.</translation>
     </message>
     <message>
         <location filename="../src/crashhandler/qgscrashdialog.cpp" line="81"/>
         <source>Please report this issue to the author of this plugin.</source>
-        <translation>Rapportera detta ärende till författaren av denna tillägg.</translation>
+        <translation>Rapportera problemet till insticksmodulens upphovsperson.</translation>
     </message>
     <message>
         <location filename="../src/crashhandler/qgscrashdialog.cpp" line="87"/>
@@ -76764,7 +76775,7 @@ Standardkommandon aktiveras i sektionen Kommando i lageregenskaper.</translation
     <message>
         <location filename="../src/ui/qgscredentialdialog.ui"/>
         <source>TextLabel</source>
-        <translation>TextEtikett</translation>
+        <translation>Textetikett</translation>
     </message>
     <message>
         <location filename="../src/ui/qgscredentialdialog.ui"/>
@@ -77591,7 +77602,7 @@ Prova att ändra koordinatsystemsdefinitionen till ett WKT-format i stället.</t
     <message>
         <location filename="../src/ui/qgsdatasourceselectdialog.ui"/>
         <source>Collapse All</source>
-        <translation>Kollapsa alla</translation>
+        <translation>Fäll ihop alla</translation>
     </message>
     <message>
         <location filename="../src/gui/qgsdatasourceselectdialog.cpp" line="375"/>
@@ -79517,7 +79528,7 @@ p, li { white-space: pre-wrap; }
     <message numerus="yes">
         <location filename="../src/providers/delimitedtext/qgsdelimitedtextprovider.cpp" line="893"/>
         <source>%n record(s) discarded due to invalid format</source>
-        <translation><numerusform>%n rad(er) förkastade beroende på ogiltigt format</numerusform><numerusform>%n rad(er) förkastade beroende på ogiltigt format</numerusform></translation>
+        <translation><numerusform>%n poster kastades på grund av ogiltigt format</numerusform><numerusform>%n poster kastades på grund av ogiltigt format</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/providers/delimitedtext/qgsdelimitedtextprovider.cpp" line="895"/>
@@ -79527,12 +79538,12 @@ p, li { white-space: pre-wrap; }
     <message numerus="yes">
         <location filename="../src/providers/delimitedtext/qgsdelimitedtextprovider.cpp" line="897"/>
         <source>%n record(s) discarded due to invalid geometry definitions</source>
-        <translation><numerusform>%n rad(er) förkastade beroende på ogiltiga geometridefinitioner</numerusform><numerusform>%n rad(er) förkastade beroende på ogiltiga geometridefinitioner</numerusform></translation>
+        <translation><numerusform>%n poster kastades på grund av ogiltiga geometridefinitioner</numerusform><numerusform>%n poster kastades på grund av ogiltiga geometridefinitioner</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/providers/delimitedtext/qgsdelimitedtextprovider.cpp" line="899"/>
         <source>%n record(s) discarded due to incompatible geometry types</source>
-        <translation><numerusform>%n rad(er) förkastade beroende på inkompatibla geometrityper</numerusform><numerusform>%n rad(er) förkastade beroende på inkompatibla geometrityper</numerusform></translation>
+        <translation><numerusform>%n poster kastades på grund av inkompatibla geometrityper</numerusform><numerusform>%n poster kastades på grund av inkompatibla geometrityper</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/providers/delimitedtext/qgsdelimitedtextprovider.cpp" line="1183"/>
@@ -79663,7 +79674,7 @@ p, li { white-space: pre-wrap; }
     <message numerus="yes">
         <location filename="../src/providers/delimitedtext/qgsdelimitedtextsourceselect.cpp" line="777"/>
         <source>%n badly formatted record(s) discarded</source>
-        <translation><numerusform>%n felaktigt formaterade rad(er) förkastade</numerusform><numerusform>%n felaktigt formaterade rad(er) förkastade</numerusform></translation>
+        <translation><numerusform>%n felaktigt formaterade poster kastades</numerusform><numerusform>%n felaktigt formaterade poster kastades</numerusform></translation>
     </message>
     <message>
         <location filename="../src/providers/delimitedtext/qgsdelimitedtextsourceselect.cpp" line="782"/>
@@ -79688,7 +79699,7 @@ p, li { white-space: pre-wrap; }
     <message numerus="yes">
         <location filename="../src/providers/delimitedtext/qgsdelimitedtextsourceselect.cpp" line="801"/>
         <source>%n badly formatted record(s) discarded from sample data</source>
-        <translation><numerusform>%n felaktigt formaterade rad(er) förkastade från exempeldata</numerusform><numerusform>%n felaktigt formaterade rad(er) förkastade från exempeldata</numerusform></translation>
+        <translation><numerusform>%n felaktigt formaterade poster kastades från exempeldata</numerusform><numerusform>%n felaktigt formaterade poster kastades från exempeldata</numerusform></translation>
     </message>
     <message>
         <location filename="../src/providers/delimitedtext/qgsdelimitedtextsourceselect.cpp" line="807"/>
@@ -80978,7 +80989,7 @@ p, li { white-space: pre-wrap; }
         <source>Could not set column '%1' as display name.
 Parser error:
 %2</source>
-        <translation>Kunde inte sätta kolumn &apos;%1&apos; som visningsnamn.
+        <translation>Kunde inte ange kolumnen &apos;%1&apos; som visningsnamn.
 Tolkningsfel:
 %2</translation>
     </message>
@@ -81935,7 +81946,7 @@ Fel: %2</translation>
     <message>
         <location filename="../src/app/qgsdxfexportdialog.cpp" line="1075"/>
         <source>The directory containing your dataset needs to be writable!</source>
-        <translation>Katalogen som innehåller ditt dataset måste vara skrivbart!</translation>
+        <translation>Katalogen som innehåller din datamängd måste vara skrivbar!</translation>
     </message>
     <message>
         <location filename="../src/app/qgsdxfexportdialog.cpp" line="1086"/>
@@ -82086,7 +82097,7 @@ Fel: %2</translation>
         <source>Bold text
 (data defined only, overrides Style)</source>
         <translation>Fet text
-(endast datadefinierat, skriver över stil)</translation>
+(endast datadefinierat, åsidosätter stil)</translation>
     </message>
     <message>
         <location filename="../src/ui/qgseditconditionalformatrulewidget.ui"/>
@@ -82098,7 +82109,7 @@ Fel: %2</translation>
         <source>Italic text
 (data defined only, overrides Style)</source>
         <translation>Kursiv text
-(endast datadefinierat, skriver över stil)</translation>
+(endast datadefinierat, åsidosätter stil)</translation>
     </message>
     <message>
         <location filename="../src/ui/qgseditconditionalformatrulewidget.ui"/>
@@ -82128,7 +82139,7 @@ Fel: %2</translation>
     <message>
         <location filename="../src/ui/qgseditconditionalformatrulewidget.ui"/>
         <source>Done</source>
-        <translation>Klar</translation>
+        <translation>Klart</translation>
     </message>
     <message>
         <location filename="../src/ui/qgseditconditionalformatrulewidget.ui"/>
@@ -88386,7 +88397,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Calculates how close a polygon shape is to a circle. The function returns 1 when the polygon shape is a perfect circle and 0 when it is completely flat.</source>
-        <translation>Beräknar hur när en polygons form är en cirkel. Funktionen returnerar 1 när polygonens form är en perfekt cirkel och 0 när den är helt platt.</translation>
+        <translation>Beräknar hur nära en polygons form är en cirkel. Funktionen returnerar 1 om polygonen är en perfekt cirkel och 0 om den är helt platt.</translation>
     </message>
     <message>
         <source>Removes the longest string containing only the specified characters (a space by default) from the end of string.</source>
@@ -91710,7 +91721,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Returns an array sorted using the ordering specified in another array. Values which are present in the first array but are missing from the second array will be added to the end of the result.</source>
-        <translation>Returnerar en array sorterad enligt ordningen angiven i en annan array. Värden som finns i den första men saknas i den andra kommer att läggas siste i resultatet.</translation>
+        <translation>Returnerar en array som sorterats enligt ordningen i en annan array. Värden som finns i den första arrayen men saknas i den andra läggs sist i resultatet.</translation>
     </message>
     <message>
         <source>array_prioritize</source>
@@ -92722,7 +92733,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>A string with placeholders %1, %2, etc., for the arguments. Placeholders can be repeated. The lowest numbered placeholder is replaced by arg1, the next by arg2, etc.</source>
-        <translation>En text med platshållare %1, %2, etc., för argument. Platshållare kan upprepas. De lägst numrerade platshållaren ersätts med arg1, nästa med arg2, osv.</translation>
+        <translation>En text med platshållare %1, %2 osv. för argumenten. Platshållare kan upprepas. Platshållaren med lägst nummer ersätts med arg1, nästa med arg2 osv.</translation>
     </message>
     <message>
         <source>format(&apos;This is %2&apos;,&apos;a bit unexpected but 2 is lowest number in string&apos;,&apos;normal&apos;)</source>
@@ -92934,7 +92945,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>if set to true, then components that have collapsed into a lower dimensionality will be kept. For example, a ring collapsing to a line, or a line collapsing to a point.</source>
-        <translation>om inställd på sant, kommer komponenter som kollapsat till en läge dimensionalitet att behållas. Till exempel om en ring kollapsar till en linje eller en linje till en punkt.</translation>
+        <translation>Om värdet är sant behålls komponenter som har kollapsat till en lägre dimension, till exempel en ring som kollapsar till en linje eller en linje som kollapsar till en punkt.</translation>
     </message>
     <message>
         <source>geom_to_wkt(make_valid(geom_from_wkt(&apos;POLYGON((3 2, 4 1, 5 8, 3 2, 4 2))&apos;)))</source>
@@ -93714,7 +93725,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>an optional expression to filter the target features to check. If not set, all the features will be checked.</source>
-        <translation>valfritt uttryck för att filtrera de objekt i mållagret som ska kontrolleras. Om det inte är angett, kontrolleras alla objekt.</translation>
+        <translation>Ett valfritt uttryck för att filtrera de målobjekt som ska kontrolleras. Om inget anges kontrolleras alla objekt.</translation>
     </message>
     <message>
         <source>an optional integer to limit the number of matching features. If not set, all the matching features will be returned.</source>
@@ -94206,7 +94217,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>maximum distance between the returned point and the true pole location</source>
-        <translation>maximalt avstånd mellan returnerad punkt och det sanna polläget</translation>
+        <translation>Största avstånd mellan den returnerade punkten och det verkliga polläget</translation>
     </message>
     <message>
         <source>&apos;Point(1.546875 2.546875)&apos;</source>
@@ -95478,7 +95489,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Converts a degree, minute, second coordinate to its decimal equivalent.</source>
-        <translation>Konverterar em grad, minut, sekund-koordinat till dess decimala ekvivalent.</translation>
+        <translation>Omvandlar en koordinat i grader, minuter och sekunder till motsvarande decimaltal.</translation>
     </message>
     <message>
         <source>to_decimal</source>
@@ -96313,12 +96324,12 @@ p, li { white-space: pre-wrap; }
         <translation>maximum</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="9450"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="9456"/>
         <source>If represent_value is called with 1 parameter, it must be an attribute.</source>
         <translation>Om represent_value används med en parameter måste denna vara ett attribut.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="9460"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="9466"/>
         <source>represent_value must be called with exactly 1 or 2 parameters.</source>
         <translation>represent_value måste användas med exakt 1 eller 2 parameterrar.</translation>
     </message>
@@ -96856,7 +96867,7 @@ Change the name of the script and save to allow QGIS to auto load on startup.</s
 <context>
     <name>QgsExpressionNodeBinaryOperator</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="438"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="562"/>
         <source>Can&apos;t perform /, *, or % on DateTime and Interval</source>
         <translation>Kan inte utföra /, * eller % på DateTime och Intervall</translation>
     </message>
@@ -96864,13 +96875,13 @@ Change the name of the script and save to allow QGIS to auto load on startup.</s
 <context>
     <name>QgsExpressionNodeColumnRef</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1689"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1813"/>
         <source>No feature available for field &apos;%1&apos; evaluation</source>
         <translation>Inget objekt tillgängligt för utvärdering av fält &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1693"/>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1718"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1817"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1842"/>
         <source>Field &apos;%1&apos; not found</source>
         <translation>Fält &apos;%1&apos; hittades inte</translation>
     </message>
@@ -96878,7 +96889,7 @@ Change the name of the script and save to allow QGIS to auto load on startup.</s
 <context>
     <name>QgsExpressionNodeIndexOperator</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="2243"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="2367"/>
         <source>[] can only be used with map or array values, not %1</source>
         <translation>[] kan endast användas med karta eller array-värden, inte %1</translation>
     </message>
@@ -96886,7 +96897,7 @@ Change the name of the script and save to allow QGIS to auto load on startup.</s
 <context>
     <name>QgsExpressionNodeLiteral</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1610"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1734"/>
         <source>[unsupported type: %1; value: %2]</source>
         <translation>[stödjer inte typ: %1; värde: %2]</translation>
     </message>
@@ -96997,7 +97008,7 @@ Change the name of the script and save to allow QGIS to auto load on startup.</s
         <location filename="../src/gui/qgsexpressionselectiondialog.cpp" line="178"/>
         <source>Zoomed to %n matching feature(s)</source>
         <comment>number of matching features</comment>
-        <translation><numerusform>Inzoomad till %n matchande objekt</numerusform><numerusform>Inzoomad till %n matchande objekt</numerusform></translation>
+        <translation><numerusform>Zoomade till %n matchande objekt</numerusform><numerusform>Zoomade till %n matchande objekt</numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/qgsexpressionselectiondialog.cpp" line="142"/>
@@ -99322,7 +99333,7 @@ Detta fält är geometrikolumnen. Att ta bort den kan göra tabellen obrukbar i 
         <source>Italic text
 (data defined only, overrides Style)</source>
         <translation>Kursiv text
-(endast datadefinierat, skriver över stil)</translation>
+(endast datadefinierat, åsidosätter stil)</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsformlabelformatwidget.ui"/>
@@ -100413,7 +100424,7 @@ Kontrollera rättigheter på filen och katalogen
     <message numerus="yes">
         <location filename="../src/plugins/geometry_checker/qgsgeometrycheckerfixsummarydialog.cpp" line="35"/>
         <source>%n new error(s) were found</source>
-        <translation><numerusform>%n nya fel funna</numerusform><numerusform>%n nya fel funna</numerusform></translation>
+        <translation><numerusform>%n nya fel hittades</numerusform><numerusform>%n nya fel hittades</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/plugins/geometry_checker/qgsgeometrycheckerfixsummarydialog.cpp" line="36"/>
@@ -101491,7 +101502,7 @@ Geometrikontroll kan utföras, men det är inte möjligt att fixa eventuella fel
     <message>
         <location filename="../src/analysis/vector/geometry_checker/qgsgeometryselfintersectioncheck.cpp" line="301"/>
         <source>Split feature into multiple single-part features</source>
-        <translation>Dela objekt i flera singeldelsobjekt</translation>
+        <translation>Dela objekt i flera endelsobjekt</translation>
     </message>
     <message>
         <location filename="../src/analysis/vector/geometry_checker/qgsgeometryselfintersectioncheck.cpp" line="302"/>
@@ -101597,7 +101608,7 @@ Geometrikontroll kan utföras, men det är inte möjligt att fixa eventuella fel
     <message numerus="yes">
         <location filename="../src/app/qgsgeometryvalidationmodel.cpp" line="166"/>
         <source>%1: %n Error(s)</source>
-        <translation><numerusform>%1: %n Fel</numerusform><numerusform>%1: %n Fel</numerusform></translation>
+        <translation><numerusform>%1: %n fel</numerusform><numerusform>%1: %n fel</numerusform></translation>
     </message>
 </context>
 <context>
@@ -102584,7 +102595,7 @@ Geometrikontroll kan utföras, men det är inte möjligt att fixa eventuella fel
     <message numerus="yes">
         <location filename="../src/app/georeferencer/qgsgeorefmainwindow.cpp" line="2463"/>
         <source>%1 transformation requires at least %n GCPs. Please define more.</source>
-        <translation><numerusform>%1 transformering kräver minst %n kontrollpunkter. Lägg till fler.</numerusform><numerusform>%1 transformering kräver minst %n kontrollpunkter. Lägg till fler.</numerusform></translation>
+        <translation><numerusform>Transformationen %1 kräver minst %n markkontrollpunkter. Ange fler.</numerusform><numerusform>Transformationen %1 kräver minst %n markkontrollpunkter. Ange fler.</numerusform></translation>
     </message>
 </context>
 <context>
@@ -104188,7 +104199,7 @@ Negativa tal avrundar till position gånger 10</translation>
         <translation>Radera alla</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1479"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1483"/>
         <source>Symbol Settings</source>
         <translation>Symbolinställningar</translation>
     </message>
@@ -104238,20 +104249,20 @@ Negativa tal avrundar till position gånger 10</translation>
         <translation>Välj metod</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1096"/>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1107"/>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1121"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1100"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1111"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1125"/>
         <source>Apply Classification</source>
         <translation>Använd klassificering</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1320"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1324"/>
         <source>Link Class Boundaries</source>
         <translation>Länka ihop intervallgränser</translation>
     </message>
     <message>
         <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="852"/>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1107"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1111"/>
         <source>No color ramp defined.</source>
         <translation>Ingen färggradient definierad.</translation>
     </message>
@@ -104267,14 +104278,14 @@ Negativa tal avrundar till position gånger 10</translation>
         <translation>Storlek</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1096"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1100"/>
         <source>Natural break classification (Jenks) is O(n2) complexity, your classification may take a long time.
 Press cancel to abort breaks calculation or OK to continue.</source>
         <translation>Naturlig brytpunktsklassifikation (Jenks) är O(n2) komplex, din klassifikation kan ta lång tid.
 Tryck Avbryt för att avbryta kalkyleringen eller OK för att fortsätta.</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1321"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1325"/>
         <source>Rows will be reordered before linking boundaries. Continue?</source>
         <translation>Rader kommer att sorteras om innan gränser kopplas. Fortsätta?</translation>
     </message>
@@ -104299,7 +104310,7 @@ Tryck Avbryt för att avbryta kalkyleringen eller OK för att fortsätta.</trans
     <message numerus="yes">
         <location filename="../src/gui/qgsgraphicsviewmousehandles.cpp" line="515"/>
         <source>%n item(s) selected</source>
-        <translation><numerusform>%n element valda</numerusform><numerusform>%n element valda</numerusform></translation>
+        <translation><numerusform>%n element markerade</numerusform><numerusform>%n element markerade</numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/qgsgraphicsviewmousehandles.cpp" line="578"/>
@@ -104644,7 +104655,7 @@ Tryck Avbryt för att avbryta kalkyleringen eller OK för att fortsätta.</trans
     <message>
         <location filename="../src/plugins/grass/qgsgrassmapcalc.cpp" line="159"/>
         <source>Not equal</source>
-        <translation>Olik med</translation>
+        <translation>Inte lika med</translation>
     </message>
     <message>
         <location filename="../src/plugins/grass/qgsgrassmapcalc.cpp" line="160"/>
@@ -104875,7 +104886,7 @@ Tryck Avbryt för att avbryta kalkyleringen eller OK för att fortsätta.</trans
     <message>
         <location filename="../src/plugins/grass/qgsgrassmapcalc.cpp" line="569"/>
         <source>Cannot get region of map %1</source>
-        <translation>Kan inte få karta %1:s region</translation>
+        <translation>Kan inte hämta regionen för kartan %1</translation>
     </message>
     <message>
         <location filename="../src/plugins/grass/qgsgrassmapcalc.cpp" line="749"/>
@@ -105023,9 +105034,7 @@ vid rad %2 kolumn %3</translation>
         <source>Failed to import some layers!
 
 </source>
-        <translation>Misslyckades med att importera vissa lager!
-
-
+        <translation>Det gick inte att importera vissa lager!
 
 </translation>
     </message>
@@ -105197,7 +105206,7 @@ vid rad %2 kolumn %3</translation>
     <message>
         <location filename="../src/plugins/grass/qgsgrassmodulebase.ui"/>
         <source>TextLabel</source>
-        <translation>TextEtikett</translation>
+        <translation>Textetikett</translation>
     </message>
     <message>
         <location filename="../src/plugins/grass/qgsgrassmodulebase.ui"/>
@@ -105824,7 +105833,7 @@ vid rad %2 kolumn %3</translation>
     <message>
         <location filename="../src/providers/grass/qgsgrassoptionsbase.ui"/>
         <source>The version of GRASS which was used to build the GRASS provider and plugin in QGIS. Exactly the same version must be used on runtime.</source>
-        <translation>Versionen av GRASS som användes för att bygga GRASS-datakällan och tillägg i QGIS. Exakt samma version måste användas när programmet körs.</translation>
+        <translation>Den version av GRASS som användes för att bygga GRASS-datakällan och insticksmodulen i QGIS. Exakt samma version måste användas vid körning.</translation>
     </message>
     <message>
         <location filename="../src/providers/grass/qgsgrassoptionsbase.ui"/>
@@ -106053,7 +106062,7 @@ vid rad %2 kolumn %3</translation>
     <message>
         <location filename="../src/providers/grass/qgsgrassprovider.cpp" line="2105"/>
         <source>GRASS %1 vector provider</source>
-        <translation>GRASS %1 vektor datakälla</translation>
+        <translation>GRASS %1 vektordatakälla</translation>
     </message>
 </context>
 <context>
@@ -107128,10 +107137,10 @@ som kan hittas på https://tools.hana.ondemand.com/#hanatools.</translation>
 
 a) Don't save a password in the connection settings — it will be requested interactively when needed;
 b) Use the Configuration tab to add your credentials in an HTTP Basic Authentication method and store them in an encrypted database.</source>
-        <translation>VARNING: Du har valt att spara ditt lösenord. Det kommer att sparas i osäker ren text i din projektfil och i din hemkatalog (Unixliknande OS) eller i din användarprofil (Windows). Om du vill undvika detta, tryck Avbryt och gör antingen.
+        <translation>VARNING: Du har valt att spara ditt lösenord. Det lagras i oskyddad klartext i projektfilerna och i din hemkatalog (Unix-liknande system) eller användarprofil (Windows). Om du vill undvika detta, tryck på Avbryt och gör något av följande.
 
-a) Spara inget lösenord i anslutningsinställningarna - det kommer att efterfrågas interaktivt när det behövs;
-b) Använd inställningarna för att lägga till uppgifterna i en grundläggande HTTP Autentiseringsmetod och spara dem i en krypterad databas.</translation>
+a) Spara inget lösenord i anslutningsinställningarna. Det efterfrågas vid behov.
+b) Använd fliken Konfiguration för att lägga till dina uppgifter med autentiseringsmetoden HTTP Basic och lagra dem i en krypterad databas.</translation>
     </message>
     <message>
         <location filename="../src/providers/hana/qgshananewconnection.cpp" line="168"/>
@@ -107824,7 +107833,7 @@ b) Använd inställningarna för att lägga till uppgifterna i en grundläggande
         <location filename="../src/app/qgshandlebadlayers.cpp" line="487"/>
         <source>There are still %n unhandled layer(s). If they are not fixed, they will be disabled/deactivated until the project is opened again.</source>
         <comment>unhandled layers</comment>
-        <translation><numerusform>Det finns fortfarande %n obehandlade lager. Om de inte fixas, kommer de bli deaktiverade tills projektet öppnas igen.</numerusform><numerusform>Det finns fortfarande %n obehandlade lager. Om de inte fixas, kommer de bli deaktiverade tills projektet öppnas igen.</numerusform></translation>
+        <translation><numerusform>Det finns fortfarande %n obehandlade lager. Om de inte åtgärdas inaktiveras de tills projektet öppnas igen.</numerusform><numerusform>Det finns fortfarande %n obehandlade lager. Om de inte åtgärdas inaktiveras de tills projektet öppnas igen.</numerusform></translation>
     </message>
     <message>
         <location filename="../src/app/qgshandlebadlayers.cpp" line="307"/>
@@ -109572,7 +109581,7 @@ CTRL + klick för att följa länk</translation>
         <source>Bold text
 (data defined only, overrides Style)</source>
         <translation>Fet text
-(endast datadefinierat, skriver över stil)</translation>
+(endast datadefinierat, åsidosätter stil)</translation>
     </message>
     <message>
         <location filename="../src/ui/labeling/qgslabelpropertydialogbase.ui"/>
@@ -109584,7 +109593,7 @@ CTRL + klick för att följa länk</translation>
         <source>Italic text
 (data defined only, overrides Style)</source>
         <translation>Kursiv text
-(endast datadefinierat, skriver över stil)</translation>
+(endast datadefinierat, åsidosätter stil)</translation>
     </message>
     <message>
         <location filename="../src/ui/labeling/qgslabelpropertydialogbase.ui"/>
@@ -110668,7 +110677,7 @@ CTRL + klick för att följa länk</translation>
     </message>
     <message>
         <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="191"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="529"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="535"/>
         <source>Load Style</source>
         <translation>Läs in stil</translation>
     </message>
@@ -110679,85 +110688,85 @@ CTRL + klick för att följa länk</translation>
     </message>
     <message>
         <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="231"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="436"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="442"/>
         <source>Save Style</source>
         <translation>Spara stil</translation>
     </message>
     <message>
         <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="255"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="315"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="319"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="345"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="321"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="325"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="351"/>
         <source>Default Style</source>
         <translation>Standardstil</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="300"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="306"/>
         <source>Load default style from: </source>
         <translation>Läs in standardstil från: </translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="302"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="360"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="308"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="366"/>
         <source>Cancel</source>
         <translation>Avbryt</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="303"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="361"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="309"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="367"/>
         <source>Local Database</source>
         <translation>Lokal databas</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="304"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="362"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="310"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="368"/>
         <source>Datasource Database</source>
         <translation>Datakälla databas</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="317"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="323"/>
         <source>Loaded from Provider</source>
         <translation>Laddad från datakälla</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="319"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="325"/>
         <source>No default style was found for this layer.</source>
         <translation>Ingen standardstil funnen för detta lager.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="358"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="364"/>
         <source>Save default style to: </source>
         <translation>Spara standardstil till:</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="468"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="482"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="474"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="488"/>
         <source>Style saved</source>
         <translation>Stil sparad</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="474"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="480"/>
         <source>Save default style to local database</source>
         <translation>Spara standardstil till lokal dataabs</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="540"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="554"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="546"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="560"/>
         <source>Load Styles from Database</source>
         <translation>Läs in stilar från databas</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="554"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="560"/>
         <source>The retrieved style is not a valid named style. Error message: %1</source>
         <translation>Hämtade stil är inte en giltigt namngiven stil. Felmeddelande: %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="569"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="575"/>
         <source>Load Default Style</source>
         <translation>Läs in standardstil</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="588"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="594"/>
         <source>Layer Properties - %1</source>
         <translation>Lageregenskaper - %1</translation>
     </message>
@@ -110971,22 +110980,22 @@ CTRL + klick för att följa länk</translation>
         <translation>N/A</translation>
     </message>
     <message>
-        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="297"/>
+        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="293"/>
         <source> (%1 - %2)</source>
         <translation> (%1 - %2)</translation>
     </message>
     <message>
-        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="299"/>
+        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="295"/>
         <source> (%1)</source>
         <translation> (%1)</translation>
     </message>
     <message>
-        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="330"/>
+        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="326"/>
         <source>&lt;b&gt;Feature count is estimated&lt;/b&gt; : the feature count is determined by the database statistics</source>
         <translation>&lt;b&gt;Antalet objekt är uppskattat&lt;/b&gt; : antalet objekt bestäms av statistik i databasen</translation>
     </message>
     <message>
-        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="1216"/>
+        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="1212"/>
         <source>New layers added from another QGIS instance</source>
         <translation>Nya lager tillagda från en annan QGIS-instans</translation>
     </message>
@@ -111816,7 +111825,7 @@ Tolkningsfel:
     <message>
         <location filename="../src/gui/layout/qgslayoutattributetablewidget.cpp" line="380"/>
         <source>Toggled Table Grid</source>
-        <translation>Växlade Tabellrutnät</translation>
+        <translation>Växlade tabellrutnät</translation>
     </message>
     <message>
         <location filename="../src/gui/layout/qgslayoutattributetablewidget.cpp" line="404"/>
@@ -111942,7 +111951,7 @@ Tolkningsfel:
     <message>
         <location filename="../src/gui/layout/qgslayoutattributetablewidget.cpp" line="674"/>
         <source>Toggle Background Display</source>
-        <translation>Växla Visning av Bakgrund</translation>
+        <translation>Växla bakgrundsvisning</translation>
     </message>
     <message>
         <location filename="../src/gui/layout/qgslayoutattributetablewidget.cpp" line="686"/>
@@ -111968,7 +111977,7 @@ Tolkningsfel:
     <message>
         <location filename="../src/gui/layout/qgslayoutattributetablewidget.cpp" line="761"/>
         <source>Change Table Alignment</source>
-        <translation>Ändra Tabelljustering</translation>
+        <translation>Ändra tabelljustering</translation>
     </message>
     <message>
         <location filename="../src/gui/layout/qgslayoutattributetablewidget.cpp" line="773"/>
@@ -112008,7 +112017,7 @@ Tolkningsfel:
     <message>
         <location filename="../src/gui/layout/qgslayoutattributetablewidget.cpp" line="912"/>
         <source>Change Table Wrap Mode</source>
-        <translation>Ändra tabellradbrytningsläge</translation>
+        <translation>Ändra tabellens radbrytningsläge</translation>
     </message>
     <message>
         <location filename="../src/gui/layout/qgslayoutattributetablewidget.cpp" line="935"/>
@@ -112326,6 +112335,14 @@ Tolkningsfel:
         <location filename="../src/gui/layout/qgslayoutattributeselectiondialog.cpp" line="562"/>
         <source>Automatic</source>
         <translation>Automatisk</translation>
+    </message>
+</context>
+<context>
+    <name>QgsLayoutConfigObject</name>
+    <message>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="74"/>
+        <source>Change Data Defined Property</source>
+        <translation>Ändra datadefinierad egenskap</translation>
     </message>
 </context>
 <context>
@@ -114736,7 +114753,7 @@ Utvärderingsfel: %1</translation>
     <message>
         <location filename="../src/ui/layout/qgslayoutelevationprofilewidgetbase.ui"/>
         <source>Label format</source>
-        <translation>Format etikett</translation>
+        <translation>Etikettformat</translation>
     </message>
     <message>
         <location filename="../src/ui/layout/qgslayoutelevationprofilewidgetbase.ui"/>
@@ -114994,7 +115011,7 @@ Utvärderingsfel: %1</translation>
     <message>
         <location filename="../src/gui/layout/qgslayouthtmlwidget.cpp" line="281"/>
         <source>Toggle Empty Frame Mode</source>
-        <translation>Växla Läge för Tomma Ramar</translation>
+        <translation>Växla läge för tomma ramar</translation>
     </message>
     <message>
         <location filename="../src/gui/layout/qgslayouthtmlwidget.cpp" line="293"/>
@@ -115099,7 +115116,7 @@ Utvärderingsfel: %1</translation>
     <message>
         <location filename="../src/ui/layout/qgslayouthtmlwidgetbase.ui"/>
         <source>Maximum distance</source>
-        <translation>Maximundistans</translation>
+        <translation>Maximalt avstånd</translation>
     </message>
     <message>
         <location filename="../src/ui/layout/qgslayouthtmlwidgetbase.ui"/>
@@ -115575,118 +115592,123 @@ Utvärderingsfel: %1</translation>
 <context>
     <name>QgsLayoutItemPropertiesWidget</name>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="287"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="294"/>
         <source>Multiframe Item</source>
         <translation>Flerramsobjekt</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="288"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="295"/>
         <source>Layout Item</source>
         <translation>Layoutobjekt</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="310"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="317"/>
         <source>Not set</source>
         <translation>Inte satt</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="441"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="448"/>
         <source>Change Frame Color</source>
         <translation>Ändra ramfärg</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="453"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="460"/>
         <source>Change Background Color</source>
         <translation>Ändra akgrundsfärg</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="464"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="471"/>
         <source>Move Item</source>
         <translation>Flytta element</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="477"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="484"/>
         <source>Change Item Reference</source>
         <translation>Ändra objektets referens</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="487"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="494"/>
         <source>Resize Item</source>
         <translation>Ändra storlek på Element</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="561"/>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="573"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="507"/>
+        <source>Change Item Variables</source>
+        <translation>Ändra objektvariabler</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="571"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="583"/>
         <source>Change Frame Stroke Width</source>
         <translation>Ändra ramens kantbredd</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="586"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="596"/>
         <source>Change Frame Join Style</source>
         <translation>Ändra ramens hörnstil</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="598"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="608"/>
         <source>Enable Frame</source>
         <translation>Aktivera ram</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="598"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="608"/>
         <source>Disable Frame</source>
         <translation>Avaktivera ram</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="611"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="621"/>
         <source>Enable Background</source>
         <translation>Aktivera bakgrund</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="611"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="621"/>
         <source>Disable Background</source>
         <translation>Avaktivera bakgrund</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="779"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="789"/>
         <source>Select Background Color</source>
         <translation>Välj bakgrundsfärg</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="782"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="792"/>
         <source>Select Frame Color</source>
         <translation>Välj ramfärg</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="819"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="829"/>
         <source>Change Blend Mode</source>
         <translation>Ändra Blandningsläge</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="829"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="839"/>
         <source>Change Opacity</source>
         <translation>Ändra opacitet</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="839"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="849"/>
         <source>Change Item ID</source>
         <translation>Ändra element-ID</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="850"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="860"/>
         <source>Change Export Group Name</source>
         <translation>Ändra namn på exportgrupp</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1005"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1015"/>
         <source>Rotate</source>
         <translation>Rotera</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1016"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1026"/>
         <source>Exclude from Exports</source>
         <translation>Exkludera från exporter</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1016"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1026"/>
         <source>Include in Exports</source>
         <translation>Inkludera i exporter</translation>
     </message>
@@ -121644,112 +121666,112 @@ Läs in ändå?</translation>
     </message>
     <message>
         <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="182"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="193"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="323"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="334"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="344"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="352"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="360"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="368"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="376"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="383"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="390"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="397"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="404"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="411"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="418"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="425"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="432"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="439"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="446"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="940"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="962"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1017"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1040"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1102"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1127"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1199"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1224"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1290"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1315"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1378"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1385"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1409"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1465"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1487"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1544"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1566"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1621"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1646"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1703"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1728"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1782"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1807"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1860"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1885"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1960"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1985"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="198"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="329"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="345"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="356"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="364"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="372"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="380"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="388"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="395"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="402"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="409"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="416"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="423"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="430"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="437"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="444"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="451"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="458"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="952"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="974"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1029"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1052"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1114"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1139"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1211"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1236"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1302"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1327"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1390"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1397"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1421"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1477"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1499"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1556"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1578"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1633"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1658"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1715"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1740"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1794"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1819"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1872"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1897"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1972"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1997"/>
         <source>Loading Connections</source>
         <translation>Läser in anslutningar</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="344"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="356"/>
         <source>The file is not a WMS connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för WMS-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="352"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1017"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="364"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1029"/>
         <source>The file is not a WFS connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för WFS-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="360"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="372"/>
         <source>The file is not a WCS connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för WCS-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="368"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1102"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="380"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1114"/>
         <source>The file is not a PostGIS connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för PostGIS-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="390"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1378"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="402"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1390"/>
         <source>The file is not a HANA connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för HANA-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="397"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1465"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="409"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1477"/>
         <source>The file is not a XYZ Tiles connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för XYZ Tiles-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="404"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="416"/>
         <source>The file is not a ArcGIS Map Service connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för ArcGIS MapService-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="411"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="423"/>
         <source>The file is not a ArcGIS Feature Service connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för ArcGIS FeatureService-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="418"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1621"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="430"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1633"/>
         <source>The file is not a Vector Tile connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för Vektor Tile-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="940"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1544"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="952"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1556"/>
         <source>The file is not a %1 connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för %1-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1385"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1397"/>
         <source>The HANA connections exchange file version &apos;%1&apos; is not supported.</source>
         <translation>Versionen på utbytesfilen för HANA-anslutningar &apos;%1&apos; stöds inte.</translation>
     </message>
@@ -121782,70 +121804,70 @@ Läs in ändå?</translation>
     </message>
     <message>
         <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="182"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="323"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="329"/>
         <source>Cannot read file %1:
 %2.</source>
         <translation>Kan inte läsa fil %1:
 %2.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="193"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="334"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="198"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="345"/>
         <source>Parse error at line %1, column %2:
 %3</source>
         <translation>Tolkningsfel på rad %1, kolumn %2:
 %3</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="376"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1199"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="388"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1211"/>
         <source>The file is not a MS SQL Server connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för MS SQL Server-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="383"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1290"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="395"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1302"/>
         <source>The file is not an Oracle connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för Oracle-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="425"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1703"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="437"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1715"/>
         <source>The file is not a tiled scene connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för tiled scene-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="432"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1782"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="444"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1794"/>
         <source>The file is not a SensorThings connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för SensorThings-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="439"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1860"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="451"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1872"/>
         <source>The file is not a cloud storage connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för anslutningar av molnlagring.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="446"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1960"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="458"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1972"/>
         <source>The file is not a STAC connections exchange file.</source>
         <translation>Filen är inte en utbytesfil för STAC-anslutningar.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="962"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1040"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1127"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1224"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1315"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1409"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1487"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1566"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1646"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1728"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1807"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1885"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1985"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="974"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1052"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1139"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1236"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1327"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1421"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1499"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1578"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1658"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1740"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1819"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1897"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1997"/>
         <source>Connection with name &apos;%1&apos; already exists. Overwrite?</source>
         <translation>Anslutning med namnet &apos;%1&apos; existerar redan. Skriva över?</translation>
     </message>
@@ -122300,158 +122322,158 @@ Läs in ändå?</translation>
         <translation>Höjd</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3078"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3085"/>
         <source>Error transforming extent: %1</source>
         <translation>Fel vid transformering av utsträckning: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3201"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3208"/>
         <source>General</source>
         <translation>Allmänt</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3204"/>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3325"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3211"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3332"/>
         <source>Name</source>
         <translation>Namn</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3221"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3228"/>
         <source>Path</source>
         <translation>Sökväg</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3244"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3251"/>
         <source>Sidecar files</source>
         <translation>Sammankopplade filer</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3244"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3251"/>
         <source>Sidecar file</source>
         <translation>Sammankopplad fil</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3246"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3253"/>
         <source>Total size</source>
         <translation>Total storlek</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3246"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3253"/>
         <source>Size</source>
         <translation>Storlek</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3248"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3255"/>
         <source>Last modified</source>
         <translation>Senast ändrad</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3254"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3261"/>
         <source>URL</source>
         <translation>URL</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3260"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3267"/>
         <source>Source</source>
         <translation>Källa</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3264"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3271"/>
         <source>Provider</source>
         <translation>Datakälla</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3267"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3274"/>
         <source>Layer ID</source>
         <translation>Lager-ID</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3280"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3287"/>
         <source>Custom properties</source>
         <translation>Anpassade egenskaper</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3303"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3310"/>
         <source>&lt;i&gt;value cannot be displayed&lt;/i&gt;</source>
         <translation>&lt;i&gt;värdet kan inte visas&lt;/i&gt;</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3334"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3341"/>
         <source>Type</source>
         <translation>Typ</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3352"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3359"/>
         <source>Celestial Body</source>
         <translation>Himlakropp</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3406"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3413"/>
         <source>Coordinate Epoch</source>
         <translation>Koordinatepok</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3411"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3418"/>
         <source>Coordinate Reference System (CRS)</source>
         <translation>Koordinaternas referenssystem (CRS)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3418"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3425"/>
         <source>Vertical Coordinate Reference System (CRS)</source>
         <translation>Vertikalt koordinatsystem (CRS)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3322"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3329"/>
         <source>Unknown</source>
         <translation>Okänd</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3328"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3335"/>
         <source>Units</source>
         <translation>Enheter</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3329"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3336"/>
         <source>Geographic (uses latitude and longitude for coordinates)</source>
         <translation>Geografisk (använder latitud och longitud som koordinater)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3341"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3348"/>
         <source>Method</source>
         <translation>Metod</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3365"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3372"/>
         <source>Based on a dynamic CRS, but no coordinate epoch is set. Coordinates are ambiguous and of limited accuracy.</source>
         <translation>Baserat på ett dynamiskt koordinatsystem, men ingen epok för koordinaterna är angiven. Koordinaterna är mångtydiga och av begränsad noggrannhet.</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3382"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3389"/>
         <source>Based on %1, which has a limited accuracy of &lt;b&gt;at best %2 meters&lt;/b&gt;.</source>
         <translation>Baserat på %1, som har en begränsad noggrannhet på &lt;b&gt;som bäst %2 meter&lt;/b&gt;.</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3386"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3393"/>
         <source>Based on %1, which has a limited accuracy.</source>
         <translation>Baserat på %1, som har en begränsad noggrannhet.</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3397"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3404"/>
         <source>Accuracy</source>
         <translation>Noggranhet</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3401"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3408"/>
         <source>Reference</source>
         <translation>Referens</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3401"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3408"/>
         <source>Dynamic (relies on a datum which is not plate-fixed)</source>
         <translation>Dynamisk (beror på datum som inte är fästa till platta)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3401"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3408"/>
         <source>Static (relies on a datum which is plate-fixed)</source>
         <translation>Statisk (beror på datum som är fästa till platta)</translation>
     </message>
@@ -122835,12 +122857,12 @@ Läs in ändå?</translation>
     <message>
         <location filename="../src/ui/qgsmaplayerserverpropertieswidgetbase.ui"/>
         <source>Attribution&apos;s title indicates the provider of the layer.</source>
-        <translation>Tillskrivningens titel antyder datakällan av lagret.</translation>
+        <translation>Titeln för tillskrivningen anger vem som tillhandahåller lagret.</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsmaplayerserverpropertieswidgetbase.ui"/>
         <source>Attribution&apos;s title indicates the provider of the data layer.</source>
-        <translation>Tillskrivningens titel antyder datakällan av datalagret.</translation>
+        <translation>Titeln för tillskrivningen anger vem som tillhandahåller datalagret.</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsmaplayerserverpropertieswidgetbase.ui"/>
@@ -122850,7 +122872,7 @@ Läs in ändå?</translation>
     <message>
         <location filename="../src/ui/qgsmaplayerserverpropertieswidgetbase.ui"/>
         <source>Attribution&apos;s url gives a link to the webpage of the provider of the data layer.</source>
-        <translation>Tillskrivningsens URL ger en länk till en webbsida för datakällan av datalagret.</translation>
+        <translation>URL:en för tillskrivningen länkar till webbsidan för den som tillhandahåller datalagret.</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsmaplayerserverpropertieswidgetbase.ui"/>
@@ -123013,7 +123035,7 @@ Läs in ändå?</translation>
     <message>
         <location filename="../src/gui/qgsmaplayerstylecategoriesmodel.cpp" line="327"/>
         <source>Layer variables and embedded legend widgets as well as all the custom properties (often used by plugins and custom python code)</source>
-        <translation>Lagervariabler och inbäddade teckenförklaringswidgetar såväl som all anpassade egenskaper (ofta använda av tillägg och anpassad pythonkod)</translation>
+        <translation>Lagervariabler och inbäddade widgetar för teckenförklaringen samt alla anpassade egenskaper (som ofta används av insticksmoduler och anpassad Python-kod)</translation>
     </message>
     <message>
         <location filename="../src/gui/qgsmaplayerstylecategoriesmodel.cpp" line="344"/>
@@ -124982,7 +125004,7 @@ Rastrering av kartan rekommenderas för riktig rendering.</translation>
     <message>
         <location filename="../src/app/qgsmaptoolrotatefeature.cpp" line="286"/>
         <source>Could not find a nearby feature in the current layer.</source>
-        <translation>Kunde inte hitta ett närliggande objekt i det akutella lagret.</translation>
+        <translation>Kunde inte hitta ett närliggande objekt i det aktuella lagret.</translation>
     </message>
     <message>
         <location filename="../src/app/qgsmaptoolrotatefeature.cpp" line="412"/>
@@ -125082,7 +125104,7 @@ Rastrering av kartan rekommenderas för riktig rendering.</translation>
     <message>
         <location filename="../src/app/qgsmaptoolscalefeature.cpp" line="247"/>
         <source>Could not find a nearby feature in the current layer.</source>
-        <translation>Kunde inte hitta ett närliggande objekt i det akutella lagret.</translation>
+        <translation>Kunde inte hitta ett närliggande objekt i det aktuella lagret.</translation>
     </message>
     <message>
         <location filename="../src/app/qgsmaptoolscalefeature.cpp" line="360"/>
@@ -128141,7 +128163,7 @@ Om terrängen inte har något värde för punkten kommer standardvärdet att anv
     <message numerus="yes">
         <location filename="../src/app/mesh/qgsmeshtransformcoordinatesdockwidget.cpp" line="111"/>
         <source>%n vertices of mesh layer &quot;%1&quot; to transform</source>
-        <translation><numerusform>%n brytpunkter från mesh-lager &quot;%1&quot; att transformera</numerusform><numerusform>%n brytpunkter från mesh-lager &quot;%1&quot; att transformera</numerusform></translation>
+        <translation><numerusform>%n brytpunkter från nätlagret ”%1” att transformera</numerusform><numerusform>%n brytpunkter från nätlagret ”%1” att transformera</numerusform></translation>
     </message>
 </context>
 <context>
@@ -129248,7 +129270,7 @@ Om terrängen inte har något värde för punkten kommer standardvärdet att anv
     <message>
         <location filename="../src/gui/processing/models/qgsmodeldesignerdialog.cpp" line="467"/>
         <source>Could not load model %1</source>
-        <translation>Kunde inte öppna modell %1</translation>
+        <translation>Kunde inte läsa in modell %1</translation>
     </message>
     <message>
         <location filename="../src/gui/processing/models/qgsmodeldesignerdialog.cpp" line="467"/>
@@ -129811,7 +129833,7 @@ Se loggen för mer information.</translation>
     <message>
         <location filename="../src/ui/processing/qgsmodeldesignerdialogbase.ui"/>
         <source>Select/Move/link item</source>
-        <translation>Välj/Flytta/Länka element</translation>
+        <translation>Välj/flytta/länka element</translation>
     </message>
     <message>
         <location filename="../src/ui/processing/qgsmodeldesignerdialogbase.ui"/>
@@ -130442,59 +130464,59 @@ Avmarkera Spara om du inte vill att så ska vara fallet.</translation>
 <context>
     <name>QgsMssqlProvider</name>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="193"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="200"/>
         <source>Invalid primary key from geometry_columns table for layer &apos;%1&apos;, get primary key from the layer.</source>
         <translation>Ogiltig primärnyckel från tabellen geometry_columns för lager &apos;%1&apos;, hämta primärnyckel från lagret.</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="193"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="200"/>
         <source>MS SQL Server</source>
         <translation>MS SQL Server</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="213"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="719"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="220"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="728"/>
         <source>MSSQL</source>
         <translation>MSSQL</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="213"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="220"/>
         <source>Key field &apos;%1&apos; for view/query not found.</source>
-        <translation>Nyckelfält &apos;%1&apos; för visning/fråga ej funnet.</translation>
+        <translation>Nyckelfältet &apos;%1&apos; för vyn/frågan hittades inte.</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="434"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="443"/>
         <source>Could not execute query: %1</source>
         <translation>Kunde inte köra fråga: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="442"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="451"/>
         <source>Could not fetch next query value: %1</source>
         <translation>Kunde inte hämta nästa frågevärde: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="719"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="728"/>
         <source>Invalid extent from geometry_columns table for layer &apos;%1&apos;, get extent from the layer.</source>
         <translation>Ogiltig utsträckning från tabellen geometry_columns för lager &apos;%1&apos;, hämta utsträckning från lagret.</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1033"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1068"/>
         <source>Could not add feature with geometry type %1 to layer of type %2</source>
         <translation>Kunde inte lägga till objekt med geometritypen %1 i lager av typ %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1693"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1732"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1728"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1767"/>
         <source>Only %1 of %2 features deleted</source>
         <translation>Endast %1 av %2 objekt raderades.</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1945"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1980"/>
         <source>SQL Server WHERE clause</source>
         <translation>SQL Server WHERE sats</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2247"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2282"/>
         <source>Table [%1].[%2] already exists</source>
         <translation>Tabellen [%1].[%2] finns redan.</translation>
     </message>
@@ -130502,21 +130524,21 @@ Avmarkera Spara om du inte vill att så ska vara fallet.</translation>
 <context>
     <name>QgsMssqlProviderMetadata</name>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2654"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2816"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2689"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2851"/>
         <source>Cannot connect to database: %1</source>
         <translation>Kan inte ansluta till databas: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2666"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2827"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2701"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2862"/>
         <source>Could not check if layer_styles table exists: %1</source>
         <translation>Kunde inte kontrollera om tabell layer_styles finns: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2672"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2833"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2853"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2707"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2868"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2888"/>
         <source>Style does not exist</source>
         <translation>Stil finns inte</translation>
     </message>
@@ -130674,7 +130696,7 @@ Avmarkera Spara om du inte vill att så ska vara fallet.</translation>
     <message>
         <location filename="../src/providers/mssql/qgsmssqltablemodel.cpp" line="141"/>
         <source>Disable &apos;Fast Access to Features at ID&apos; capability to force keeping the attribute table in memory (e.g. in case of expensive views).</source>
-        <translation>Stäng av &apos;Genväg till objekt vid ID&apos; möjligheterna för att behålla attributtabellen i minnet (i händelse av koststamma visningar).</translation>
+        <translation>Inaktivera funktionen ”Fast Access to Features at ID” för att behålla attributtabellen i minnet, till exempel för beräkningskrävande vyer.</translation>
     </message>
 </context>
 <context>
@@ -130737,7 +130759,8 @@ Avmarkera Spara om du inte vill att så ska vara fallet.</translation>
         <location filename="../src/ui/qgsmultibandcolorrendererwidgetbase.ui"/>
         <source>Contrast
 enhancement</source>
-        <translation>Kontrastförhöjning</translation>
+        <translation>Kontrast
+förbättring</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsmultibandcolorrendererwidgetbase.ui"/>
@@ -131219,7 +131242,7 @@ b) Använd inställningarna för att lägga till uppgifterna i en grundläggande
     <message>
         <location filename="../src/gui/qgsnewgeopackagelayerdialog.cpp" line="314"/>
         <source>The field “%1” has not been added to the fields list. Are you sure you want to proceed and discard this field?</source>
-        <translation>Fältet &quot;%1&quot; har inte lagts till i fältlistan. Är du säker du vill fortsätta och kasta detta fält.</translation>
+        <translation>Fältet ”%1” har inte lagts till i fältlistan. Vill du verkligen fortsätta och kasta bort fältet?</translation>
     </message>
     <message>
         <location filename="../src/gui/qgsnewgeopackagelayerdialog.cpp" line="337"/>
@@ -131960,7 +131983,7 @@ b) Använd inställningarna för att lägga till uppgifterna i en grundläggande
     <message numerus="yes">
         <location filename="../src/gui/qgsnewnamedialog.cpp" line="174"/>
         <source>%n Name(s) %1 exists</source>
-        <translation><numerusform>%n Namnen %1 finns redan</numerusform><numerusform>%n Namnen %1 finns redan</numerusform></translation>
+        <translation><numerusform>%n namn %1 finns redan</numerusform><numerusform>%n namn %1 finns redan</numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/qgsnewnamedialog.cpp" line="178"/>
@@ -132986,7 +133009,7 @@ Alltid nätverk: hämta alltid från nätverket och kontrollera inte om cachen h
     <message>
         <location filename="../src/ui/qgsowssourceselectbase.ui"/>
         <source>Tilesets</source>
-        <translation>Mosaiker</translation>
+        <translation>Rutuppsättningar</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsowssourceselectbase.ui"/>
@@ -133281,7 +133304,7 @@ Alltid nätverk: hämta alltid från nätverket och kontrollera inte om cachen h
         <translation>Ogiltigt UTF-8-innehåll</translation>
     </message>
     <message>
-        <location filename="../src/providers/wfs/oapif/qgsoapifqueryablesrequest.cpp" line="127"/>
+        <location filename="../src/providers/wfs/oapif/qgsoapifqueryablesrequest.cpp" line="138"/>
         <source>Cannot decode JSON document: %1</source>
         <translation>Kan inte avkoda JSON-dokument: %1</translation>
     </message>
@@ -133446,7 +133469,7 @@ Alltid nätverk: hämta alltid från nätverket och kontrollera inte om cachen h
     <message>
         <location filename="../src/core/qgsofflineediting.cpp" line="1173"/>
         <source>Offline Editing Plugin</source>
-        <translation>Tillägg för offlineredigering</translation>
+        <translation>Insticksmodul för offlineredigering</translation>
     </message>
     <message>
         <location filename="../src/core/qgsofflineediting.cpp" line="1187"/>
@@ -133567,7 +133590,7 @@ Alltid nätverk: hämta alltid från nätverket och kontrollera inte om cachen h
     <message>
         <location filename="../src/plugins/offline_editing/offline_editing_plugin_gui.cpp" line="207"/>
         <source>Offline Editing Plugin</source>
-        <translation>Tillägg för offlineredigering</translation>
+        <translation>Insticksmodul för offlineredigering</translation>
     </message>
     <message>
         <location filename="../src/plugins/offline_editing/offline_editing_plugin_gui.cpp" line="208"/>
@@ -134057,12 +134080,12 @@ Alltid nätverk: hämta alltid från nätverket och kontrollera inte om cachen h
     <message>
         <location filename="../src/core/providers/ogr/qgsogrprovider.cpp" line="191"/>
         <source>Possible corruption after REPACK detected. %1 still exists. This may point to a permission or locking problem of the original DBF.</source>
-        <translation>Möjligt korrupt data efter REPACK upptäckt. %1 existerar fortfarande. Detta kan bero på ett rättighets- eller låsproblem med orginal-DBF-filen.</translation>
+        <translation>Möjlig datakorruption efter REPACK. %1 finns fortfarande kvar. Det kan tyda på ett behörighets- eller låsningsproblem med den ursprungliga DBF-filen.</translation>
     </message>
     <message>
         <location filename="../src/core/providers/ogr/qgsogrprovider.cpp" line="208"/>
         <source>Original layer could not be reopened.</source>
-        <translation>Orginallager kunde inte återöppnas.</translation>
+        <translation>Det ursprungliga lagret kunde inte öppnas igen.</translation>
     </message>
     <message>
         <location filename="../src/core/providers/ogr/qgsogrprovider.cpp" line="3623"/>
@@ -135305,7 +135328,7 @@ Alltid nätverk: hämta alltid från nätverket och kontrollera inte om cachen h
     <message>
         <location filename="../src/ui/qgsoptionsbase.ui"/>
         <source>Path(s) to search for additional C++ plugins libraries</source>
-        <translation>Sökväg(ar) där sökning sker efter externa C++ tillägg</translation>
+        <translation>Sökvägar för ytterligare C++-insticksmodulsbibliotek</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsoptionsbase.ui"/>
@@ -136014,7 +136037,7 @@ Ju större siffra desto snabbare kommer zoomningen med mushjulet att bli.</trans
     <message>
         <location filename="../src/ui/qgsoptionsbase.ui"/>
         <source>In some cases more than one GDAL driver can be used to load the same raster format. Use the list below to specify which to use.</source>
-        <translation>I vissa fall kan mer en ett GDAL-datakällan användas för att öppna samma rasterformat. Använd listan nedanför för att välja vilken som ska användas.</translation>
+        <translation>I vissa fall kan flera GDAL-drivrutiner användas för att läsa in samma rasterformat. Använd listan nedan för att ange vilken som ska användas.</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsoptionsbase.ui"/>
@@ -136199,7 +136222,7 @@ Ju större siffra desto snabbare kommer zoomningen med mushjulet att bli.</trans
     <message>
         <location filename="../src/ui/qgsoptionsbase.ui"/>
         <source>Plugin Paths</source>
-        <translation>Sökvägar till tillägg</translation>
+        <translation>Sökvägar till insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsoptionsbase.ui"/>
@@ -136394,7 +136417,7 @@ Ju större siffra desto snabbare kommer zoomningen med mushjulet att bli.</trans
     <message>
         <location filename="../src/ui/qgsoptionsbase.ui"/>
         <source>In some cases more than one GDAL driver can be used to load the same vector format. Use the list below to specify which to use.</source>
-        <translation>I vissa fall kan mer en ett GDAL-datakällan användas för att öppna samma vektorformat. Använd listan nedanför för att välja vilken som ska användas.</translation>
+        <translation>I vissa fall kan flera GDAL-drivrutiner användas för samma vektorformat. Använd listan nedan för att ange vilken som ska användas.</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsoptionsbase.ui"/>
@@ -136678,9 +136701,9 @@ p, li { white-space: pre-wrap; }
 
 Missing some of the .ui template objects:
 </source>
-        <translation>Basen för inställningsfönstret kunde inte laddas.
+        <translation>Grunddialogrutan för inställningar kunde inte initieras.
 
-Några av .ui-mallobjekten saknas:
+Några av .ui-mallens objekt saknas:
 </translation>
     </message>
 </context>
@@ -137541,7 +137564,7 @@ SQL: %3</translation>
     <message>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="2793"/>
         <source>Could not determine geometry column name: No SDO_GEOMETRY results found for %1.%2 in ALL_TAB_COLUMNS</source>
-        <translation>Kunde inte bestämma namnet på geometrikolumnen: Inga SDO_GEOMETRY resultat hittades för %1.%2 i ALL_TAB_COLUMNS</translation>
+        <translation>Kunde inte bestämma namnet på geometrikolumnen. Inga SDO_GEOMETRY-resultat hittades för %1.%2 i ALL_TAB_COLUMNS</translation>
     </message>
     <message>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="2798"/>
@@ -137623,12 +137646,12 @@ Fel: %3</translation>
     <message>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="1011"/>
         <source>Primary key field &apos;%1&apos; for view/query not unique.</source>
-        <translation>Primärnyckelfält &apos;%1&apos; ej unik för visning/fråga.</translation>
+        <translation>Primärnyckelfältet &apos;%1&apos; är inte unikt för vyn/frågan.</translation>
     </message>
     <message>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="1016"/>
         <source>Key field &apos;%1&apos; for view/query not found.</source>
-        <translation>Nyckelfält &apos;%1&apos; för visning/fråga ej funnet.</translation>
+        <translation>Nyckelfältet &apos;%1&apos; för vyn/frågan hittades inte.</translation>
     </message>
     <message>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="1021"/>
@@ -139180,11 +139203,11 @@ b) Använd inställningarna för att lägga till uppgifterna i en grundläggande
     <name>QgsPluginDependenciesDialog</name>
     <message>
         <source>Plugin Dependencies Manager</source>
-        <translation>Hanteraren för tilläggsberoende</translation>
+        <translation>Hanterare för insticksmodulberoenden</translation>
     </message>
     <message>
         <source>Plugin dependencies for &lt;b&gt;%s&lt;/b&gt;</source>
-        <translation>Tilläggsberoende för &lt;b&gt;%s&lt;/b&gt;</translation>
+        <translation>Beroenden för insticksmodulen &lt;b&gt;%s&lt;/b&gt;</translation>
     </message>
     <message>
         <source>Name</source>
@@ -139224,14 +139247,14 @@ b) Använd inställningarna för att lägga till uppgifterna i en grundläggande
     <message>
         <location filename="../python/pyplugin_installer/qgsplugindependenciesdialogbase.ui"/>
         <source>Plugin dependencies</source>
-        <translation>Tilläggsberoenden</translation>
+        <translation>Insticksmodulberoenden</translation>
     </message>
 </context>
 <context>
     <name>QgsPluginInstaller</name>
     <message>
         <source>QGIS Python Plugin Installer</source>
-        <translation>QGIS Installerare för Python-tillägg</translation>
+        <translation>Installerare för Python-insticksmoduler i QGIS</translation>
     </message>
     <message>
         <source>Status code:</source>
@@ -139255,11 +139278,11 @@ b) Använd inställningarna för att lägga till uppgifterna i en grundläggande
     </message>
     <message>
         <source>Obsolete plugin:</source>
-        <translation>Föråldrat tillägg:</translation>
+        <translation>Föråldrad insticksmodul:</translation>
     </message>
     <message>
         <source>QGIS has detected an obsolete plugin that masks its more recent version shipped with this copy of QGIS. This is likely due to files associated with a previous installation of QGIS. Do you want to remove the old plugin right now and unmask the more recent version?</source>
-        <translation>QGIS har upptäckt ett föråldrat tillägg som döljer en nyare version som skeppas med denna kopia av QGIS. Detta beror troligen på en tidigare installation av QGIS. Vill du ta bort det gamla pluginprogrammet med en gång och på så sätt få fram den nyare versionen?</translation>
+        <translation>QGIS har upptäckt en föråldrad insticksmodul som döljer den nyare version som följer med denna utgåva av QGIS. Det beror troligen på filer från en tidigare installation. Vill du ta bort den gamla insticksmodulen nu och visa den nyare versionen?</translation>
     </message>
     <message>
         <source>Error reading repository:</source>
@@ -139267,7 +139290,7 @@ b) Använd inställningarna för att lägga till uppgifterna i en grundläggande
     </message>
     <message>
         <source>Are you sure you want to downgrade the plugin to the latest available version? The installed one is newer!</source>
-        <translation>Är du säker på att du vill nedgradera detta tillägg till den senast tillgängliga versionen? Den installerade versionen är nyare!</translation>
+        <translation>Vill du verkligen nedgradera insticksmodulen till den senaste tillgängliga versionen? Den installerade versionen är nyare!</translation>
     </message>
     <message>
         <source>Plugin installation failed</source>
@@ -139275,7 +139298,7 @@ b) Använd inställningarna för att lägga till uppgifterna i en grundläggande
     </message>
     <message>
         <source>Plugin has disappeared</source>
-        <translation>Tillägg har försvunnit</translation>
+        <translation>Insticksmodulen har försvunnit</translation>
     </message>
     <message>
         <source>Plugin installed successfully</source>
@@ -139287,15 +139310,15 @@ b) Använd inställningarna för att lägga till uppgifterna i en grundläggande
     </message>
     <message>
         <source>The plugin is not compatible with this version of QGIS. It&apos;s designed for QGIS versions:</source>
-        <translation>Detta tillägg är inte kompatibelt med denna version av QGIS. Det är designat för QGIS-versioner:</translation>
+        <translation>Insticksmodulen är inte kompatibel med denna version av QGIS. Den är avsedd för följande QGIS-versioner:</translation>
     </message>
     <message>
         <source>The plugin depends on some components missing on your system. You need to install the following Python module in order to enable it:</source>
-        <translation>Detta tillägg är beroende av vissa komponenter som saknas på ditt system. Du behöver installera följande Python-moduler för att aktivera det:</translation>
+        <translation>Insticksmodulen är beroende av komponenter som saknas på systemet. Installera följande Python-modul för att aktivera den:</translation>
     </message>
     <message>
         <source>The plugin is broken. Python said:</source>
-        <translation>Detta tillägg är trasigt. Python sa:</translation>
+        <translation>Insticksmodulen fungerar inte. Python rapporterade följande:</translation>
     </message>
     <message>
         <source>Plugin uninstall failed</source>
@@ -139303,11 +139326,11 @@ b) Använd inställningarna för att lägga till uppgifterna i en grundläggande
     </message>
     <message>
         <source>Are you sure you want to uninstall the following plugin?</source>
-        <translation>Är du säker på att du vill avinstallera följande tillägg?</translation>
+        <translation>Vill du verkligen avinstallera följande insticksmodul?</translation>
     </message>
     <message>
         <source>Warning: this plugin isn&apos;t available in any accessible repository!</source>
-        <translation>Varning: Detta tillägg finns inte tillgängligt i någon centralkatalog!</translation>
+        <translation>Varning: Insticksmodulen finns inte i något tillgängligt paketförråd!</translation>
     </message>
     <message>
         <source>Plugin uninstalled successfully</source>
@@ -139367,11 +139390,11 @@ b) Använd inställningarna för att lägga till uppgifterna i en grundläggande
     </message>
     <message>
         <source>QGIS Official Plugin Repository</source>
-        <translation>QGIS officiella centralkatalog för tillägg</translation>
+        <translation>QGIS officiella förråd för insticksmoduler</translation>
     </message>
     <message>
         <source>Nothing to remove! Plugin directory doesn&apos;t exist:</source>
-        <translation>Ingenting att ta bort! Tilläggskatalogen finns inte:</translation>
+        <translation>Ingenting att ta bort! Katalogen för insticksmoduler finns inte:</translation>
     </message>
     <message>
         <source>Failed to remove the directory:</source>
@@ -139383,23 +139406,23 @@ b) Använd inställningarna för att lägga till uppgifterna i en grundläggande
     </message>
     <message>
         <source>Plugin dependency &lt;b&gt;%s&lt;/b&gt; successfully installed</source>
-        <translation>Tilläggsberoende &lt;b&gt;%s&lt;/b&gt; lyckades installeras</translation>
+        <translation>Beroendet &lt;b&gt;%s&lt;/b&gt; för insticksmodulen installerades.</translation>
     </message>
     <message>
         <source>Plugin dependency &lt;b&gt;%s&lt;/b&gt; successfully upgraded</source>
-        <translation>Tilläggsberoende &lt;b&gt;%s&lt;/b&gt; lyckades uppgraderas</translation>
+        <translation>Beroendet &lt;b&gt;%s&lt;/b&gt; för insticksmodulen uppgraderades.</translation>
     </message>
     <message>
         <source>Error installing plugin dependency &lt;b&gt;%s&lt;/b&gt;: %s</source>
-        <translation>Fel vid installation av tilläggsberoende &lt;b&gt;%s&lt;/b&gt;: %s</translation>
+        <translation>Fel vid installation av insticksmodulens beroende &lt;b&gt;%s&lt;/b&gt;: %s</translation>
     </message>
     <message>
         <source>Error upgrading plugin dependency &lt;b&gt;%s&lt;/b&gt;: %s</source>
-        <translation>Fel vid uppgradering av tilläggsberoende &lt;b&gt;%s&lt;/b&gt;: %s</translation>
+        <translation>Fel vid uppgradering av insticksmodulens beroende &lt;b&gt;%s&lt;/b&gt;: %s</translation>
     </message>
     <message>
         <source>QGIS Python Install from ZIP Plugin Installer</source>
-        <translation>QGIS Installerare från ZIP för Python-tillägg</translation>
+        <translation>QGIS-installerare för Python-insticksmoduler från ZIP</translation>
     </message>
     <message>
         <source>The Zip file is not a valid QGIS python plugin. No root folder was found inside.</source>
@@ -139412,20 +139435,20 @@ b) Använd inställningarna för att lägga till uppgifterna i en grundläggande
     <message>
         <source>The plugin seems to have been installed but it's not possible to know where. The directory &quot;{}&quot; has not been found. Probably the plugin package contained a wrong named directory.
 Please search the list of installed plugins. You should find the plugin there, but it&apos;s not possible to determine which of them it is and it&apos;s also not possible to inform you about available updates. Please contact the plugin author and submit this issue.</source>
-        <translation>Detta tillägg verkar vara installerat men det är inte möjligt att veta var. Katalogen &quot;{}&quot; hittades inte. Förmodligen innehöll pluginpaketet en katalog med felaktigt namn.
-Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där, men det är inte möjligt att avgöra vilken av dem det är och det är också inte möjligt att informera dig om tillgängliga uppdateringar. Vänligen kontakta ägaren av detta tillägg och beskriv problemet.</translation>
+        <translation>Insticksmodulen verkar ha installerats, men det går inte att avgöra var. Katalogen ”{}” hittades inte. Paketet innehöll troligen en katalog med fel namn.
+Sök i listan över installerade insticksmoduler. Modulen bör finnas där, men det går inte att avgöra vilken den är eller meddela dig om tillgängliga uppdateringar. Kontakta insticksmodulens upphovsperson och rapportera problemet.</translation>
     </message>
     <message>
         <source>Multiple plugin updates are available</source>
-        <translation>Flera uppdateringar av tillägg tillgängliga</translation>
+        <translation>Flera uppdateringar av insticksmoduler är tillgängliga</translation>
     </message>
     <message>
         <source>An update to the {} plugin is available</source>
-        <translation>En uppdatering till tillägg {} är tillgängligt</translation>
+        <translation>En uppdatering av insticksmodulen {} är tillgänglig</translation>
     </message>
     <message>
         <source>Plugins</source>
-        <translation>Tillägg</translation>
+        <translation>Insticksmoduler</translation>
     </message>
     <message>
         <source>Install Updates…</source>
@@ -139433,11 +139456,11 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
     </message>
     <message>
         <source>Server response is 200 OK, but doesn&apos;t contain plugin metadata. This is most likely caused by a proxy or a wrong repository URL. You can configure proxy settings in QGIS options.</source>
-        <translation>Svaret från servern är 200 OK, men innehåller ingen metadata för tillägg. Detta beror sannolikt på en proxy eller felaktig URL till centralkatalogen. Du kan konfigurera proxyinställningar i QGIS inställningarna.</translation>
+        <translation>Svaret från servern är 200 OK men saknar metadata för insticksmoduler. Det beror troligen på en proxy eller felaktig URL till arkivet. Du kan konfigurera proxyinställningarna i QGIS inställningar.</translation>
     </message>
     <message>
         <source>Plugin does not support Qt6 versions of QGIS</source>
-        <translation>Tillägget stöder inte Qt6-versionen av QGIS</translation>
+        <translation>Insticksmodulen stöder inte QGIS-versioner som använder Qt 6</translation>
     </message>
 </context>
 <context>
@@ -139535,7 +139558,7 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
     </message>
     <message>
         <source>Failed to unzip the plugin package. Probably it&apos;s broken or missing from the repository. You may also want to make sure that you have write permission to the plugin directory:</source>
-        <translation>Misslyckades med att packa upp paketet. Förmodligen är det trasigt eller saknas i centralkatalogen. Kontrollera även att du har skrivrättigheter till mappen där tillägg installeras: </translation>
+        <translation>Det gick inte att packa upp paketet med insticksmodulen. Det är troligen skadat eller saknas i förrådet. Kontrollera också att du har skrivrättigheter till katalogen för insticksmoduler:</translation>
     </message>
     <message>
         <source>Aborted by user</source>
@@ -139555,12 +139578,12 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
     <message>
         <location filename="../python/pyplugin_installer/qgsplugininstallerinstallingbase.ui"/>
         <source>QGIS Python Plugin Installer</source>
-        <translation>QGIS Installerare för Python-tillägg</translation>
+        <translation>Installerare för Python-insticksmoduler i QGIS</translation>
     </message>
     <message>
         <location filename="../python/pyplugin_installer/qgsplugininstallerinstallingbase.ui"/>
         <source>Installing plugin:</source>
-        <translation>Installerar tillägg:</translation>
+        <translation>Installerar insticksmodul:</translation>
     </message>
     <message>
         <location filename="../python/pyplugin_installer/qgsplugininstallerinstallingbase.ui"/>
@@ -139580,17 +139603,17 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
     <message>
         <location filename="../python/pyplugin_installer/qgsplugininstallerpluginerrorbase.ui"/>
         <source>Error loading plugin</source>
-        <translation>Fel vid läsning av tillägg</translation>
+        <translation>Fel vid inläsning av insticksmodul</translation>
     </message>
     <message>
         <location filename="../python/pyplugin_installer/qgsplugininstallerpluginerrorbase.ui"/>
         <source>The plugin seems to be invalid or have unfulfilled dependencies. It has been installed, but can&apos;t be loaded. If you really need this plugin, you can contact its author or &lt;a href=&quot;http://lists.osgeo.org/mailman/listinfo/qgis-user&quot;&gt;QGIS users group&lt;/a&gt; and try to solve the problem. If not, you can just uninstall it. Here is the error message below:</source>
-        <translation>Detta tillägg verkar ha ouppfyllda krav eller vara felaktigt på annat sätt. Det har installerats, men kan ej läsas in. Om du verkligen behöver detta tillägg kan du kontakta skaparen via &lt;a href=&quot;http://lists.osgeo.org/mailman/listinfo/qgis-user&quot;&gt;QGIS mail-lista&lt;/a&gt; och försöka få hjälp. Om det inte går, kan du enkelt avinstallera programet. Nedan följer felmeddelandet:</translation>
+        <translation>Insticksmodulen verkar vara ogiltig eller sakna beroenden. Den har installerats men kan inte läsas in. Om du behöver den kan du kontakta dess författare eller &lt;a href=&quot;http://lists.osgeo.org/mailman/listinfo/qgis-user&quot;&gt;QGIS användargrupp&lt;/a&gt; och försöka lösa problemet. Annars kan du avinstallera den. Här är felmeddelandet:</translation>
     </message>
     <message>
         <location filename="../python/pyplugin_installer/qgsplugininstallerpluginerrorbase.ui"/>
         <source>Do you want to uninstall this plugin now? If you&apos;re unsure, probably you would like to do this.</source>
-        <translation>Vill du avinstallera tillägget? Om du är osäker är det antagligen en bra idé.</translation>
+        <translation>Vill du avinstallera insticksmodulen nu? Om du är osäker är det troligen lämpligt att göra det.</translation>
     </message>
 </context>
 <context>
@@ -139649,235 +139672,235 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
 <context>
     <name>QgsPluginManager</name>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="504"/>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1788"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="508"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1795"/>
         <source>Plugins</source>
-        <translation>Tillägg</translation>
+        <translation>Insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="242"/>
         <source>Plugin packages (*.zip *.ZIP)</source>
-        <translation>Tilläggspaket (*.zip *.ZIP)</translation>
+        <translation>Paket med insticksmoduler (*.zip *.ZIP)</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="372"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="376"/>
         <source>No Plugins</source>
-        <translation>Inga Tillägg</translation>
+        <translation>Inga insticksmoduler</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="372"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="376"/>
         <source>No QGIS plugins found in %1</source>
-        <translation>Inga QGIS-tillägg hittades i %1</translation>
+        <translation>Inga QGIS-insticksmoduler hittades i %1</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="635"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="639"/>
         <source>Only locally available</source>
         <comment>category: plugins that are only locally available</comment>
         <translation>Endast tillgängligt lokalt</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="637"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="641"/>
         <source>Reinstallable</source>
         <comment>category: plugins that are installed and available</comment>
         <translation>Återinstalleringsbara</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="639"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="643"/>
         <source>Upgradeable</source>
         <comment>category: plugins that are installed and there is a newer version available</comment>
         <translation>Uppgraderingsbara</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="641"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="645"/>
         <source>Downgradeable</source>
         <comment>category: plugins that are installed and there is an OLDER version available</comment>
         <translation>Nedladdningsbara</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="643"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="647"/>
         <source>Installable</source>
         <comment>category: plugins that are available for installation</comment>
         <translation>Installerbara</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="833"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="837"/>
         <source>This plugin is incompatible with this version of QGIS</source>
-        <translation>Detta tillägg är ej kompatibelt med denna version av QGIS</translation>
-    </message>
-    <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="833"/>
-        <source>Plugin designed for QGIS %1</source>
-        <comment>compatible QGIS version(s)</comment>
-        <translation>Tillägg desginat för QGIS %1</translation>
+        <translation>Insticksmodulen är inte kompatibel med denna version av QGIS</translation>
     </message>
     <message>
         <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="837"/>
-        <source>This plugin requires a missing module</source>
-        <translation>Detta tillägg kräver en saknad modul</translation>
+        <source>Plugin designed for QGIS %1</source>
+        <comment>compatible QGIS version(s)</comment>
+        <translation>Insticksmodul avsedd för QGIS %1</translation>
     </message>
     <message>
         <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="841"/>
-        <source>This plugin is broken</source>
-        <translation>Detta tillägg är trasigt</translation>
+        <source>This plugin requires a missing module</source>
+        <translation>Insticksmodulen kräver en modul som saknas</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="854"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="845"/>
+        <source>This plugin is broken</source>
+        <translation>Insticksmodulen fungerar inte</translation>
+    </message>
+    <message>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="858"/>
         <source>There is a new version available</source>
         <translation>Det finns en ny version tillgänglig</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="862"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="866"/>
         <source>This is a new plugin</source>
-        <translation>Detta är ett nytt tillägg</translation>
+        <translation>Detta är en ny insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="870"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="874"/>
         <source>Installed version of this plugin is higher than any version found in repository</source>
-        <translation>Installerad version av detta tillägg är högre än vad som finns i centralkatalogen</translation>
+        <translation>Den installerade versionen av insticksmodulen är nyare än alla versioner i förrådet</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="890"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="894"/>
         <source>This plugin is deprecated</source>
-        <translation>Detta tillägg är föråldrat</translation>
+        <translation>Insticksmodulen är föråldrad</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1001"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1005"/>
         <source>bug tracker</source>
         <translation>felsökare</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1005"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1009"/>
         <source>code repository</source>
         <translation>centralkatalog för kod</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1037"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1041"/>
         <source>Installed version</source>
         <translation>Installerad version</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1064"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1068"/>
         <source>updated at %1 %2</source>
         <translation>uppdaterad vid %1 %2</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1087"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1091"/>
         <source>updated at %1</source>
         <translation>uppdaterad vid %1</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1099"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1103"/>
         <source>Changelog</source>
         <translation>Ändringslogg</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1106"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1110"/>
         <source>Plugin dependencies</source>
-        <translation>Tilläggsberoenden</translation>
+        <translation>Insticksmodulberoenden</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1119"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1123"/>
         <source>Upgrade Plugin</source>
-        <translation>Uppgradera tillägg</translation>
+        <translation>Uppgradera insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1120"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1124"/>
         <source>Upgrades selected plugin to latest stable version</source>
-        <translation>Uppgraderar vald tillägg till senaste stabila version</translation>
+        <translation>Uppgraderar senaste stabila version av vald insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1125"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1129"/>
         <source>Downgrade Plugin</source>
-        <translation>Nedgradera tillägg</translation>
-    </message>
-    <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1126"/>
-        <source>Downgrades selected plugin to latest stable version</source>
-        <translation>Nedgraderar vald tillägg till senaste stabila version</translation>
+        <translation>Nedgradera insticksmodul</translation>
     </message>
     <message>
         <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1130"/>
+        <source>Downgrades selected plugin to latest stable version</source>
+        <translation>Nedgraderar senaste stabila version av vald insticksmodul</translation>
+    </message>
+    <message>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1134"/>
         <source>Install Plugin</source>
-        <translation>Installera tillägg</translation>
+        <translation>Installera insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1131"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1135"/>
         <source>Installs latest stable version of the selected plugin</source>
-        <translation>Installerar senaste stabila version av vald tillägg</translation>
+        <translation>Installerar senaste stabila version av vald insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1136"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1140"/>
         <source>Reinstall Plugin</source>
-        <translation>Ominstallera tillägg</translation>
+        <translation>Installera om insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1137"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1141"/>
         <source>Reinstalls latest stable version of the selected plugin</source>
-        <translation>Återinstallerar senaste stabila version av vald tillägg</translation>
+        <translation>Installerar om senaste stabila version av vald insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1145"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1149"/>
         <source>Upgrades selected plugin to the experimental version</source>
-        <translation>Uppgraderar vald tillägg till den experimentella versionen</translation>
+        <translation>Uppgraderar experimentell version av vald insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1150"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1154"/>
         <source>Downgrades selected plugin to the experimental version</source>
-        <translation>Nedgraderar vald tillägg till den experimentella versionen</translation>
+        <translation>Nedgraderar experimentell version av vald insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1155"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1159"/>
         <source>Installs experimental version of the selected plugin</source>
-        <translation>Installerar experimentell version av vald tillägg</translation>
+        <translation>Installerar experimentell version av vald insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1161"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1165"/>
         <source>Reinstalls experimental version of the selected plugin</source>
-        <translation>Åternstallerar experimentell version av vald tillägg</translation>
+        <translation>Installerar om experimentell version av vald insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1241"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1245"/>
         <source>Reload all Repositories</source>
         <translation>Ladda om alla centralkataloger</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1242"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1246"/>
         <source>Only Show Plugins from Selected Repository</source>
         <translation>Visa endast tillägg från vald centralkatalog</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1246"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1250"/>
         <source>Clear Filter</source>
         <translation>Rensa filter</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1558"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1562"/>
         <source>Don&apos;t show this again.</source>
         <translation>Visa inte detta igen.</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="947"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="951"/>
         <source>Average rating %1</source>
         <translation>Medelskattning %1</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="980"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="984"/>
         <source>Category</source>
         <translation>Kategori</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="989"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="993"/>
         <source>Tags</source>
         <translation>Taggar</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1012"/>
         <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1016"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1020"/>
         <source>Author</source>
         <translation>Skapare</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="994"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="998"/>
         <source>More info</source>
         <translation>Mer information</translation>
     </message>
@@ -139917,144 +139940,144 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
         <translation>Sortera efter datum uppdaterad</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="880"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="884"/>
         <source>This plugin has an experimental version available</source>
         <translation>Detta tillägg har en experimentell version tillgänglig</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="898"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="902"/>
         <source>This is a core plugin, so you can&apos;t uninstall it</source>
-        <translation>Detta är ett core-tillägg, det kan ej avinstalleras.</translation>
+        <translation>Det här är en inbyggd insticksmodul och den kan inte avinstalleras.</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="953"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="957"/>
         <source>%1 rating vote(s)</source>
         <translation>%1 betygsröst(er)</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="959"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="963"/>
         <source>%1 downloads</source>
         <translation>%1 nedladdningar</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="997"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1001"/>
         <source>homepage</source>
         <translation>hemsida</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1070"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1074"/>
         <source>Available version (stable)</source>
         <translation>Tillgänglig version (stabil)</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1092"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1096"/>
         <source>Available version (experimental)</source>
         <translation>Tillgänglig version (experimentell)</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1144"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1148"/>
         <source>Upgrade Experimental Plugin</source>
-        <translation>Uppgradera experimentell tillägg</translation>
+        <translation>Uppgradera experimentell insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1149"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1153"/>
         <source>Downgrade Experimental Plugin</source>
-        <translation>Nedgradera experimentell tillägg</translation>
+        <translation>Nedgradera experimentell insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1154"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1158"/>
         <source>Install Experimental Plugin</source>
-        <translation>Installera experimentell tillägg</translation>
+        <translation>Installera experimentell insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1160"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1164"/>
         <source>Reinstall Experimental Plugin</source>
-        <translation>Ominstallera experimentell tillägg</translation>
+        <translation>Installera om experimentell insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1262"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1266"/>
         <source>connected</source>
         <translation>ansluten</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1264"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1268"/>
         <source>The repository is connected</source>
         <translation>Centralkatalogen är ansluten</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1268"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1272"/>
         <source>unavailable</source>
         <translation>otillgänglig</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1270"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1274"/>
         <source>The repository is enabled, but unavailable</source>
         <translation>Centralkatalogen är aktiverad, men otillgänglig</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1275"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1279"/>
         <source>disabled</source>
         <translation>inaktiverad</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1279"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1283"/>
         <source>The repository is disabled</source>
         <translation>Centralkatalogen är inaktiverad</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1283"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1287"/>
         <source>The repository is blocked due to incompatibility with your QGIS version</source>
         <translation>Centralkatalogen är blockerad beroende på inkompabilitet med din QGIS-version</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1457"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1461"/>
         <source>Vote sent successfully</source>
         <translation>Din betygsröstning lyckades</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1461"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1465"/>
         <source>Sending vote to the plugin repository failed.</source>
         <translation>Sändning av betygsröst till centralkatalogen misslyckades.</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1552"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1556"/>
         <source>Security warning</source>
         <translation>Säkerhetsvarning</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1553"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1557"/>
         <source>Installing a plugin from an untrusted source can harm your computer. Only continue if you received the plugin from a source you trust. Continue?</source>
-        <translation>Installera en tillägg från en opålitlig källa kan skada din dator. Fortsätt bara om du fick tillägget från en källa du litar på. Fortsätta?</translation>
+        <translation>En insticksmodul från en opålitlig källa kan skada datorn om den installeras. Fortsätt endast om källan är tillförlitlig. Fortsätta?</translation>
     </message>
     <message>
         <location filename="../src/app/pluginmanager/qgspluginmanager_texts.cpp" line="47"/>
         <source>&lt;h3&gt;Upgradable plugins&lt;/h3&gt;&lt;p&gt;Here are &lt;b&gt;upgradeable plugins&lt;/b&gt;. It means more recent versions of installed plugins are available in the repositories.&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;Uppgraderingsbara tillägg&lt;/h3&gt;&lt;p&gt;Här finns uppgraderingsbara tillägg&lt;/b&gt;. Det betyder att det finns nyare versioner av installerade tillägg i centralkatalogerna.&lt;/p&gt;</translation>
+        <translation>&lt;h3&gt;Uppgraderingsbara insticksmoduler&lt;/h3&gt;&lt;p&gt;Här visas &lt;b&gt;uppgraderingsbara insticksmoduler&lt;/b&gt;. Det finns alltså nyare versioner av dem i förråden.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../src/app/pluginmanager/qgspluginmanager_texts.cpp" line="11"/>
         <source>&lt;h3&gt;All Plugins&lt;/h3&gt;&lt;p&gt;On the left you see the list of all plugins available for your QGIS, both installed and available for download. Some plugins come with your QGIS installation while most of them are made available via the plugin repositories.&lt;/p&gt;&lt;p&gt;You can temporarily enable or disable a plugin. To &lt;i&gt;enable&lt;/i&gt; or &lt;i&gt;disable&lt;/i&gt; a plugin, click its checkbox or double-click its name…&lt;/p&gt;&lt;p&gt;Plugins showing in &lt;span style=&apos;color:red&apos;&gt;red&lt;/span&gt; are not loaded because there is a problem. They are also listed on the &apos;Invalid&apos; tab. Click on the plugin name to see more details, or to reinstall or uninstall this plugin.&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;Alla tillägg&lt;/h3&gt;&lt;p&gt;På vänster sida ser du listan med alla tillgängliga tillägg för QGIS, både installerade och de som är tillgängliga för nedladdning. Vissa tillägg har följt med installationen av QGIS medan de flesta är tillgängliga via centralkataloger med tillägg. &lt;/p&gt;&lt;p&gt;Du kan tillfälligt aktivera eller inaktivera ett tillägg. För att &lt;i&gt;aktivera&lt;/i&gt; eller &lt;i&gt;inaktivera&lt;/i&gt; ett tillägg, klicka på dess kryssruta eller dubbelklicka på dess namn…&lt;/p&gt;&lt;p&gt;Tillägg som visas i &lt;span style=&apos;color:red&apos;&gt;rött&lt;/span&gt; är inte laddade beroende på att det har blivit något problem. Gå in under fliken &apos;Trasiga&apos; för att se mer detaljerad information, eller för att ominstallera eller avinstallera detta tillägg.&lt;/p&gt;</translation>
+        <translation>&lt;h3&gt;Alla insticksmoduler&lt;/h3&gt;&lt;p&gt;På vänster sida ser du listan med alla tillgängliga insticksmoduler för QGIS, både installerade och de som är tillgängliga för nedladdning. Vissa insticksmoduler har följt med installationen av QGIS medan de flesta är tillgängliga via arkiv för insticksmoduler. &lt;/p&gt;&lt;p&gt;Du kan tillfälligt aktivera eller inaktivera en insticksmodul. För att &lt;i&gt;aktivera&lt;/i&gt; eller &lt;i&gt;inaktivera&lt;/i&gt; en insticksmodul, klicka på dess kryssruta eller dubbelklicka på dess namn…&lt;/p&gt;&lt;p&gt;Tillägg som visas i &lt;span style=&apos;color:red&apos;&gt;rött&lt;/span&gt; är inte laddade beroende på att det har blivit något problem. Gå in under fliken &apos;Trasiga&apos; för att se mer detaljerad information, eller för att ominstallera eller avinstallera denna insticksmodul.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../src/app/pluginmanager/qgspluginmanager_texts.cpp" line="30"/>
         <source>&lt;h3&gt;Installed Plugins&lt;/h3&gt;&lt;p&gt;Here you only see plugins &lt;b&gt;installed on your QGIS&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Click on the name to see details. &lt;/p&gt;&lt;p&gt;Click the checkbox or double-click the name to &lt;i&gt;activate&lt;/i&gt; or &lt;i&gt;deactivate&lt;/i&gt; the plugin.&lt;/p&gt;&lt;p&gt;You can change the sorting via the context menu (right click).&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;Installerade tillägg&lt;/h3&gt;&lt;p&gt;Här ser du endast de tillägg som är &lt;b&gt;installerade i ditt QGIS&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Klicka på namnet för att se detaljer. &lt;/p&gt;&lt;p&gt;Klicka i kryssrutan eller dubbelklicka på namnet för att &lt;i&gt;aktivera&lt;/i&gt; eller &lt;i&gt;inaktivera&lt;/i&gt; ett tillägg.&lt;/p&gt;&lt;p&gt;Du kan ändra sorteringsordningen genom att högerklicka i listan med tillägg.&lt;/p&gt;</translation>
+        <translation>&lt;h3&gt;Installerade insticksmoduler&lt;/h3&gt;&lt;p&gt;Här ser du endast de insticksmoduler som är &lt;b&gt;installerade i ditt QGIS&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Klicka på namnet för att se detaljer. &lt;/p&gt;&lt;p&gt;Klicka i kryssrutan eller dubbelklicka på namnet för att &lt;i&gt;aktivera&lt;/i&gt; eller &lt;i&gt;inaktivera&lt;/i&gt; en insticksmodul.&lt;/p&gt;&lt;p&gt;Du kan ändra sorteringsordningen genom att högerklicka i listan med insticksmoduler.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../src/app/pluginmanager/qgspluginmanager_texts.cpp" line="57"/>
         <source>&lt;h3&gt;Not installed plugins&lt;/h3&gt;&lt;p&gt;Here you see the list of all plugins available in the repositories, but which are &lt;b&gt;not yet installed&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Click on the name to see details.&lt;/p&gt;&lt;p&gt;You can change the sorting via the context menu (right click).&lt;/p&gt;&lt;p&gt;A plugin can be downloaded and installed by clicking on it&apos;s name, and then click the &apos;Install plugin&apos; button.&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;Ej installerade tillägg&lt;/h3&gt;&lt;p&gt;Här ser du listan med alla tillägg som finns i centralkatalogerna, men som &lt;b&gt;ännu inte är installerade&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Klicka på namnet för att se detaljer.&lt;/p&gt;&lt;p&gt;Du kan ändra sorteringsordningen genom att högerklicka i listan med tillägg.&lt;/p&gt;&lt;p&gt;Ett tillägg kan laddas ner och installeras genom att klicka på dess namn och sedan klicka på knappen &apos;Installera tillägg&apos;.&lt;/p&gt;</translation>
+        <translation>&lt;h3&gt;Ej installerade insticksmoduler&lt;/h3&gt;&lt;p&gt;Här visas alla insticksmoduler som finns i förråden men som &lt;b&gt;ännu inte är installerade&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Klicka på namnet för att se detaljer.&lt;/p&gt;&lt;p&gt;Du kan ändra sorteringen via snabbmenyn (högerklicka).&lt;/p&gt;&lt;p&gt;För att ladda ner och installera en insticksmodul klickar du på dess namn och sedan på knappen ”Installera insticksmodul”.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../src/app/pluginmanager/qgspluginmanager_texts.cpp" line="77"/>
         <source>&lt;h3&gt;New plugins&lt;/h3&gt;&lt;p&gt;Here you see brand &lt;b&gt;new&lt;/b&gt; plugins which can be installed.&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;Nya tillägg&lt;/h3&gt;&lt;p&gt;Här ser du helt &lt;b&gt;nya&lt;/b&gt; tillägg som kan installeras.&lt;/p&gt;</translation>
+        <translation>&lt;h3&gt;Nya insticksmoduler&lt;/h3&gt;&lt;p&gt;Här visas helt &lt;b&gt;nya&lt;/b&gt; insticksmoduler som kan installeras.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../src/app/pluginmanager/qgspluginmanager_texts.cpp" line="87"/>
         <source>&lt;h3&gt;Invalid plugins&lt;/h3&gt;&lt;p&gt;Plugins in this list here are &lt;b&gt;broken or incompatible&lt;/b&gt; with your version of QGIS.&lt;/p&gt;&lt;p&gt;Click on an individual plugin; if possible QGIS shows you more information.&lt;/p&gt;&lt;p&gt;The main reasons to have invalid plugins is that this plugin is not build for this version of QGIS. Maybe you can download another version from &lt;a href=&quot;https://plugins.qgis.org&quot;&gt;plugins.qgis.org&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Another common reason is that a python plugin needs some external python libraries (dependencies). You can install them yourself, depending on your operating system. After a correct install the plugin should work.&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;Trasiga tillägg&lt;/h3&gt;&lt;p&gt;Tillägg som listas här är &lt;b&gt;trasiga eller inkompatibla&lt;/b&gt; med din version av QGIS.&lt;/p&gt;&lt;p&gt;Klicka på ett tillägg, om möjligt ger QGIS dig mer information.&lt;/p&gt;&lt;p&gt;Den vanligaste anledningen till ett trasigt tillägg är att ett tillägg inte är byggt för denna versionen av QGIS. Möjligtvis kan du ladda ner en annan version från &lt;a href=&quot;https://tillägg.qgis.org&quot;&gt;tillägg.qgis.org&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;En annan vanlig orsak är att ett python-tillägg är beroende av något externt pythonbibliotek. Beroende på ditt operativsystem så kan du installera dem själv. Efter en korrekt installation borde tillägget fungera.&lt;/p&gt;</translation>
+        <translation>&lt;h3&gt;Ogiltiga insticksmoduler&lt;/h3&gt;&lt;p&gt;Insticksmodulerna här är &lt;b&gt;trasiga eller inkompatibla&lt;/b&gt; med din version av QGIS.&lt;/p&gt;&lt;p&gt;Klicka på en insticksmodul för mer information, om sådan finns.&lt;/p&gt;&lt;p&gt;En vanlig orsak är att insticksmodulen inte är byggd för denna version av QGIS. Du kanske kan ladda ner en annan version från &lt;a href=&quot;https://insticksmoduler.qgis.org&quot;&gt;insticksmoduler.qgis.org&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;En annan vanlig orsak är att en Python-insticksmodul behöver externa Python-bibliotek (beroenden). Beroende på operativsystem kan du installera dem själv. Efter installationen bör insticksmodulen fungera.&lt;/p&gt;</translation>
     </message>
 </context>
 <context>
@@ -140062,7 +140085,7 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Plugin Manager</source>
-        <translation>Tilläggshanterare</translation>
+        <translation>Hanterare för insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
@@ -140077,12 +140100,12 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Installed plugins</source>
-        <translation>Installerade tillägg</translation>
+        <translation>Installerade insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Not installed plugins available for download</source>
-        <translation>Ej installerade tillägg tillgängliga för nedladdning</translation>
+        <translation>Ej installerade insticksmoduler som kan laddas ner</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
@@ -140092,7 +140115,7 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Installed plugins with more recent version available for download</source>
-        <translation>Installerade tillägg med en nyare version tillgänglig för nedladdning</translation>
+        <translation>Installerade insticksmoduler med en nyare version tillgänglig för nedladdning</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
@@ -140102,7 +140125,7 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Not installed plugins seen for the first time</source>
-        <translation>Ej installerade tillägg som ej har blivit sedda förut</translation>
+        <translation>Ej installerade insticksmoduler som visas för första gången</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
@@ -140112,7 +140135,7 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Broken and incompatible installed plugins</source>
-        <translation>Trasiga och ej kompatibla installerade tillägg</translation>
+        <translation>Trasiga eller inkompatibla installerade insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
@@ -140147,17 +140170,17 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Upgrade all upgradeable plugins</source>
-        <translation>Uppgradera alla uppgraderingsbara tillägg</translation>
+        <translation>Uppgradera alla uppgraderingsbara insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Uninstall the selected plugin</source>
-        <translation>Avinstallera valt tillägg</translation>
+        <translation>Avinstallera vald insticksmodul</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Install, reinstall or upgrade the selected plugin</source>
-        <translation>Installera, ominstallera eller uppgradera valt tillägg</translation>
+        <translation>Installera, installera om eller uppgradera vald insticksmodul</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
@@ -140167,27 +140190,27 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Uninstall Plugin</source>
-        <translation>Avinstallera tillägg</translation>
+        <translation>Avinstallera insticksmodul</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Reinstall Plugin</source>
-        <translation>Ominstallera tillägg</translation>
+        <translation>Installera om insticksmodul</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If you are provided with a zip package containing a plugin to install, please select the file below and click the &lt;span style=&quot; font-style:italic;&quot;&gt;Install plugin&lt;/span&gt; button.&lt;/p&gt;&lt;p&gt;Please note for most users this function is not applicable, as the preferable way is to install plugins from a repository.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Om du fått en zip-fil med en tillägg att installera, välj filen nedan och klicka &lt;span style=&quot; font-style:italic;&quot;&gt;Installera tillägg&lt;/span&gt; knappen.&lt;/p&gt;&lt;p&gt;Observera att denna funktion inte är tillämplig för de flesta användare, då det bättre sättet att installera tillägg är från en centralkatalog. &lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Om du har ett zip-paket med en insticksmodul att installera väljer du filen nedan och klickar på knappen &lt;span style=&quot; font-style:italic;&quot;&gt;Installera insticksmodul&lt;/span&gt;.&lt;/p&gt;&lt;p&gt;För de flesta användare är det bättre att installera insticksmoduler från ett arkiv.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Install Plugin</source>
-        <translation>Installera tillägg</translation>
+        <translation>Installera insticksmodul</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>The settings on this tab are only applicable for Python Plugins. No Python support detected, thus no settings available.</source>
-        <translation>Inställningarna under denna fliken är endast applicerbara på Python-tillägg. Stöd för Python har ej kunnat detekteras, därför är inga inställningar tillgängliga.</translation>
+        <translation>Inställningarna på den här fliken gäller endast Python-insticksmoduler. Inget Python-stöd hittades, så inga inställningar är tillgängliga.</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
@@ -140208,8 +140231,8 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Reload repository contents
 (useful when you uploaded a plugin there)</source>
-        <translation>Ladda om innehållet i centralkatalogen
-(användbart när du har laddat upp ett tillägg där)</translation>
+        <translation>Läs in innehållet i förrådet på nytt
+(användbart när du har laddat upp en insticksmodul där)</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
@@ -140259,7 +140282,7 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Plugin Repositories</source>
-        <translation>Centralkataloger med tillägg</translation>
+        <translation>Arkiv för insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
@@ -140279,7 +140302,7 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Show also Experimental Plugins</source>
-        <translation>Visa även experimentella tillägg</translation>
+        <translation>Visa även experimentella insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
@@ -140289,7 +140312,7 @@ Vänligen sök i listan med installerade tillägg. Du borde hitta pluginen där,
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
         <source>Show also Deprecated Plugins</source>
-        <translation>Visa även föråldrade tillägg</translation>
+        <translation>Visa även föråldrade insticksmoduler</translation>
     </message>
     <message>
         <location filename="../src/ui/qgspluginmanagerbase.ui"/>
@@ -140880,13 +140903,13 @@ Raising this value may allow missing chunks to be rendered while lowering it may
 &lt;/ul&gt;
 &lt;p&gt;&lt;i&gt;Other tools or plugins may ignore the vertical reference system, and care should be taken to validate results accordingly.&lt;/i&gt;&lt;/p&gt;
 &lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Vertikala referenssystem stöds för punktmolnslager genom:&lt;/p&gt;
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Vertikala referenssystem stöds för punktmolnslager i följande funktioner.&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;Höjdprofiler&lt;/li&gt;
-&lt;li&gt;Identifieringsresultat&lt;/li&gt;
-&lt;li&gt;3D-kartvyer (när 3D-vyn har ett angivet vertikalt referenssystem)&lt;/li&gt;
+&lt;li&gt;Identifieringsverktygets resultat&lt;/li&gt;
+&lt;li&gt;3D-kartvyer (när ett vertikalt referenssystem har angetts för 3D-vyn)&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;&lt;i&gt;Andra verktyg eller tillägg kan ignorera det vertikala referenssystemet och följaktligen ska man tänka på detta för att validera resultaten.&lt;/i&gt;&lt;/p&gt;
+&lt;p&gt;&lt;i&gt;Andra verktyg eller insticksmoduler kan ignorera det vertikala referenssystemet. Kontrollera resultaten med detta i åtanke.&lt;/i&gt;&lt;/p&gt;
 &lt;/body&gt;&lt;/html&gt;</translation>
     </message>
 </context>
@@ -143087,72 +143110,72 @@ Resultat: %3 (%4)</translation>
 <context>
     <name>QgsPostgresProvider</name>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="184"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="202"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="244"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="280"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="506"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="679"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="968"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1100"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1121"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1127"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1247"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1317"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1324"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1333"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1388"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1413"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1534"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1543"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1566"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1589"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1689"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1716"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1721"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1726"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2152"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3814"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4777"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4784"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4816"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4839"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4856"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4869"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4908"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="186"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="204"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="246"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="282"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="508"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="681"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="970"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1102"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1123"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1129"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1249"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1319"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1326"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1335"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1390"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1415"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1536"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1545"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1568"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1591"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1691"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1718"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1723"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1728"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2154"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3825"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4788"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4795"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4827"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4850"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4867"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4880"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4919"/>
         <source>PostGIS</source>
         <translation>PostGIS</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="244"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="246"/>
         <source>PostgreSQL layer has no primary key.</source>
         <translation>PostgreSQL-lagret har ingen primärnyckel.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="280"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="282"/>
         <source>PostgreSQL layer has unknown primary key type.</source>
         <translation>PostgreSQL-lagret har en okänd primärnyckeltyp.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="679"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="681"/>
         <source>FAILURE: Field %1 not found.</source>
         <translation>FEL: Fält %1 hittades inte.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1100"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1121"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1102"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1123"/>
         <source>Field %1 ignored, because of unsupported type %2</source>
         <translation>Fält %1 ignorerat eftersom typen %2 ej stöds</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1127"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1129"/>
         <source>Duplicate field %1 found
 </source>
         <translation>Duplicerat fält %1 funnet
 </translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1317"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1319"/>
         <source>Unable to determine table access privileges for the %1 relation.
 The error message from the database was:
 %2.
@@ -143163,12 +143186,12 @@ Felmeddelandet från databasen var:
 SQL: %3</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1388"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1390"/>
         <source>The custom query is not a select query.</source>
         <translation>Den egna frågan är inte en urvalsfråga.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1413"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1415"/>
         <source>Unable to execute the query.
 The error message from the database was:
 %1.
@@ -143179,137 +143202,137 @@ Felmeddelandet från databasen var:
 SQL: %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1534"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1536"/>
         <source>The table has no column suitable for use as a key. QGIS requires a primary key, a PostgreSQL oid column or a ctid for tables.</source>
         <translation>Tabellen har ingen kolumn som passar som nyckel. QGIS behöver en primärnyckel, en PostgreSQL oid kolumn eller ett ctid för tabeller.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1566"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1568"/>
         <source>Unique column &apos;%1&apos; doesn&apos;t have a NOT NULL constraint.</source>
         <translation>Unik kolumn &apos;%1&apos; har ingen NOT NULL begränsning.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1689"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1691"/>
         <source>Key field &apos;%1&apos; for view/query not found.</source>
-        <translation>Nyckelfält &apos;%1&apos; för visning/fråga ej funnet.</translation>
+        <translation>Nyckelfältet &apos;%1&apos; för vyn/frågan hittades inte.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1716"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1718"/>
         <source>Primary key field &apos;%1&apos; for view/query not unique.</source>
-        <translation>Primärnyckelfält &apos;%1&apos; ej unik för visning/fråga.</translation>
+        <translation>Primärnyckelfältet &apos;%1&apos; är inte unikt för vyn/frågan.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1721"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1723"/>
         <source>Keys for view/query undefined.</source>
-        <translation>Nyckel för visning/fråga odefinierad.</translation>
+        <translation>Nycklar för vyn/frågan har inte angetts.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1726"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1728"/>
         <source>No key field for view/query given.</source>
         <translation>Inget nyckelfält för visning/fråga angivet.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3575"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3586"/>
         <source>PostgreSQL WHERE clause</source>
         <translation>PostgreSQL WHERE sats</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3700"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3711"/>
         <source>Unexpected number of tuples from estimated extent query %1: %2 (1 expected).</source>
         <translation>Oväntat antal svar från fråga för uppskattad utsträckning %1: %2 (förväntade 1).</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3717"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3728"/>
         <source>Unexpected format from estimated extent query %1: %2.</source>
         <translation>Oväntat format från fråga för uppskattad utsträckning %1: %2.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3749"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3760"/>
         <source>Unexpected number of tuples from compute extent query %1: %2 (1 expected).</source>
         <translation>Oväntat antal svar från fråga för beräknad utsträckning %1: %2 (förväntade 1).</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3767"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3778"/>
         <source>Unexpected empty result from extent query %1.</source>
         <translation>Oväntat tomt resultat från utsträckningsfråga %1.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3814"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3825"/>
         <source>Unexpected result from extent query %1: %2</source>
         <translation>Oväntat resultat från utsträckningsfråga %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3840"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3851"/>
         <source>Could not extract layer extent</source>
         <translation>Kunde inte extrahera lagerutsträckning</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4777"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4788"/>
         <source>Cannot find end of double quoted string: %1</source>
         <translation>Kan inte hitta slutet på textsträngen med citationstecken: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4784"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4795"/>
         <source>Cannot find separator: %1</source>
         <translation>Kan inte hitta separator: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4816"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4827"/>
         <source>Error parsing hstore: %1</source>
         <translation>Fel vid tolkning av hstore: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4839"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4856"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4850"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4867"/>
         <source>Error parsing array: %1</source>
         <translation>Fel vid tolkning av array: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4869"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4908"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4880"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4919"/>
         <source>Error parsing array, missing curly braces: %1</source>
-        <translation>Fel vid tolkning av array, saknar klammerparanteser: %1</translation>
+        <translation>Fel vid tolkning av arrayen, klammerparenteser saknas: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1543"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1545"/>
         <source>Unexpected relation type &apos;%1&apos;.</source>
         <translation>Oväntad relationstyp &apos;%1&apos;.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="184"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="186"/>
         <source>Invalid PostgreSQL layer</source>
         <translation>Ogiltigt PostgreSQL-lager</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="202"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="204"/>
         <source>Invalid PostgreSQL topology layer</source>
         <translation>Ogiltigt PostgreSQL-topologilager</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="506"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="508"/>
         <source>Read attempt on an invalid PostgreSQL data source</source>
         <translation>Läsförsök på en ogiltig postgreSQL-datakälla</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="968"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1058"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="970"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1060"/>
         <source>Unexpected formatted field type &apos;%1&apos; for field %2</source>
         <translation>Oväntad formaterad fälttyp &apos;%1&apos; på fält %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1245"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1247"/>
         <source>Cannot parse widget configuration for field %1.%2.%3
 </source>
         <translation>Kan inte tolka widgetkonfigurationen för fält %1.%2.%3
 </translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1324"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1326"/>
         <source>User has no SELECT privilege on %1 relation.</source>
         <translation>Användaren har inga SELECT-rättigheter på %1-relationen.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1332"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1334"/>
         <source>PostgreSQL is still in recovery after a database crash
 (or you are connected to a (read-only) standby server).
 Write accesses will be denied.</source>
@@ -143318,114 +143341,114 @@ Write accesses will be denied.</source>
 Skrivrättigheter kommer att nekas.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1589"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1591"/>
         <source>Ignoring key candidate because of NULL values or inheritance</source>
         <translation>Ignorerar nyckelkandidat på grund av NULL-värden eller arv</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2088"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2090"/>
         <source>Could not execute query</source>
         <translation>Kunde inte köra fråga</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2152"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2154"/>
         <source>Could not find topology of layer %1.%2.%3</source>
         <translation>Kunde inte hitta topologin för lager %1.%2.%3</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2577"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2588"/>
         <source>PostGIS error while adding features: %1</source>
         <translation>PostGIS-fel vid skapande av objekt: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2657"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2668"/>
         <source>PostGIS error while deleting features: %1</source>
         <translation>PostGIS-fel vid radering av objekt: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2716"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2727"/>
         <source>PostGIS error while truncating: %1</source>
         <translation>PostGIS-fel vid trunkering: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2788"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2799"/>
         <source>PostGIS error while adding attributes: %1</source>
         <translation>PostGIS-fel vid skapande av attribut: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2844"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2855"/>
         <source>PostGIS error while deleting attributes: %1</source>
         <translation>PostGIS-fel vid radering av attribut: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2869"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2880"/>
         <source>Invalid attribute index: %1</source>
         <translation>Ogiltigt attributindex: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2875"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2886"/>
         <source>Error renaming field %1: name &apos;%2&apos; already exists</source>
         <translation>Fel vid omdöpning av fält %1: namnet &apos;%2&apos; finns redan</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2904"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2915"/>
         <source>PostGIS error while renaming attributes: %1</source>
         <translation>PostGIS-fel vid omdöpning av attribut: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2968"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3337"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2979"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3348"/>
         <source>Changing the value of GENERATED field %1 is not allowed.</source>
         <translation>Ändring av värdet på det GENERERADE fältet %1 är inte tillåtet.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3031"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3042"/>
         <source>No fields were updated on the database.</source>
         <translation>Inga fält uppdaterades i databasen.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3061"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3460"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3072"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3471"/>
         <source>PostGIS error while changing attributes: %1</source>
         <translation>PostGIS-fel vid ändring av attribut: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3264"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3275"/>
         <source>PostGIS error while changing geometry values: %1</source>
         <translation>PostGIS-fel vid ändring av geometrivärden: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3402"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3413"/>
         <source>No fields/geometries were updated on the database.</source>
         <translation>Inga fält/geometrier uppdaterades i databasen.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4198"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4209"/>
         <source>Geometry type and srid for empty column %1 of %2 undefined.</source>
         <translation>Geometrityp och SRID för tom kolumn %1 av %2 odefinierad.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4225"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4236"/>
         <source>Feature type or srid for %1 of %2 could not be determined or was not requested.</source>
         <translation>Objekttyp och SRID för %1 av %2 kunde inte fastställas eller efterfrågades inte.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4738"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4749"/>
         <source>PostgreSQL version: unknown</source>
         <translation>PostgreSQL-version: okänd</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4739"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4750"/>
         <source>unknown</source>
         <translation>obekant</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4756"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4767"/>
         <source>PostgreSQL not connected</source>
         <translation>PostgreSQL är inte ansluten</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4759"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4770"/>
         <source>PostgreSQL/PostGIS provider
 %1
 PostGIS %2</source>
@@ -143434,12 +143457,12 @@ PostGIS %2</source>
 PostGIS %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4990"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5001"/>
         <source>Error discovering relations of %1: invalid layer</source>
         <translation>Fel vid upptäckande av relationer %1: ogiltigt lager</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1527"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1529"/>
         <source>Primary key is ctid - changing of existing features disabled (%1; %2)</source>
         <translation>Primärnyckel är ctid - ändring av befintliga objekt inaktiverad (%1; %2)</translation>
     </message>
@@ -145891,7 +145914,7 @@ SQL: %3</translation>
     <message>
         <location filename="../src/gui/processing/qgsprocessingwidgetwrapperimpl.cpp" line="6374"/>
         <source>Plugin</source>
-        <translation>Tillägg</translation>
+        <translation>Insticksmodul</translation>
     </message>
     <message>
         <location filename="../src/gui/processing/qgsprocessingwidgetwrapperimpl.cpp" line="6375"/>
@@ -146264,7 +146287,7 @@ SQL: %3</translation>
     <message>
         <location filename="../src/gui/processing/qgsprocessingwidgetwrapperimpl.cpp" line="7382"/>
         <source>Plugin</source>
-        <translation>Tillägg</translation>
+        <translation>Insticksmodul</translation>
     </message>
     <message>
         <location filename="../src/gui/processing/qgsprocessingwidgetwrapperimpl.cpp" line="7383"/>
@@ -148365,7 +148388,7 @@ Fortsätt?</translation>
         <location filename="../src/app/qgsprojectproperties.cpp" line="2286"/>
         <location filename="../src/app/qgsprojectproperties.cpp" line="2318"/>
         <source>XML files (*.xml *.XML)</source>
-        <translation>XML-filer (*.xml *XML)</translation>
+        <translation>XML-filer (*.xml *.XML)</translation>
     </message>
     <message>
         <location filename="../src/app/qgsprojectproperties.cpp" line="2318"/>
@@ -148628,7 +148651,7 @@ Fortsätt?</translation>
     <message>
         <location filename="../src/ui/qgsprojectpropertiesbase.ui"/>
         <source>The web site URL of the service provider.</source>
-        <translation>Webbplats-URL för tjänsteleverantör</translation>
+        <translation>Tjänsteleverantörens webbadress</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsprojectpropertiesbase.ui"/>
@@ -153276,12 +153299,12 @@ Klicka på hjälpknappen för att få giltiga skapandeinställningar för detta 
     <message>
         <location filename="../src/core/raster/qgsrasterlayer.cpp" line="771"/>
         <source>Could not insert provider into layer pipe (provider: %1, URI: %2</source>
-        <translation>Kunde inte lägga till datakällan i lagrets pipe; (datakälla: %1, URI: %2)</translation>
+        <translation>Det gick inte att lägga till datakällan i lagrets bearbetningskedja (datakälla: %1, URI: %2)</translation>
     </message>
     <message>
         <location filename="../src/core/raster/qgsrasterlayer.cpp" line="778"/>
         <source>Provider is not valid (provider: %1, URI: %2</source>
-        <translation>Datakällan är inte giltigt (datakälla: %1, URI: %2)</translation>
+        <translation>Datakällan är inte giltig (datakälla: %1, URI: %2)</translation>
     </message>
     <message>
         <location filename="../src/core/raster/qgsrasterlayer.cpp" line="1203"/>
@@ -154496,7 +154519,7 @@ standardavvikelse ×</translation>
         <location filename="../src/app/options/qgsrasterrenderingoptions.cpp" line="42"/>
         <location filename="../src/app/options/qgsrasterrenderingoptions.cpp" line="46"/>
         <source>Nearest Neighbour</source>
-        <translation>Närmsta granne</translation>
+        <translation>Närmaste granne</translation>
     </message>
     <message>
         <location filename="../src/app/options/qgsrasterrenderingoptions.cpp" line="43"/>
@@ -154863,7 +154886,7 @@ standardavvikelse ×</translation>
     <message>
         <location filename="../src/ui/raster/qgsrastertransparencywidget.ui"/>
         <source>Use original source NoData value.</source>
-        <translation>Använd orginalkällans NoData-värde.</translation>
+        <translation>Använd ursprungskällans NoData-värde.</translation>
     </message>
     <message>
         <location filename="../src/ui/raster/qgsrastertransparencywidget.ui"/>
@@ -157028,7 +157051,7 @@ objekt hittas</translation>
     <message>
         <location filename="../src/core/qgsrunprocess.cpp" line="134"/>
         <source>Done</source>
-        <translation>Klar</translation>
+        <translation>Klart</translation>
     </message>
     <message>
         <location filename="../src/core/qgsrunprocess.cpp" line="167"/>
@@ -157470,7 +157493,7 @@ och endast geometrikolumnen för det huvudsakliga typnamnet kan användas som ge
         <location filename="../src/app/qgsselectbyformdialog.cpp" line="76"/>
         <source>Zoomed to %n matching feature(s)</source>
         <comment>number of matching features</comment>
-        <translation><numerusform>Inzoomad till %n matchande objekt</numerusform><numerusform>Inzoomad till %n matchande objekt</numerusform></translation>
+        <translation><numerusform>Zoomade till %n matchande objekt</numerusform><numerusform>Zoomade till %n matchande objekt</numerusform></translation>
     </message>
     <message>
         <location filename="../src/app/qgsselectbyformdialog.cpp" line="81"/>
@@ -157624,7 +157647,7 @@ och endast geometrikolumnen för det huvudsakliga typnamnet kan användas som ge
     <message>
         <location filename="../src/ui/qgssensorthingsconnectionwidgetbase.ui"/>
         <source>URL of the connection, {x}, {y}, and {z} will be replaced with actual values. Use {-y} for inverted y axis.</source>
-        <translation>URL för kopplingen, {z}, {y}, och {z} kommer att ersättas med verkliga värden. Använd {-y} för inverterad y-axel.</translation>
+        <translation>Anslutningens URL. {x}, {y} och {z} ersätts med faktiska värden. Använd {-y} för inverterad y-axel.</translation>
     </message>
     <message>
         <location filename="../src/ui/qgssensorthingsconnectionwidgetbase.ui"/>
@@ -158520,7 +158543,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../src/gui/symbology/qgssymbollayerwidget.cpp" line="956"/>
         <source>Select Stroke Color</source>
-        <translation>Välj Linjefärg</translation>
+        <translation>Välj linjefärg</translation>
     </message>
 </context>
 <context>
@@ -158670,7 +158693,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../src/gui/symbology/qgssymbollayerwidget.cpp" line="657"/>
         <source>Select Stroke Color</source>
-        <translation>Välj Linjefärg</translation>
+        <translation>Välj linjefärg</translation>
     </message>
     <message>
         <location filename="../src/gui/symbology/qgssymbollayerwidget.cpp" line="660"/>
@@ -161265,7 +161288,7 @@ ange ett nytt namn:</translation>
     <message numerus="yes">
         <location filename="../src/gui/symbology/qgsstylemanagerdialog.cpp" line="706"/>
         <source>Successfully imported %n item(s).</source>
-        <translation><numerusform>Lyckades importera %n element.</numerusform><numerusform>Lyckades importera %n element.</numerusform></translation>
+        <translation><numerusform>Importerade %n objekt.</numerusform><numerusform>Importerade %n objekt.</numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/symbology/qgsstylemanagerdialog.cpp" line="759"/>
@@ -161575,7 +161598,7 @@ Skriv över?</translation>
     <message numerus="yes">
         <location filename="../src/gui/symbology/qgsstylemanagerdialog.cpp" line="2190"/>
         <source>Do you really want to remove %n legend patch shape(s)?</source>
-        <translation><numerusform>Vill du verkligen ta bort %n symbolformer för teckenförklaring? </numerusform><numerusform>Vill du verkligen ta bort %n symbolformer för teckenförklaring? </numerusform></translation>
+        <translation><numerusform>Vill du verkligen ta bort %n symbolformer för teckenförklaringen?</numerusform><numerusform>Vill du verkligen ta bort %n symbolformer för teckenförklaringen?</numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/symbology/qgsstylemanagerdialog.cpp" line="2195"/>
@@ -161585,7 +161608,7 @@ Skriv över?</translation>
     <message numerus="yes">
         <location filename="../src/gui/symbology/qgsstylemanagerdialog.cpp" line="2195"/>
         <source>Do you really want to remove %n 3D symbol(s)?</source>
-        <translation><numerusform>Vill du verkligen ta bort %n 3D symbol(er)?</numerusform><numerusform>Vill du verkligen ta bort %n 3D symbol(er)?</numerusform></translation>
+        <translation><numerusform>Vill du verkligen ta bort %n 3D-symboler?</numerusform><numerusform>Vill du verkligen ta bort %n 3D-symboler?</numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/symbology/qgsstylemanagerdialog.cpp" line="2925"/>
@@ -161687,7 +161710,7 @@ Skriv över?</translation>
     <message numerus="yes">
         <location filename="../src/gui/symbology/qgsstylemanagerdialog.cpp" line="2163"/>
         <source>Do you really want to remove %n item(s)?</source>
-        <translation><numerusform>Vill du verkligen ta bort %n symbol(er)?</numerusform><numerusform>Vill du verkligen ta bort %n symbol(er)?</numerusform></translation>
+        <translation><numerusform>Vill du verkligen ta bort %n objekt?</numerusform><numerusform>Vill du verkligen ta bort %n objekt?</numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/symbology/qgsstylemanagerdialog.cpp" line="2170"/>
@@ -161848,7 +161871,7 @@ Vänligen välj en grupp eller smart grupp som du vill radera.</translation>
     <message numerus="yes">
         <location filename="../src/gui/symbology/qgsstylemanagerdialog.cpp" line="2170"/>
         <source>Do you really want to remove %n symbol(s)?</source>
-        <translation><numerusform>Vill du verkligen ta bort %n symbol(er)?</numerusform><numerusform>Vill du verkligen ta bort %n symbol(er)?</numerusform></translation>
+        <translation><numerusform>Vill du verkligen ta bort %n symboler?</numerusform><numerusform>Vill du verkligen ta bort %n symboler?</numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/symbology/qgsstylemanagerdialog.cpp" line="2175"/>
@@ -161858,7 +161881,7 @@ Vänligen välj en grupp eller smart grupp som du vill radera.</translation>
     <message numerus="yes">
         <location filename="../src/gui/symbology/qgsstylemanagerdialog.cpp" line="2175"/>
         <source>Do you really want to remove %n ramp(s)?</source>
-        <translation><numerusform>Vill du verkligen ta bort %n gradient(er)?</numerusform><numerusform>Vill du verkligen ta bort %n gradient(er)?</numerusform></translation>
+        <translation><numerusform>Vill du verkligen ta bort %n gradienter?</numerusform><numerusform>Vill du verkligen ta bort %n gradienter?</numerusform></translation>
     </message>
     <message>
         <location filename="../src/gui/symbology/qgsstylemanagerdialog.cpp" line="2291"/>
@@ -165183,7 +165206,7 @@ Vänligen välj en grupp eller smart grupp som du vill radera.</translation>
     <message>
         <location filename="../src/ui/qgstextformatwidgetbase.ui"/>
         <source>If checked, then inferior placements are permitted when a label cannot otherwise be placed. For instance, it will permit a line label to be placed horizontal over the center of a line which is otherwise too short to fit the label text.</source>
-        <translation>Om markerat tillåts sämre placeringar om en etikett inte kan placeras på annat sätt. Till exempel kommer den att tillåta en etikett för en linje att placeras horisontellt över centrum av linjen som annars är för kort för att passa etiketttexten.</translation>
+        <translation>Om alternativet är markerat tillåts mindre lämpliga placeringar när en etikett annars inte får plats. En linjeetikett kan till exempel placeras horisontellt mitt på en linje som annars är för kort för texten.</translation>
     </message>
     <message>
         <location filename="../src/ui/qgstextformatwidgetbase.ui"/>
@@ -167524,7 +167547,7 @@ Felet var: %2</translation>
         <location filename="../src/core/vector/qgsvectorlayereditbuffer.cpp" line="665"/>
         <source>SUCCESS: %n attribute(s) deleted.</source>
         <comment>deleted attributes count</comment>
-        <translation><numerusform>RÄTT: %n attribut togs bort.</numerusform><numerusform>RÄTT: %n attribut togs bort.</numerusform></translation>
+        <translation><numerusform>KLART: %n attribut togs bort.</numerusform><numerusform>KLART: %n attribut togs bort.</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/core/vector/qgsvectorlayereditbuffer.cpp" line="674"/>
@@ -167536,7 +167559,7 @@ Felet var: %2</translation>
         <location filename="../src/core/vector/qgsvectorlayereditbuffer.cpp" line="724"/>
         <source>SUCCESS: %n attribute(s) added.</source>
         <comment>added attributes count</comment>
-        <translation><numerusform>RÄTT: %n attribut lades till.</numerusform><numerusform>RÄTT: %n attribut lades till.</numerusform></translation>
+        <translation><numerusform>KLART: %n attribut lades till.</numerusform><numerusform>KLART: %n attribut lades till.</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/core/vector/qgsvectorlayereditbuffer.cpp" line="731"/>
@@ -167548,7 +167571,7 @@ Felet var: %2</translation>
         <location filename="../src/core/vector/qgsvectorlayereditbuffer.cpp" line="699"/>
         <source>SUCCESS: %n attribute(s) renamed.</source>
         <comment>renamed attributes count</comment>
-        <translation><numerusform>RÄTT: %n attribut omdöpt.</numerusform><numerusform>RÄTT: %n attribut omdöpta.</numerusform></translation>
+        <translation><numerusform>KLART: %n attribut fick nya namn.</numerusform><numerusform>KLART: %n attribut fick nya namn.</numerusform></translation>
     </message>
     <message>
         <location filename="../src/core/vector/qgsvectorlayereditbuffer.cpp" line="141"/>
@@ -167618,7 +167641,7 @@ Felet var: %2</translation>
         <location filename="../src/core/vector/qgsvectorlayereditbuffer.cpp" line="853"/>
         <source>SUCCESS: %n attribute value(s) changed.</source>
         <comment>changed attribute values count</comment>
-        <translation><numerusform>RÄTT: %n attributvärde ändrades.</numerusform><numerusform>RÄTT: %n attributvärden ändrades.</numerusform></translation>
+        <translation><numerusform>KLART: %n attributvärden ändrades.</numerusform><numerusform>KLART: %n attributvärden ändrades.</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/core/vector/qgsvectorlayereditbuffer.cpp" line="860"/>
@@ -167630,7 +167653,7 @@ Felet var: %2</translation>
         <location filename="../src/core/vector/qgsvectorlayereditbuffer.cpp" line="892"/>
         <source>SUCCESS: %n feature(s) deleted.</source>
         <comment>deleted features count</comment>
-        <translation><numerusform>RÄTT: %n objekt togs bort.</numerusform><numerusform>RÄTT: %n objekt togs bort.</numerusform></translation>
+        <translation><numerusform>KLART: %n objekt togs bort.</numerusform><numerusform>KLART: %n objekt togs bort.</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/core/vector/qgsvectorlayereditbuffer.cpp" line="907"/>
@@ -167642,7 +167665,7 @@ Felet var: %2</translation>
         <location filename="../src/core/vector/qgsvectorlayereditbuffer.cpp" line="948"/>
         <source>SUCCESS: %n feature(s) added.</source>
         <comment>added features count</comment>
-        <translation><numerusform>RÄTT: %n objekt lades till.</numerusform><numerusform>RÄTT: %n objekt lades till.</numerusform></translation>
+        <translation><numerusform>KLART: %n objekt lades till.</numerusform><numerusform>KLART: %n objekt lades till.</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/core/vector/qgsvectorlayereditbuffer.cpp" line="972"/>
@@ -167667,7 +167690,7 @@ Felet var: %2</translation>
         <location filename="../src/core/vector/qgsvectorlayereditbuffer.cpp" line="828"/>
         <source>SUCCESS: %n geometries were changed.</source>
         <comment>changed geometries count</comment>
-        <translation><numerusform>RÄTT: %n geometri ändrades.</numerusform><numerusform>RÄTT: %n geometrier ändrades.</numerusform></translation>
+        <translation><numerusform>KLART: %n geometrier ändrades.</numerusform><numerusform>KLART: %n geometrier ändrades.</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../src/core/vector/qgsvectorlayereditbuffer.cpp" line="835"/>
@@ -167693,7 +167716,7 @@ Felet var: %2</translation>
     <message>
         <location filename="../src/core/vector/qgsvectorlayereditbuffergroup.cpp" line="82"/>
         <source>Can&apos;t start editing layer &apos;%1&apos; with invalid data provider.</source>
-        <translation>Kan inte starta redigering i lager &quot;%1&quot; med ogiltig datakällan.</translation>
+        <translation>Det går inte att börja redigera lagret ”%1” med en ogiltig datakälla.</translation>
     </message>
     <message>
         <location filename="../src/core/vector/qgsvectorlayereditbuffergroup.cpp" line="90"/>
@@ -167713,12 +167736,12 @@ Felet var: %2</translation>
     <message>
         <location filename="../src/core/vector/qgsvectorlayereditbuffergroup.cpp" line="157"/>
         <source>ERROR: could not start a transaction on data provider &apos;%1&apos;, detailed error: &apos;%2&apos;.</source>
-        <translation>FEL:Kunde inte starta en transaktion på datakällan &quot;%1&quot;, detaljerat fel: &quot;%2&quot;</translation>
+        <translation>FEL: Det gick inte att starta en transaktion på datakällan ”%1”. Detaljerat fel: ”%2”</translation>
     </message>
     <message>
         <location filename="../src/core/vector/qgsvectorlayereditbuffergroup.cpp" line="167"/>
         <source>ERROR: could not add layer &apos;%1&apos; to transaction on data provider &apos;%2&apos;.</source>
-        <translation>FEL: Kunde in lägga till lager &quot;%1&quot; till transaktion på datakällan &quot;%2&quot;.</translation>
+        <translation>FEL: Det gick inte att lägga till lagret ”%1” i transaktionen på datakällan ”%2”.</translation>
     </message>
     <message>
         <location filename="../src/core/vector/qgsvectorlayereditbuffergroup.cpp" line="192"/>
@@ -169566,7 +169589,7 @@ Felet var: %2</translation>
     <message>
         <location filename="../src/ui/qgsvectortileconnectiondialog.ui"/>
         <source>URL of the connection, {x}, {y}, and {z} will be replaced with actual values. Use {-y} for inverted y axis.</source>
-        <translation>URL för kopplingen, {z}, {y}, och {z} kommer att ersättas med verkliga värden. Använd {-y} för inverterad y-axel.</translation>
+        <translation>Anslutningens URL. {x}, {y} och {z} ersätts med faktiska värden. Använd {-y} för inverterad y-axel.</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsvectortileconnectiondialog.ui"/>
@@ -170234,7 +170257,7 @@ Felet var: %2</translation>
         <location filename="../src/app/vertextool/qgsvertextool.cpp" line="2961"/>
         <source>Validation finished (%n error(s) found).</source>
         <comment>number of geometry errors</comment>
-        <translation><numerusform>Validering klar (%n fel funna).</numerusform><numerusform>Validering klar (%n fel funna).</numerusform></translation>
+        <translation><numerusform>Valideringen är klar (%n fel hittades).</numerusform><numerusform>Valideringen är klar (%n fel hittades).</numerusform></translation>
     </message>
 </context>
 <context>
@@ -171507,83 +171530,83 @@ Exempelvis, att spara ett virtuellt lager med inbäddade lager till en QLR fil k
 <context>
     <name>QgsWcsCapabilities</name>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="193"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="179"/>
         <source>empty capabilities document</source>
         <translation>Tomt dokument med egenskaper</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="293"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="358"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="284"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="355"/>
         <source>
 Tried URL: %1</source>
         <translation>
 Försökte med URL: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="375"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="372"/>
         <source>Capabilities request redirected.</source>
         <translation>Egenskapsförfrågan omdirigerad.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="413"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="410"/>
         <source>empty of capabilities: %1</source>
         <translation>tomt på egenskaper: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="444"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="441"/>
         <source>Download of capabilities failed: %1</source>
         <translation>Nedladdning av egenskaper misslyckades: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="162"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="177"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="383"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="399"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="435"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="445"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="148"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="163"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="380"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="396"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="432"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="442"/>
         <source>WCS</source>
         <translation>WCS</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="161"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="382"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="147"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="379"/>
         <source>Download of capabilities failed: network request update failed for authentication config</source>
         <translation>Nedladdning av förmågor misslyckades: begäran om nätverksuppdatering misslyckades med verifieringskonfigurationen</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="176"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="398"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="434"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="162"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="395"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="431"/>
         <source>Download of capabilities failed: network reply update failed for authentication config</source>
         <translation>Nedladdning av förmågor misslyckades: begäran om nätverksanropsuppdatering misslyckades med autentiseringskonfigurationen</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="457"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="454"/>
         <source>%1 of %2 bytes of capabilities downloaded.</source>
         <translation>%1 av %2 bytes av egenskaperna nedladdade.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="496"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="493"/>
         <source>Exception</source>
         <translation>Fel</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="498"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="495"/>
         <source>Could not get WCS capabilities: %1</source>
         <translation>Kunde inte hämta WCS capabilities: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="502"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="808"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="836"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="1016"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="499"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="832"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="860"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="1042"/>
         <source>Dom Exception</source>
         <translation>DOM fel</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="504"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="838"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="1018"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="501"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="862"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="1044"/>
         <source>Could not get WCS capabilities in the expected format (DTD): no %1 found.
 This might be due to an incorrect WCS Server URL.
 Tag: %3
@@ -171596,17 +171619,17 @@ Svaret blev:
 %4</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="518"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="515"/>
         <source>Version not supported</source>
         <translation>Version stöds inte</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="520"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="517"/>
         <source>WCS server version %1 is not supported by QGIS (supported versions: 1.0.0, 1.1.0, 1.1.2)</source>
         <translation>WCS server version %1 stöds inte av QGIS (versioner som stöds: 1.0.0, 1.1.0, 1.1.2)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="810"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="834"/>
         <source>Could not get WCS capabilities: %1 at line %2 column %3
 This is probably due to an incorrect WCS Server URL.
 Response was:
@@ -171675,89 +171698,89 @@ Svaret blev:
 <context>
     <name>QgsWcsDownloadHandler</name>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1677"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1689"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1728"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1736"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1752"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1782"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1800"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1687"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1699"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1738"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1746"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1762"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1792"/>
         <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1810"/>
         <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1820"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1835"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1839"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1859"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1897"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1910"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1914"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1830"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1845"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1849"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1869"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1907"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1920"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1924"/>
         <source>WCS</source>
         <translation>WCS</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1677"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1728"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1687"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1738"/>
         <source>Network request update failed for authentication config</source>
         <translation>Begäran om nätverksuppdatering misslyckades för verifieringskonfigurationen</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1689"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1736"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1897"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1699"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1746"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1907"/>
         <source>Network reply update failed for authentication config</source>
         <translation>Nätverksanropsuppdatering misslyckades med autentiseringskonfigurationen</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1752"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1762"/>
         <source>Map request error (Status: %1; Reason phrase: %2; URL: %3)</source>
         <translation>MFel i kartbegäran (Status: %1; Orsaksfras: %2; URL: %3)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1777"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1787"/>
         <source>Map request error:&lt;br&gt;Title: %1&lt;br&gt;Error: %2&lt;br&gt;URL: &lt;a href=&apos;%3&apos;&gt;%3&lt;/a&gt;)</source>
         <translation>Fel i kartbegäran:&lt;br&gt;Titel: %1&lt;br&gt;Fel:%2&lt;br&gt;URL:&lt;a href=&apos;%3&apos;&gt;%3&lt;/a&gt;)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1782"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1792"/>
         <source>Map request error (Status: %1; Response: %2; URL: %3)</source>
         <translation>Fel i kartbegäran (Status: %1; Svar: %2; URL: %3)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1835"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1845"/>
         <source>Map request error (Title: %1; Error: %2; URL: %3)</source>
         <translation>Fel i kartbegäran (Titel: %1; Fel: %2; URL: %3)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1839"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1849"/>
         <source>Map request error (Response: %1; URL: %2)</source>
         <translation>Fel i kartbegäran (Svar: %1; URL: %2)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1910"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1920"/>
         <source>Map request failed [error: %1 url: %2]</source>
         <translation>Kartförfrågningsfel [fel: %1 url: %2]</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1800"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1810"/>
         <source>Cannot parse multipart response: %1</source>
         <translation>Kan inte tolka multipart svar: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1810"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1820"/>
         <source>Expected 2 parts, %1 received</source>
         <translation>Förväntade 2 delar, %1 mottogs</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1820"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1830"/>
         <source>More than 2 parts (%1) received</source>
         <translation>Mer än 2 delar (%1) mottogs</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1859"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1869"/>
         <source>Content-Transfer-Encoding %1 not supported</source>
         <translation>Kodad innehållsöverföring (CTE) %1 stöds ej</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1914"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1924"/>
         <source>Not logging more than 100 request errors.</source>
         <translation>Loggar ej mer än 100 förfrågningsfel.</translation>
     </message>
@@ -171785,43 +171808,43 @@ Svaret blev:
         <translation>Kan inte hämta testdata.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="591"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="598"/>
         <source>Received coverage has wrong extent %1 (expected %2)</source>
         <translation>Mottagen täckning har fel omfång %1 (förväntade %2)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="591"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="648"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="820"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="840"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="850"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1073"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1208"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="598"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="655"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="832"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="852"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="862"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1085"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1220"/>
         <source>WCS</source>
         <translation>WCS</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="648"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="655"/>
         <source>Received coverage has wrong size %1 x %2 (expected %3 x %4)</source>
         <translation>Mottagen täckning har fel storlek %1 x %2 (förväntade %3 x %4)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="820"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="832"/>
         <source>No data received</source>
         <translation>Ingen data mottagen</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="840"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="852"/>
         <source>Cannot create memory file</source>
         <translation>Kan inte skapa minnesfil</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="976"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="988"/>
         <source>Dom Exception</source>
         <translation>Dom undantag</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="977"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="989"/>
         <source>Could not get WCS Service Exception at %1 at line %2 column %3
 
 Response was:
@@ -171834,246 +171857,246 @@ Svaret var:
 %4</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1014"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1026"/>
         <source>Service Exception</source>
         <translation>Fel på tjänst</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1023"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1035"/>
         <source>Request contains a format not offered by the server.</source>
         <translation>Förfrågan innehåller ett format som inte erbjuds av servern.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1024"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1036"/>
         <source>Request is for a Coverage not offered by the service instance.</source>
         <translation>Begäran är för en täckning som inte erbjuds av tjänsten.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1025"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1037"/>
         <source>Value of (optional) UpdateSequence parameter in GetCapabilities request is equal to current value of service metadata update sequence number.</source>
         <translation>Värdet på (frivilliga) UpdateSequence-parameter i GetCapabilities-förfrågan är samma som nuvarande värde på &apos;service metadata update&apos; sekvensnummer.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1026"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1038"/>
         <source>Value of (optional) UpdateSequence parameter in GetCapabilities request is greater than current value of service metadata update sequence number.</source>
         <translation>Värdet på (frivilliga) UpdateSequence-parameter i GetCapabilities-förfrågan är större än nuvarande värde på &apos;service metadata update&apos; sekvensnummer.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1028"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1040"/>
         <source>Request does not include a parameter value, and the server instance did not declare a default value for that dimension.</source>
         <translation>Förfrågan innehåller inte ett parametervärde, och servertjänsten deklarerade inte ett standardvärde för dimensionen.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1029"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1041"/>
         <source>Request contains an invalid parameter value.</source>
         <translation>Förfrågan innehåller ett ogiltigt parametervärde.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1031"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1043"/>
         <source>No other exceptionCode specified by this service and server applies to this exception.</source>
         <translation>Ingen annan &apos;exceptionCode&apos; angiven av denna tjänst och servern tillämpas på detta undantag.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1032"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1044"/>
         <source>Operation request contains an output CRS that can not be used within the output format.</source>
         <translation>Beräkningsbegäran innehåller ett utgående CRS som inte kan användas i det utgående formatet.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1033"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1045"/>
         <source>Operation request specifies to &quot;store&quot; the result, but not enough storage is available to do this.</source>
         <translation>Beräkningsbegäran anger att &quot;lagra&quot; resultatet, men det finns inte tillräckligt mycket lagringsutrymme för att göra detta.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1059"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1071"/>
         <source>(No error code was reported)</source>
         <translation>(Ingen felkod)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1067"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1079"/>
         <source>(Unknown error code)</source>
         <translation>(Okänd felkod)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1070"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1082"/>
         <source>The WCS vendor also reported: </source>
         <translation>WCS datakällan meddelade också:</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1073"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1085"/>
         <source>composed error message &apos;%1&apos;.</source>
         <translation>sammansatt felmeddelande &apos;%1&apos;.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1208"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1220"/>
         <source>Cannot verify coverage full extent: %1</source>
         <translation>Kan inte bekräfta täckningsområdets fulla utsträckning: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1240"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1327"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1252"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1339"/>
         <source>Property</source>
         <translation>Egenskap</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1243"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1330"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1255"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1342"/>
         <source>Value</source>
         <translation>Värde</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1246"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1258"/>
         <source>Name (identifier)</source>
         <translation>Namn (identifierare)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1247"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1334"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1259"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1346"/>
         <source>Title</source>
         <translation>Titel</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1248"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1335"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1260"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1347"/>
         <source>Abstract</source>
         <translation>Sammanfattning</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1252"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1264"/>
         <source>Metadata Type</source>
         <translation>Metadatatyp</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1253"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1265"/>
         <source>Metadata Link</source>
         <translation>Metadatalänk</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1258"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1270"/>
         <source>Fixed Width</source>
         <translation>Fast bredd</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1259"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1271"/>
         <source>Fixed Height</source>
         <translation>Fast höjd</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1260"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1272"/>
         <source>Native CRS</source>
         <translation>Ursprungligt referenskordinatsystem</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1261"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1273"/>
         <source>Native Bounding Box</source>
         <translation>Ursprunglig begränsningsbox</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1264"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1276"/>
         <source>WGS 84 Bounding Box</source>
         <translation>WGS 84 begränsningsbox</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1272"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1277"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1284"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1289"/>
         <source>Available in CRS</source>
         <translation>Tillgänglig i referenskoordinatsystem</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1277"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1287"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1289"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1299"/>
         <source>(and %n more)</source>
         <comment>crs</comment>
         <translation><numerusform>(och %n till)</numerusform><numerusform>(och %n till)</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1282"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1287"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1294"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1299"/>
         <source>Available in format</source>
         <translation>Tillgänglig i format</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1301"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1313"/>
         <source>WCS Info</source>
         <translation>WCS-info</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1304"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1357"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1316"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1369"/>
         <source>Coverages</source>
         <translation>Täckningsområden</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1310"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1322"/>
         <source>Cache Stats</source>
         <translation>Cache statistik</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1318"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1330"/>
         <source>Server Properties</source>
         <translation>Serveregenskaper</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1338"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1350"/>
         <source>Keywords</source>
         <translation>Nyckelord</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1339"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1351"/>
         <source>Online Resource</source>
         <translation>Online-resurser</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1340"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1352"/>
         <source>Contact Person</source>
         <translation>Kontaktperson</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1344"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1356"/>
         <source>Fees</source>
         <translation>Avgifter</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1345"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1357"/>
         <source>Access Constraints</source>
         <translation>Åtkomstbegränsningar</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1346"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1358"/>
         <source>Image Formats</source>
         <translation>Bildformat</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1347"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1359"/>
         <source>GetCapabilitiesUrl</source>
         <translation>GetCapabilitiesUrl</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1349"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1361"/>
         <source>Get Coverage Url</source>
         <translation>Hämta täcknings Url</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1349"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1361"/>
         <source>&amp;nbsp;&lt;font color=&quot;red&quot;&gt;(advertised but ignored)&lt;/font&gt;</source>
         <translation>&amp;nbsp;&lt;font color=&quot;red&quot;&gt;(annonserad, men ignorerad)&lt;/font&gt;</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1373"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1385"/>
         <source>And %n more coverage(s)</source>
         <translation><numerusform>Och ytterligare %n coverage(s)</numerusform><numerusform>Och ytterligare %n coverage(s)</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1399"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1411"/>
         <source>Format not supported</source>
         <translation>Format stöds inte</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1508"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1520"/>
         <source>Read data error</source>
         <translation>Läsfel</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1534"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1546"/>
         <source>RasterIO error: </source>
         <translation>RasterIO fel:</translation>
     </message>
@@ -173744,7 +173767,7 @@ Orsak: %2</translation>
     <message>
         <location filename="../src/ui/qgsxyzsourcewidgetbase.ui"/>
         <source>URL of the connection, {x}, {y}, and {z} will be replaced with actual values. Use {-y} for inverted y axis.</source>
-        <translation>URL för kopplingen, {z}, {y}, och {z} kommer att ersättas med verkliga värden. Använd {-y} för inverterad y-axel.</translation>
+        <translation>Anslutningens URL. {x}, {y} och {z} ersätts med faktiska värden. Använd {-y} för inverterad y-axel.</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsxyzsourcewidgetbase.ui"/>
@@ -178306,12 +178329,12 @@ Se loggfilen i Geobearbetning för felmeddelanden.</translation>
 <context>
     <name>expression</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6677"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6680"/>
         <source>%1: Field not found %2</source>
         <translation>%1: Fält hittades inte %2</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6713"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6716"/>
         <source>%1: function cannot be evaluated without a context.</source>
         <translation>%1: funktionen kan inte utvärderas utan ett sammanhang.</translation>
     </message>
@@ -178319,47 +178342,47 @@ Se loggfilen i Geobearbetning för felmeddelanden.</translation>
 <context>
     <name>expressions</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6805"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6808"/>
         <source>Vector</source>
         <translation>Vektor</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6807"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6810"/>
         <source>Raster</source>
         <translation>Raster</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6809"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6812"/>
         <source>Mesh</source>
         <translation>Mesh</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6811"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6814"/>
         <source>Vector Tile</source>
         <translation>Vector Tile</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6813"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6816"/>
         <source>Plugin</source>
-        <translation>Tillägg</translation>
+        <translation>Insticksmodul</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6815"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6818"/>
         <source>Annotation</source>
         <translation>Anteckning</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6817"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6820"/>
         <source>Point Cloud</source>
         <translation>Punktmoln</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6819"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6822"/>
         <source>Group</source>
         <translation>Grupp</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6821"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6824"/>
         <source>Tiled Scene</source>
         <translation>Tiled Scene</translation>
     </message>
@@ -182598,7 +182621,7 @@ Algoritmen gör det också möjligt att ordna om banden för det nyskapade rastr
     <message>
         <location filename="../src/core/expression/qgsexpression.cpp" line="737"/>
         <source>Current QGIS release name.</source>
-        <translation>Aktuell QGIS release namn.</translation>
+        <translation>Aktuellt namn på QGIS-utgåvan.</translation>
     </message>
     <message>
         <location filename="../src/core/expression/qgsexpression.cpp" line="738"/>

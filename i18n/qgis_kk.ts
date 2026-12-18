@@ -16146,7 +16146,7 @@ GRASS жүйеңізде дұрыс орнатылғанын және қолже
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
         <source>New &amp;3D Map View</source>
-        <translation>Жаңа &amp;3D карта көрінісі</translation>
+        <translation>Жаңа 3D &amp;карта көрінісі</translation>
     </message>
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
@@ -16226,7 +16226,7 @@ GRASS жүйеңізде дұрыс орнатылғанын және қолже
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
         <source>Export Map to &amp;PDF…</source>
-        <translation>Картаны &amp;PDF форматына экспорттау…</translation>
+        <translation>Картаны PDF &amp;форматына экспорттау…</translation>
     </message>
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
@@ -17140,7 +17140,7 @@ Acts on the currently active layer only.</source>
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
         <source>&amp;3D Map Views</source>
-        <translation>&amp;3D карта көріністері</translation>
+        <translation>3D &amp;карта көріністері</translation>
     </message>
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
@@ -17310,7 +17310,7 @@ Shift+click to snap rotation to 45 degree steps.</source>
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
         <source>Add Ar&amp;cGIS REST Server Layer…</source>
-        <translation>Ar&amp;cGIS REST сервер қабатын қосу…</translation>
+        <translation>ArcGIS REST &amp;сервер қабатын қосу…</translation>
     </message>
     <message>
         <location filename="../src/ui/qgisapp.ui"/>
@@ -22645,19 +22645,25 @@ The distance is specified in layer units, and the bearing in degrees clockwise f
         <translation>«%1» мәнін платформаның int түріне түрлендіру мүмкін емес</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1317"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1320"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="283"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="300"/>
         <location filename="../src/core/expression/qgsexpressionutils.h" line="290"/>
         <source>Cannot convert &apos;%1&apos; to DateTime</source>
         <translation>«%1» мәнін DateTime форматына түрлендіру мүмкін емес</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2723"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2726"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="329"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="346"/>
         <location filename="../src/core/expression/qgsexpressionutils.h" line="305"/>
         <source>Cannot convert &apos;%1&apos; to Date</source>
         <translation>«%1» мәнін Date форматына түрлендіру мүмкін емес</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2752"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2755"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="368"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="385"/>
         <location filename="../src/core/expression/qgsexpressionutils.h" line="320"/>
         <source>Cannot convert &apos;%1&apos; to Time</source>
         <translation>«%1» мәнін Time форматына түрлендіру мүмкін емес</translation>
@@ -22732,490 +22738,490 @@ The distance is specified in layer units, and the bearing in degrees clockwise f
     </message>
     <message>
         <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="681"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="877"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="878"/>
         <source>No such aggregate &apos;%1&apos;</source>
         <translation>Мұндай «%1» агрегаттық функция жоқ</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="812"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="936"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1073"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="813"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="938"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1076"/>
         <source>Could not calculate aggregate for: %1 (%2)</source>
         <translation>Келесі үшін агрегаттық мәнді есептеу мүмкін болмады: %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="814"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="938"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1075"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="815"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="940"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1078"/>
         <source>Could not calculate aggregate for: %1</source>
         <translation>Келесі үшін агрегаттық мәнді есептеу мүмкін болмады: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="825"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="837"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="826"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="838"/>
         <source>Cannot use relation aggregate function in this context</source>
         <translation>Бұл контекстте байланыс бойынша агрегаттық функцияны пайдалану мүмкін емес</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="857"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="858"/>
         <source>Cannot find relation with id &apos;%1&apos;</source>
         <translation>Идентификаторы «%1» болатын байланыс табылмады</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="952"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="964"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="954"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="966"/>
         <source>Cannot use aggregate function in this context</source>
         <translation>Бұл контекстте агрегаттық функцияны пайдалану мүмкін емес</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1300"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1303"/>
         <source>A format is required to convert to DateTime when the language is specified</source>
         <translation>Тіл көрсетілген кезде DateTime форматына түрлендіру үшін пішім қажет</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1332"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1365"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1335"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1368"/>
         <source>&apos;%1-%2-%3&apos; is not a valid date</source>
         <translation>«%1-%2-%3» жарамды күн емес</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1347"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1371"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1350"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1374"/>
         <source>&apos;%1-%2-%3&apos; is not a valid time</source>
         <translation>«%1-%2-%3» жарамды уақыт емес</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1632"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7318"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1635"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7321"/>
         <source>Invalid pair of array, length not identical</source>
         <translation>Массивтердің жарамсыз жұбы, ұзындықтары бірдей емес</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1645"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1648"/>
         <source>Function replace requires 2 or 3 arguments</source>
         <translation>replace функциясы 2 немесе 3 аргументті талап етеді</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1659"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1673"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1688"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1720"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1662"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1676"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1691"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1723"/>
         <source>Invalid regular expression &apos;%1&apos;: %2</source>
         <translation>Жарамсыз «%1» тұрақты өрнегі: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1811"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1849"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1814"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1852"/>
         <source>Function `raster_value` requires a valid raster layer.</source>
         <translation>`raster_value` функциясы жарамды растрлық қабатты талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1817"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1820"/>
         <source>Function `raster_value` requires a valid raster band number.</source>
         <translation>`raster_value` функциясы жарамды растрлық жолақ нөмірін талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1823"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1826"/>
         <source>Function `raster_value` requires a valid point geometry.</source>
         <translation>`raster_value` функциясы жарамды нүктелік геометрияны талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1869"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1913"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1872"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1916"/>
         <source>Function `raster_attributes` requires a valid raster layer.</source>
         <translation>`raster_attributes` функциясы жарамды растрлық қабатты талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1875"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1878"/>
         <source>Function `raster_attributes` requires a valid raster band number.</source>
         <translation>`raster_attributes` функциясы жарамды растрлық жолақ нөмірін талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1881"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1884"/>
         <source>Function `raster_attributes` requires a valid raster value.</source>
         <translation>`raster_attributes` функциясы жарамды растрлық мәнді талап етеді.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1946"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1949"/>
         <source>Function `attribute` requires one or two parameters. %n given.</source>
         <translation><numerusform>`attribute` функциясы бір немесе екі параметрді талап етеді. %n берілді.</numerusform><numerusform>`attribute` функциясы бір немесе екі параметрді талап етеді. %n берілді.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1971"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1974"/>
         <source>Function `map_to_html_table` requires one parameter. %n given.</source>
         <translation><numerusform>`map_to_html_table` функциясы бір параметрді талап етеді. %n берілді.</numerusform><numerusform>`map_to_html_table` функциясы бір параметрді талап етеді. %n берілді.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2005"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2008"/>
         <source>Function `map_to_html_dl` requires one parameter. %n given.</source>
         <translation><numerusform>`map_to_html_dl` функциясы бір параметрді талап етеді. %n берілді.</numerusform><numerusform>`map_to_html_dl` функциясы бір параметрді талап етеді. %n берілді.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2067"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2088"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2157"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2070"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2091"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2160"/>
         <source>No layer provided to conduct constraints checks</source>
         <translation>Шектеулерді тексеру үшін қабат берілмеді</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2146"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2149"/>
         <source>The attribute name did not match any field for the given feature</source>
         <translation>Атрибут аты берілген нысанның ешбір өрісіне сәйкес келмеді</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2209"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2212"/>
         <source>Function `represent_attributes` requires no more than two parameters. %n given.</source>
         <translation><numerusform>`represent_attributes` функциясы екіден аспайтын параметрді талап етеді. %n берілді.</numerusform><numerusform>`represent_attributes` функциясы екіден аспайтын параметрді талап етеді. %n берілді.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2216"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2219"/>
         <source>Cannot use represent attributes function: layer could not be resolved.</source>
         <translation>«represent_attributes» функциясын пайдалану мүмкін емес: қабатты анықтау мүмкін болмады.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2222"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2225"/>
         <source>Cannot use represent attributes function: feature could not be resolved.</source>
         <translation>`represent_attributes` функциясын пайдалану мүмкін емес: нысанды анықтау мүмкін болмады.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2303"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2306"/>
         <source>Function `maptip` requires no more than three parameters. %n given.</source>
         <translation><numerusform>`maptip` функциясы үштен көп емес параметрді талап етеді. %n берілді.</numerusform><numerusform>`maptip` функциясы үштен көп емес параметрді талап етеді. %n берілді.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2307"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2310"/>
         <source>Function `display` requires no more than three parameters. %n given.</source>
         <translation><numerusform>`display` функциясы үштен көп емес параметрді талап етеді. %n берілді.</numerusform><numerusform>`display` функциясы үштен көп емес параметрді талап етеді. %n берілді.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2314"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2317"/>
         <source>The layer is not valid.</source>
         <translation>Қабат жарамсыз.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2321"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2324"/>
         <source>The feature is not valid.</source>
         <translation>Нысан жарамсыз.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2384"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2387"/>
         <source>Function `is_selected` requires no more than two parameters. %n given.</source>
         <translation><numerusform>`is_selected` функциясы екіден көп емес параметрді талап етеді. %n берілді.</numerusform><numerusform>`is_selected` функциясы екіден көп емес параметрді талап етеді. %n берілді.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2415"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2418"/>
         <source>Function `num_selected` requires no more than one parameter. %n given.</source>
         <translation><numerusform>`num_selected` функциясы бірден көп емес параметрді талап етеді. %n берілді.</numerusform><numerusform>`num_selected` функциясы бірден көп емес параметрді талап етеді. %n берілді.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2453"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2456"/>
         <source>Could not extract file path from layer `%1`.</source>
         <translation>`%1` қабатынан файл жолын алу мүмкін болмады.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2473"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2476"/>
         <source>Could not open sqlite database %1. Error %2. </source>
         <translation>%1 sqlite дерекқорын ашу мүмкін болмады. %2 қатесі.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2625"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2628"/>
         <source>Cannot convert &apos;%1&apos; to cordinate reference system</source>
         <translation>«%1» мәнін координаттық есептеу жүйесіне түрлендіру мүмкін емес</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2682"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2685"/>
         <source>Function format requires at least 1 argument</source>
         <translation>format функциясы кемінде 1 аргументті талап етеді</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2706"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2709"/>
         <source>A format is required to convert to Date when the language is specified</source>
         <translation>Тіл көрсетілген кезде, Күнге түрлендіру үшін пішім қажет</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2735"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2738"/>
         <source>A format is required to convert to Time when the language is specified</source>
         <translation>Тіл көрсетілген кезде, Уақытқа түрлендіру үшін пішім қажет</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2788"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2791"/>
         <source>Invalid formatting parameter: &apos;%1&apos;. It must be empty, or &apos;suffix&apos; or &apos;aligned&apos;.</source>
         <translation>Жарамсыз пішімдеу параметрі: «%1». Ол бос немесе &apos;suffix&apos; не &apos;aligned&apos; болуы керек.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2802"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2805"/>
         <source>Invalid axis name: &apos;%1&apos;. It must be either &apos;x&apos; or &apos;y&apos;.</source>
         <translation>Жарамсыз ось аты: «%1». Ол &apos;x&apos; немесе &apos;y&apos; болуы керек.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2980"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2992"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7588"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7599"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7610"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7621"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7632"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7643"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7654"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7665"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2983"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2995"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7591"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7602"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7613"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7624"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7635"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7646"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7657"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7668"/>
         <source>Function `%1` requires a value which represents a possible file path</source>
         <translation>`%1` функциясы мүмкін болатын файл жолын білдіретін мәнді талап етеді</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3105"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3108"/>
         <source>The make_valid parameters require a newer GEOS library version</source>
         <translation>make_valid параметрлері GEOS кітапханасының жаңарақ нұсқасын талап етеді</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3250"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3253"/>
         <source>Point index is out of range</source>
         <translation>Нүкте индексі ауқымнан тыс</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3775"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3778"/>
         <source>Function make_point requires 2-4 arguments</source>
         <translation>make_point функциясы 2-4 аргументті талап етеді</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3854"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3857"/>
         <source>Function make_polygon requires an argument</source>
         <translation>make_polygon функциясы аргументті талап етеді</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3968"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4004"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3971"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4007"/>
         <source>Segment must be greater than 2</source>
         <translation>Сегмент 2-ден үлкен болуы керек</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4045"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4048"/>
         <source>Number of edges/sides must be greater than 2</source>
         <translation>Қабырғалар/жақтар саны 2-ден үлкен болуы керек</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4052"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4055"/>
         <source>Option can be 0 (inscribed) or 1 (circumscribed)</source>
         <translation>Опция 0 (іштей сызылған) немесе 1 (сырттай сызылған) болуы мүмкін</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4134"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4137"/>
         <source>Option can be 0 (distance) or 1 (projected)</source>
         <translation>Опция 0 (қашықтық) немесе 1 (проекцияланған) болуы мүмкін</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4155"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4158"/>
         <source>Index is out of range</source>
         <translation>Индекс ауқымнан тыс</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4387"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4390"/>
         <source>An error occurred while calculating perimeter</source>
         <translation>Периметрді есептеу кезінде қате орын алды</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4657"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4660"/>
         <source>Function `sinuosity` requires a line geometry.</source>
         <translation>`sinuosity` функциясы сызықтық геометрияны талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4670"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4673"/>
         <source>Function `straight_distance_2d` requires a line geometry or a multi line geometry with a single part.</source>
         <translation>`straight_distance_2d` функциясы сызықтық геометрияны немесе бір бөліктен тұратын мультисызықтық геометрияны талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4684"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4687"/>
         <source>Function `roundness` requires a polygon geometry or a multi polygon geometry with a single part.</source>
         <translation>`roundness` функциясы полигондық геометрияны немесе бір бөліктен тұратын мультиполигондық геометрияны талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4931"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4934"/>
         <source>Function `wedge_buffer` requires a point value for the center.</source>
         <translation>`wedge_buffer` функциясы ортасы үшін нүктелік мәнді талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4950"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4953"/>
         <source>Function `tapered_buffer` requires a line geometry.</source>
         <translation>`tapered_buffer` функциясы сызықтық геометрияны талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4968"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4971"/>
         <source>Function `buffer_by_m` requires a line geometry.</source>
         <translation>`buffer_by_m` функциясы сызықтық геометрияны талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5068"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5071"/>
         <source>Function &apos;rotate&apos; requires a point value for the center</source>
         <translation>&apos;rotate&apos; функциясы ортасы үшін нүктелік мәнді талап етеді</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5097"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5100"/>
         <source>Function &apos;scale&apos; requires a point value for the center</source>
         <translation>&apos;scale&apos; функциясы ортасы үшін нүктелік мәнді талап етеді</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5198"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5201"/>
         <source>Error caught in concave_hull() function: %1</source>
         <translation>concave_hull() функциясында қате ұсталды: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5212"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5215"/>
         <source>Parameter can not be negative.</source>
         <translation>Параметр теріс болуы мүмкін емес.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5242"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5245"/>
         <source>Error calculating polygon main angle: %1</source>
         <translation>Полигонның негізгі бұрышын есептеу қатесі: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5404"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5407"/>
         <source>Function `azimuth` requires exactly two parameters. %n given.</source>
         <translation><numerusform>`azimuth` функциясы дәл екі параметрді талап етеді. %n берілді.</numerusform><numerusform>`azimuth` функциясы дәл екі параметрді талап етеді. %n берілді.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5437"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5440"/>
         <source>Function `azimuth` requires two points as arguments.</source>
         <translation>`azimuth` функциясы аргумент ретінде екі нүктені талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5499"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5502"/>
         <source>Function `bearing` requires two valid point geometries.</source>
         <translation>`bearing` функциясы екі жарамды нүктелік геометрияны талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5507"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5510"/>
         <source>Function `bearing` requires point geometries or multi point geometries with a single part.</source>
         <translation>`bearing` функциясы нүктелік геометрияларды немесе бір бөліктен тұратын мульти нүктелік геометрияларды талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5529"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5532"/>
         <source>Function `bearing` requires a valid source CRS.</source>
         <translation>`bearing` функциясы жарамды дереккөз CRS-ін талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5537"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5540"/>
         <source>Function `bearing` requires a valid ellipsoid acronym or ellipsoid authority ID.</source>
         <translation>`bearing` функциясы жарамды эллипсоид аббревиатурасын немесе эллипсоидтың өкілетті органы идентификаторын талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5551"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5554"/>
         <source>Error caught in bearing() function: %1</source>
         <translation>bearing() функциясында қате ұсталды: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5773"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5776"/>
         <source>line_substring requires a curve geometry input</source>
         <translation>line_substring қисық сызықтық геометрия кірісін талап етеді</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5896"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5899"/>
         <source>Number of places must be positive</source>
         <translation>Ондық таңбалар саны оң болуы керек</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6006"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6009"/>
         <source>Both color arguments must have the same type (string or color object)</source>
         <translation>Екі түс аргументінің де түрі бірдей болуы керек (мәтіндік жол немесе түс объектісі)</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6021"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6024"/>
         <source>Both color arguments must have compatible color type (CMYK or RGB/HSV/HSL)</source>
         <translation>Екі түс аргументінің де түстер түрі үйлесімді болуы керек (CMYK немесе RGB/HSV/HSL)</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6061"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6181"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6238"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6064"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6184"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6241"/>
         <source>Cannot convert &apos;%1:%2:%3&apos; to color</source>
         <translation>«%1:%2:%3» мәнін түске түрлендіру мүмкін емес</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6077"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6131"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6202"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6218"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6259"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6275"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6315"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6080"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6134"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6205"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6221"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6262"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6278"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6318"/>
         <source>Cannot convert &apos;%1:%2:%3:%4&apos; to color</source>
         <translation>«%1:%2:%3:%4» мәнін түске түрлендіру мүмкін емес</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6152"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6155"/>
         <source>&quot;%1&quot; is not a valid color ramp</source>
         <translation>«%1» - жарамды түс шкаласы емес</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6293"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6338"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6296"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6341"/>
         <source>Cannot convert &apos;%1:%2:%3:%4:%5&apos; to color</source>
         <translation>«%1:%2:%3:%4:%5» мәнін түске түрлендіру мүмкін емес</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6402"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6405"/>
         <location filename="../src/core/expression/qgsexpressionutils.cpp" line="51"/>
         <source>Cannot convert &apos;%1&apos; to color</source>
         <translation>«%1» мәнін түске түрлендіру мүмкін емес</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6876"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6879"/>
         <source>Function `decode_uri` requires a valid layer.</source>
         <translation>`decode_uri` функциясы жарамды қабатты талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6899"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6902"/>
         <source>Invalid band number %1 for layer</source>
         <translation>Қабат үшін %1 жолақ нөмірі жарамсыз</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6382"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6470"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6385"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6473"/>
         <source>Unknown color component &apos;%1&apos;</source>
         <translation>Белгісіз түс компоненті: «%1»</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6391"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6394"/>
         <source>A minimum of two colors is required to create a ramp</source>
         <translation>Шкала жасау үшін кемінде екі түс қажет</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6542"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6545"/>
         <source>Transform error caught in transform() function: %1</source>
         <translation>transform() функциясында түрлендіру қатесі ұсталды: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6858"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6861"/>
         <source>Layer %1 has invalid data provider</source>
         <translation>%1 қабатында жарамсыз деректер провайдері бар</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6919"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6922"/>
         <source>Invalid raster statistic: &apos;%1&apos;</source>
         <translation>Жарамсыз растр статистикасы: «%1»</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6947"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6950"/>
         <source>Function `raster_statistic` requires a valid raster layer.</source>
         <translation>`raster_statistic` функциясы жарамды растрлық қабатты талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7164"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7213"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7167"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7216"/>
         <source>No such option &apos;%1&apos;</source>
         <translation>Мұндай «%1» опциясы жоқ</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7337"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7340"/>
         <source>Function array_replace requires 2 or 3 arguments</source>
         <translation>array_replace функциясы 2 немесе 3 аргументті талап етеді</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7744"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7747"/>
         <source>Hash method %1 is not available on this system.</source>
         <translation>%1 хэш әдісі бұл жүйеде қолжетімсіз.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7826"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7829"/>
         <source>Layer &apos;%1&apos; could not be loaded.</source>
         <translation>«%1» қабатын жүктеу мүмкін болмады.</translation>
     </message>
@@ -23223,7 +23229,7 @@ The distance is specified in layer units, and the bearing in degrees clockwise f
         <location filename="../src/core/pal/feature.cpp" line="430"/>
         <location filename="../src/core/pal/feature.cpp" line="2451"/>
         <location filename="../src/core/pal/feature.cpp" line="2492"/>
-        <location filename="../src/core/pal/geomfunction.cpp" line="343"/>
+        <location filename="../src/core/pal/geomfunction.cpp" line="348"/>
         <location filename="../src/core/pal/labelposition.cpp" line="189"/>
         <location filename="../src/core/pal/labelposition.cpp" line="216"/>
         <location filename="../src/core/pal/labelposition.cpp" line="317"/>
@@ -23247,7 +23253,7 @@ The distance is specified in layer units, and the bearing in degrees clockwise f
         <location filename="../src/core/pal/feature.cpp" line="430"/>
         <location filename="../src/core/pal/feature.cpp" line="2451"/>
         <location filename="../src/core/pal/feature.cpp" line="2492"/>
-        <location filename="../src/core/pal/geomfunction.cpp" line="343"/>
+        <location filename="../src/core/pal/geomfunction.cpp" line="348"/>
         <location filename="../src/core/pal/labelposition.cpp" line="189"/>
         <location filename="../src/core/pal/labelposition.cpp" line="216"/>
         <location filename="../src/core/pal/labelposition.cpp" line="317"/>
@@ -26566,31 +26572,31 @@ stderr: %4</translation>
         <translation>Кірістіру мүмкін емес, оператор: «%1» қате: «%2»</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2294"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2329"/>
         <source>Loading of the MSSQL provider failed</source>
         <translation>MSSQL провайдерін жүктеу сәтсіз аяқталды</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2429"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2464"/>
         <source>Error connecting to database: %1</source>
         <translation>Дерекқорға қосылу қатесі: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2439"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2474"/>
         <source>Could not check if layer_styles table exists: %1</source>
         <translation>layer_styles кестесінің бар-жоғын тексеру мүмкін болмады: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2466"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2501"/>
         <source>Checking for style failed: %1</source>
         <translation>Стильді тексеру сәтсіз аяқталды: %1</translation>
     </message>
     <message>
         <location filename="../src/core/qgsvectorfilewriter.cpp" line="845"/>
         <location filename="../src/providers/hana/qgshanaprovider.cpp" line="1803"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2333"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2368"/>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3392"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4682"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4693"/>
         <source>Unsupported type for field %1</source>
         <translation>%1 өрісі үшін қолдау көрсетілмейтін түр</translation>
     </message>
@@ -26626,7 +26632,7 @@ stderr: %4</translation>
     </message>
     <message>
         <location filename="../src/providers/hana/qgshanaprovider.cpp" line="1818"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2346"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2381"/>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3404"/>
         <source>Creation of fields failed</source>
         <translation>Өрістерді жасау сәтсіз аяқталды</translation>
@@ -26915,7 +26921,7 @@ please provide a new name:</source>
 жаңа атауды енгізіңіз:</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsogrutils.cpp" line="3062"/>
+        <location filename="../src/core/qgsogrutils.cpp" line="3064"/>
         <source>Error updating style</source>
         <translation>Стильді жаңарту қатесі</translation>
     </message>
@@ -27076,10 +27082,10 @@ SQL: %1
         <location filename="../src/providers/hana/qgshanaprovider.cpp" line="1659"/>
         <location filename="../src/providers/oracle/qgsoracledataitems.cpp" line="51"/>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3141"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4420"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5166"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5226"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5380"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4431"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5177"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5237"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5391"/>
         <location filename="../src/providers/postgres/qgspostgresprovidermetadatautils.cpp" line="163"/>
         <location filename="../src/providers/postgres/qgspostgresutils.cpp" line="358"/>
         <location filename="../src/providers/postgres/qgspostgresutils.cpp" line="460"/>
@@ -27104,7 +27110,7 @@ SQL: %1
     </message>
     <message>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3282"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4602"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4613"/>
         <source>Creation of data source %1 failed: 
 %2</source>
         <translation>%1 дереккөзін жасау сәтсіз аяқталды: 
@@ -27113,7 +27119,7 @@ SQL: %1
     <message>
         <location filename="../src/providers/hana/qgshanaprovider.cpp" line="1780"/>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3320"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4622"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4633"/>
         <source>Loading of the layer %1 failed</source>
         <translation>%1 қабатын жүктеу сәтсіз аяқталды</translation>
     </message>
@@ -27283,26 +27289,26 @@ Database error: %2</source>
 %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5234"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5245"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2579"/>
         <source>Unable to save layer style. It&apos;s not possible to create the destination table on the database. Maybe this is due to table permissions (user=%1). Please contact your database admin</source>
         <translation>Қабат стилін сақтау мүмкін емес. Дерекқорда мақсатты кестені жасау мүмкін емес. Мүмкін бұл кесте рұқсаттарына (пайдаланушы=%1) байланысты шығар. Дерекқор әкімшісіне хабарласыңыз</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2526"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2561"/>
         <source>Unable to save layer style. It&apos;s not possible to create the destination table on the database. Maybe this is due to table permissions. Please contact your database admin</source>
         <translation>Қабат стилін сақтау мүмкін емес. Дерекқорда мақсатты кестені жасау мүмкін емес. Мүмкін бұл кесте рұқсаттарына байланысты шығар. Дерекқор әкімшісіне хабарласыңыз</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="374"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="381"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="449"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="380"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="387"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="455"/>
         <location filename="../src/gui/vector/qgsvectorlayerproperties.cpp" line="1065"/>
         <source>Save style in database</source>
         <translation>Стильді дерекқорға сақтау</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2632"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2667"/>
         <source>Unable to save layer style. It&apos;s not possible to insert a new record into the style table. Maybe this is due to table permissions. Please contact your database administrator.</source>
         <translation>Қабат стилін сақтау мүмкін емес. Стильдер кестесіне жаңа жазбаны кірістіру мүмкін емес. Мүмкін бұл кесте рұқсаттарына байланысты шығар. Дерекқор әкімшісіне хабарласыңыз.</translation>
     </message>
@@ -27314,28 +27320,28 @@ Database error: %2</source>
 %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4697"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4708"/>
         <source>Creation of fields failed:
 %1</source>
         <translation>Өрістерді жасау сәтсіз аяқталды:
 %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5246"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5257"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2591"/>
         <source>Unable to add column type to layer_styles table. Maybe this is due to table permissions (user=%1). Please contact your database admin</source>
         <translation>layer_styles кестесіне type бағанын қосу мүмкін емес. Мүмкін бұл кесте рұқсаттарына (пайдаланушы=%1) байланысты шығар. Дерекқор әкімшісіне хабарласыңыз</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5358"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5369"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2717"/>
         <source>Unable to save layer style. It&apos;s not possible to insert a new record into the style table. Maybe this is due to table permissions (user=%1). Please contact your database administrator.</source>
         <translation>Қабат стилін сақтау мүмкін емес. Стильдер кестесіне жаңа жазбаны кірістіру мүмкін емес. Мүмкін бұл кесте рұқсаттарына (пайдаланушы=%1) байланысты шығар. Дерекқор әкімшісіне хабарласыңыз.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5460"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5546"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5581"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5471"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5557"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5592"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2813"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2903"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2938"/>
@@ -27343,10 +27349,10 @@ Database error: %2</source>
         <translation>%1 пайдаланушы атымен дерекқорға қосылу сәтсіз аяқталды</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5493"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5520"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5561"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5597"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5504"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5531"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5572"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5608"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2850"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2877"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2918"/>
@@ -27357,33 +27363,33 @@ Database error: %2</source>
         <translation>Сұранымды орындау қатесі: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5494"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5505"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2851"/>
         <source>Error executing the select query for related styles. The query was logged</source>
         <translation>Қатысты стильдерге арналған таңдау сұранымын орындау қатесі. Сұраным журналға жазылды</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5521"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5532"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2878"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6417"/>
         <source>Error executing the select query for unrelated styles. The query was logged</source>
         <translation>Қатысы жоқ стильдерге арналған таңдау сұранымын орындау қатесі. Сұраным журналға жазылды</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5562"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5573"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2919"/>
         <source>Error executing the delete query. The query was logged</source>
         <translation>Өшіру сұранымын орындау қатесі. Сұраным журналға жазылды</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5598"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5609"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2955"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6468"/>
         <source>Error executing the select query. The query was logged</source>
         <translation>Таңдау сұранымын орындау қатесі. Сұраным журналға жазылды</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5593"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5604"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2950"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6462"/>
         <source>Consistency error in table &apos;%1&apos;. Style id should be unique</source>
@@ -27463,7 +27469,7 @@ SQL: %1</translation>
         <translation>Идентификаторы %1 болатын стиль %2 ішінен табылмады (Сұраным: %3)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsogrutils.cpp" line="3063"/>
+        <location filename="../src/core/qgsogrutils.cpp" line="3065"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6050"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6124"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6206"/>
@@ -27473,8 +27479,8 @@ SQL: %1</translation>
         <translation>Стильді іздеу қатесі. Сұраным журналға жазылды</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsogrutils.cpp" line="2901"/>
-        <location filename="../src/core/qgsogrutils.cpp" line="2964"/>
+        <location filename="../src/core/qgsogrutils.cpp" line="2902"/>
+        <location filename="../src/core/qgsogrutils.cpp" line="2965"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6158"/>
         <source>Unable to save layer style. It&apos;s not possible to create the destination table on the database.</source>
         <translation>Қабат стилін сақтау мүмкін емес. Дерекқорда мақсатты кестені жасау мүмкін емес.</translation>
@@ -28315,14 +28321,14 @@ The additional attributes and their values are taken from a second vector layer.
         <translation>Үнсіз келісім бойынша метадеректерді сақтау</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="374"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="449"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="380"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="455"/>
         <location filename="../src/gui/vector/qgsvectorlayerproperties.cpp" line="1065"/>
         <source>A matching style already exists in the database for this layer. Do you want to overwrite it?</source>
         <translation>Дерекқорда бұл қабат үшін сәйкес стиль әлдеқашан бар. Оның үстінен жазу керек пе?</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="443"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="449"/>
         <source>Save style to DB (%1)</source>
         <translation>Стильді дерекқорға сақтау (%1)</translation>
     </message>
@@ -28821,7 +28827,7 @@ The additional attributes and their values are taken from a second vector layer.
     </message>
     <message>
         <location filename="../src/core/expression/qgsexpressioncontextutils.cpp" line="1289"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4327"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4330"/>
         <source>An error occurred while calculating area</source>
         <translation>Ауданды есептеу кезінде қате орын алды</translation>
     </message>
@@ -29261,7 +29267,7 @@ Response was:
         <location filename="../src/analysis/processing/qgsalgorithmbasicstatistics.cpp" line="73"/>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="245"/>
         <location filename="../src/analysis/processing/qgsalgorithmpointsinpolygon.cpp" line="132"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="217"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="226"/>
         <location filename="../src/core/qgsdatetimestatisticalsummary.cpp" line="170"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="303"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="197"/>
@@ -29301,14 +29307,14 @@ Response was:
         <location filename="../src/analysis/processing/qgsalgorithmbasicstatistics.cpp" line="83"/>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="244"/>
         <location filename="../src/analysis/processing/qgsalgorithmrasterstatistics.cpp" line="73"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="219"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="228"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="307"/>
         <source>Sum</source>
         <translation>Қосынды</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="246"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="221"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="230"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="309"/>
         <source>Mean</source>
         <translation>Орташа мән</translation>
@@ -29317,7 +29323,7 @@ Response was:
         <location filename="../src/analysis/processing/qgsalgorithmalignsingleraster.cpp" line="85"/>
         <location filename="../src/analysis/processing/qgsalgorithmbasicstatistics.cpp" line="87"/>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="247"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="223"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="232"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="311"/>
         <source>Median</source>
         <translation>Медиана</translation>
@@ -29521,7 +29527,7 @@ Response was:
 Optionally, the output layer's symbology can be set to automatically use the calculated rotation field to rotate marker symbols.
 
 If desired, a maximum distance to use when aligning points can be set, to avoid aligning isolated points to distant features.</source>
-        <translation>Бұл алгоритм нүктелік нысандарды басқа сілтеме қабатындағы ең жақын нысанмен туралау үшін қажетті айналдыруды есептейді. Шығыс қабатына жаңа өріс қосылады, ол ең жақын сілтеме нысанына дейінгі бұрышпен (градуспен, сағат тілі бағытымен) толтырылады.
+        <translation>Бұл алгоритм нүктелік нысандарды басқа тірек қабатындағы ең жақын нысанмен туралау үшін қажетті айналдыруды есептейді. Шығыс қабатына жаңа өріс қосылады, ол ең жақын сілтеме нысанына дейінгі бұрышпен (градуспен, сағат тілі бағытымен) толтырылады.
 
 Қажет болса, шығыс қабатының шартты белгілерін маркер таңбаларын бұру үшін есептелген айналдыру өрісін автоматты түрде пайдаланатын етіп орнатуға болады.
 
@@ -29786,7 +29792,7 @@ By default, a NoData pixel in ANY of the input layers will result in a NoData pi
         <location filename="../src/analysis/processing/qgsalgorithmrasterminmax.cpp" line="51"/>
         <location filename="../src/analysis/processing/qgsalgorithmrasterminmax.cpp" line="55"/>
         <location filename="../src/analysis/processing/qgsalgorithmreclassifybylayer.cpp" line="321"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="227"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="236"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="317"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="203"/>
         <location filename="../src/core/symbology/qgsheatmaprenderer.cpp" line="35"/>
@@ -29807,7 +29813,7 @@ By default, a NoData pixel in ANY of the input layers will result in a NoData pi
         <location filename="../src/analysis/processing/qgsalgorithmrasterminmax.cpp" line="51"/>
         <location filename="../src/analysis/processing/qgsalgorithmrasterminmax.cpp" line="56"/>
         <location filename="../src/analysis/processing/qgsalgorithmreclassifybylayer.cpp" line="321"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="229"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="238"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="319"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="205"/>
         <location filename="../src/core/symbology/qgsheatmaprenderer.cpp" line="36"/>
@@ -29879,7 +29885,7 @@ Depending on the input geometry attributes and the filters used, the resultant g
         <location filename="../src/analysis/processing/qgsalgorithmbasicstatistics.cpp" line="86"/>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="254"/>
         <location filename="../src/analysis/processing/qgsalgorithmrasterstatistics.cpp" line="72"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="235"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="244"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="321"/>
         <location filename="../src/core/vector/qgsfielddomain.cpp" line="120"/>
         <source>Range</source>
@@ -29887,7 +29893,7 @@ Depending on the input geometry attributes and the filters used, the resultant g
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="252"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="237"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="246"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="323"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="213"/>
         <source>Minority</source>
@@ -30049,13 +30055,13 @@ The output raster&apos;s extent and resolution is defined by a reference raster.
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="249"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="243"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="252"/>
         <source>Variance</source>
         <translation>Дисперсия</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="253"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="239"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="248"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="325"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="215"/>
         <source>Majority</source>
@@ -30063,7 +30069,7 @@ The output raster&apos;s extent and resolution is defined by a reference raster.
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="255"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="241"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="250"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="327"/>
         <source>Variety</source>
         <translation>Бірегей мәндер саны</translation>
@@ -32632,9 +32638,9 @@ The miter limit parameter is only applicable for miter join styles, and controls
 
 Соңғы ұш стилі параметрі буфердегі сызық соңдарының өңделуін басқарады.
 
-Қосылу стилі параметрі сызықтағы бұрыштарды ығыстыру кезінде дөңгелек, қиғаш немесе қиық қосылыстардың пайдаланылуын көрсетеді.
+Қосылу стилі параметрі сызықтағы бұрыштарды ығыстыру кезінде дөңгелек, бұрышты (miter) немесе қиғаш (bevel) қосылыстардың пайдаланылуын көрсетеді.
 
-Қиғаштау шегі параметрі тек қиғаш қосылу стильдеріне қолданылады және қиғаш қосылысты жасау кезінде пайдаланылатын параллель қисықтан ең үлкен қашықтықты басқарады.</translation>
+Miter шегі параметрі тек бұрышты (miter) қосылу стильдеріне қолданылады және бұрышты қосылысты жасау кезінде пайдаланылатын параллель қисықтан ең үлкен қашықтықты басқарады.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmbuffer.cpp" line="86"/>
@@ -33307,7 +33313,7 @@ Optionally, feature geometries can also be clipped to the extent. If this option
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmdistancewithin.cpp" line="237"/>
         <source>This algorithm creates a selection in a vector layer. Features are selected wherever they are within the specified maximum distance from the features in an additional reference layer.</source>
-        <translation>Бұл алгоритм векторлық қабатта таңдауды жасайды. Нысандар қосымша сілтеме қабатындағы нысандардан көрсетілген максималды қашықтықта орналасқан кез келген жерде таңдалады.</translation>
+        <translation>Бұл алгоритм векторлық қабатта таңдауды жасайды. Нысандар қосымша тірек қабатындағы нысандардан көрсетілген максималды қашықтықта орналасқан кез келген жерде таңдалады.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmdistancewithin.cpp" line="303"/>
@@ -33317,7 +33323,7 @@ Optionally, feature geometries can also be clipped to the extent. If this option
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmdistancewithin.cpp" line="323"/>
         <source>This algorithm creates a new vector layer that only contains matching features from an input layer. Features are copied wherever they are within the specified maximum distance from the features in an additional reference layer.</source>
-        <translation>Бұл алгоритм кіріс қабатынан тек сәйкес келетін нысандарды қамтитын жаңа векторлық қабатты жасайды. Нысандар қосымша сілтеме қабатындағы нысандардан көрсетілген максималды қашықтықта орналасқан кез келген жерде көшіріледі.</translation>
+        <translation>Бұл алгоритм кіріс қабатынан тек сәйкес келетін нысандарды қамтитын жаңа векторлық қабатты жасайды. Нысандар қосымша тірек қабатындағы нысандардан көрсетілген максималды қашықтықта орналасқан кез келген жерде көшіріледі.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmextractbylocation.cpp" line="369"/>
@@ -36070,7 +36076,7 @@ Attributes are not modified by this algorithm.</source>
         <location filename="../src/analysis/processing/qgsalgorithmaffinetransform.cpp" line="103"/>
         <location filename="../src/analysis/processing/qgsalgorithmaffinetransform.cpp" line="105"/>
         <source>Scale factor (y-axis)</source>
-        <translation>Масстабтау коэффижиенті (y-осі)</translation>
+        <translation>Масштабтау коэффициенті (y-осі)</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmaffinetransform.cpp" line="109"/>
@@ -47326,7 +47332,7 @@ The algorithm outputs three layers, one containing all features which are consid
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmflattenrelationships.cpp" line="32"/>
         <source>Flatten relationship</source>
-        <translation>Байланысты жазық ету</translation>
+        <translation>Байланысты бір кестеге келтіру</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmflattenrelationships.cpp" line="37"/>
@@ -47341,12 +47347,12 @@ The algorithm outputs three layers, one containing all features which are consid
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmflattenrelationships.cpp" line="57"/>
         <source>This algorithm flattens a relationship for a vector layer, exporting a single layer containing one master feature per related feature. This master feature contains all the attributes for the related features.</source>
-        <translation>Бұл алгоритм векторлық қабат үшін байланысты жазық етеді, нәтижесінде әрбір қатысты нысан үшін бір негізгі нысанды қамтитын бір қабат экспортталады. Бұл негізгі нысан қатысты нысандардың барлық атрибуттарын қамтиды.</translation>
+        <translation>Бұл алгоритм векторлық қабаттағы байланысты бір кестеге келтіріп, әрбір байланысты еншілес нысанға бір негізгі нысаннан сәйкес келетін бір қабатты экспорттайды. Негізгі нысан байланысты еншілес нысандардың барлық атрибуттарын қамтиды.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmflattenrelationships.cpp" line="76"/>
         <source>Flattened layer</source>
-        <translation>Жазық етілген қабат</translation>
+        <translation>Бір кестеге келтірілген қабат</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmflattenrelationships.cpp" line="88"/>
@@ -48137,7 +48143,7 @@ Output is generated as an HTML file with the computed statistical values.</sourc
         <location filename="../src/analysis/processing/qgsalgorithmshortestpathpointtolayer.cpp" line="173"/>
         <location filename="../src/analysis/processing/qgsalgorithmshortestpathpointtopoint.cpp" line="105"/>
         <location filename="../src/analysis/processing/qgsalgorithmshortestpathpointtopoint.cpp" line="120"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4362"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4365"/>
         <source>An error occurred while calculating length</source>
         <translation>Ұзындықты есептеу кезінде қате орын алды</translation>
     </message>
@@ -50523,6 +50529,7 @@ The created point layer will be in the same spatial reference system as the sele
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmzonalstatisticsfeaturebased.cpp" line="93"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="107"/>
         <source>Zonal Statistics</source>
         <translation>Аймақтық статистика</translation>
     </message>
@@ -50543,17 +50550,22 @@ The created point layer will be in the same spatial reference system as the sele
         <translation>QGIS ішкі провайдері</translation>
     </message>
     <message>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="225"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="107"/>
+        <source>Could not find field &apos;%1&apos;. A new field will be created instead.</source>
+        <translation>«%1» өрісі табылмады. Оның орнына жаңа өріс жасалады.</translation>
+    </message>
+    <message>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="234"/>
         <source>St dev</source>
         <translation>Станд. ауытқу</translation>
     </message>
     <message>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="231"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="240"/>
         <source>Minimum point</source>
         <translation>Минимум нүктесі</translation>
     </message>
     <message>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="233"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="242"/>
         <source>Maximum point</source>
         <translation>Максимум нүктесі</translation>
     </message>
@@ -59838,12 +59850,12 @@ Please cancel these tasks and retry.</source>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="5918"/>
         <source>Default failed to open: %1</source>
-        <translation>Бастапқыны ашу сәтсіз аяқталды: %1</translation>
+        <translation>Үнсіз келісім бойынша жобаны ашу сәтсіз аяқталды: %1</translation>
     </message>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="5922"/>
         <source>Default not found: %1</source>
-        <translation>Бастапқы табылған жоқ: %1</translation>
+        <translation>Үнсіз келісім бойынша жоба табылмады: %1</translation>
     </message>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="5924"/>
@@ -60330,7 +60342,7 @@ instead?</source>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="7859"/>
         <source>Could not commit changes to layer %1</source>
-        <translation>%1 қабатына өзгертулерді бекіту мүмкін болмады</translation>
+        <translation>%1 қабатына өзгерістерді сақтау мүмкін болмады</translation>
     </message>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="7864"/>
@@ -61169,7 +61181,7 @@ Delete these features?</source>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="7860"/>
         <source>Could not commit changes</source>
-        <translation>Өзгерістерді қолдану мүмкін емес</translation>
+        <translation>Өзгерістерді сақтау мүмкін емес</translation>
     </message>
     <message>
         <location filename="../src/app/qgisapp.cpp" line="10653"/>
@@ -65767,7 +65779,7 @@ Errors: %2
     <message>
         <location filename="../src/app/qgsapplayertreeviewmenuprovider.cpp" line="118"/>
         <source>Set Group &amp;CRS…</source>
-        <translation>Топ &amp;CRS-ін орнату…</translation>
+        <translation>Топ CRS-і&amp;н орнату…</translation>
     </message>
     <message>
         <location filename="../src/app/qgsapplayertreeviewmenuprovider.cpp" line="119"/>
@@ -65928,7 +65940,7 @@ Errors: %2
         <location filename="../src/app/qgsapplayertreeviewmenuprovider.cpp" line="657"/>
         <location filename="../src/app/qgsapplayertreeviewmenuprovider.cpp" line="680"/>
         <source>Save as &amp;QGIS Layer Style File…</source>
-        <translation>&amp;QGIS қабат стилі файлы ретінде сақтау…</translation>
+        <translation>QGIS қ&amp;абат стилі файлы ретінде сақтау…</translation>
     </message>
     <message>
         <location filename="../src/app/qgsapplayertreeviewmenuprovider.cpp" line="675"/>
@@ -68223,22 +68235,22 @@ Delete these features?</source>
 <context>
     <name>QgsAttributeTableModel</name>
     <message>
-        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="651"/>
+        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="660"/>
         <source>extra column</source>
         <translation>қосымша баған</translation>
     </message>
     <message>
-        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="659"/>
+        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="668"/>
         <source>Feature ID: %1</source>
         <translation>Нысан идентификаторы: %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="734"/>
+        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="743"/>
         <source>... truncated ...</source>
         <translation>... қысқартылған ...</translation>
     </message>
     <message>
-        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="744"/>
+        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="753"/>
         <source>%1 (Ctrl+click to open)</source>
         <translation>%1 (ашу үшін Ctrl пернесін басып тұрып шертіңіз)</translation>
     </message>
@@ -84902,7 +84914,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Return the first matching position matching a regular expression within an unicode string, or 0 if the substring is not found.</source>
-        <translation>Unicode мәтіндік жолындағы тұрақты өрнекке сәйкес келетін бірінші орынды қайтарады немесе ішкі жол табылмаса 0 қайтарады.</translation>
+        <translation>unicode мәтіндік жолындағы тұрақты өрнекке сәйкес келетін бірінші орынды қайтарады немесе ішкі жол табылмаса 0 қайтарады.</translation>
     </message>
     <message>
         <source>regexp_match(&apos;QGIS ROCKS&apos;,&apos;\\sROCKS&apos;)</source>
@@ -85882,7 +85894,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>length of new string</source>
-        <translation>жаңа жолдың ұзындығы</translation>
+        <translation>жаңа мәтіндік жолдың ұзындығы</translation>
     </message>
     <message>
         <source>character to pad the remaining space with</source>
@@ -89903,7 +89915,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Returns the longest common substring between two strings. This substring is the longest string that is a substring of the two input strings. For example, the longest common substring of &quot;ABABC&quot; and &quot;BABCA&quot; is &quot;BABC&quot;. The substring is case sensitive.</source>
-        <translation>Екі мәтіндік жол арасындағы ең ұзын ортақ ішкі жолды қайтарады. Бұл ішкі жол — екі кіріс мәтіндік жолдың ішкі жолы болып табылатын ең ұзын мәтіндік жол. Мысалы, «ABABC» және «BABCA» мәтіндік жолдарының ең ұзын ортақ ішкі жолы — «BABC». ішкі жол регистрге сезімтал.</translation>
+        <translation>Екі мәтіндік жол арасындағы ең ұзын ортақ ішкі жолды қайтарады. Бұл ішкі жол — екі кіріс мәтіндік жолдың ішкі жолы болып табылатын ең ұзын мәтіндік жол. Мысалы, «ABABC» және «BABCA» мәтіндік жолдарының ең ұзын ортақ ішкі жолы — «BABC». Ішкі жол регистрге сезімтал.</translation>
     </message>
     <message>
         <source>&apos;BABC&apos;</source>
@@ -93131,7 +93143,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>optional argument specifying whether to include duplicate nodes which close lines or polygons rings. Defaults to false, set to true to avoid including these duplicate nodes in the output collection.</source>
-        <translation>сызықтарды немесе полигон сақиналарын жабатын дубликат түйіндерді қамту-қамтымауды көрсететін міндетті емес аргумент. Бастапқы мәні — жалған, бұл дубликат түйіндерді шығыс жиынтығына қоспау үшін ақиқат мәніне орнатыңыз.</translation>
+        <translation>сызықтарды немесе полигон сақиналарын жабатын дубликат түйіндерді қамту-қамтымауды көрсететін міндетті емес аргумент. Үнсіз келісім бойынша мәні — false, бұл дубликат түйіндерді шығыс жиынтығына қоспау үшін true мәніне орнатыңыз.</translation>
     </message>
     <message>
         <source>geom_to_wkt(nodes_to_points(geom_from_wkt(&apos;LINESTRING(0 0, 1 1, 2 2)&apos;)))</source>
@@ -95167,7 +95179,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>string to search for</source>
-        <translation>ізделетін ішкі жол</translation>
+        <translation>ізделетін мәтіндік жол</translation>
     </message>
     <message>
         <source>strpos(&apos;HELLO WORLD&apos;,&apos;WORLD&apos;)</source>
@@ -96322,12 +96334,12 @@ p, li { white-space: pre-wrap; }
         <translation>maximum</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="9450"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="9456"/>
         <source>If represent_value is called with 1 parameter, it must be an attribute.</source>
         <translation>Егер represent_value 1 параметрмен шақырылса, ол атрибут болуы керек.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="9460"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="9466"/>
         <source>represent_value must be called with exactly 1 or 2 parameters.</source>
         <translation>represent_value дәл 1 немесе 2 параметрмен шақырылуы керек.</translation>
     </message>
@@ -96440,7 +96452,7 @@ p, li { white-space: pre-wrap; }
     <message>
         <location filename="../src/gui/qgsexpressionbuilderwidget.cpp" line="1141"/>
         <source>Do you really want to remove stored expressions &apos;%1&apos;?</source>
-        <translation>&apos;%1&apos; сақталған өрнектерін өшіру керек пе?</translation>
+        <translation>«%1» сақталған өрнектерін шынымен өшіру керек пе?</translation>
     </message>
     <message>
         <location filename="../src/gui/qgsexpressionbuilderwidget.cpp" line="1153"/>
@@ -96864,7 +96876,7 @@ Change the name of the script and save to allow QGIS to auto load on startup.</s
 <context>
     <name>QgsExpressionNodeBinaryOperator</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="438"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="562"/>
         <source>Can&apos;t perform /, *, or % on DateTime and Interval</source>
         <translation>Күн мен уақыт және Аралық үшін /, * немесе % амалдарын орындау мүмкін емес</translation>
     </message>
@@ -96872,13 +96884,13 @@ Change the name of the script and save to allow QGIS to auto load on startup.</s
 <context>
     <name>QgsExpressionNodeColumnRef</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1689"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1813"/>
         <source>No feature available for field &apos;%1&apos; evaluation</source>
         <translation>«%1» өрісін есептеу үшін қолжетімді нысан жоқ</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1693"/>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1718"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1817"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1842"/>
         <source>Field &apos;%1&apos; not found</source>
         <translation>«%1» өрісі табылмады</translation>
     </message>
@@ -96886,7 +96898,7 @@ Change the name of the script and save to allow QGIS to auto load on startup.</s
 <context>
     <name>QgsExpressionNodeIndexOperator</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="2243"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="2367"/>
         <source>[] can only be used with map or array values, not %1</source>
         <translation>[] таңбасын тек карта немесе массив мәндерімен пайдалануға болады, %1 емес</translation>
     </message>
@@ -96894,7 +96906,7 @@ Change the name of the script and save to allow QGIS to auto load on startup.</s
 <context>
     <name>QgsExpressionNodeLiteral</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1610"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1734"/>
         <source>[unsupported type: %1; value: %2]</source>
         <translation>[қолдау көрсетілмейтін түр: %1; мәні: %2]</translation>
     </message>
@@ -97719,7 +97731,7 @@ Change the name of the script and save to allow QGIS to auto load on startup.</s
         <location filename="../src/gui/attributetable/qgsfeaturefilterwidget.cpp" line="352"/>
         <location filename="../src/gui/attributetable/qgsfeaturefilterwidget.cpp" line="374"/>
         <source>Name</source>
-        <translation>Ат</translation>
+        <translation>Атауы</translation>
     </message>
     <message>
         <location filename="../src/gui/attributetable/qgsfeaturefilterwidget.cpp" line="370"/>
@@ -98104,7 +98116,7 @@ Change the name of the script and save to allow QGIS to auto load on startup.</s
     <message>
         <location filename="../src/app/browser/qgsinbuiltdataitemproviders.cpp" line="2973"/>
         <source>Name</source>
-        <translation>Аты</translation>
+        <translation>Атауы</translation>
     </message>
     <message>
         <location filename="../src/app/browser/qgsinbuiltdataitemproviders.cpp" line="2981"/>
@@ -99863,7 +99875,7 @@ Would you like to use a streaming method to access this dataset instead (recomme
     <message>
         <location filename="../src/ui/qgsgdalsourceselectbase.ui"/>
         <source>&amp;URI</source>
-        <translation>&amp;URI</translation>
+        <translation>URI &amp;мәні</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsgdalsourceselectbase.ui"/>
@@ -104196,7 +104208,7 @@ Negative rounds to powers of 10</source>
         <translation>Барлығын өшіру</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1479"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1483"/>
         <source>Symbol Settings</source>
         <translation>Таңба баптаулары</translation>
     </message>
@@ -104246,20 +104258,20 @@ Negative rounds to powers of 10</source>
         <translation>Әдісті таңдау</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1096"/>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1107"/>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1121"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1100"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1111"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1125"/>
         <source>Apply Classification</source>
         <translation>Классификацияны қолдану</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1320"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1324"/>
         <source>Link Class Boundaries</source>
         <translation>Класс шекараларын байланыстыру</translation>
     </message>
     <message>
         <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="852"/>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1107"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1111"/>
         <source>No color ramp defined.</source>
         <translation>Түс шкаласы анықталмаған.</translation>
     </message>
@@ -104275,14 +104287,14 @@ Negative rounds to powers of 10</source>
         <translation>Өлшемі</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1096"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1100"/>
         <source>Natural break classification (Jenks) is O(n2) complexity, your classification may take a long time.
 Press cancel to abort breaks calculation or OK to continue.</source>
         <translation>Табиғи үзіліс классификациясы (Jenks) O(n2) күрделілігіне ие, сондықтан классификацияңызға көп уақыт кетуі мүмкін.
 Үзілістерді есептеуді доғару үшін «Бас тарту» батырмасын немесе жалғастыру үшін «OK» батырмасын басыңыз.</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1321"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1325"/>
         <source>Rows will be reordered before linking boundaries. Continue?</source>
         <translation>Шекараларды байланыстырмас бұрын жолдар қайта реттеледі. Жалғастыру керек пе?</translation>
     </message>
@@ -105954,7 +105966,7 @@ at line %2 column %3</source>
         <location filename="../src/plugins/grass/qgsgrassplugin.cpp" line="806"/>
         <location filename="../src/plugins/grass/qgsgrassplugin.cpp" line="807"/>
         <source>&amp;GRASS</source>
-        <translation>&amp;GRASS</translation>
+        <translation>GRASS &amp;саймандары</translation>
     </message>
     <message>
         <location filename="../src/plugins/grass/qgsgrassplugin.cpp" line="168"/>
@@ -106358,7 +106370,7 @@ at line %2 column %3</source>
     <message>
         <location filename="../src/plugins/grass/qgsgrasstoolsbase.ui"/>
         <source>&amp;GRASS Tools</source>
-        <translation>&amp;GRASS саймандары</translation>
+        <translation>GRASS &amp;саймандары</translation>
     </message>
     <message>
         <location filename="../src/plugins/grass/qgsgrasstoolsbase.ui"/>
@@ -110676,7 +110688,7 @@ CTRL + click to follow link</source>
     </message>
     <message>
         <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="191"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="529"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="535"/>
         <source>Load Style</source>
         <translation>Стильді жүктеу</translation>
     </message>
@@ -110687,85 +110699,85 @@ CTRL + click to follow link</source>
     </message>
     <message>
         <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="231"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="436"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="442"/>
         <source>Save Style</source>
         <translation>Стильді сақтау</translation>
     </message>
     <message>
         <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="255"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="315"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="319"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="345"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="321"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="325"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="351"/>
         <source>Default Style</source>
         <translation>Үнсіз келісім бойынша стиль</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="300"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="306"/>
         <source>Load default style from: </source>
         <translation>Үнсіз келісім бойынша стильді мынадан жүктеу: </translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="302"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="360"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="308"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="366"/>
         <source>Cancel</source>
         <translation>Бас тарту</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="303"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="361"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="309"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="367"/>
         <source>Local Database</source>
         <translation>Жергілікті дерекқор</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="304"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="362"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="310"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="368"/>
         <source>Datasource Database</source>
         <translation>Деректер көзінің дерекқоры</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="317"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="323"/>
         <source>Loaded from Provider</source>
         <translation>Провайдерден жүктелді</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="319"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="325"/>
         <source>No default style was found for this layer.</source>
         <translation>Бұл қабат үшін үнсіз келісім бойынша стиль табылмады.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="358"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="364"/>
         <source>Save default style to: </source>
         <translation>Үнсіз келісім бойынша стильді мынаған сақтау: </translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="468"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="482"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="474"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="488"/>
         <source>Style saved</source>
         <translation>Стиль сақталды</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="474"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="480"/>
         <source>Save default style to local database</source>
         <translation>Үнсіз келісім бойынша стильді жергілікті дерекқорға сақтау</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="540"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="554"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="546"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="560"/>
         <source>Load Styles from Database</source>
         <translation>Стильдерді дерекқордан жүктеу</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="554"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="560"/>
         <source>The retrieved style is not a valid named style. Error message: %1</source>
         <translation>Алынған стиль жарамды атаулы стиль емес. Қате хабарламасы: %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="569"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="575"/>
         <source>Load Default Style</source>
         <translation>Үнсіз келісім бойынша стильді жүктеу</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="588"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="594"/>
         <source>Layer Properties - %1</source>
         <translation>Қабат қасиеттері - %1</translation>
     </message>
@@ -110979,22 +110991,22 @@ CTRL + click to follow link</source>
         <translation>Қ/Ж</translation>
     </message>
     <message>
-        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="297"/>
+        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="293"/>
         <source> (%1 - %2)</source>
         <translation> (%1 - %2)</translation>
     </message>
     <message>
-        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="299"/>
+        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="295"/>
         <source> (%1)</source>
         <translation> (%1)</translation>
     </message>
     <message>
-        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="330"/>
+        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="326"/>
         <source>&lt;b&gt;Feature count is estimated&lt;/b&gt; : the feature count is determined by the database statistics</source>
         <translation>&lt;b&gt;Нысандар саны шамамен алынған&lt;/b&gt; : нысандар саны дерекқор статистикасы бойынша анықталады</translation>
     </message>
     <message>
-        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="1216"/>
+        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="1212"/>
         <source>New layers added from another QGIS instance</source>
         <translation>Басқа QGIS данасынан жаңа қабаттар қосылды</translation>
     </message>
@@ -112337,6 +112349,14 @@ Parser error:
     </message>
 </context>
 <context>
+    <name>QgsLayoutConfigObject</name>
+    <message>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="74"/>
+        <source>Change Data Defined Property</source>
+        <translation>Деректермен анықталған қасиетті өзгерту</translation>
+    </message>
+</context>
+<context>
     <name>QgsLayoutDesignerBase</name>
     <message>
         <location filename="../src/ui/layout/qgslayoutdesignerbase.ui"/>
@@ -112546,7 +112566,7 @@ Parser error:
     <message>
         <location filename="../src/ui/layout/qgslayoutdesignerbase.ui"/>
         <source>Zoom to &amp;100%</source>
-        <translation>&amp;100% масштабқа келтіру</translation>
+        <translation>100% &amp;масштабқа келтіру</translation>
     </message>
     <message>
         <location filename="../src/ui/layout/qgslayoutdesignerbase.ui"/>
@@ -115191,7 +115211,7 @@ Evaluation error: %1</source>
     <message>
         <location filename="../src/ui/layout/qgslayoutimageexportoptions.ui"/>
         <source>Bottom</source>
-        <translation>Төменгі</translation>
+        <translation>Төменгі жақ</translation>
     </message>
     <message>
         <location filename="../src/ui/layout/qgslayoutimageexportoptions.ui"/>
@@ -115584,118 +115604,123 @@ Evaluation error: %1</source>
 <context>
     <name>QgsLayoutItemPropertiesWidget</name>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="287"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="294"/>
         <source>Multiframe Item</source>
         <translation>Бірнеше жақтаудан тұратын элемент</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="288"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="295"/>
         <source>Layout Item</source>
         <translation>Жайма элементі</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="310"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="317"/>
         <source>Not set</source>
         <translation>Орнатылмаған</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="441"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="448"/>
         <source>Change Frame Color</source>
         <translation>Жақтау түсін өзгерту</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="453"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="460"/>
         <source>Change Background Color</source>
         <translation>Фон түсін өзгерту</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="464"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="471"/>
         <source>Move Item</source>
         <translation>Элементті жылжыту</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="477"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="484"/>
         <source>Change Item Reference</source>
         <translation>Элементтің бекіту нүктесін өзгерту</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="487"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="494"/>
         <source>Resize Item</source>
         <translation>Элемент өлшемін өзгерту</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="561"/>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="573"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="507"/>
+        <source>Change Item Variables</source>
+        <translation>Элемент айнымалыларын өзгерту</translation>
+    </message>
+    <message>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="571"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="583"/>
         <source>Change Frame Stroke Width</source>
         <translation>Жақтау контурының енін өзгерту</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="586"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="596"/>
         <source>Change Frame Join Style</source>
         <translation>Жақтаудың қосылу стилін өзгерту</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="598"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="608"/>
         <source>Enable Frame</source>
         <translation>Жақтауды іске қосу</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="598"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="608"/>
         <source>Disable Frame</source>
         <translation>Жақтауды сөндіру</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="611"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="621"/>
         <source>Enable Background</source>
         <translation>Фонды іске қосу</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="611"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="621"/>
         <source>Disable Background</source>
         <translation>Фонды сөндіру</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="779"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="789"/>
         <source>Select Background Color</source>
         <translation>Фон түсін таңдау</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="782"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="792"/>
         <source>Select Frame Color</source>
         <translation>Жақтау түсін таңдау</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="819"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="829"/>
         <source>Change Blend Mode</source>
         <translation>Араластыру режимін өзгерту</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="829"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="839"/>
         <source>Change Opacity</source>
         <translation>Мөлдір еместікті өзгерту</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="839"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="849"/>
         <source>Change Item ID</source>
         <translation>Элемент идентификаторын өзгерту</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="850"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="860"/>
         <source>Change Export Group Name</source>
         <translation>Экспорттау тобының атын өзгерту</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1005"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1015"/>
         <source>Rotate</source>
         <translation>Бұру</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1016"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1026"/>
         <source>Exclude from Exports</source>
         <translation>Экспорттан алып тастау</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1016"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1026"/>
         <source>Include in Exports</source>
         <translation>Экспортқа қосу</translation>
     </message>
@@ -118366,7 +118391,7 @@ Evaluation error: %1</source>
     <message>
         <location filename="../src/ui/layout/qgslayoutmapgridwidgetbase.ui"/>
         <source>Top</source>
-        <translation>Жоғары</translation>
+        <translation>Жоғарғы жақ</translation>
     </message>
     <message>
         <location filename="../src/ui/layout/qgslayoutmapgridwidgetbase.ui"/>
@@ -120992,7 +121017,7 @@ Evaluation error: %1</source>
     <message>
         <location filename="../src/ui/layout/qgslayoutwidgetbase.ui"/>
         <source>Bottom</source>
-        <translation>Төменгі</translation>
+        <translation>Төменгі жақ</translation>
     </message>
     <message>
         <location filename="../src/ui/layout/qgslayoutwidgetbase.ui"/>
@@ -121652,112 +121677,112 @@ Load anyway?</source>
     </message>
     <message>
         <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="182"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="193"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="323"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="334"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="344"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="352"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="360"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="368"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="376"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="383"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="390"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="397"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="404"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="411"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="418"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="425"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="432"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="439"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="446"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="940"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="962"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1017"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1040"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1102"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1127"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1199"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1224"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1290"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1315"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1378"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1385"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1409"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1465"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1487"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1544"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1566"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1621"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1646"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1703"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1728"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1782"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1807"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1860"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1885"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1960"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1985"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="198"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="329"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="345"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="356"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="364"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="372"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="380"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="388"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="395"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="402"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="409"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="416"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="423"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="430"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="437"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="444"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="451"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="458"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="952"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="974"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1029"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1052"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1114"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1139"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1211"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1236"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1302"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1327"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1390"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1397"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1421"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1477"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1499"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1556"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1578"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1633"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1658"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1715"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1740"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1794"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1819"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1872"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1897"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1972"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1997"/>
         <source>Loading Connections</source>
         <translation>Қосылымдар жүктелуде</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="344"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="356"/>
         <source>The file is not a WMS connections exchange file.</source>
         <translation>Бұл файл WMS қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="352"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1017"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="364"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1029"/>
         <source>The file is not a WFS connections exchange file.</source>
         <translation>Бұл файл WFS қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="360"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="372"/>
         <source>The file is not a WCS connections exchange file.</source>
         <translation>Бұл файл WCS қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="368"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1102"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="380"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1114"/>
         <source>The file is not a PostGIS connections exchange file.</source>
         <translation>Бұл файл PostGIS қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="390"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1378"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="402"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1390"/>
         <source>The file is not a HANA connections exchange file.</source>
         <translation>Бұл файл HANA қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="397"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1465"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="409"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1477"/>
         <source>The file is not a XYZ Tiles connections exchange file.</source>
         <translation>Бұл файл XYZ Tiles қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="404"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="416"/>
         <source>The file is not a ArcGIS Map Service connections exchange file.</source>
         <translation>Бұл файл ArcGIS Map Service қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="411"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="423"/>
         <source>The file is not a ArcGIS Feature Service connections exchange file.</source>
         <translation>Бұл файл ArcGIS Feature Service қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="418"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1621"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="430"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1633"/>
         <source>The file is not a Vector Tile connections exchange file.</source>
         <translation>Файл векторлық тайл қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="940"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1544"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="952"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1556"/>
         <source>The file is not a %1 connections exchange file.</source>
         <translation>Бұл файл %1 қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1385"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1397"/>
         <source>The HANA connections exchange file version &apos;%1&apos; is not supported.</source>
         <translation>HANA қосылымдарымен алмасу файлының «%1» нұсқасына қолдау көрсетілмейді.</translation>
     </message>
@@ -121790,70 +121815,70 @@ Load anyway?</source>
     </message>
     <message>
         <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="182"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="323"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="329"/>
         <source>Cannot read file %1:
 %2.</source>
         <translation>%1 файлын оқу мүмкін емес:
 %2.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="193"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="334"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="198"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="345"/>
         <source>Parse error at line %1, column %2:
 %3</source>
         <translation>%1-жол, %2-бағандағы талдау қатесі:
 %3</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="376"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1199"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="388"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1211"/>
         <source>The file is not a MS SQL Server connections exchange file.</source>
         <translation>Бұл файл MS SQL Server қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="383"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1290"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="395"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1302"/>
         <source>The file is not an Oracle connections exchange file.</source>
         <translation>Бұл файл Oracle қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="425"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1703"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="437"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1715"/>
         <source>The file is not a tiled scene connections exchange file.</source>
         <translation>Бұл файл тайлды сахна қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="432"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1782"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="444"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1794"/>
         <source>The file is not a SensorThings connections exchange file.</source>
         <translation>Файл SensorThings қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="439"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1860"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="451"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1872"/>
         <source>The file is not a cloud storage connections exchange file.</source>
         <translation>Файл бұлттық сақтау қоймасы қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="446"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1960"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="458"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1972"/>
         <source>The file is not a STAC connections exchange file.</source>
         <translation>Файл STAC қосылымдарымен алмасу файлы емес.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="962"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1040"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1127"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1224"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1315"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1409"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1487"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1566"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1646"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1728"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1807"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1885"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1985"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="974"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1052"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1139"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1236"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1327"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1421"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1499"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1578"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1658"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1740"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1819"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1897"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1997"/>
         <source>Connection with name &apos;%1&apos; already exists. Overwrite?</source>
         <translation>«%1» атты қосылым әлдеқашан бар. Үстінен жазу керек пе?</translation>
     </message>
@@ -122308,158 +122333,158 @@ Load anyway?</source>
         <translation>Биіктік</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3078"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3085"/>
         <source>Error transforming extent: %1</source>
         <translation>Қамту аймағын түрлендіру қатесі: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3201"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3208"/>
         <source>General</source>
         <translation>Жалпы</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3204"/>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3325"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3211"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3332"/>
         <source>Name</source>
         <translation>Атауы</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3221"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3228"/>
         <source>Path</source>
         <translation>Жолы</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3244"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3251"/>
         <source>Sidecar files</source>
         <translation>Ілеспе файлдар</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3244"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3251"/>
         <source>Sidecar file</source>
         <translation>Ілеспе файл</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3246"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3253"/>
         <source>Total size</source>
         <translation>Жалпы өлшемі</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3246"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3253"/>
         <source>Size</source>
         <translation>Өлшемі</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3248"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3255"/>
         <source>Last modified</source>
         <translation>Соңғы өзгертілген</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3254"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3261"/>
         <source>URL</source>
         <translation>URL</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3260"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3267"/>
         <source>Source</source>
         <translation>Дереккөз</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3264"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3271"/>
         <source>Provider</source>
         <translation>Провайдер</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3267"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3274"/>
         <source>Layer ID</source>
         <translation>Қабат идентификаторы</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3280"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3287"/>
         <source>Custom properties</source>
         <translation>Пайдаланушылық қасиеттер</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3303"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3310"/>
         <source>&lt;i&gt;value cannot be displayed&lt;/i&gt;</source>
         <translation>&lt;i&gt;мәнді көрсету мүмкін емес&lt;/i&gt;</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3334"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3341"/>
         <source>Type</source>
         <translation>Түр</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3352"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3359"/>
         <source>Celestial Body</source>
         <translation>Аспан денесі</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3406"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3413"/>
         <source>Coordinate Epoch</source>
         <translation>Координаттық дәуір</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3411"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3418"/>
         <source>Coordinate Reference System (CRS)</source>
         <translation>Координаттық есептеу жүйесі (CRS)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3418"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3425"/>
         <source>Vertical Coordinate Reference System (CRS)</source>
         <translation>Вертикалды координаттық есептеу жүйесі (CRS)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3322"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3329"/>
         <source>Unknown</source>
         <translation>Белгісіз</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3328"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3335"/>
         <source>Units</source>
         <translation>Өлшем бірліктері</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3329"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3336"/>
         <source>Geographic (uses latitude and longitude for coordinates)</source>
         <translation>Географиялық (координаталар үшін ендік пен бойлықты пайдаланады)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3341"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3348"/>
         <source>Method</source>
         <translation>Әдіс</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3365"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3372"/>
         <source>Based on a dynamic CRS, but no coordinate epoch is set. Coordinates are ambiguous and of limited accuracy.</source>
         <translation>Динамикалық CRS-ке негізделген, бірақ координаттық дәуір орнатылмаған. Координаталар екіұшты және дәлдігі шектелген.</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3382"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3389"/>
         <source>Based on %1, which has a limited accuracy of &lt;b&gt;at best %2 meters&lt;/b&gt;.</source>
         <translation>%1 негізінде; дәлдігі &lt;b&gt;ең жақсы жағдайда %2 метр&lt;/b&gt;.</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3386"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3393"/>
         <source>Based on %1, which has a limited accuracy.</source>
         <translation>%1 негізінде, оның дәлдігі шектелген.</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3397"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3404"/>
         <source>Accuracy</source>
         <translation>Дәлдік</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3401"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3408"/>
         <source>Reference</source>
         <translation>Сілтеме</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3401"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3408"/>
         <source>Dynamic (relies on a datum which is not plate-fixed)</source>
         <translation>Динамикалық (плитаға бекітілмеген датумға сүйенеді)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3401"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3408"/>
         <source>Static (relies on a datum which is plate-fixed)</source>
         <translation>Статикалық (плитаға бекітілген датумға сүйенеді)</translation>
     </message>
@@ -128520,7 +128545,7 @@ If the terrain has no value for the point, the default elevation will be used.</
     <message>
         <location filename="../src/gui/qgsmetadatawidget.cpp" line="189"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Keywords are optional, and provide a way to provide additional descriptive information about the %1. Edits made in the categories tab will update the category entry below. For the concept, we suggest to use a standard based vocabulary such as &lt;a href=&quot;https://www.eionet.europa.eu/gemet/en/inspire-themes/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;GEMET.&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Кілтсөздер міндетті емес және %1 туралы қосымша сипаттамалық ақпаратты қамтамасыз ету жолын ұсынады. Санаттар бетінде жасалған түзетулер төмендегі санат жазбасын жаңартады. Ұғым үшін &lt;a href=&quot;https://www.eionet.europa.eu/gemet/en/inspire-themes/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;GEMET.&lt;/span&gt;&lt;/a&gt; сияқты стандартқа негізделген сөздікті пайдалануды ұсынамыз.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Кілтсөздер міндетті емес және %1 туралы қосымша сипаттамалық ақпаратты қамтамасыз ету жолын ұсынады. Санаттар бетінде жасалған өңдеулер төмендегі санат жазбасын жаңартады. Ұғым үшін &lt;a href=&quot;https://www.eionet.europa.eu/gemet/en/inspire-themes/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;GEMET.&lt;/span&gt;&lt;/a&gt; сияқты стандартқа негізделген сөздікті пайдалануды ұсынамыз.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../src/gui/qgsmetadatawidget.cpp" line="194"/>
@@ -129564,7 +129589,7 @@ See the log for more information.</source>
     <message>
         <location filename="../src/ui/processing/qgsmodeldesignerdialogbase.ui"/>
         <source>Zoom to &amp;100%</source>
-        <translation>&amp;100% масштабқа келтіру</translation>
+        <translation>100% &amp;масштабқа келтіру</translation>
     </message>
     <message>
         <location filename="../src/ui/processing/qgsmodeldesignerdialogbase.ui"/>
@@ -130450,59 +130475,59 @@ Untick save if you don&apos;t wish to be the case.</source>
 <context>
     <name>QgsMssqlProvider</name>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="193"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="200"/>
         <source>Invalid primary key from geometry_columns table for layer &apos;%1&apos;, get primary key from the layer.</source>
         <translation>«%1» қабаты үшін geometry_columns кестесіндегі бастапқы кілт жарамсыз, бастапқы кілт қабаттан алынады.</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="193"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="200"/>
         <source>MS SQL Server</source>
         <translation>MS SQL сервері</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="213"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="719"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="220"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="728"/>
         <source>MSSQL</source>
         <translation>MSSQL</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="213"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="220"/>
         <source>Key field &apos;%1&apos; for view/query not found.</source>
         <translation>Көрініс/сұраным үшін «%1» кілт өрісі табылмады.</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="434"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="443"/>
         <source>Could not execute query: %1</source>
         <translation>Сұранымды орындау мүмкін емес: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="442"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="451"/>
         <source>Could not fetch next query value: %1</source>
         <translation>Сұранымның келесі мәнін алу мүмкін емес: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="719"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="728"/>
         <source>Invalid extent from geometry_columns table for layer &apos;%1&apos;, get extent from the layer.</source>
         <translation>«%1» қабаты үшін geometry_columns кестесіндегі қамту аймағы жарамсыз, қамту аймағы қабаттан алынады.</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1033"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1068"/>
         <source>Could not add feature with geometry type %1 to layer of type %2</source>
         <translation>%1 геометрия түріндегі нысанды %2 түріндегі қабатқа қосу мүмкін емес</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1693"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1732"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1728"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1767"/>
         <source>Only %1 of %2 features deleted</source>
         <translation>%2 нысанның тек %1-і өшірілді</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1945"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1980"/>
         <source>SQL Server WHERE clause</source>
         <translation>SQL Server WHERE шарты</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2247"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2282"/>
         <source>Table [%1].[%2] already exists</source>
         <translation>[%1].[%2] кестесі әлдеқашан бар</translation>
     </message>
@@ -130510,21 +130535,21 @@ Untick save if you don&apos;t wish to be the case.</source>
 <context>
     <name>QgsMssqlProviderMetadata</name>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2654"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2816"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2689"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2851"/>
         <source>Cannot connect to database: %1</source>
         <translation>Дерекқорға қосылу мүмкін емес: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2666"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2827"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2701"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2862"/>
         <source>Could not check if layer_styles table exists: %1</source>
         <translation>layer_styles кестесінің бар-жоғын тексеру мүмкін болмады: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2672"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2833"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2853"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2707"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2868"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2888"/>
         <source>Style does not exist</source>
         <translation>Стиль жоқ</translation>
     </message>
@@ -132396,7 +132421,7 @@ Extended error information:
     <message>
         <location filename="../src/ui/qgsnewvectorlayerdialogbase.ui"/>
         <source>Name</source>
-        <translation>Аты</translation>
+        <translation>Атауы</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsnewvectorlayerdialogbase.ui"/>
@@ -132604,7 +132629,7 @@ Error message: %1</source>
     <message>
         <location filename="../src/ui/qgsnewvectortabledialogbase.ui"/>
         <source>Name</source>
-        <translation>Аты</translation>
+        <translation>Атауы</translation>
     </message>
 </context>
 <context>
@@ -132612,7 +132637,7 @@ Error message: %1</source>
     <message>
         <location filename="../src/gui/qgsnewvectortabledialog.cpp" line="637"/>
         <source>Name</source>
-        <translation>Аты</translation>
+        <translation>Атауы</translation>
     </message>
     <message>
         <location filename="../src/gui/qgsnewvectortabledialog.cpp" line="641"/>
@@ -133292,7 +133317,7 @@ Always network: always load from network and do not check if the cache has a val
         <translation>UTF-8 мазмұны жарамсыз</translation>
     </message>
     <message>
-        <location filename="../src/providers/wfs/oapif/qgsoapifqueryablesrequest.cpp" line="127"/>
+        <location filename="../src/providers/wfs/oapif/qgsoapifqueryablesrequest.cpp" line="138"/>
         <source>Cannot decode JSON document: %1</source>
         <translation>JSON құжатын декодтау мүмкін емес: %1</translation>
     </message>
@@ -134247,7 +134272,7 @@ Always network: always load from network and do not check if the cache has a val
     <message>
         <location filename="../src/ui/qgsogrsourceselectbase.ui"/>
         <source>&amp;URI</source>
-        <translation>&amp;URI</translation>
+        <translation>URI &amp;мәні</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsogrsourceselectbase.ui"/>
@@ -135770,7 +135795,7 @@ The bigger the number, the faster zooming with the mouse wheel will be.</source>
     <message>
         <location filename="../src/ui/qgsoptionsbase.ui"/>
         <source>Default expiration period for WMS capabilities (hours)</source>
-        <translation>WMS мүмкіндіктерінің үнсіз келісім бойынша жарамдылық мерзімі (сағат)</translation>
+        <translation>WMS мүмкіндіктері туралы құжаттың үнсіз келісім бойынша жарамдылық мерзімі (сағатпен)</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsoptionsbase.ui"/>
@@ -135970,7 +135995,7 @@ The bigger the number, the faster zooming with the mouse wheel will be.</source>
     <message>
         <location filename="../src/ui/qgsoptionsbase.ui"/>
         <source>Default snapping tolerance</source>
-        <translation>Жабыстырудың үнсіз келісім бойынша қателік шегі</translation>
+        <translation>Жабыстырудың үнсіз келісім бойынша шектік қашықтығы</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsoptionsbase.ui"/>
@@ -136030,7 +136055,7 @@ The bigger the number, the faster zooming with the mouse wheel will be.</source>
     <message>
         <location filename="../src/ui/qgsoptionsbase.ui"/>
         <source>Name</source>
-        <translation>Аты</translation>
+        <translation>Атауы</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsoptionsbase.ui"/>
@@ -139200,7 +139225,7 @@ b) Use the Configuration tab to add your credentials in an HTTP Basic Authentica
     </message>
     <message>
         <source>Name</source>
-        <translation>Аты</translation>
+        <translation>Атауы</translation>
     </message>
     <message>
         <source>Installed</source>
@@ -139661,8 +139686,8 @@ Please search the list of installed plugins. You should find the plugin there, b
 <context>
     <name>QgsPluginManager</name>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="504"/>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1788"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="508"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1795"/>
         <source>Plugins</source>
         <translation>Плагиндер</translation>
     </message>
@@ -139672,224 +139697,224 @@ Please search the list of installed plugins. You should find the plugin there, b
         <translation>Плагин дестелері (*.zip *.ZIP)</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="372"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="376"/>
         <source>No Plugins</source>
         <translation>Плагиндер жоқ</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="372"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="376"/>
         <source>No QGIS plugins found in %1</source>
         <translation>%1 ішінде QGIS плагиндері табылмады</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="635"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="639"/>
         <source>Only locally available</source>
         <comment>category: plugins that are only locally available</comment>
         <translation>Тек жергілікті қолжетімді</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="637"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="641"/>
         <source>Reinstallable</source>
         <comment>category: plugins that are installed and available</comment>
         <translation>Қайта орнатуға болатын</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="639"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="643"/>
         <source>Upgradeable</source>
         <comment>category: plugins that are installed and there is a newer version available</comment>
         <translation>Жаңғыртуға болатын</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="641"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="645"/>
         <source>Downgradeable</source>
         <comment>category: plugins that are installed and there is an OLDER version available</comment>
         <translation>Нұсқасын төмендетуге болатын</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="643"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="647"/>
         <source>Installable</source>
         <comment>category: plugins that are available for installation</comment>
         <translation>Орнатуға болатын</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="833"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="837"/>
         <source>This plugin is incompatible with this version of QGIS</source>
         <translation>Бұл плагин QGIS-тің осы нұсқасымен үйлесімсіз</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="833"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="837"/>
         <source>Plugin designed for QGIS %1</source>
         <comment>compatible QGIS version(s)</comment>
         <translation>QGIS %1 үшін әзірленген плагин</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="837"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="841"/>
         <source>This plugin requires a missing module</source>
         <translation>Бұл плагинге жоқ модуль қажет</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="841"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="845"/>
         <source>This plugin is broken</source>
         <translation>Бұл плагин зақымдалған</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="854"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="858"/>
         <source>There is a new version available</source>
         <translation>Жаңа нұсқасы қолжетімді</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="862"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="866"/>
         <source>This is a new plugin</source>
         <translation>Бұл жаңа плагин</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="870"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="874"/>
         <source>Installed version of this plugin is higher than any version found in repository</source>
         <translation>Бұл плагиннің орнатылған нұсқасы репозиторийде табылған кез келген нұсқадан жоғарырақ</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="890"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="894"/>
         <source>This plugin is deprecated</source>
         <translation>Бұл плагин ескірген</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1001"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1005"/>
         <source>bug tracker</source>
         <translation>ақаулар трекері</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1005"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1009"/>
         <source>code repository</source>
         <translation>код репозиторийі</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1037"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1041"/>
         <source>Installed version</source>
         <translation>Орнатылған нұсқа</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1064"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1068"/>
         <source>updated at %1 %2</source>
         <translation>%1 %2 уақытында жаңартылған</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1087"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1091"/>
         <source>updated at %1</source>
         <translation>%1 уақытында жаңартылған</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1099"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1103"/>
         <source>Changelog</source>
         <translation>Өзгерістер журналы</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1106"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1110"/>
         <source>Plugin dependencies</source>
         <translation>Плагин тәуелділіктері</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1119"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1123"/>
         <source>Upgrade Plugin</source>
         <translation>Плагинді жаңғырту</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1120"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1124"/>
         <source>Upgrades selected plugin to latest stable version</source>
         <translation>Таңдалған плагинді соңғы тұрақты нұсқасына дейін жаңғыртады</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1125"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1129"/>
         <source>Downgrade Plugin</source>
         <translation>Плагин нұсқасын төмендету</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1126"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1130"/>
         <source>Downgrades selected plugin to latest stable version</source>
         <translation>Таңдалған плагин нұсқасын соңғы тұрақты нұсқасына дейін төмендетеді</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1130"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1134"/>
         <source>Install Plugin</source>
         <translation>Плагинді орнату</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1131"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1135"/>
         <source>Installs latest stable version of the selected plugin</source>
         <translation>Таңдалған плагиннің соңғы тұрақты нұсқасын орнатады</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1136"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1140"/>
         <source>Reinstall Plugin</source>
         <translation>Плагинді қайта орнату</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1137"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1141"/>
         <source>Reinstalls latest stable version of the selected plugin</source>
         <translation>Таңдалған плагиннің соңғы тұрақты нұсқасын қайта орнатады</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1145"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1149"/>
         <source>Upgrades selected plugin to the experimental version</source>
         <translation>Таңдалған плагинді эксперименттік нұсқаға дейін жаңғыртады</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1150"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1154"/>
         <source>Downgrades selected plugin to the experimental version</source>
         <translation>Таңдалған плагинді эксперименттік нұсқаға дейін төмендетеді</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1155"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1159"/>
         <source>Installs experimental version of the selected plugin</source>
         <translation>Таңдалған плагиннің эксперименттік нұсқасын орнатады</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1161"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1165"/>
         <source>Reinstalls experimental version of the selected plugin</source>
         <translation>Таңдалған плагиннің эксперименттік нұсқасын қайта орнатады</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1241"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1245"/>
         <source>Reload all Repositories</source>
         <translation>Барлық репозиторийлерді қайта жүктеу</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1242"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1246"/>
         <source>Only Show Plugins from Selected Repository</source>
         <translation>Тек таңдалған репозиторийдегі плагиндерді көрсету</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1246"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1250"/>
         <source>Clear Filter</source>
         <translation>Сүзгіні тазарту</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1558"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1562"/>
         <source>Don&apos;t show this again.</source>
         <translation>Мұны қайта көрсетпеу.</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="947"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="951"/>
         <source>Average rating %1</source>
         <translation>Орташа рейтинг %1</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="980"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="984"/>
         <source>Category</source>
         <translation>Санат</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="989"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="993"/>
         <source>Tags</source>
         <translation>Тегтер</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1012"/>
         <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1016"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1020"/>
         <source>Author</source>
         <translation>Автор</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="994"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="998"/>
         <source>More info</source>
         <translation>Көбірек ақпарат</translation>
     </message>
@@ -139929,112 +139954,112 @@ Please search the list of installed plugins. You should find the plugin there, b
         <translation>Жаңартылған күні бойынша сұрыптау</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="880"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="884"/>
         <source>This plugin has an experimental version available</source>
         <translation>Бұл плагиннің эксперименттік нұсқасы қолжетімді</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="898"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="902"/>
         <source>This is a core plugin, so you can&apos;t uninstall it</source>
         <translation>Бұл негізгі плагин, сондықтан оны өшіру мүмкін емес</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="953"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="957"/>
         <source>%1 rating vote(s)</source>
         <translation>%1 рейтингтік дауыс</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="959"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="963"/>
         <source>%1 downloads</source>
         <translation>%1 жүктеп алу</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="997"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1001"/>
         <source>homepage</source>
         <translation>басты бет</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1070"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1074"/>
         <source>Available version (stable)</source>
         <translation>Қолжетімді нұсқа (тұрақты)</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1092"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1096"/>
         <source>Available version (experimental)</source>
         <translation>Қолжетімді нұсқа (эксперименттік)</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1144"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1148"/>
         <source>Upgrade Experimental Plugin</source>
         <translation>Эксперименттік плагинді жаңғырту</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1149"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1153"/>
         <source>Downgrade Experimental Plugin</source>
         <translation>Эксперименттік плагин нұсқасын төмендету</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1154"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1158"/>
         <source>Install Experimental Plugin</source>
         <translation>Эксперименттік плагинді орнату</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1160"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1164"/>
         <source>Reinstall Experimental Plugin</source>
         <translation>Эксперименттік плагинді қайта орнату</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1262"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1266"/>
         <source>connected</source>
         <translation>қосылған</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1264"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1268"/>
         <source>The repository is connected</source>
         <translation>Репозиторий қосылған</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1268"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1272"/>
         <source>unavailable</source>
         <translation>қолжетімсіз</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1270"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1274"/>
         <source>The repository is enabled, but unavailable</source>
         <translation>Репозиторий іске қосылған, бірақ қолжетімсіз</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1275"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1279"/>
         <source>disabled</source>
         <translation>сөндірілген</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1279"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1283"/>
         <source>The repository is disabled</source>
         <translation>Репозиторий сөндірілген</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1283"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1287"/>
         <source>The repository is blocked due to incompatibility with your QGIS version</source>
         <translation>Репозиторий сіздің QGIS нұсқаңызбен үйлесімсіздігіне байланысты бұғатталған</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1457"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1461"/>
         <source>Vote sent successfully</source>
         <translation>Дауыс сәтті жіберілді</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1461"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1465"/>
         <source>Sending vote to the plugin repository failed.</source>
         <translation>Плагин репозиторийіне дауыс жіберу сәтсіз аяқталды.</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1552"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1556"/>
         <source>Security warning</source>
         <translation>Қауіпсіздік ескертуі</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1553"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1557"/>
         <source>Installing a plugin from an untrusted source can harm your computer. Only continue if you received the plugin from a source you trust. Continue?</source>
         <translation>Сенімсіз дереккөзден плагин орнату компьютеріңізге зиян келтіруі мүмкін. Плагинді тек өзіңіз сенетін дереккөзден алсаңыз ғана жалғастырыңыз. Жалғастыру керек пе?</translation>
     </message>
@@ -141885,7 +141910,7 @@ enhancement</source>
     <message>
         <location filename="../src/ui/pointcloud/qgspointcloudsourceselectbase.ui"/>
         <source>&amp;URI</source>
-        <translation>&amp;URI</translation>
+        <translation>URI &amp;мәні</translation>
     </message>
     <message>
         <location filename="../src/ui/pointcloud/qgspointcloudsourceselectbase.ui"/>
@@ -143093,72 +143118,72 @@ SQL: %2
 <context>
     <name>QgsPostgresProvider</name>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="184"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="202"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="244"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="280"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="506"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="679"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="968"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1100"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1121"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1127"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1247"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1317"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1324"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1333"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1388"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1413"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1534"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1543"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1566"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1589"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1689"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1716"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1721"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1726"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2152"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3814"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4777"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4784"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4816"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4839"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4856"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4869"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4908"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="186"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="204"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="246"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="282"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="508"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="681"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="970"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1102"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1123"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1129"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1249"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1319"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1326"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1335"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1390"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1415"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1536"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1545"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1568"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1591"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1691"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1718"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1723"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1728"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2154"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3825"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4788"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4795"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4827"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4850"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4867"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4880"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4919"/>
         <source>PostGIS</source>
         <translation>PostGIS</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="244"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="246"/>
         <source>PostgreSQL layer has no primary key.</source>
         <translation>PostgreSQL қабатында бастапқы кілт жоқ.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="280"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="282"/>
         <source>PostgreSQL layer has unknown primary key type.</source>
         <translation>PostgreSQL қабатының бастапқы кілт түрі белгісіз.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="679"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="681"/>
         <source>FAILURE: Field %1 not found.</source>
         <translation>СӘТСІЗДІК: %1 өрісі табылмады.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1100"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1121"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1102"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1123"/>
         <source>Field %1 ignored, because of unsupported type %2</source>
         <translation>%1 өрісі еленбеді, себебі оның %2 түріне қолдау көрсетілмейді</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1127"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1129"/>
         <source>Duplicate field %1 found
 </source>
         <translation>%1 қайталанатын өрісі табылды
 </translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1317"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1319"/>
         <source>Unable to determine table access privileges for the %1 relation.
 The error message from the database was:
 %2.
@@ -143169,12 +143194,12 @@ SQL: %3</source>
 SQL: %3</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1388"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1390"/>
         <source>The custom query is not a select query.</source>
         <translation>Пайдаланушылық сұраным таңдау (select) сұранымы емес.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1413"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1415"/>
         <source>Unable to execute the query.
 The error message from the database was:
 %1.
@@ -143185,137 +143210,137 @@ SQL: %2</source>
 SQL: %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1534"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1536"/>
         <source>The table has no column suitable for use as a key. QGIS requires a primary key, a PostgreSQL oid column or a ctid for tables.</source>
         <translation>Кестеде кілт ретінде пайдалануға сай келетін баған жоқ. QGIS бастапқы кілтті, PostgreSQL-дегі oid бағанын немесе кестелер үшін ctid-ті талап етеді.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1566"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1568"/>
         <source>Unique column &apos;%1&apos; doesn&apos;t have a NOT NULL constraint.</source>
         <translation>«%1» бірегей бағанында NOT NULL шектеуі жоқ.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1689"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1691"/>
         <source>Key field &apos;%1&apos; for view/query not found.</source>
         <translation>Көрініс/сұраным үшін «%1» кілт өрісі табылмады.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1716"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1718"/>
         <source>Primary key field &apos;%1&apos; for view/query not unique.</source>
         <translation>Көрініс/сұраным үшін «%1» бастапқы кілт өрісі бірегей емес.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1721"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1723"/>
         <source>Keys for view/query undefined.</source>
         <translation>Көрініс/сұраным үшін кілттер анықталмаған.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1726"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1728"/>
         <source>No key field for view/query given.</source>
         <translation>Көрініс/сұраным үшін ешқандай кілт өрісі берілмеген.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3575"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3586"/>
         <source>PostgreSQL WHERE clause</source>
         <translation>PostgreSQL WHERE шарты</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3700"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3711"/>
         <source>Unexpected number of tuples from estimated extent query %1: %2 (1 expected).</source>
         <translation>%1 бағаланған қамту аймағы сұранымынан күтпеген кортеждер саны: %2 (1 күтілген еді).</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3717"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3728"/>
         <source>Unexpected format from estimated extent query %1: %2.</source>
         <translation>%1 бағаланған қамту аймағы сұранымынан күтпеген пішім: %2.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3749"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3760"/>
         <source>Unexpected number of tuples from compute extent query %1: %2 (1 expected).</source>
         <translation>%1 есептелген қамту аймағы сұранымынан күтпеген кортеждер саны: %2 (1 күтілген еді).</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3767"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3778"/>
         <source>Unexpected empty result from extent query %1.</source>
         <translation>%1 қамту аймағы сұранымынан күтпеген бос нәтиже.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3814"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3825"/>
         <source>Unexpected result from extent query %1: %2</source>
         <translation>%1 қамту аймағы сұранымынан күтпеген нәтиже: %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3840"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3851"/>
         <source>Could not extract layer extent</source>
         <translation>Қабаттың қамту аймағын шығарып алу мүмкін болмады</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4777"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4788"/>
         <source>Cannot find end of double quoted string: %1</source>
         <translation>Қос тырнақшаға алынған мәтіндік жолдың соңын табу мүмкін емес: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4784"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4795"/>
         <source>Cannot find separator: %1</source>
         <translation>Ажыратқышты табу мүмкін емес: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4816"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4827"/>
         <source>Error parsing hstore: %1</source>
         <translation>hstore талдау қатесі: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4839"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4856"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4850"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4867"/>
         <source>Error parsing array: %1</source>
         <translation>Массивті талдау қатесі: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4869"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4908"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4880"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4919"/>
         <source>Error parsing array, missing curly braces: %1</source>
         <translation>Массивті талдау қатесі, ирек жақшалар жоқ: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1543"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1545"/>
         <source>Unexpected relation type &apos;%1&apos;.</source>
         <translation>Дерекқор объектісінің күтпеген түрі «%1».</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="184"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="186"/>
         <source>Invalid PostgreSQL layer</source>
         <translation>Жарамсыз PostgreSQL қабаты</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="202"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="204"/>
         <source>Invalid PostgreSQL topology layer</source>
         <translation>Жарамсыз PostgreSQL топология қабаты</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="506"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="508"/>
         <source>Read attempt on an invalid PostgreSQL data source</source>
         <translation>Жарамсыз PostgreSQL деректер көзінде оқу әрекеті жасалды</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="968"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1058"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="970"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1060"/>
         <source>Unexpected formatted field type &apos;%1&apos; for field %2</source>
         <translation>%2 өрісі үшін күтпеген пішімделген өріс түрі «%1»</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1245"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1247"/>
         <source>Cannot parse widget configuration for field %1.%2.%3
 </source>
         <translation>%1.%2.%3 өрісі үшін виджет конфигурациясын талдау мүмкін емес
 </translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1324"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1326"/>
         <source>User has no SELECT privilege on %1 relation.</source>
         <translation>Пайдаланушының %1 дерекқор объектісіне SELECT рұқсаты жоқ.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1332"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1334"/>
         <source>PostgreSQL is still in recovery after a database crash
 (or you are connected to a (read-only) standby server).
 Write accesses will be denied.</source>
@@ -143324,114 +143349,114 @@ Write accesses will be denied.</source>
 Жазуға рұқсат берілмейді.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1589"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1591"/>
         <source>Ignoring key candidate because of NULL values or inheritance</source>
         <translation>NULL мәндеріне немесе мұрагерлікке байланысты кілт кандидаты еленбейді</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2088"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2090"/>
         <source>Could not execute query</source>
         <translation>Сұранымды орындау мүмкін болмады</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2152"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2154"/>
         <source>Could not find topology of layer %1.%2.%3</source>
         <translation>%1.%2.%3 қабатының топологиясын табу мүмкін болмады</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2577"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2588"/>
         <source>PostGIS error while adding features: %1</source>
         <translation>Нысандарды қосу кезіндегі PostGIS қатесі: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2657"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2668"/>
         <source>PostGIS error while deleting features: %1</source>
         <translation>Нысандарды өшіру кезіндегі PostGIS қатесі: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2716"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2727"/>
         <source>PostGIS error while truncating: %1</source>
         <translation>Тазарту кезіндегі PostGIS қатесі: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2788"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2799"/>
         <source>PostGIS error while adding attributes: %1</source>
         <translation>Атрибуттарды қосу кезіндегі PostGIS қатесі: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2844"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2855"/>
         <source>PostGIS error while deleting attributes: %1</source>
         <translation>Атрибуттарды өшіру кезіндегі PostGIS қатесі: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2869"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2880"/>
         <source>Invalid attribute index: %1</source>
         <translation>Жарамсыз атрибут индексі: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2875"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2886"/>
         <source>Error renaming field %1: name &apos;%2&apos; already exists</source>
         <translation>%1 өрісінің атын өзгерту қатесі: «%2» аты әлдеқашан бар</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2904"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2915"/>
         <source>PostGIS error while renaming attributes: %1</source>
         <translation>Атрибуттардың атын өзгерту кезіндегі PostGIS қатесі: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2968"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3337"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2979"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3348"/>
         <source>Changing the value of GENERATED field %1 is not allowed.</source>
         <translation>Генерацияланған %1 өрісінің мәнін өзгертуге рұқсат етілмейді.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3031"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3042"/>
         <source>No fields were updated on the database.</source>
         <translation>Дерекқорда ешбір өріс жаңартылмады.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3061"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3460"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3072"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3471"/>
         <source>PostGIS error while changing attributes: %1</source>
         <translation>Атрибуттарды өзгерту кезіндегі PostGIS қатесі: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3264"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3275"/>
         <source>PostGIS error while changing geometry values: %1</source>
         <translation>Геометрия мәндерін өзгерту кезіндегі PostGIS қатесі: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3402"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3413"/>
         <source>No fields/geometries were updated on the database.</source>
         <translation>Дерекқорда ешбір өріс/геометрия жаңартылмады.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4198"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4209"/>
         <source>Geometry type and srid for empty column %1 of %2 undefined.</source>
         <translation>%2 нысанының бос %1 бағаны үшін геометрия түрі мен srid анықталмаған.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4225"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4236"/>
         <source>Feature type or srid for %1 of %2 could not be determined or was not requested.</source>
         <translation>%2 ішіндегі %1 үшін нысан түрін немесе srid мәнін анықтау мүмкін болмады немесе олар сұралмады.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4738"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4749"/>
         <source>PostgreSQL version: unknown</source>
         <translation>PostgreSQL нұсқасы: белгісіз</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4739"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4750"/>
         <source>unknown</source>
         <translation>белгісіз</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4756"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4767"/>
         <source>PostgreSQL not connected</source>
         <translation>PostgreSQL қосылмаған</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4759"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4770"/>
         <source>PostgreSQL/PostGIS provider
 %1
 PostGIS %2</source>
@@ -143440,12 +143465,12 @@ PostGIS %2</source>
 PostGIS %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4990"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5001"/>
         <source>Error discovering relations of %1: invalid layer</source>
         <translation>%1 байланыстарын анықтау қатесі: жарамсыз қабат</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1527"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1529"/>
         <source>Primary key is ctid - changing of existing features disabled (%1; %2)</source>
         <translation>ctid негізгі кілт болып табылады - бар нысандарды өзгерту сөндірілген (%1; %2)</translation>
     </message>
@@ -148072,7 +148097,7 @@ SQL: %3</translation>
     <message>
         <location filename="../src/app/qgsprojectproperties.cpp" line="781"/>
         <source>In case of no other information to evaluate the map unit sized symbols, it uses default scale (on projected CRS) or default map units per mm (on geographic CRS).</source>
-        <translation>Өлшемдері картаның өлшем бірліктерімен берілген таңбаларды есептеу үшін басқа ақпарат болмаса, бастапқы масштаб (проекцияланған CRS үшін) немесе миллиметрге шаққандағы картаның бастапқы өлшем бірліктері (географиялық CRS үшін) пайдаланылады.</translation>
+        <translation>Карта өлшем бірліктерімен берілген таңбалардың өлшемін есептеуге басқа ақпарат болмаса, үнсіз келісім бойынша масштаб (проекцияланған CRS үшін) немесе 1 мм-ге сәйкес келетін карта өлшем бірліктерінің үнсіз келісім бойынша саны (географиялық CRS үшін) пайдаланылады.</translation>
     </message>
     <message>
         <location filename="../src/app/qgsprojectproperties.cpp" line="797"/>
@@ -148513,7 +148538,7 @@ Proceed?</source>
     <message>
         <location filename="../src/ui/qgsprojectpropertiesbase.ui"/>
         <source>Short name</source>
-        <translation>Қысқа аты</translation>
+        <translation>Қысқа атауы</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsprojectpropertiesbase.ui"/>
@@ -149053,7 +149078,7 @@ Proceed?</source>
     <message>
         <location filename="../src/ui/qgsprojectpropertiesbase.ui"/>
         <source>Default map units per mm in legend</source>
-        <translation>Аңыздағы миллиметрге шаққандағы картаның бастапқы өлшем бірліктері</translation>
+        <translation>Аңыздағы 1 мм-ге сәйкес келетін карта өлшем бірліктерінің үнсіз келісім бойынша саны</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsprojectpropertiesbase.ui"/>
@@ -149088,7 +149113,7 @@ Proceed?</source>
     <message>
         <location filename="../src/ui/qgsprojectpropertiesbase.ui"/>
         <source>&amp;Python Macros</source>
-        <translation>&amp;Python макростары</translation>
+        <translation>Python &amp;макростары</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsprojectpropertiesbase.ui"/>
@@ -149148,7 +149173,7 @@ Proceed?</source>
     <message>
         <location filename="../src/ui/qgsprojectpropertiesbase.ui"/>
         <source>Top</source>
-        <translation>Жоғары</translation>
+        <translation>Жоғарғы жақ</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsprojectpropertiesbase.ui"/>
@@ -149210,7 +149235,7 @@ Proceed?</source>
     <message>
         <location filename="../src/ui/qgsprojectpropertiesbase.ui"/>
         <source>When enabled, default values will be evaluated as early as possible. This will fill default values in the add feature form already and not only create them on commit. Only supported for postgres, GPKG, spatialite and oracle.</source>
-        <translation>Іске қосылған кезде бастапқы мәндер мүмкіндігінше ерте есептеледі. Бұл бастапқы мәндерді бекіту кезінде ғана емес, нысанды қосу формасында әлдеқашан толтырады. Тек postgres, GPKG, SpatiaLite және oracle үшін қолдау көрсетіледі.</translation>
+        <translation>Іске қосылған кезде үнсіз келісім бойынша мәндер мүмкіндігінше ерте есептеледі. Үнсіз келісім бойынша мәндер бекіту кезінде ғана емес, нысанды қосу формасының өзінде де толтырылады. Тек postgres, GPKG, SpatiaLite және oracle үшін қолдау көрсетіледі.</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsprojectpropertiesbase.ui"/>
@@ -168346,7 +168371,7 @@ Error was: %2</source>
     <message>
         <location filename="../src/ui/qgsvectorlayerpropertiesbase.ui"/>
         <source>Name</source>
-        <translation>Ат</translation>
+        <translation>Атауы</translation>
     </message>
     <message>
         <location filename="../src/ui/qgsvectorlayerpropertiesbase.ui"/>
@@ -171521,83 +171546,83 @@ In particular, saving a virtual layer with embedded layers to a QLR file can be 
 <context>
     <name>QgsWcsCapabilities</name>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="193"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="179"/>
         <source>empty capabilities document</source>
         <translation>мүмкіндіктердің бос құжаты</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="293"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="358"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="284"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="355"/>
         <source>
 Tried URL: %1</source>
         <translation>
 Тексерілген URL: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="375"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="372"/>
         <source>Capabilities request redirected.</source>
         <translation>Мүмкіндіктер сұрауы қайта бағытталды.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="413"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="410"/>
         <source>empty of capabilities: %1</source>
         <translation>мүмкіндіктер бос: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="444"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="441"/>
         <source>Download of capabilities failed: %1</source>
         <translation>Мүмкіндіктерді жүктеп алу сәтсіз аяқталды: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="162"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="177"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="383"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="399"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="435"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="445"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="148"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="163"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="380"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="396"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="432"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="442"/>
         <source>WCS</source>
         <translation>WCS</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="161"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="382"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="147"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="379"/>
         <source>Download of capabilities failed: network request update failed for authentication config</source>
         <translation>Мүмкіндіктерді жүктеп алу сәтсіз аяқталды: аутентификация конфигурациясы үшін желі сұрауын жаңарту сәтсіз аяқталды</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="176"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="398"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="434"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="162"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="395"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="431"/>
         <source>Download of capabilities failed: network reply update failed for authentication config</source>
         <translation>Мүмкіндіктерді жүктеп алу сәтсіз аяқталды: аутентификация конфигурациясы үшін желі жауабын жаңарту сәтсіз аяқталды</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="457"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="454"/>
         <source>%1 of %2 bytes of capabilities downloaded.</source>
         <translation>Мүмкіндіктердің %2 байтынан %1 байты жүктеп алынды.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="496"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="493"/>
         <source>Exception</source>
         <translation>Ерекше жағдай</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="498"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="495"/>
         <source>Could not get WCS capabilities: %1</source>
         <translation>WCS мүмкіндіктерін алу мүмкін емес: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="502"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="808"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="836"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="1016"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="499"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="832"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="860"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="1042"/>
         <source>Dom Exception</source>
         <translation>DOM ерекше жағдайы</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="504"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="838"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="1018"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="501"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="862"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="1044"/>
         <source>Could not get WCS capabilities in the expected format (DTD): no %1 found.
 This might be due to an incorrect WCS Server URL.
 Tag: %3
@@ -171610,17 +171635,17 @@ Response was:
 %4</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="518"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="515"/>
         <source>Version not supported</source>
         <translation>Нұсқаға қолдау көрсетілмейді</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="520"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="517"/>
         <source>WCS server version %1 is not supported by QGIS (supported versions: 1.0.0, 1.1.0, 1.1.2)</source>
         <translation>WCS серверінің %1 нұсқасына QGIS-те қолдау көрсетілмейді (қолдау көрсетілетін нұсқалар: 1.0.0, 1.1.0, 1.1.2)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="810"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="834"/>
         <source>Could not get WCS capabilities: %1 at line %2 column %3
 This is probably due to an incorrect WCS Server URL.
 Response was:
@@ -171689,89 +171714,89 @@ Response was:
 <context>
     <name>QgsWcsDownloadHandler</name>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1677"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1689"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1728"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1736"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1752"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1782"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1800"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1687"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1699"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1738"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1746"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1762"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1792"/>
         <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1810"/>
         <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1820"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1835"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1839"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1859"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1897"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1910"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1914"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1830"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1845"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1849"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1869"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1907"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1920"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1924"/>
         <source>WCS</source>
         <translation>WCS</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1677"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1728"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1687"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1738"/>
         <source>Network request update failed for authentication config</source>
         <translation>Аутентификация конфигурациясы үшін желі сұрауын жаңарту сәтсіз аяқталды</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1689"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1736"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1897"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1699"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1746"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1907"/>
         <source>Network reply update failed for authentication config</source>
         <translation>Аутентификация конфигурациясы үшін желі жауабын жаңарту сәтсіз аяқталды</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1752"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1762"/>
         <source>Map request error (Status: %1; Reason phrase: %2; URL: %3)</source>
         <translation>Карта сұрауының қатесі (Қалып-күй: %1; Себеп: %2; URL: %3)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1777"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1787"/>
         <source>Map request error:&lt;br&gt;Title: %1&lt;br&gt;Error: %2&lt;br&gt;URL: &lt;a href=&apos;%3&apos;&gt;%3&lt;/a&gt;)</source>
         <translation>Карта сұрауының қатесі:&lt;br&gt;Атауы: %1&lt;br&gt;Қате: %2&lt;br&gt;URL: &lt;a href=&apos;%3&apos;&gt;%3&lt;/a&gt;)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1782"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1792"/>
         <source>Map request error (Status: %1; Response: %2; URL: %3)</source>
         <translation>Карта сұрауының қатесі (Қалып-күй: %1; Жауап: %2; URL: %3)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1835"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1845"/>
         <source>Map request error (Title: %1; Error: %2; URL: %3)</source>
         <translation>Карта сұрауының қатесі (Атауы: %1; Қате: %2; URL: %3)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1839"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1849"/>
         <source>Map request error (Response: %1; URL: %2)</source>
         <translation>Карта сұрауының қатесі (Жауап: %1; URL: %2)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1910"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1920"/>
         <source>Map request failed [error: %1 url: %2]</source>
         <translation>Карта сұрауы сәтсіз аяқталды [қате: %1 url: %2]</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1800"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1810"/>
         <source>Cannot parse multipart response: %1</source>
         <translation>Көпбөлікті жауапты талдау мүмкін емес: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1810"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1820"/>
         <source>Expected 2 parts, %1 received</source>
         <translation>2 бөлік күтілді, %1 алынды</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1820"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1830"/>
         <source>More than 2 parts (%1) received</source>
         <translation>2-ден көп бөлік (%1) алынды</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1859"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1869"/>
         <source>Content-Transfer-Encoding %1 not supported</source>
         <translation>Content-Transfer-Encoding %1 қолдау көрсетілмейді</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1914"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1924"/>
         <source>Not logging more than 100 request errors.</source>
         <translation>100-ден көп сұрау қатесі журналға жазылмайды.</translation>
     </message>
@@ -171799,43 +171824,43 @@ Response was:
         <translation>Сынақ деректер жиынын алу мүмкін емес.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="591"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="598"/>
         <source>Received coverage has wrong extent %1 (expected %2)</source>
         <translation>Алынған қамту деректерінің қамту аймағы қате: %1 (%2 күтілді)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="591"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="648"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="820"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="840"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="850"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1073"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1208"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="598"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="655"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="832"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="852"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="862"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1085"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1220"/>
         <source>WCS</source>
         <translation>WCS</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="648"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="655"/>
         <source>Received coverage has wrong size %1 x %2 (expected %3 x %4)</source>
         <translation>Алынған қамту деректерінің өлшемі қате: %1 x %2 (%3 x %4 күтілді)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="820"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="832"/>
         <source>No data received</source>
         <translation>Деректер алынбады</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="840"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="852"/>
         <source>Cannot create memory file</source>
         <translation>Жады файлын жасау мүмкін емес</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="976"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="988"/>
         <source>Dom Exception</source>
         <translation>DOM ерекше жағдайы</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="977"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="989"/>
         <source>Could not get WCS Service Exception at %1 at line %2 column %3
 
 Response was:
@@ -171848,246 +171873,246 @@ Response was:
 %4</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1014"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1026"/>
         <source>Service Exception</source>
         <translation>Қызметтің ерекше жағдайы</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1023"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1035"/>
         <source>Request contains a format not offered by the server.</source>
         <translation>Сұрау сервер ұсынбаған пішімді қамтиды.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1024"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1036"/>
         <source>Request is for a Coverage not offered by the service instance.</source>
         <translation>Сұрау қызмет данасы ұсынбайтын қамту деректеріне арналған.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1025"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1037"/>
         <source>Value of (optional) UpdateSequence parameter in GetCapabilities request is equal to current value of service metadata update sequence number.</source>
         <translation>GetCapabilities сұрауындағы міндетті емес UpdateSequence параметрінің мәні қызмет метадеректерінің ағымдағы жаңарту реттік нөміріне тең.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1026"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1038"/>
         <source>Value of (optional) UpdateSequence parameter in GetCapabilities request is greater than current value of service metadata update sequence number.</source>
         <translation>GetCapabilities сұрауындағы міндетті емес UpdateSequence параметрінің мәні қызмет метадеректерінің ағымдағы жаңарту реттік нөмірінен үлкен.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1028"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1040"/>
         <source>Request does not include a parameter value, and the server instance did not declare a default value for that dimension.</source>
         <translation>Сұрауда параметр мәні жоқ және сервер данасы сол өлшем осі үшін үнсіз келісім бойынша мәнді жарияламаған.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1029"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1041"/>
         <source>Request contains an invalid parameter value.</source>
         <translation>Сұранымда жарамсыз параметр мәні бар.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1031"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1043"/>
         <source>No other exceptionCode specified by this service and server applies to this exception.</source>
         <translation>Бұл ерекше жағдайға осы қызмет пен сервер үшін анықталған басқа exceptionCode кодтарының ешқайсысы сәйкес келмейді.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1032"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1044"/>
         <source>Operation request contains an output CRS that can not be used within the output format.</source>
         <translation>Операция сұрауында шығыс пішімінде пайдалануға болмайтын шығыс CRS бар.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1033"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1045"/>
         <source>Operation request specifies to &quot;store&quot; the result, but not enough storage is available to do this.</source>
         <translation>Операция сұрауында нәтижені &quot;store&quot; режимінде сақтау көрсетілген, бірақ бұл үшін сақтау қоймасында бос орын жеткіліксіз.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1059"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1071"/>
         <source>(No error code was reported)</source>
         <translation>(Қате коды хабарланбаған)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1067"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1079"/>
         <source>(Unknown error code)</source>
         <translation>(Белгісіз қате коды)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1070"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1082"/>
         <source>The WCS vendor also reported: </source>
         <translation>WCS жеткізушісі де хабарлады: </translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1073"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1085"/>
         <source>composed error message &apos;%1&apos;.</source>
         <translation>құрастырылған қате хабарламасы «%1».</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1208"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1220"/>
         <source>Cannot verify coverage full extent: %1</source>
         <translation>Қамту деректерінің толық қамту аймағын тексеру мүмкін емес: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1240"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1327"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1252"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1339"/>
         <source>Property</source>
         <translation>Қасиет</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1243"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1330"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1255"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1342"/>
         <source>Value</source>
         <translation>Мән</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1246"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1258"/>
         <source>Name (identifier)</source>
         <translation>Атауы (идентификатор)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1247"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1334"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1259"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1346"/>
         <source>Title</source>
         <translation>Атауы</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1248"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1335"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1260"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1347"/>
         <source>Abstract</source>
         <translation>Қысқаша сипаттама</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1252"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1264"/>
         <source>Metadata Type</source>
         <translation>Метадеректер түрі</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1253"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1265"/>
         <source>Metadata Link</source>
         <translation>Метадеректер сілтемесі</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1258"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1270"/>
         <source>Fixed Width</source>
         <translation>Ені бекітілген</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1259"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1271"/>
         <source>Fixed Height</source>
         <translation>Биіктігі бекітілген</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1260"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1272"/>
         <source>Native CRS</source>
         <translation>Бастапқы CRS</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1261"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1273"/>
         <source>Native Bounding Box</source>
         <translation>Бастапқы шектеуші жақтау</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1264"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1276"/>
         <source>WGS 84 Bounding Box</source>
         <translation>WGS 84 шектеуші жақтауы</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1272"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1277"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1284"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1289"/>
         <source>Available in CRS</source>
         <translation>Қолжетімді CRS жүйелері</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1277"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1287"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1289"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1299"/>
         <source>(and %n more)</source>
         <comment>crs</comment>
         <translation><numerusform>(және тағы %n)</numerusform><numerusform>(және тағы %n)</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1282"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1287"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1294"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1299"/>
         <source>Available in format</source>
         <translation>Қолжетімді пішімдер</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1301"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1313"/>
         <source>WCS Info</source>
         <translation>WCS ақпараты</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1304"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1357"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1316"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1369"/>
         <source>Coverages</source>
         <translation>Қамту деректері</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1310"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1322"/>
         <source>Cache Stats</source>
         <translation>Кэш статистикасы</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1318"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1330"/>
         <source>Server Properties</source>
         <translation>Сервер қасиеттері</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1338"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1350"/>
         <source>Keywords</source>
         <translation>Кілтсөздер</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1339"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1351"/>
         <source>Online Resource</source>
         <translation>Онлайн ресурс</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1340"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1352"/>
         <source>Contact Person</source>
         <translation>Байланысатын тұлға</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1344"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1356"/>
         <source>Fees</source>
         <translation>Төлемдер</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1345"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1357"/>
         <source>Access Constraints</source>
         <translation>Қол жеткізу шектеулері</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1346"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1358"/>
         <source>Image Formats</source>
         <translation>Сурет пішімдері</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1347"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1359"/>
         <source>GetCapabilitiesUrl</source>
         <translation>GetCapabilitiesUrl</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1349"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1361"/>
         <source>Get Coverage Url</source>
         <translation>GetCoverage URL-адресі</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1349"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1361"/>
         <source>&amp;nbsp;&lt;font color=&quot;red&quot;&gt;(advertised but ignored)&lt;/font&gt;</source>
         <translation>&amp;nbsp;&lt;font color=&quot;red&quot;&gt;(жарияланған, бірақ ескерілмеді)&lt;/font&gt;</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1373"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1385"/>
         <source>And %n more coverage(s)</source>
         <translation><numerusform>Және тағы %n қамту деректері жиыны</numerusform><numerusform>Және тағы %n қамту деректері жиыны</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1399"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1411"/>
         <source>Format not supported</source>
         <translation>Пішімге қолдау көрсетілмейді</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1508"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1520"/>
         <source>Read data error</source>
         <translation>Деректерді оқу қатесі</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1534"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1546"/>
         <source>RasterIO error: </source>
         <translation>RasterIO қатесі: </translation>
     </message>
@@ -173229,7 +173254,7 @@ Response was:
     <message>
         <location filename="../src/providers/wms/qgswmsprovider.cpp" line="2836"/>
         <source>Top</source>
-        <translation>Жоғарғы</translation>
+        <translation>Жоғарғы жақ</translation>
     </message>
     <message>
         <location filename="../src/providers/wms/qgswmsprovider.cpp" line="2836"/>
@@ -173239,7 +173264,7 @@ Response was:
     <message>
         <location filename="../src/providers/wms/qgswmsprovider.cpp" line="2836"/>
         <source>Bottom</source>
-        <translation>Төменгі</translation>
+        <translation>Төменгі жақ</translation>
     </message>
     <message>
         <location filename="../src/providers/wms/qgswmsprovider.cpp" line="2836"/>
@@ -175846,7 +175871,7 @@ Reason phrase: %2</source>
     <message>
         <location filename="../src/ui/callouts/widget_ballooncallout.ui"/>
         <source>Bottom</source>
-        <translation>Төменгі</translation>
+        <translation>Төменгі жақ</translation>
     </message>
     <message>
         <location filename="../src/ui/callouts/widget_ballooncallout.ui"/>
@@ -175856,7 +175881,7 @@ Reason phrase: %2</source>
     <message>
         <location filename="../src/ui/callouts/widget_ballooncallout.ui"/>
         <source>Top</source>
-        <translation>Жоғары</translation>
+        <translation>Жоғарғы жақ</translation>
     </message>
     <message>
         <location filename="../src/ui/callouts/widget_ballooncallout.ui"/>
@@ -178319,12 +178344,12 @@ Check the processing framework log to look for errors.</source>
 <context>
     <name>expression</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6677"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6680"/>
         <source>%1: Field not found %2</source>
         <translation>%1: %2 өрісі табылған жоқ</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6713"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6716"/>
         <source>%1: function cannot be evaluated without a context.</source>
         <translation>%1: функцияны контекстсіз есептеу мүмкін емес.</translation>
     </message>
@@ -178332,47 +178357,47 @@ Check the processing framework log to look for errors.</source>
 <context>
     <name>expressions</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6805"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6808"/>
         <source>Vector</source>
         <translation>Вектор</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6807"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6810"/>
         <source>Raster</source>
         <translation>Растр</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6809"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6812"/>
         <source>Mesh</source>
         <translation>Меш</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6811"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6814"/>
         <source>Vector Tile</source>
         <translation>Векторлық тайл</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6813"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6816"/>
         <source>Plugin</source>
         <translation>Плагин</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6815"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6818"/>
         <source>Annotation</source>
         <translation>Аңдатпа</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6817"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6820"/>
         <source>Point Cloud</source>
         <translation>Нүктелер бұлты</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6819"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6822"/>
         <source>Group</source>
         <translation>Топ</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6821"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6824"/>
         <source>Tiled Scene</source>
         <translation>Тайлды көрініс</translation>
     </message>

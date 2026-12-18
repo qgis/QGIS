@@ -22632,19 +22632,25 @@ La distanza è specificata in unità layer, e l&apos;azimut in gradi in senso or
         <translation>Impossibile convertire &apos;%1&apos; in intero</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1317"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1320"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="283"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="300"/>
         <location filename="../src/core/expression/qgsexpressionutils.h" line="290"/>
         <source>Cannot convert &apos;%1&apos; to DateTime</source>
         <translation>Impossibile convertire &apos;%1&apos; in Data e Ora</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2723"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2726"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="329"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="346"/>
         <location filename="../src/core/expression/qgsexpressionutils.h" line="305"/>
         <source>Cannot convert &apos;%1&apos; to Date</source>
         <translation>Impossibile convertire &apos;%1&apos; in Data</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2752"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2755"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="368"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="385"/>
         <location filename="../src/core/expression/qgsexpressionutils.h" line="320"/>
         <source>Cannot convert &apos;%1&apos; to Time</source>
         <translation>Impossibile convertire &apos;%1&apos; in Ora</translation>
@@ -22719,490 +22725,490 @@ La distanza è specificata in unità layer, e l&apos;azimut in gradi in senso or
     </message>
     <message>
         <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="681"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="877"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="878"/>
         <source>No such aggregate &apos;%1&apos;</source>
         <translation>Nessun aggregato &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="812"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="936"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1073"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="813"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="938"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1076"/>
         <source>Could not calculate aggregate for: %1 (%2)</source>
         <translation>Impossibile calcolare l&apos;aggregato per: %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="814"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="938"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1075"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="815"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="940"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1078"/>
         <source>Could not calculate aggregate for: %1</source>
         <translation>Impossibile calcolare aggregato per: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="825"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="837"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="826"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="838"/>
         <source>Cannot use relation aggregate function in this context</source>
         <translation>Impossibile usare la funzione di relazione aggrega in questo contesto</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="857"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="858"/>
         <source>Cannot find relation with id &apos;%1&apos;</source>
         <translation>Impossibile trovare relazione con id &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="952"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="964"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="954"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="966"/>
         <source>Cannot use aggregate function in this context</source>
         <translation>Impossibile usare la funzione aggrega in questo contesto</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1300"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1303"/>
         <source>A format is required to convert to DateTime when the language is specified</source>
         <translation>Un formato è richiesto per convertire a DateTime quando la lingua è specificata</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1332"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1365"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1335"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1368"/>
         <source>&apos;%1-%2-%3&apos; is not a valid date</source>
         <translation>&apos;%1-%2-%3&apos; non è una data valida</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1347"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1371"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1350"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1374"/>
         <source>&apos;%1-%2-%3&apos; is not a valid time</source>
         <translation>&apos;%1-%2-%3&apos; non è un orario valido</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1632"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7318"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1635"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7321"/>
         <source>Invalid pair of array, length not identical</source>
         <translation>Coppia di array non valida, la lunghezza non è identica</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1645"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1648"/>
         <source>Function replace requires 2 or 3 arguments</source>
         <translation>La funzione replace richiede 2 o 3 argomenti</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1659"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1673"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1688"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1720"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1662"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1676"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1691"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1723"/>
         <source>Invalid regular expression &apos;%1&apos;: %2</source>
         <translation>Errore nell&apos;espressione regolare &apos;%1&apos;: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1811"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1849"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1814"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1852"/>
         <source>Function `raster_value` requires a valid raster layer.</source>
         <translation>La funzione &apos;raster_value&apos; richiede un raster valido.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1817"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1820"/>
         <source>Function `raster_value` requires a valid raster band number.</source>
         <translation>La funzione &apos;raster_value&apos; richiede un numero di banda raster valido.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1823"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1826"/>
         <source>Function `raster_value` requires a valid point geometry.</source>
         <translation>La funzione &apos;raster_value&apos; richiede una geometria puntuale valida.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1869"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1913"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1872"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1916"/>
         <source>Function `raster_attributes` requires a valid raster layer.</source>
         <translation>La funzione &apos;raster_attributes&apos; richiede un layer raster valido.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1875"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1878"/>
         <source>Function `raster_attributes` requires a valid raster band number.</source>
         <translation>La funzione &apos;raster_attributes&apos; richiede un numero di banda valido.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1881"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1884"/>
         <source>Function `raster_attributes` requires a valid raster value.</source>
         <translation>La funzione &apos;raster_attributes&apos; richiede un valore raster valido.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1946"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1949"/>
         <source>Function `attribute` requires one or two parameters. %n given.</source>
         <translation><numerusform>Funzione `attribute` richiede uno o due parametri. %n passati.</numerusform><numerusform>Funzione `attribute` richiede uno o due parametri. %n passati.</numerusform><numerusform>Funzione `attribute` richiede uno o due parametri. %n passati.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1971"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="1974"/>
         <source>Function `map_to_html_table` requires one parameter. %n given.</source>
         <translation><numerusform>La funzione `map_to_html_table` richiede un parametro. %n passato.</numerusform><numerusform>La funzione `map_to_html_table` richiede un parametro. %n passati.</numerusform><numerusform>La funzione `map_to_html_table` richiede un parametro. %n passati.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2005"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2008"/>
         <source>Function `map_to_html_dl` requires one parameter. %n given.</source>
         <translation><numerusform>La funzione `map_to_html_dl` richiede un parametro. %n passato.</numerusform><numerusform>La funzione `map_to_html_dl` richiede un parametro. %n passati.</numerusform><numerusform>La funzione `map_to_html_dl` richiede un parametro. %n passati.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2067"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2088"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2157"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2070"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2091"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2160"/>
         <source>No layer provided to conduct constraints checks</source>
         <translation>Nessun layer fornito per effettuare controlli dei vincoli</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2146"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2149"/>
         <source>The attribute name did not match any field for the given feature</source>
         <translation>Il nome dell&apos;attributo non corrisponde a nessun campo per l&apos;elemento indicato.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2209"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2212"/>
         <source>Function `represent_attributes` requires no more than two parameters. %n given.</source>
         <translation><numerusform>La funzione `represent_attributes` richiede non più di due parametri. %n passati.</numerusform><numerusform>La funzione `represent_attributes` richiede non più di due parametri. %n passati.</numerusform><numerusform>La funzione `represent_attributes` richiede non più di due parametri. %n passati.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2216"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2219"/>
         <source>Cannot use represent attributes function: layer could not be resolved.</source>
         <translation>Impossibile usare la funzione rappresenta attributi: il layer non può essere risolto.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2222"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2225"/>
         <source>Cannot use represent attributes function: feature could not be resolved.</source>
         <translation>Impossibile usare la funzione rappresenta attributi: l&apos;elemento non può essere risolto.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2303"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2306"/>
         <source>Function `maptip` requires no more than three parameters. %n given.</source>
         <translation><numerusform>La funzione `maptip` richiede non  più di tre parametri. %n passati.</numerusform><numerusform>La funzione `maptip` richiede non  più di tre parametri. %n passati.</numerusform><numerusform>La funzione `maptip` richiede non  più di tre parametri. %n passati.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2307"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2310"/>
         <source>Function `display` requires no more than three parameters. %n given.</source>
         <translation><numerusform>La funzione `display` richiede non più di tre parametri. %n passati.</numerusform><numerusform>La funzione `display` richiede non più di tre parametri. %n passati.</numerusform><numerusform>La funzione `display` richiede non più di tre parametri. %n passati.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2314"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2317"/>
         <source>The layer is not valid.</source>
         <translation>Il layer non è valido.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2321"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2324"/>
         <source>The feature is not valid.</source>
         <translation>L&apos;elemento non è valido.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2384"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2387"/>
         <source>Function `is_selected` requires no more than two parameters. %n given.</source>
         <translation><numerusform>La funzione `is_selected` richiede non più di due parametri. %n passato/i.</numerusform><numerusform>La funzione `is_selected` richiede non più di due parametri. %n passato/i.</numerusform><numerusform>La funzione `is_selected` richiede non più di due parametri. %n passato/i.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2415"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2418"/>
         <source>Function `num_selected` requires no more than one parameter. %n given.</source>
         <translation><numerusform>La funzione `num_selected` richiede non più di un parametro. %n passati.</numerusform><numerusform>La funzione `num_selected` richiede non più di un parametro. %n passati.</numerusform><numerusform>La funzione `num_selected` richiede non più di un parametro. %n passati.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2453"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2456"/>
         <source>Could not extract file path from layer `%1`.</source>
         <translation>Impossibile estrarre il percorso del file dal layer &apos;%1&apos;.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2473"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2476"/>
         <source>Could not open sqlite database %1. Error %2. </source>
         <translation>Impossibile aprire il database sqlite %1. Errore %2.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2625"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2628"/>
         <source>Cannot convert &apos;%1&apos; to cordinate reference system</source>
         <translation>Impossibile convertire &apos;%1&apos; al sistema di riferimento delle coordinate</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2682"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2685"/>
         <source>Function format requires at least 1 argument</source>
         <translation>La funzione format richiede  almeno 1 argomento</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2706"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2709"/>
         <source>A format is required to convert to Date when the language is specified</source>
         <translation>Un formato è richiesto per convertire a Date quando la lingua è specificata</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2735"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2738"/>
         <source>A format is required to convert to Time when the language is specified</source>
         <translation>Un formato è richiesto per convertire a Time quando la lingua è specificata</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2788"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2791"/>
         <source>Invalid formatting parameter: &apos;%1&apos;. It must be empty, or &apos;suffix&apos; or &apos;aligned&apos;.</source>
         <translation>Parametro di formattazione non valido: &apos;%1&apos;. Deve essere vuoto, o &apos;suffisso&apos; o &apos;allineato&apos;.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2802"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2805"/>
         <source>Invalid axis name: &apos;%1&apos;. It must be either &apos;x&apos; or &apos;y&apos;.</source>
         <translation>Nome dell&apos;asse non valido: &apos;%1&apos;. Deve essere o &apos;x&apos; o &apos;y&apos;.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2980"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2992"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7588"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7599"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7610"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7621"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7632"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7643"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7654"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7665"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2983"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="2995"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7591"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7602"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7613"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7624"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7635"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7646"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7657"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7668"/>
         <source>Function `%1` requires a value which represents a possible file path</source>
         <translation>La funzione `%1` richiede un valore che rappresenta un possibile percorso del file</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3105"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3108"/>
         <source>The make_valid parameters require a newer GEOS library version</source>
         <translation>I parametri make_valid richiedono una versione più recente della libreria GEOS</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3250"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3253"/>
         <source>Point index is out of range</source>
         <translation>Indice del punto fuori dall&apos;intervallo</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3775"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3778"/>
         <source>Function make_point requires 2-4 arguments</source>
         <translation>La funzione make_point richiede  2-4 argomenti</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3854"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3857"/>
         <source>Function make_polygon requires an argument</source>
         <translation>Funzione make_polygon richiede un argomento</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3968"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4004"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="3971"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4007"/>
         <source>Segment must be greater than 2</source>
         <translation>Il segmento deve essere maggiore di 2</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4045"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4048"/>
         <source>Number of edges/sides must be greater than 2</source>
         <translation>Il numero di lati deve essere maggiore di 2</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4052"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4055"/>
         <source>Option can be 0 (inscribed) or 1 (circumscribed)</source>
         <translation>L&apos;opzione può essere 0 (inscritto) oppure 1 (circoscritto)</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4134"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4137"/>
         <source>Option can be 0 (distance) or 1 (projected)</source>
         <translation>L&apos;opzione può essere 0 (distanza) oppure 1 (proiettato)</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4155"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4158"/>
         <source>Index is out of range</source>
         <translation>Indice fuori dall&apos;intervallo</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4387"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4390"/>
         <source>An error occurred while calculating perimeter</source>
         <translation>Si è verificato un errore durante il calcolo del perimetro</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4657"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4660"/>
         <source>Function `sinuosity` requires a line geometry.</source>
         <translation>La funzione &apos;sinuosity&apos; richiede una geometria lineare.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4670"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4673"/>
         <source>Function `straight_distance_2d` requires a line geometry or a multi line geometry with a single part.</source>
         <translation>La funzione `straight_distance_2d` richiede una geometria linea o una geometria multilinea con una sola parte.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4684"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4687"/>
         <source>Function `roundness` requires a polygon geometry or a multi polygon geometry with a single part.</source>
         <translation>La funzione `roundness` richiede una geometria poligonale o una geometria multi poligono con una singola parte.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4931"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4934"/>
         <source>Function `wedge_buffer` requires a point value for the center.</source>
         <translation>La funzione &apos;wedge_buffer&apos; richiede un valore del punto per il centro.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4950"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4953"/>
         <source>Function `tapered_buffer` requires a line geometry.</source>
         <translation>La funzione &apos;tapered_buffer&apos; richiede una geometria lineare.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4968"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4971"/>
         <source>Function `buffer_by_m` requires a line geometry.</source>
         <translation>La funzione &apos;buffer_by_m&apos; richiede una geometria lineare.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5068"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5071"/>
         <source>Function &apos;rotate&apos; requires a point value for the center</source>
         <translation>La funzione &apos;rotate&apos; richiede un valore punto per il centro.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5097"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5100"/>
         <source>Function &apos;scale&apos; requires a point value for the center</source>
         <translation>La funzione &apos;scale&apos; richiede un valore in punti per il centro</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5198"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5201"/>
         <source>Error caught in concave_hull() function: %1</source>
         <translation>Errore nella funzione concave_hull(): %1</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5212"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5215"/>
         <source>Parameter can not be negative.</source>
         <translation>Il parametro non può essere negativo.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5242"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5245"/>
         <source>Error calculating polygon main angle: %1</source>
         <translation>Errore nel calcolo dell&apos;angolo principale del poligono: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5404"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5407"/>
         <source>Function `azimuth` requires exactly two parameters. %n given.</source>
         <translation><numerusform>Funzione `azimuth` richiede esattamente due parametri. %n passati.</numerusform><numerusform>Funzione `azimuth` richiede esattamente due parametri. %n passati.</numerusform><numerusform>Funzione `azimuth` richiede esattamente due parametri. %n passati.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5437"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5440"/>
         <source>Function `azimuth` requires two points as arguments.</source>
         <translation>La funzione `azimuth` richiede due punti come argomenti.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5499"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5502"/>
         <source>Function `bearing` requires two valid point geometries.</source>
         <translation>La funzione `bearing` richiede due geometrie puntuali valide.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5507"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5510"/>
         <source>Function `bearing` requires point geometries or multi point geometries with a single part.</source>
         <translation>La funzione `bearing` richiede geometrie puntuali o geometrie multi punto con una singola parte.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5529"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5532"/>
         <source>Function `bearing` requires a valid source CRS.</source>
         <translation>La funzione `bearing` richiede un SR sorgente valido.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5537"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5540"/>
         <source>Function `bearing` requires a valid ellipsoid acronym or ellipsoid authority ID.</source>
         <translation>La funzione `bearing` richiede un acronimo di ellisoide o un ID di ellissoide valido.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5551"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5554"/>
         <source>Error caught in bearing() function: %1</source>
         <translation>Errore rilevato nella funzione bearing(): %1</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5773"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5776"/>
         <source>line_substring requires a curve geometry input</source>
         <translation>line_substring richiede una geometria curva in ingresso</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5896"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="5899"/>
         <source>Number of places must be positive</source>
         <translation>Il numero dei posti deve essere positivo</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6006"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6009"/>
         <source>Both color arguments must have the same type (string or color object)</source>
         <translation>Entrambi gli argomenti colore devono avere lo stesso tipo (stringa o oggetto colore)</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6021"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6024"/>
         <source>Both color arguments must have compatible color type (CMYK or RGB/HSV/HSL)</source>
         <translation>Entrambi gli argomenti colore devono avere un tipo di colore compatibile (CMYK o RGB/HSV/HSL)</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6061"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6181"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6238"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6064"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6184"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6241"/>
         <source>Cannot convert &apos;%1:%2:%3&apos; to color</source>
         <translation>Impossibile convertire &apos;%1:%2:%3&apos; in colore</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6077"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6131"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6202"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6218"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6259"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6275"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6315"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6080"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6134"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6205"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6221"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6262"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6278"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6318"/>
         <source>Cannot convert &apos;%1:%2:%3:%4&apos; to color</source>
         <translation>Impossibile convertire &apos;%1:%2:%3:%4&apos; in colore</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6152"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6155"/>
         <source>&quot;%1&quot; is not a valid color ramp</source>
         <translation>&quot;%1&quot; non è una scala colore valida</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6293"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6338"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6296"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6341"/>
         <source>Cannot convert &apos;%1:%2:%3:%4:%5&apos; to color</source>
         <translation>Impossibile convertire &apos;%1:%2:%3:%4:%5&apos; in colore</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6402"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6405"/>
         <location filename="../src/core/expression/qgsexpressionutils.cpp" line="51"/>
         <source>Cannot convert &apos;%1&apos; to color</source>
         <translation>Impossibile convertire &apos;%1&apos; in colore</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6876"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6879"/>
         <source>Function `decode_uri` requires a valid layer.</source>
         <translation>La funzione &apos;decode_uri&apos; richiede un layer valido.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6899"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6902"/>
         <source>Invalid band number %1 for layer</source>
         <translation>Numero di banda %1 per il raster non valido</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6382"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6470"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6385"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6473"/>
         <source>Unknown color component &apos;%1&apos;</source>
         <translation>Componente colore &apos;1%&apos; sconosciuto</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6391"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6394"/>
         <source>A minimum of two colors is required to create a ramp</source>
         <translation>Un minimo di due colori è richiesto per creare una scala</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6542"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6545"/>
         <source>Transform error caught in transform() function: %1</source>
         <translation>Trovato errore di trasformazione nella funzione transform(): %1</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6858"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6861"/>
         <source>Layer %1 has invalid data provider</source>
         <translation>il layer %1 ha una sorgente dati non valida</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6919"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6922"/>
         <source>Invalid raster statistic: &apos;%1&apos;</source>
         <translation>Statistica raster non valida: &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6947"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6950"/>
         <source>Function `raster_statistic` requires a valid raster layer.</source>
         <translation>La funzione &apos;raster_statistic&apos; richiede un layer raster valido.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7164"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7213"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7167"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7216"/>
         <source>No such option &apos;%1&apos;</source>
         <translation>Nessuna opzione &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7337"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7340"/>
         <source>Function array_replace requires 2 or 3 arguments</source>
         <translation>La funzione array_replace richiede 2 o 3 argomenti</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7744"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7747"/>
         <source>Hash method %1 is not available on this system.</source>
         <translation>Il metodo di hash %1 non è disponibile su questo sistema.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7826"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="7829"/>
         <source>Layer &apos;%1&apos; could not be loaded.</source>
         <translation>Impossibile caricare il layer &apos;%1&apos;.</translation>
     </message>
@@ -23210,7 +23216,7 @@ La distanza è specificata in unità layer, e l&apos;azimut in gradi in senso or
         <location filename="../src/core/pal/feature.cpp" line="430"/>
         <location filename="../src/core/pal/feature.cpp" line="2451"/>
         <location filename="../src/core/pal/feature.cpp" line="2492"/>
-        <location filename="../src/core/pal/geomfunction.cpp" line="343"/>
+        <location filename="../src/core/pal/geomfunction.cpp" line="348"/>
         <location filename="../src/core/pal/labelposition.cpp" line="189"/>
         <location filename="../src/core/pal/labelposition.cpp" line="216"/>
         <location filename="../src/core/pal/labelposition.cpp" line="317"/>
@@ -23234,7 +23240,7 @@ La distanza è specificata in unità layer, e l&apos;azimut in gradi in senso or
         <location filename="../src/core/pal/feature.cpp" line="430"/>
         <location filename="../src/core/pal/feature.cpp" line="2451"/>
         <location filename="../src/core/pal/feature.cpp" line="2492"/>
-        <location filename="../src/core/pal/geomfunction.cpp" line="343"/>
+        <location filename="../src/core/pal/geomfunction.cpp" line="348"/>
         <location filename="../src/core/pal/labelposition.cpp" line="189"/>
         <location filename="../src/core/pal/labelposition.cpp" line="216"/>
         <location filename="../src/core/pal/labelposition.cpp" line="317"/>
@@ -26553,31 +26559,31 @@ stderr: %4</translation>
         <translation>Non posso inserire, istruzione &apos;%1&apos; errore: &apos;%2&apos;</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2294"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2329"/>
         <source>Loading of the MSSQL provider failed</source>
         <translation>Errore nel caricamento della sorgente dati MSSQL</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2429"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2464"/>
         <source>Error connecting to database: %1</source>
         <translation>Errore di connessione al database: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2439"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2474"/>
         <source>Could not check if layer_styles table exists: %1</source>
         <translation>Impossibile verificare se esiste la tabella layer_styles: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2466"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2501"/>
         <source>Checking for style failed: %1</source>
         <translation>Controllo dello stile fallito: %1</translation>
     </message>
     <message>
         <location filename="../src/core/qgsvectorfilewriter.cpp" line="845"/>
         <location filename="../src/providers/hana/qgshanaprovider.cpp" line="1803"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2333"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2368"/>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3392"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4682"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4693"/>
         <source>Unsupported type for field %1</source>
         <translation>Tipo non supportato per il campo %1</translation>
     </message>
@@ -26613,7 +26619,7 @@ stderr: %4</translation>
     </message>
     <message>
         <location filename="../src/providers/hana/qgshanaprovider.cpp" line="1818"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2346"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2381"/>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3404"/>
         <source>Creation of fields failed</source>
         <translation>Errore nella creazione dei campi</translation>
@@ -26902,7 +26908,7 @@ please provide a new name:</source>
 inserire un nome nuovo:</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsogrutils.cpp" line="3062"/>
+        <location filename="../src/core/qgsogrutils.cpp" line="3064"/>
         <source>Error updating style</source>
         <translation>Errore nell&apos;aggiornamento dello stile</translation>
     </message>
@@ -27063,10 +27069,10 @@ Errore: %2</translation>
         <location filename="../src/providers/hana/qgshanaprovider.cpp" line="1659"/>
         <location filename="../src/providers/oracle/qgsoracledataitems.cpp" line="51"/>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3141"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4420"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5166"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5226"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5380"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4431"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5177"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5237"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5391"/>
         <location filename="../src/providers/postgres/qgspostgresprovidermetadatautils.cpp" line="163"/>
         <location filename="../src/providers/postgres/qgspostgresutils.cpp" line="358"/>
         <location filename="../src/providers/postgres/qgspostgresutils.cpp" line="460"/>
@@ -27091,7 +27097,7 @@ Errore: %2</translation>
     </message>
     <message>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3282"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4602"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4613"/>
         <source>Creation of data source %1 failed: 
 %2</source>
         <translation>Errore nella creazione della sorgente dati %1:
@@ -27100,7 +27106,7 @@ Errore: %2</translation>
     <message>
         <location filename="../src/providers/hana/qgshanaprovider.cpp" line="1780"/>
         <location filename="../src/providers/oracle/qgsoracleprovider.cpp" line="3320"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4622"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4633"/>
         <source>Loading of the layer %1 failed</source>
         <translation>Errore nel caricamento del layer %1</translation>
     </message>
@@ -27270,26 +27276,26 @@ Errore database: %2</translation>
 %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5234"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5245"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2579"/>
         <source>Unable to save layer style. It&apos;s not possible to create the destination table on the database. Maybe this is due to table permissions (user=%1). Please contact your database admin</source>
         <translation>Impossibile salvare lo stile del layer. Impossibile creare la tabella di destinazione nel database. Forse è legato ai permessi della tabella (user=%1). Contatta l&apos;amministratore del database</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2526"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2561"/>
         <source>Unable to save layer style. It&apos;s not possible to create the destination table on the database. Maybe this is due to table permissions. Please contact your database admin</source>
         <translation>Impossibile salvare lo stile del layer. Non è possibile creare la tabella di destinazione sul database. Può essere causato dai permessi sulla tabella. Contatta il tuo amministratore del database</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="374"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="381"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="449"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="380"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="387"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="455"/>
         <location filename="../src/gui/vector/qgsvectorlayerproperties.cpp" line="1065"/>
         <source>Save style in database</source>
         <translation>Salva stile nel database</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2632"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2667"/>
         <source>Unable to save layer style. It&apos;s not possible to insert a new record into the style table. Maybe this is due to table permissions. Please contact your database administrator.</source>
         <translation>Impossibile salvare lo stile del layer. Non è possibile inserire un nuovo record nella tabella stile. Può essere causato dai permessi sulla tabella. Contatta il tuo amministratore del database.</translation>
     </message>
@@ -27301,28 +27307,28 @@ Errore database: %2</translation>
 %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4697"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4708"/>
         <source>Creation of fields failed:
 %1</source>
         <translation>Errore nella creazione dei campi:
 %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5246"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5257"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2591"/>
         <source>Unable to add column type to layer_styles table. Maybe this is due to table permissions (user=%1). Please contact your database admin</source>
         <translation>Impossibile aggiungere il tipo campo sulla tabella layer_styles. Forse è legato ai permessi della tabella (user=%1). Contattare l&apos;amministratore del database</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5358"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5369"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2717"/>
         <source>Unable to save layer style. It&apos;s not possible to insert a new record into the style table. Maybe this is due to table permissions (user=%1). Please contact your database administrator.</source>
         <translation>Impossibile salvare lo stile del layer. Impossibile inserire un nuovo record nella tabella dello stile. Forse è legato ai permessi della tabella (user=%1). Contatta l&apos;amministratore del database.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5460"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5546"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5581"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5471"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5557"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5592"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2813"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2903"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2938"/>
@@ -27330,10 +27336,10 @@ Errore database: %2</translation>
         <translation>Connessione al database fallita con il nome utente: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5493"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5520"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5561"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5597"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5504"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5531"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5572"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5608"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2850"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2877"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2918"/>
@@ -27344,33 +27350,33 @@ Errore database: %2</translation>
         <translation>Errore nell&apos;esecuzione dell&apos;interrogazione: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5494"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5505"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2851"/>
         <source>Error executing the select query for related styles. The query was logged</source>
         <translation>Errore nell&apos;esecuzione dell&apos;interrogazione per gli stili collegati. Interrogazione registrata</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5521"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5532"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2878"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6417"/>
         <source>Error executing the select query for unrelated styles. The query was logged</source>
         <translation>Errore nell&apos;esecuzione dell&apos;interrogazione per gli stili non collegati. Interrogazione registrata</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5562"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5573"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2919"/>
         <source>Error executing the delete query. The query was logged</source>
         <translation>Errore nell&apos;esecuzione dell&apos;interrogazione elimina. Interrogazione registrata</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5598"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5609"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2955"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6468"/>
         <source>Error executing the select query. The query was logged</source>
         <translation>Errore nell&apos;esecuzione dell&apos;interrogazione selezionata. Interrogazione registrata</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5593"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5604"/>
         <location filename="../src/providers/postgres/raster/qgspostgresrasterprovider.cpp" line="2950"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6462"/>
         <source>Consistency error in table &apos;%1&apos;. Style id should be unique</source>
@@ -27450,7 +27456,7 @@ SQL: %1</translation>
         <translation>Stile con id %1 non trovato in %2 (Interrogazione: %3)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsogrutils.cpp" line="3063"/>
+        <location filename="../src/core/qgsogrutils.cpp" line="3065"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6050"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6124"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6206"/>
@@ -27460,8 +27466,8 @@ SQL: %1</translation>
         <translation>Errore nella ricerca dello stile. Interrogazione registrata</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsogrutils.cpp" line="2901"/>
-        <location filename="../src/core/qgsogrutils.cpp" line="2964"/>
+        <location filename="../src/core/qgsogrutils.cpp" line="2902"/>
+        <location filename="../src/core/qgsogrutils.cpp" line="2965"/>
         <location filename="../src/providers/spatialite/qgsspatialiteprovider.cpp" line="6158"/>
         <source>Unable to save layer style. It&apos;s not possible to create the destination table on the database.</source>
         <translation>Impossibile salvare lo stile del layer. Non è possibile creare la tabella di destinazione nel database.</translation>
@@ -28297,14 +28303,14 @@ Gli attributi aggiunti ed i loro valori sono presi da un secondo vettore. Viene 
         <translation>Salva Metadati Predefiniti</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="374"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="449"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="380"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="455"/>
         <location filename="../src/gui/vector/qgsvectorlayerproperties.cpp" line="1065"/>
         <source>A matching style already exists in the database for this layer. Do you want to overwrite it?</source>
         <translation>Uno stile corrispondente esiste già nel database per questo layer. Vuoi sovrascriverlo?</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="443"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="449"/>
         <source>Save style to DB (%1)</source>
         <translation>Salva lo stile nel DB (%1)</translation>
     </message>
@@ -28803,7 +28809,7 @@ Gli attributi aggiunti ed i loro valori sono presi da un secondo vettore. Viene 
     </message>
     <message>
         <location filename="../src/core/expression/qgsexpressioncontextutils.cpp" line="1289"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4327"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4330"/>
         <source>An error occurred while calculating area</source>
         <translation>Si è verificato un errore durante il calcolo dell&apos;area</translation>
     </message>
@@ -29243,7 +29249,7 @@ La risposta è stata:
         <location filename="../src/analysis/processing/qgsalgorithmbasicstatistics.cpp" line="73"/>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="245"/>
         <location filename="../src/analysis/processing/qgsalgorithmpointsinpolygon.cpp" line="132"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="217"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="226"/>
         <location filename="../src/core/qgsdatetimestatisticalsummary.cpp" line="170"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="303"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="197"/>
@@ -29283,14 +29289,14 @@ La risposta è stata:
         <location filename="../src/analysis/processing/qgsalgorithmbasicstatistics.cpp" line="83"/>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="244"/>
         <location filename="../src/analysis/processing/qgsalgorithmrasterstatistics.cpp" line="73"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="219"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="228"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="307"/>
         <source>Sum</source>
         <translation>Somma</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="246"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="221"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="230"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="309"/>
         <source>Mean</source>
         <translation>Media</translation>
@@ -29299,7 +29305,7 @@ La risposta è stata:
         <location filename="../src/analysis/processing/qgsalgorithmalignsingleraster.cpp" line="85"/>
         <location filename="../src/analysis/processing/qgsalgorithmbasicstatistics.cpp" line="87"/>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="247"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="223"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="232"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="311"/>
         <source>Median</source>
         <translation>Mediana</translation>
@@ -29768,7 +29774,7 @@ Per impostazione predefinita, un pixel a NoData in QUALSIASI dei layer in ingres
         <location filename="../src/analysis/processing/qgsalgorithmrasterminmax.cpp" line="51"/>
         <location filename="../src/analysis/processing/qgsalgorithmrasterminmax.cpp" line="55"/>
         <location filename="../src/analysis/processing/qgsalgorithmreclassifybylayer.cpp" line="321"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="227"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="236"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="317"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="203"/>
         <location filename="../src/core/symbology/qgsheatmaprenderer.cpp" line="35"/>
@@ -29789,7 +29795,7 @@ Per impostazione predefinita, un pixel a NoData in QUALSIASI dei layer in ingres
         <location filename="../src/analysis/processing/qgsalgorithmrasterminmax.cpp" line="51"/>
         <location filename="../src/analysis/processing/qgsalgorithmrasterminmax.cpp" line="56"/>
         <location filename="../src/analysis/processing/qgsalgorithmreclassifybylayer.cpp" line="321"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="229"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="238"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="319"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="205"/>
         <location filename="../src/core/symbology/qgsheatmaprenderer.cpp" line="36"/>
@@ -29861,7 +29867,7 @@ Dipendentemente dagli attributi della geometria in entrata e dai filtri usati, l
         <location filename="../src/analysis/processing/qgsalgorithmbasicstatistics.cpp" line="86"/>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="254"/>
         <location filename="../src/analysis/processing/qgsalgorithmrasterstatistics.cpp" line="72"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="235"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="244"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="321"/>
         <location filename="../src/core/vector/qgsfielddomain.cpp" line="120"/>
         <source>Range</source>
@@ -29869,7 +29875,7 @@ Dipendentemente dagli attributi della geometria in entrata e dai filtri usati, l
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="252"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="237"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="246"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="323"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="213"/>
         <source>Minority</source>
@@ -30036,13 +30042,13 @@ L&apos;estensione e la risoluzione del raster in uscita sono definite da un rast
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="249"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="243"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="252"/>
         <source>Variance</source>
         <translation>Varianza</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="253"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="239"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="248"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="325"/>
         <location filename="../src/core/qgsstringstatisticalsummary.cpp" line="215"/>
         <source>Majority</source>
@@ -30050,7 +30056,7 @@ L&apos;estensione e la risoluzione del raster in uscita sono definite da un rast
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmcellstatistics.cpp" line="255"/>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="241"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="250"/>
         <location filename="../src/core/qgsstatisticalsummary.cpp" line="327"/>
         <source>Variety</source>
         <translation>Varietà</translation>
@@ -46735,7 +46741,7 @@ The name and characteristics of the attribute are defined as parameters. The new
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmattributeindex.cpp" line="64"/>
         <source>Creates an index to speed up queries made against a field in a table.</source>
-        <translation type="unfinished"/>
+        <translation>Crea un indice per velocizzare le interrogazioni eseguite su un campo di una tabella.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmattributeindex.cpp" line="75"/>
@@ -48084,7 +48090,7 @@ Il risultato viene generato come file HTML con i valori statistici calcolati.</t
         <location filename="../src/analysis/processing/qgsalgorithmshortestpathpointtolayer.cpp" line="173"/>
         <location filename="../src/analysis/processing/qgsalgorithmshortestpathpointtopoint.cpp" line="105"/>
         <location filename="../src/analysis/processing/qgsalgorithmshortestpathpointtopoint.cpp" line="120"/>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4362"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="4365"/>
         <source>An error occurred while calculating length</source>
         <translation>Si è verificato un errore durante il calcolo della lunghezza</translation>
     </message>
@@ -48525,7 +48531,7 @@ Il sottoinsieme è definito casualmente, utilizzando una percentuale o un valore
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmrandompointsextent.cpp" line="80"/>
         <source>Creates a point layer with a given number of random points, all of them within a given extent.</source>
-        <translation type="unfinished"/>
+        <translation>Crea un layer di punti con un determinato numero di punti casuali, tutti entro una estensione specificata.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmrandompointsextent.cpp" line="169"/>
@@ -49727,7 +49733,7 @@ Sono considerate sia la codifica specificata da un file .cpg opzionale sia qualu
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmslope.cpp" line="58"/>
         <source>Calculates the angle of inclination of the terrain from an input raster layer.</source>
-        <translation type="unfinished"/>
+        <translation>Calcola l&apos;angolo di inclinazione del terreno da un raster.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmsnapgeometries.cpp" line="33"/>
@@ -50442,6 +50448,7 @@ The created point layer will be in the same spatial reference system as the sele
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmzonalstatisticsfeaturebased.cpp" line="93"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="107"/>
         <source>Zonal Statistics</source>
         <translation>Statistiche Zonali</translation>
     </message>
@@ -50462,17 +50469,22 @@ The created point layer will be in the same spatial reference system as the sele
         <translation>Provider nativo di QGIS</translation>
     </message>
     <message>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="225"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="107"/>
+        <source>Could not find field &apos;%1&apos;. A new field will be created instead.</source>
+        <translation>Impossibile individuare il campo &apos;%1&apos;. Un nuovo campo sarà creato al suo posto.</translation>
+    </message>
+    <message>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="234"/>
         <source>St dev</source>
         <translation>Dev std</translation>
     </message>
     <message>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="231"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="240"/>
         <source>Minimum point</source>
         <translation>Punto minimo</translation>
     </message>
     <message>
-        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="233"/>
+        <location filename="../src/analysis/vector/qgszonalstatistics.cpp" line="242"/>
         <source>Maximum point</source>
         <translation>Punto massimo</translation>
     </message>
@@ -53399,7 +53411,7 @@ Per maggiori dettagli, si prega di consultare i seguenti documenti:
     <message>
         <location filename="../src/core/actions/qgsaction.cpp" line="258"/>
         <source>Could not open temporary file for writing</source>
-        <translation type="unfinished"/>
+        <translation>Impossibile aprire in file temporaneo in scrittura</translation>
     </message>
     <message>
         <location filename="../src/core/actions/qgsaction.cpp" line="263"/>
@@ -53576,7 +53588,10 @@ Per maggiori dettagli, si prega di consultare i seguenti documenti:
         <source>Could not retrieve connection details:
 
 %1</source>
-        <translation type="unfinished"/>
+        <translation>
+Impossibile recuperare i dettagli della connessione:
+
+ %1</translation>
     </message>
     <message>
         <location filename="../src/gui/qgsdataitemguiproviderutils.cpp" line="127"/>
@@ -53598,7 +53613,9 @@ Per maggiori dettagli, si prega di consultare i seguenti documenti:
         <source>Failed to import layer!
 
 </source>
-        <translation type="unfinished"/>
+        <translation>Errore d&apos;importazione del layer!
+
+</translation>
     </message>
     <message>
         <location filename="../src/providers/oracle/qgsoracledataitems.cpp" line="349"/>
@@ -57326,12 +57343,12 @@ For instance, it can be used after the following check algorithms to delete erro
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmfixgeometrymultipart.cpp" line="35"/>
         <source>Convert to strictly multipart</source>
-        <translation type="unfinished"/>
+        <translation>Converti in formato rigorosamente multipart</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmfixgeometrymultipart.cpp" line="40"/>
         <source>Converts features detected with the &quot;Strictly multipart&quot; algorithm from the &quot;Check geometry&quot; section to singlepart.</source>
-        <translation type="unfinished"/>
+        <translation>Converte gli elementi rilevati con l&apos;algoritmo &quot;Rigorosamente multiparte&quot; nella sezione &quot;Verifica geometria&quot; in elementi a parte singola.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmfixgeometrymultipart.cpp" line="45"/>
@@ -57343,7 +57360,9 @@ For instance, it can be used after the following check algorithms to delete erro
         <source>This algorithm converts multipart geometries that consists of only one geometry into singlepart geometries, based on an error layer from the &quot;Strict multipart&quot; algorithm in the &quot;Check geometry&quot; section.
 
 This algorithm does not change the layer geometry type, which will remain multipart.</source>
-        <translation type="unfinished"/>
+        <translation>Converte le geometrie multiparte costituite da una sola geometria in geometrie a parte singola, sulla base di un layer di errore derivante dall&apos;algoritmo &quot;Rigorosamente multiparte&quot; nella sezione &quot;Verifica geometria&quot;.
+
+Questo algoritmo non modifica il tipo di geometria del livello, che rimarrà multiparte.</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmfixgeometrymultipart.cpp" line="86"/>
@@ -57353,7 +57372,7 @@ This algorithm does not change the layer geometry type, which will remain multip
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmfixgeometrymultipart.cpp" line="89"/>
         <source>Report layer from fixing multiparts</source>
-        <translation type="unfinished"/>
+        <translation>Layer di report derivante dalla correzione di elementi multiparte</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmfixgeometryoverlap.cpp" line="35"/>
@@ -57687,7 +57706,7 @@ This algorithm does not change the layer geometry type, which will remain multip
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmkeepnbiggestparts.cpp" line="74"/>
         <source>Creates a polygon layer in which multipart geometries have been removed, leaving only the n largest (in terms of area) parts.</source>
-        <translation type="unfinished"/>
+        <translation>Crea un layer poligonale dal quale sono state rimosse le geometrie multiparte, lasciando solo le n parti più grandi (in termini di area).</translation>
     </message>
     <message>
         <location filename="../src/analysis/processing/qgsalgorithmkeepnbiggestparts.cpp" line="91"/>
@@ -68067,22 +68086,22 @@ Eliminare questi elementi?</translation>
 <context>
     <name>QgsAttributeTableModel</name>
     <message>
-        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="651"/>
+        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="660"/>
         <source>extra column</source>
         <translation>colonna extra</translation>
     </message>
     <message>
-        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="659"/>
+        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="668"/>
         <source>Feature ID: %1</source>
         <translation>ID elemento: %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="734"/>
+        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="743"/>
         <source>... truncated ...</source>
         <translation>... troncato ...</translation>
     </message>
     <message>
-        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="744"/>
+        <location filename="../src/gui/attributetable/qgsattributetablemodel.cpp" line="753"/>
         <source>%1 (Ctrl+click to open)</source>
         <translation>%1 (Ctrl+click per aprire)</translation>
     </message>
@@ -88101,7 +88120,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Returns a color from the project&apos;s color scheme. Contrary to project_color which returns a color string representation, project_color_object returns a color object.</source>
-        <translation type="unfinished"/>
+        <translation>Restituisce un colore dallo schema colore del progetto. A differenza della funzione project_color, che restituisce una rappresentazione del colore sotto forma di stringa, la funzione project_color_object restituisce un oggetto colore.</translation>
     </message>
     <message>
         <source>project_color_object</source>
@@ -96165,12 +96184,12 @@ Supporta un indice positivo (0 per il primo elemento) e negativo (l&apos;ultimo 
         <translation>massimo</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="9450"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="9456"/>
         <source>If represent_value is called with 1 parameter, it must be an attribute.</source>
         <translation>Se represent_value è chiamato con 1 parametro, deve essere un attributo.</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="9460"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="9466"/>
         <source>represent_value must be called with exactly 1 or 2 parameters.</source>
         <translation>represent_value deve essere chiamato esattamente con 1 o 2 parametri.</translation>
     </message>
@@ -96709,7 +96728,7 @@ Cambia il nome dello script e salva per permettere a QGIS di caricarlo in automa
 <context>
     <name>QgsExpressionNodeBinaryOperator</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="438"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="562"/>
         <source>Can&apos;t perform /, *, or % on DateTime and Interval</source>
         <translation>Impossibile eseguire /, *, o % su Data/Ora e Intervallo</translation>
     </message>
@@ -96717,13 +96736,13 @@ Cambia il nome dello script e salva per permettere a QGIS di caricarlo in automa
 <context>
     <name>QgsExpressionNodeColumnRef</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1689"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1813"/>
         <source>No feature available for field &apos;%1&apos; evaluation</source>
         <translation>Nessun elemento disponibile per la valutazione del campo &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1693"/>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1718"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1817"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1842"/>
         <source>Field &apos;%1&apos; not found</source>
         <translation>Campo %1 non trovato</translation>
     </message>
@@ -96731,7 +96750,7 @@ Cambia il nome dello script e salva per permettere a QGIS di caricarlo in automa
 <context>
     <name>QgsExpressionNodeIndexOperator</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="2243"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="2367"/>
         <source>[] can only be used with map or array values, not %1</source>
         <translation>[] può essere usato solo con i valori della mappa o dell&apos;array, non %1</translation>
     </message>
@@ -96739,7 +96758,7 @@ Cambia il nome dello script e salva per permettere a QGIS di caricarlo in automa
 <context>
     <name>QgsExpressionNodeLiteral</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1610"/>
+        <location filename="../src/core/expression/qgsexpressionnodeimpl.cpp" line="1734"/>
         <source>[unsupported type: %1; value: %2]</source>
         <translation>[tipo non supportato: %1; valore: %2]</translation>
     </message>
@@ -104041,7 +104060,7 @@ Il negativo viene arrotondato alle potenze di 10</translation>
         <translation>Elimina Tutto</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1479"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1483"/>
         <source>Symbol Settings</source>
         <translation>Impostazioni Simbolo</translation>
     </message>
@@ -104091,20 +104110,20 @@ Il negativo viene arrotondato alle potenze di 10</translation>
         <translation>Seleziona Metodo</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1096"/>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1107"/>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1121"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1100"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1111"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1125"/>
         <source>Apply Classification</source>
         <translation>Applica Classificazione</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1320"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1324"/>
         <source>Link Class Boundaries</source>
         <translation>Collega Confini Classe</translation>
     </message>
     <message>
         <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="852"/>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1107"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1111"/>
         <source>No color ramp defined.</source>
         <translation>Nessuna scala colore definita.</translation>
     </message>
@@ -104120,14 +104139,14 @@ Il negativo viene arrotondato alle potenze di 10</translation>
         <translation>Dimensione</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1096"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1100"/>
         <source>Natural break classification (Jenks) is O(n2) complexity, your classification may take a long time.
 Press cancel to abort breaks calculation or OK to continue.</source>
         <translation>La classificazione Natural break (Jenks) è O(n2) complessa, la classificazione può richiedere molto tempo.
 Premi annulla per interrompere il calcolo degli intervalli o OK per continuare.</translation>
     </message>
     <message>
-        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1321"/>
+        <location filename="../src/gui/symbology/qgsgraduatedsymbolrendererwidget.cpp" line="1325"/>
         <source>Rows will be reordered before linking boundaries. Continue?</source>
         <translation>Le righe saranno riordinate prima di collegare i limiti. Continuare?</translation>
     </message>
@@ -110519,7 +110538,7 @@ CTRL + click per aprire il collegamento</translation>
     </message>
     <message>
         <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="191"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="529"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="535"/>
         <source>Load Style</source>
         <translation>Carica stile</translation>
     </message>
@@ -110530,85 +110549,85 @@ CTRL + click per aprire il collegamento</translation>
     </message>
     <message>
         <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="231"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="436"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="442"/>
         <source>Save Style</source>
         <translation>Salva Stile</translation>
     </message>
     <message>
         <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="255"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="315"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="319"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="345"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="321"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="325"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="351"/>
         <source>Default Style</source>
         <translation>Stile Predefinito</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="300"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="306"/>
         <source>Load default style from: </source>
         <translation>Carica lo stile predefinito da:</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="302"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="360"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="308"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="366"/>
         <source>Cancel</source>
         <translation>Annulla</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="303"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="361"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="309"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="367"/>
         <source>Local Database</source>
         <translation>Database Locale</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="304"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="362"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="310"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="368"/>
         <source>Datasource Database</source>
         <translation>Database della Sorgente Dati</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="317"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="323"/>
         <source>Loaded from Provider</source>
         <translation>Caricato da Sorgente dati</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="319"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="325"/>
         <source>No default style was found for this layer.</source>
         <translation>Nessun stile predefinito trovato per questo layer.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="358"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="364"/>
         <source>Save default style to: </source>
         <translation>Salva lo stile predefinito in:</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="468"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="482"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="474"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="488"/>
         <source>Style saved</source>
         <translation>Stile salvato</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="474"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="480"/>
         <source>Save default style to local database</source>
         <translation>Salva lo stile predefinito nel database locale</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="540"/>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="554"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="546"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="560"/>
         <source>Load Styles from Database</source>
         <translation>Carica Stili dal Database</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="554"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="560"/>
         <source>The retrieved style is not a valid named style. Error message: %1</source>
         <translation>Lo stile recuperato non ha un nome di stile valido. Messaggio di errore: %1</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="569"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="575"/>
         <source>Load Default Style</source>
         <translation>Carica Stile Predefinito</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="588"/>
+        <location filename="../src/gui/qgslayerpropertiesdialog.cpp" line="594"/>
         <source>Layer Properties - %1</source>
         <translation>Proprietà layer - %1</translation>
     </message>
@@ -110822,22 +110841,22 @@ CTRL + click per aprire il collegamento</translation>
         <translation>N/D</translation>
     </message>
     <message>
-        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="297"/>
+        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="293"/>
         <source> (%1 - %2)</source>
         <translation> (%1 - %2)</translation>
     </message>
     <message>
-        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="299"/>
+        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="295"/>
         <source> (%1)</source>
         <translation> (%1)</translation>
     </message>
     <message>
-        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="330"/>
+        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="326"/>
         <source>&lt;b&gt;Feature count is estimated&lt;/b&gt; : the feature count is determined by the database statistics</source>
         <translation>&lt;b&gt;Il conteggio degli elementi è stimato&lt;/b&gt;: il conteggio degli elementi è determinato dalle statistiche del database.</translation>
     </message>
     <message>
-        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="1216"/>
+        <location filename="../src/core/layertree/qgslayertreemodel.cpp" line="1212"/>
         <source>New layers added from another QGIS instance</source>
         <translation>Nuovi layer aggiunti da un&apos;altra istanza di QGIS</translation>
     </message>
@@ -112178,6 +112197,14 @@ Errore di analisi:
         <location filename="../src/gui/layout/qgslayoutattributeselectiondialog.cpp" line="562"/>
         <source>Automatic</source>
         <translation>Automatico</translation>
+    </message>
+</context>
+<context>
+    <name>QgsLayoutConfigObject</name>
+    <message>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="74"/>
+        <source>Change Data Defined Property</source>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -115427,118 +115454,123 @@ Valutazione errore: %1</translation>
 <context>
     <name>QgsLayoutItemPropertiesWidget</name>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="287"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="294"/>
         <source>Multiframe Item</source>
         <translation>Elemento Multicornice</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="288"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="295"/>
         <source>Layout Item</source>
         <translation>Oggetto del Layout</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="310"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="317"/>
         <source>Not set</source>
         <translation>Non impostato</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="441"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="448"/>
         <source>Change Frame Color</source>
         <translation>Cambia Colore Cornice</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="453"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="460"/>
         <source>Change Background Color</source>
         <translation>Cambia Colore Sfondo</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="464"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="471"/>
         <source>Move Item</source>
         <translation>Sposta Oggetto</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="477"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="484"/>
         <source>Change Item Reference</source>
         <translation>Cambia Riferimento Oggetto</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="487"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="494"/>
         <source>Resize Item</source>
         <translation>Ridimensiona oggetto</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="561"/>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="573"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="507"/>
+        <source>Change Item Variables</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="571"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="583"/>
         <source>Change Frame Stroke Width</source>
         <translation>Cambia Spessore Cornice</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="586"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="596"/>
         <source>Change Frame Join Style</source>
         <translation>Cambia Stile Unione Cornice </translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="598"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="608"/>
         <source>Enable Frame</source>
         <translation>Abilita Cornice</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="598"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="608"/>
         <source>Disable Frame</source>
         <translation>Disabilita Cornice</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="611"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="621"/>
         <source>Enable Background</source>
         <translation>Abilita Sfondo</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="611"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="621"/>
         <source>Disable Background</source>
         <translation>Disabilita Sfondo</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="779"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="789"/>
         <source>Select Background Color</source>
         <translation>Seleziona Colore Sfondo</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="782"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="792"/>
         <source>Select Frame Color</source>
         <translation>Seleziona Colore Cornice</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="819"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="829"/>
         <source>Change Blend Mode</source>
         <translation>Cambia Modo Fusione</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="829"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="839"/>
         <source>Change Opacity</source>
         <translation>Cambia Opacità</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="839"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="849"/>
         <source>Change Item ID</source>
         <translation>Cambia ID oggetto</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="850"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="860"/>
         <source>Change Export Group Name</source>
         <translation>Cambia Nome Gruppo Esportazione</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1005"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1015"/>
         <source>Rotate</source>
         <translation>Ruota</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1016"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1026"/>
         <source>Exclude from Exports</source>
         <translation>Escludi dall&apos;Esportazione</translation>
     </message>
     <message>
-        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1016"/>
+        <location filename="../src/gui/layout/qgslayoutitemwidget.cpp" line="1026"/>
         <source>Include in Exports</source>
         <translation>Includi nell&apos;Esportazione</translation>
     </message>
@@ -121497,112 +121529,112 @@ Caricare comunque?</translation>
     </message>
     <message>
         <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="182"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="193"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="323"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="334"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="344"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="352"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="360"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="368"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="376"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="383"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="390"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="397"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="404"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="411"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="418"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="425"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="432"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="439"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="446"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="940"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="962"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1017"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1040"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1102"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1127"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1199"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1224"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1290"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1315"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1378"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1385"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1409"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1465"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1487"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1544"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1566"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1621"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1646"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1703"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1728"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1782"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1807"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1860"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1885"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1960"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1985"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="198"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="329"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="345"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="356"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="364"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="372"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="380"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="388"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="395"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="402"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="409"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="416"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="423"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="430"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="437"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="444"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="451"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="458"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="952"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="974"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1029"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1052"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1114"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1139"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1211"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1236"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1302"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1327"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1390"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1397"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1421"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1477"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1499"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1556"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1578"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1633"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1658"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1715"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1740"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1794"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1819"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1872"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1897"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1972"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1997"/>
         <source>Loading Connections</source>
         <translation>Caricamento Connessioni</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="344"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="356"/>
         <source>The file is not a WMS connections exchange file.</source>
         <translation>Il file non è un file di interscambio di connessioni WMS.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="352"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1017"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="364"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1029"/>
         <source>The file is not a WFS connections exchange file.</source>
         <translation>Il file non è un file di interscambio di connessioni WFS.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="360"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="372"/>
         <source>The file is not a WCS connections exchange file.</source>
         <translation>Il file non è un file di interscambio di connessioni WCS.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="368"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1102"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="380"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1114"/>
         <source>The file is not a PostGIS connections exchange file.</source>
         <translation>Il file non è un file di interscambio di connessioni PostGIS.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="390"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1378"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="402"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1390"/>
         <source>The file is not a HANA connections exchange file.</source>
         <translation>Il file non è un file di interscambio di connessioni HANA.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="397"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1465"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="409"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1477"/>
         <source>The file is not a XYZ Tiles connections exchange file.</source>
         <translation>Il file non è un file di interscambio di connessioni di Tasselli XYZ.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="404"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="416"/>
         <source>The file is not a ArcGIS Map Service connections exchange file.</source>
         <translation>Il file non è un file di interscambio di connessioni ArcGIS Map Service.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="411"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="423"/>
         <source>The file is not a ArcGIS Feature Service connections exchange file.</source>
         <translation>Il file non è un file di interscambio di connessioni ArcGIS Feature Service.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="418"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1621"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="430"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1633"/>
         <source>The file is not a Vector Tile connections exchange file.</source>
         <translation>Il file non è un file di interscambio di connessioni di Tasselli Vettoriali.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="940"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1544"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="952"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1556"/>
         <source>The file is not a %1 connections exchange file.</source>
         <translation>Il file %1 non è un file di interscambio di connessioni.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1385"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1397"/>
         <source>The HANA connections exchange file version &apos;%1&apos; is not supported.</source>
         <translation>La versione del file di interscambio delle connessioni HANA &apos;%1&apos; non è supportata.</translation>
     </message>
@@ -121635,70 +121667,70 @@ Caricare comunque?</translation>
     </message>
     <message>
         <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="182"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="323"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="329"/>
         <source>Cannot read file %1:
 %2.</source>
         <translation>Impossibile leggere il file %1:
 %2.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="193"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="334"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="198"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="345"/>
         <source>Parse error at line %1, column %2:
 %3</source>
         <translation>Errore durante l&apos;elaborazione del file alla riga %1, colonna %2:
 %3</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="376"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1199"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="388"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1211"/>
         <source>The file is not a MS SQL Server connections exchange file.</source>
         <translation>Il file non è un file di interscambio di connessioni di MS SQL Server.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="383"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1290"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="395"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1302"/>
         <source>The file is not an Oracle connections exchange file.</source>
         <translation>Il file non è un file di interscambio di connessioni Oracle.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="425"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1703"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="437"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1715"/>
         <source>The file is not a tiled scene connections exchange file.</source>
         <translation>Il file non è un file di scambio di connessioni di scena tasselata.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="432"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1782"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="444"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1794"/>
         <source>The file is not a SensorThings connections exchange file.</source>
         <translation>Il file non è un file di scambio di connessioni SensorThings.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="439"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1860"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="451"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1872"/>
         <source>The file is not a cloud storage connections exchange file.</source>
         <translation>Il file non è un file di scambio per connessioni di cloud storage.</translation>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="446"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1960"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="458"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1972"/>
         <source>The file is not a STAC connections exchange file.</source>
         <translation type="unfinished"/>
     </message>
     <message>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="962"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1040"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1127"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1224"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1315"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1409"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1487"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1566"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1646"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1728"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1807"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1885"/>
-        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1985"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="974"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1052"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1139"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1236"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1327"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1421"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1499"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1578"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1658"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1740"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1819"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1897"/>
+        <location filename="../src/gui/qgsmanageconnectionsdialog.cpp" line="1997"/>
         <source>Connection with name &apos;%1&apos; already exists. Overwrite?</source>
         <translation>La connessione dal nome &apos;%1&apos; esiste già. Sovrascriverla?</translation>
     </message>
@@ -122153,158 +122185,158 @@ Caricare comunque?</translation>
         <translation>Elevazione</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3078"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3085"/>
         <source>Error transforming extent: %1</source>
         <translation>Errore nella trasformazione dell&apos;estensione: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3201"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3208"/>
         <source>General</source>
         <translation>Generale</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3204"/>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3325"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3211"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3332"/>
         <source>Name</source>
         <translation>Nome</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3221"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3228"/>
         <source>Path</source>
         <translation>Percorso</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3244"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3251"/>
         <source>Sidecar files</source>
         <translation>File ausiliari</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3244"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3251"/>
         <source>Sidecar file</source>
         <translation>File ausiliari</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3246"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3253"/>
         <source>Total size</source>
         <translation>Dimensione totale</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3246"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3253"/>
         <source>Size</source>
         <translation>Dimensione</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3248"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3255"/>
         <source>Last modified</source>
         <translation>Ultima modifica</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3254"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3261"/>
         <source>URL</source>
         <translation>URL</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3260"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3267"/>
         <source>Source</source>
         <translation>Sorgente</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3264"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3271"/>
         <source>Provider</source>
         <translation>Sorgente dati</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3267"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3274"/>
         <source>Layer ID</source>
         <translation>ID del layer</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3280"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3287"/>
         <source>Custom properties</source>
         <translation>Proprietà personalizzate</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3303"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3310"/>
         <source>&lt;i&gt;value cannot be displayed&lt;/i&gt;</source>
         <translation>&lt;i&gt;il valore non può essere visualizzato&lt;/i&gt;</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3334"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3341"/>
         <source>Type</source>
         <translation>Tipo</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3352"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3359"/>
         <source>Celestial Body</source>
         <translation>Corpo celeste</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3406"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3413"/>
         <source>Coordinate Epoch</source>
         <translation>Epoca della Coordinate</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3411"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3418"/>
         <source>Coordinate Reference System (CRS)</source>
         <translation>Sistema di riferimento (SR)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3418"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3425"/>
         <source>Vertical Coordinate Reference System (CRS)</source>
         <translation>Sistema di Riferimento Verticale (SR)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3322"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3329"/>
         <source>Unknown</source>
         <translation>Sconosciuto</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3328"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3335"/>
         <source>Units</source>
         <translation>Unità</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3329"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3336"/>
         <source>Geographic (uses latitude and longitude for coordinates)</source>
         <translation>Geografico (usa latitudine e longitudine per le coordinate)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3341"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3348"/>
         <source>Method</source>
         <translation>Metodo</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3365"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3372"/>
         <source>Based on a dynamic CRS, but no coordinate epoch is set. Coordinates are ambiguous and of limited accuracy.</source>
         <translation>Basato su un SR dinamico, ma non è impostata alcuna epoca di coordinate. Le coordinate sono ambigue e di scarsa precisione.</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3382"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3389"/>
         <source>Based on %1, which has a limited accuracy of &lt;b&gt;at best %2 meters&lt;/b&gt;.</source>
         <translation>Basato su %1 che ha una accuratezza limitata di &lt;b&gt;%2 metri al massimo&lt;/b&gt;.</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3386"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3393"/>
         <source>Based on %1, which has a limited accuracy.</source>
         <translation>Basato su %1, che ha un&apos;accuratezza limitata.</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3397"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3404"/>
         <source>Accuracy</source>
         <translation>Accuratezza</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3401"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3408"/>
         <source>Reference</source>
         <translation>Riferimento</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3401"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3408"/>
         <source>Dynamic (relies on a datum which is not plate-fixed)</source>
         <translation>Dinamico (si basa su un datum che non è fissato sulla placca tettonica)</translation>
     </message>
     <message>
-        <location filename="../src/core/qgsmaplayer.cpp" line="3401"/>
+        <location filename="../src/core/qgsmaplayer.cpp" line="3408"/>
         <source>Static (relies on a datum which is plate-fixed)</source>
         <translation>Statico (si basa su un datum che è fissato sulla placca tettonica)</translation>
     </message>
@@ -130293,59 +130325,59 @@ Seleziona questa opzione solo se sei sicuro che tutte le geometrie presenti nel 
 <context>
     <name>QgsMssqlProvider</name>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="193"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="200"/>
         <source>Invalid primary key from geometry_columns table for layer &apos;%1&apos;, get primary key from the layer.</source>
         <translation>Chiave primaria non valida dalla tabella geometry_columns per il layer &apos;%1&apos;, ottieni la chiave primaria dal layer.</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="193"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="200"/>
         <source>MS SQL Server</source>
         <translation>MS SQL Server</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="213"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="719"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="220"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="728"/>
         <source>MSSQL</source>
         <translation>MSSQL</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="213"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="220"/>
         <source>Key field &apos;%1&apos; for view/query not found.</source>
         <translation>Campo della chiave &apos;%1&apos; per la vista/interrogazione non trovato.</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="434"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="443"/>
         <source>Could not execute query: %1</source>
         <translation>Impossibile eseguire interrogazione: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="442"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="451"/>
         <source>Could not fetch next query value: %1</source>
         <translation>Impossibile recuperare il valore della query successiva: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="719"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="728"/>
         <source>Invalid extent from geometry_columns table for layer &apos;%1&apos;, get extent from the layer.</source>
         <translation>Estensione non valida dalla tabella geometry_columns per il layer &apos;%1&apos;, ottieni l&apos;estensione dal layer.</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1033"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1068"/>
         <source>Could not add feature with geometry type %1 to layer of type %2</source>
         <translation>Impossibile aggiungere elemento con geometria di tipo %1 al layer di tipo %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1693"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1732"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1728"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1767"/>
         <source>Only %1 of %2 features deleted</source>
         <translation>Eliminati solo %1 di %2 elementi</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1945"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="1980"/>
         <source>SQL Server WHERE clause</source>
         <translation>Clausola SQL Server WHERE</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2247"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2282"/>
         <source>Table [%1].[%2] already exists</source>
         <translation>Tabella [%1].[%2] esiste già</translation>
     </message>
@@ -130353,21 +130385,21 @@ Seleziona questa opzione solo se sei sicuro che tutte le geometrie presenti nel 
 <context>
     <name>QgsMssqlProviderMetadata</name>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2654"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2816"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2689"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2851"/>
         <source>Cannot connect to database: %1</source>
         <translation>Impossibile connettersi al database: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2666"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2827"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2701"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2862"/>
         <source>Could not check if layer_styles table exists: %1</source>
         <translation>Impossibile verificare se esiste la tabella layer_styles: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2672"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2833"/>
-        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2853"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2707"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2868"/>
+        <location filename="../src/providers/mssql/qgsmssqlprovider.cpp" line="2888"/>
         <source>Style does not exist</source>
         <translation>Lo stile non esiste</translation>
     </message>
@@ -133133,7 +133165,7 @@ Sempre rete: carica sempre dalle rete e non controllare se la cache ha geometrie
         <translation>Contenuto UTF-8 non valido</translation>
     </message>
     <message>
-        <location filename="../src/providers/wfs/oapif/qgsoapifqueryablesrequest.cpp" line="127"/>
+        <location filename="../src/providers/wfs/oapif/qgsoapifqueryablesrequest.cpp" line="138"/>
         <source>Cannot decode JSON document: %1</source>
         <translation>Impossibile decodificare il documento JSON: %1</translation>
     </message>
@@ -139500,8 +139532,8 @@ Cerca nell&apos;elenco dei plugin installati. Dovresti trovare il plugin lì, ma
 <context>
     <name>QgsPluginManager</name>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="504"/>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1788"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="508"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1795"/>
         <source>Plugins</source>
         <translation>Plugin</translation>
     </message>
@@ -139511,224 +139543,224 @@ Cerca nell&apos;elenco dei plugin installati. Dovresti trovare il plugin lì, ma
         <translation>Pacchetti plugin (*.zip *.ZIP)</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="372"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="376"/>
         <source>No Plugins</source>
         <translation>Nessun Plugin</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="372"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="376"/>
         <source>No QGIS plugins found in %1</source>
         <translation>Nessun plugin QGIS trovato in %1</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="635"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="639"/>
         <source>Only locally available</source>
         <comment>category: plugins that are only locally available</comment>
         <translation>Disponibili solo in locale</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="637"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="641"/>
         <source>Reinstallable</source>
         <comment>category: plugins that are installed and available</comment>
         <translation>Reinstallabile</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="639"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="643"/>
         <source>Upgradeable</source>
         <comment>category: plugins that are installed and there is a newer version available</comment>
         <translation>Aggiornabile</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="641"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="645"/>
         <source>Downgradeable</source>
         <comment>category: plugins that are installed and there is an OLDER version available</comment>
         <translation>Reinstallabile a versione precedente</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="643"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="647"/>
         <source>Installable</source>
         <comment>category: plugins that are available for installation</comment>
         <translation>Installabili</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="833"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="837"/>
         <source>This plugin is incompatible with this version of QGIS</source>
         <translation>Questo plugin è incompatibile con questa versione di QGIS</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="833"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="837"/>
         <source>Plugin designed for QGIS %1</source>
         <comment>compatible QGIS version(s)</comment>
         <translation>Plugin progettato per QGIS %1</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="837"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="841"/>
         <source>This plugin requires a missing module</source>
         <translation>Questo plugin richiede un modulo che non è presente</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="841"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="845"/>
         <source>This plugin is broken</source>
         <translation>Questo plugin è corrotto</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="854"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="858"/>
         <source>There is a new version available</source>
         <translation>È disponibile una nuova versione</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="862"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="866"/>
         <source>This is a new plugin</source>
         <translation>Plugin nuovo</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="870"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="874"/>
         <source>Installed version of this plugin is higher than any version found in repository</source>
         <translation>La versione installata di questo plugin è superiore ad ogni versione trovata nel repository</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="890"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="894"/>
         <source>This plugin is deprecated</source>
         <translation>Questo plugin è obsoleto </translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1001"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1005"/>
         <source>bug tracker</source>
         <translation>bug tracker</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1005"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1009"/>
         <source>code repository</source>
         <translation>repository del codice</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1037"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1041"/>
         <source>Installed version</source>
         <translation>Versione installata</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1064"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1068"/>
         <source>updated at %1 %2</source>
         <translation>aggiornato a %1 %2</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1087"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1091"/>
         <source>updated at %1</source>
         <translation>aggiornato al %1</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1099"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1103"/>
         <source>Changelog</source>
         <translation>Elenco dei cambiamenti</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1106"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1110"/>
         <source>Plugin dependencies</source>
         <translation>Dipendenze plugin</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1119"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1123"/>
         <source>Upgrade Plugin</source>
         <translation>Aggiorna Plugin</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1120"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1124"/>
         <source>Upgrades selected plugin to latest stable version</source>
         <translation>Aggiorna il plugin selezionato all&apos;ultima versione stabile</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1125"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1129"/>
         <source>Downgrade Plugin</source>
         <translation>Downgrade plugin</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1126"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1130"/>
         <source>Downgrades selected plugin to latest stable version</source>
         <translation>Fai il downgrade del plugin selezionato all&apos;ultima versione stabile</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1130"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1134"/>
         <source>Install Plugin</source>
         <translation>Installa Plugin</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1131"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1135"/>
         <source>Installs latest stable version of the selected plugin</source>
         <translation>Installa l&apos;ultima versione stabile del plugin selezionato</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1136"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1140"/>
         <source>Reinstall Plugin</source>
         <translation>Reinstalla Plugin</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1137"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1141"/>
         <source>Reinstalls latest stable version of the selected plugin</source>
         <translation>Reinstalla l&apos;ultima versione stabile del plugin selezionato</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1145"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1149"/>
         <source>Upgrades selected plugin to the experimental version</source>
         <translation>Aggiorna il plugin selezionato alla versione sperimentale</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1150"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1154"/>
         <source>Downgrades selected plugin to the experimental version</source>
         <translation>Fai il downgrade del plugin selezionato alla versione sperimentale</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1155"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1159"/>
         <source>Installs experimental version of the selected plugin</source>
         <translation>Installa la versione sperimentale del plugin selezionato</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1161"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1165"/>
         <source>Reinstalls experimental version of the selected plugin</source>
         <translation>Reinstalla la versione sperimentale del plugin selezionato</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1241"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1245"/>
         <source>Reload all Repositories</source>
         <translation>Ricarica tutti i Repository</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1242"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1246"/>
         <source>Only Show Plugins from Selected Repository</source>
         <translation>Mostra solo i Plugin del Repository Selezionato</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1246"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1250"/>
         <source>Clear Filter</source>
         <translation>Cancella Filtro</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1558"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1562"/>
         <source>Don&apos;t show this again.</source>
         <translation>Non mostrare più.</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="947"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="951"/>
         <source>Average rating %1</source>
         <translation>Voto medio %1</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="980"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="984"/>
         <source>Category</source>
         <translation>Categoria</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="989"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="993"/>
         <source>Tags</source>
         <translation>Etichette</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1012"/>
         <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1016"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1020"/>
         <source>Author</source>
         <translation>Autore</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="994"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="998"/>
         <source>More info</source>
         <translation>Maggiori informazioni</translation>
     </message>
@@ -139768,112 +139800,112 @@ Cerca nell&apos;elenco dei plugin installati. Dovresti trovare il plugin lì, ma
         <translation>Ordina per Data di Aggiornamento</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="880"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="884"/>
         <source>This plugin has an experimental version available</source>
         <translation>Questo plugin ha una versione sperimentale disponibile</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="898"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="902"/>
         <source>This is a core plugin, so you can&apos;t uninstall it</source>
         <translation>Questo è un plugin nativo, quindi non puoi disinstallarlo</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="953"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="957"/>
         <source>%1 rating vote(s)</source>
         <translation>%1 voto(i)</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="959"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="963"/>
         <source>%1 downloads</source>
         <translation>%1 download</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="997"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1001"/>
         <source>homepage</source>
         <translation>homepage</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1070"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1074"/>
         <source>Available version (stable)</source>
         <translation>Versione disponibile (stabile)</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1092"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1096"/>
         <source>Available version (experimental)</source>
         <translation>Versione disponibile (sperimentale)</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1144"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1148"/>
         <source>Upgrade Experimental Plugin</source>
         <translation>Aggiorna Plugin Sperimentale</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1149"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1153"/>
         <source>Downgrade Experimental Plugin</source>
         <translation>Versione Precedente Plugin Sperimentale</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1154"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1158"/>
         <source>Install Experimental Plugin</source>
         <translation>Installa Plugin Sperimentale</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1160"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1164"/>
         <source>Reinstall Experimental Plugin</source>
         <translation>Reinstalla Plugin Sperimentale</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1262"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1266"/>
         <source>connected</source>
         <translation>connesso</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1264"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1268"/>
         <source>The repository is connected</source>
         <translation>Repository connesso</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1268"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1272"/>
         <source>unavailable</source>
         <translation>non disponibile</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1270"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1274"/>
         <source>The repository is enabled, but unavailable</source>
         <translation>Repository abilitato ma non disponibile</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1275"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1279"/>
         <source>disabled</source>
         <translation>disabilitato</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1279"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1283"/>
         <source>The repository is disabled</source>
         <translation>Repository disabilitato</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1283"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1287"/>
         <source>The repository is blocked due to incompatibility with your QGIS version</source>
         <translation>Repository bloccato a causa di incompatibilità con la (vostra) versione QGIS</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1457"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1461"/>
         <source>Vote sent successfully</source>
         <translation>Voto inviato con successo</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1461"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1465"/>
         <source>Sending vote to the plugin repository failed.</source>
         <translation>Fallito l&apos;invio del voto al repository del plugin.</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1552"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1556"/>
         <source>Security warning</source>
         <translation>Avviso di sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1553"/>
+        <location filename="../src/app/pluginmanager/qgspluginmanager.cpp" line="1557"/>
         <source>Installing a plugin from an untrusted source can harm your computer. Only continue if you received the plugin from a source you trust. Continue?</source>
         <translation>Installare un plugin da una fonte non fidata può bloccare il tuo computer. Continua solamente se il plugin arriva da una sorgente di cui ti fidi. Continuo?</translation>
     </message>
@@ -142938,72 +142970,72 @@ Result: %3 (%4)</translation>
 <context>
     <name>QgsPostgresProvider</name>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="184"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="202"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="244"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="280"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="506"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="679"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="968"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1100"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1121"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1127"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1247"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1317"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1324"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1333"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1388"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1413"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1534"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1543"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1566"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1589"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1689"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1716"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1721"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1726"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2152"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3814"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4777"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4784"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4816"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4839"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4856"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4869"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4908"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="186"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="204"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="246"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="282"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="508"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="681"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="970"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1102"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1123"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1129"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1249"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1319"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1326"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1335"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1390"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1415"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1536"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1545"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1568"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1591"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1691"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1718"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1723"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1728"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2154"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3825"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4788"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4795"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4827"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4850"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4867"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4880"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4919"/>
         <source>PostGIS</source>
         <translation>PostGIS</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="244"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="246"/>
         <source>PostgreSQL layer has no primary key.</source>
         <translation>Layer PostgreSQL senza chiave primaria.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="280"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="282"/>
         <source>PostgreSQL layer has unknown primary key type.</source>
         <translation>Il layer PostgreSQL ha una chiave primaria di tipo sconosciuto.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="679"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="681"/>
         <source>FAILURE: Field %1 not found.</source>
         <translation>ERRORE: campo %1 non trovato.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1100"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1121"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1102"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1123"/>
         <source>Field %1 ignored, because of unsupported type %2</source>
         <translation>Il campo %1 è ignorato, perché di tipo non supportato %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1127"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1129"/>
         <source>Duplicate field %1 found
 </source>
         <translation>Trovato campo duplicato %1
 </translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1317"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1319"/>
         <source>Unable to determine table access privileges for the %1 relation.
 The error message from the database was:
 %2.
@@ -143014,12 +143046,12 @@ Questo è l&apos;errore riportato dal database:
 SQL: %3</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1388"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1390"/>
         <source>The custom query is not a select query.</source>
         <translation>L&apos;interrogazione personalizzata non è una selezione.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1413"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1415"/>
         <source>Unable to execute the query.
 The error message from the database was:
 %1.
@@ -143030,137 +143062,137 @@ Il database ha restituito il seguente messaggio d&apos;errore:
 SQL: %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1534"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1536"/>
         <source>The table has no column suitable for use as a key. QGIS requires a primary key, a PostgreSQL oid column or a ctid for tables.</source>
         <translation>Questa tabella non ha una colonna adatta per essere usata come chiave. QGIS ha bisogno di una chiave primaria, una colonna PostgreSQL o una s ctid come tabella. </translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1566"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1568"/>
         <source>Unique column &apos;%1&apos; doesn&apos;t have a NOT NULL constraint.</source>
         <translation>La colonna unica &apos;%1&apos; non ha un vincolo NOT NULL.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1689"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1691"/>
         <source>Key field &apos;%1&apos; for view/query not found.</source>
         <translation>Campo della chiave &apos;%1&apos; per la vista/interrogazione non trovato.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1716"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1718"/>
         <source>Primary key field &apos;%1&apos; for view/query not unique.</source>
         <translation>Chiave primaria &apos;%1&apos; per la vista/interrogazione non univoca.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1721"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1723"/>
         <source>Keys for view/query undefined.</source>
         <translation>Chiavi per la vista/interrogazione non definite.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1726"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1728"/>
         <source>No key field for view/query given.</source>
         <translation>Non è stato fornito un campo chiave per la vista/interrogazione.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3575"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3586"/>
         <source>PostgreSQL WHERE clause</source>
         <translation>Clausola PostgreSQL WHERE</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3700"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3711"/>
         <source>Unexpected number of tuples from estimated extent query %1: %2 (1 expected).</source>
         <translation>Numero di tuple inatteso dal calcolo della query di estensione stimata %1: %2 (atteso 1).</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3717"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3728"/>
         <source>Unexpected format from estimated extent query %1: %2.</source>
         <translation>Formato inatteso dalla query di estensione stimata %1: %2.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3749"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3760"/>
         <source>Unexpected number of tuples from compute extent query %1: %2 (1 expected).</source>
         <translation>Numero di tuple inatteso dal calcolo della query di estensione %1: %2 (atteso 1).</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3767"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3778"/>
         <source>Unexpected empty result from extent query %1.</source>
         <translation>Risultato vuoto inatteso dalla query di estensione %1.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3814"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3825"/>
         <source>Unexpected result from extent query %1: %2</source>
         <translation>Risultato inatteso dalla query di estensione %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3840"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3851"/>
         <source>Could not extract layer extent</source>
         <translation>Impossibile estrarre l&apos;estensione del layer</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4777"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4788"/>
         <source>Cannot find end of double quoted string: %1</source>
         <translation>Impossibile trovare la fine della stringa tra virgolette doppie: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4784"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4795"/>
         <source>Cannot find separator: %1</source>
         <translation>Impossibile trovare separatore: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4816"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4827"/>
         <source>Error parsing hstore: %1</source>
         <translation>Errore analisi hstore: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4839"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4856"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4850"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4867"/>
         <source>Error parsing array: %1</source>
         <translation>Errore analisi array: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4869"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4908"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4880"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4919"/>
         <source>Error parsing array, missing curly braces: %1</source>
         <translation>Errore analisi array, parentesi graffe mancanti: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1543"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1545"/>
         <source>Unexpected relation type &apos;%1&apos;.</source>
         <translation>Tipo relazione &apos;%1&apos; imprevista.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="184"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="186"/>
         <source>Invalid PostgreSQL layer</source>
         <translation>Layer PostgreSQL non valido</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="202"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="204"/>
         <source>Invalid PostgreSQL topology layer</source>
         <translation>Layer PostgreSQL topologico non valido</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="506"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="508"/>
         <source>Read attempt on an invalid PostgreSQL data source</source>
         <translation>Tentativo di lettura da sorgente dati PostgreSQL non valida</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="968"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1058"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="970"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1060"/>
         <source>Unexpected formatted field type &apos;%1&apos; for field %2</source>
         <translation>Tipo di formato non previsto &apos;%1&apos; per il campo %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1245"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1247"/>
         <source>Cannot parse widget configuration for field %1.%2.%3
 </source>
         <translation>Impossibile analizzare configurazione widget per il campo %1.%2.%3
 </translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1324"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1326"/>
         <source>User has no SELECT privilege on %1 relation.</source>
         <translation>L&apos;utente non ha privilegi SELECT sulla relazione %1.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1332"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1334"/>
         <source>PostgreSQL is still in recovery after a database crash
 (or you are connected to a (read-only) standby server).
 Write accesses will be denied.</source>
@@ -143169,114 +143201,114 @@ Write accesses will be denied.</source>
 I permessi di scrittura saranno negati.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1589"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1591"/>
         <source>Ignoring key candidate because of NULL values or inheritance</source>
         <translation>Ignora candidati per le chiavi a causa della presenza di valori NULL di eredità</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2088"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2090"/>
         <source>Could not execute query</source>
         <translation>Impossibile eseguire interrogazione</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2152"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2154"/>
         <source>Could not find topology of layer %1.%2.%3</source>
         <translation>Impossibile trovare la topologia per i layer %1.%2.%3</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2577"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2588"/>
         <source>PostGIS error while adding features: %1</source>
         <translation>Errore PostGIS nell&apos;aggiunta degli elementi: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2657"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2668"/>
         <source>PostGIS error while deleting features: %1</source>
         <translation>Errore PostGIS nella cancellazione degli elementi: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2716"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2727"/>
         <source>PostGIS error while truncating: %1</source>
         <translation>Errore PostGIS durante il troncamento: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2788"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2799"/>
         <source>PostGIS error while adding attributes: %1</source>
         <translation>Errore PostGIS nell&apos;aggiunta degli attibuti: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2844"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2855"/>
         <source>PostGIS error while deleting attributes: %1</source>
         <translation>Errore PostGIS nella cancellazione degli attibuti: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2869"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2880"/>
         <source>Invalid attribute index: %1</source>
         <translation>Indice attributo non valido: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2875"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2886"/>
         <source>Error renaming field %1: name &apos;%2&apos; already exists</source>
         <translation>Errore rinominando il campo %1: il nome &apos;%2&apos; è già esistente</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2904"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2915"/>
         <source>PostGIS error while renaming attributes: %1</source>
         <translation>Errore PostGIS rinominando gli attributi: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2968"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3337"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="2979"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3348"/>
         <source>Changing the value of GENERATED field %1 is not allowed.</source>
         <translation>Modifica del valore del campo GENERATO %1 non consentita.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3031"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3042"/>
         <source>No fields were updated on the database.</source>
         <translation>Nessun campo è stato aggiornato sul database.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3061"/>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3460"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3072"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3471"/>
         <source>PostGIS error while changing attributes: %1</source>
         <translation>Errore PostGIS nella modifica degli attibuti: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3264"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3275"/>
         <source>PostGIS error while changing geometry values: %1</source>
         <translation>Errore PostGIS nella modifica dei valori geometrici: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3402"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="3413"/>
         <source>No fields/geometries were updated on the database.</source>
         <translation>Nessun campo/geometrie è stato aggiornato sul database.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4198"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4209"/>
         <source>Geometry type and srid for empty column %1 of %2 undefined.</source>
         <translation>Tipo geometria e SR non definite per colonna vuota %1 di %2.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4225"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4236"/>
         <source>Feature type or srid for %1 of %2 could not be determined or was not requested.</source>
         <translation>Impossibile determinare tipo elemento SR per %1 di %2, oppure non sono state richieste.</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4738"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4749"/>
         <source>PostgreSQL version: unknown</source>
         <translation>Versione PostgreSQL: sconosciuta</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4739"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4750"/>
         <source>unknown</source>
         <translation>sconosciuto</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4756"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4767"/>
         <source>PostgreSQL not connected</source>
         <translation>PostgreSQL non connesso</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4759"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4770"/>
         <source>PostgreSQL/PostGIS provider
 %1
 PostGIS %2</source>
@@ -143285,12 +143317,12 @@ PostGIS %2</source>
 PostGIS %2</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="4990"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="5001"/>
         <source>Error discovering relations of %1: invalid layer</source>
         <translation>Errore durante la scoperta delle relazioni di %1: layer non valido</translation>
     </message>
     <message>
-        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1527"/>
+        <location filename="../src/providers/postgres/qgspostgresprovider.cpp" line="1529"/>
         <source>Primary key is ctid - changing of existing features disabled (%1; %2)</source>
         <translation>La chiave primaria è ctid - cambio degli elementi esistenti disabilitato (%1; %2)</translation>
     </message>
@@ -171365,83 +171397,83 @@ In particolare, il salvataggio di un layer virtuale con layer incorporati in un 
 <context>
     <name>QgsWcsCapabilities</name>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="193"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="179"/>
         <source>empty capabilities document</source>
         <translation>il documento di capabilities è vuoto</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="293"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="358"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="284"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="355"/>
         <source>
 Tried URL: %1</source>
         <translation>
 URL provata: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="375"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="372"/>
         <source>Capabilities request redirected.</source>
         <translation>Richiesta capabilities reindirizzata.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="413"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="410"/>
         <source>empty of capabilities: %1</source>
         <translation>assenza di capabilities: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="444"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="441"/>
         <source>Download of capabilities failed: %1</source>
         <translation>Scarico delle capabilities non riuscito: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="162"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="177"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="383"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="399"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="435"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="445"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="148"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="163"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="380"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="396"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="432"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="442"/>
         <source>WCS</source>
         <translation>WCS</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="161"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="382"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="147"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="379"/>
         <source>Download of capabilities failed: network request update failed for authentication config</source>
         <translation>Scarico delle capabilities non riuscito: aggiornamento richiesta rete non riuscito per la configurazione di autenticazione</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="176"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="398"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="434"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="162"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="395"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="431"/>
         <source>Download of capabilities failed: network reply update failed for authentication config</source>
         <translation>Scarico delle capabilities non riuscito: aggiornamento risposta rete non riuscito per la configurazione di autenticazione</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="457"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="454"/>
         <source>%1 of %2 bytes of capabilities downloaded.</source>
         <translation>%1 di %2 byte di capabilities scaricati.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="496"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="493"/>
         <source>Exception</source>
         <translation>Eccezione</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="498"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="495"/>
         <source>Could not get WCS capabilities: %1</source>
         <translation>Impossibile ottenere le capabilities WCS: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="502"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="808"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="836"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="1016"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="499"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="832"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="860"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="1042"/>
         <source>Dom Exception</source>
         <translation>Errore DOM</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="504"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="838"/>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="1018"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="501"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="862"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="1044"/>
         <source>Could not get WCS capabilities in the expected format (DTD): no %1 found.
 This might be due to an incorrect WCS Server URL.
 Tag: %3
@@ -171454,17 +171486,17 @@ La risposta è stata:
 %4</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="518"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="515"/>
         <source>Version not supported</source>
         <translation>Versione non supportata</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="520"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="517"/>
         <source>WCS server version %1 is not supported by QGIS (supported versions: 1.0.0, 1.1.0, 1.1.2)</source>
         <translation>Versione %1 del server WCS non riconosciuta da QGIS (versioni riconosciute: 1.0.0, 1.1.0, 1.1.2)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="810"/>
+        <location filename="../src/providers/wcs/qgswcscapabilities.cpp" line="834"/>
         <source>Could not get WCS capabilities: %1 at line %2 column %3
 This is probably due to an incorrect WCS Server URL.
 Response was:
@@ -171533,89 +171565,89 @@ Risposta ricevuta:
 <context>
     <name>QgsWcsDownloadHandler</name>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1677"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1689"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1728"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1736"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1752"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1782"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1800"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1687"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1699"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1738"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1746"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1762"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1792"/>
         <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1810"/>
         <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1820"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1835"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1839"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1859"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1897"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1910"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1914"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1830"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1845"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1849"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1869"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1907"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1920"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1924"/>
         <source>WCS</source>
         <translation>WCS</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1677"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1728"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1687"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1738"/>
         <source>Network request update failed for authentication config</source>
         <translation>Aggiornamento richiesta rete non riuscito per la configurazione di autenticazione</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1689"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1736"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1897"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1699"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1746"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1907"/>
         <source>Network reply update failed for authentication config</source>
         <translation>Aggiornamento risposta rete non riuscito per la configurazione di autenticazione</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1752"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1762"/>
         <source>Map request error (Status: %1; Reason phrase: %2; URL: %3)</source>
         <translation>Errore nella richiesta della mappa (Stato: %1; Motivo frase: %2; URL: %3)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1777"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1787"/>
         <source>Map request error:&lt;br&gt;Title: %1&lt;br&gt;Error: %2&lt;br&gt;URL: &lt;a href=&apos;%3&apos;&gt;%3&lt;/a&gt;)</source>
         <translation>Errore nella richiesta della mappa:&lt;br&gt;Titolo: %1&lt;br&gt;Errore: %2&lt;br&gt;URL: &lt;a href=&apos;%3&apos;&gt;%3&lt;/a&gt;)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1782"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1792"/>
         <source>Map request error (Status: %1; Response: %2; URL: %3)</source>
         <translation>Errore richiesta mappa (Stato: %1; Risposta: %2; URL: %3)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1835"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1845"/>
         <source>Map request error (Title: %1; Error: %2; URL: %3)</source>
         <translation>Errore nella richiesta della mappa (Titolo: %1; Errore: %2; URL: %3)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1839"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1849"/>
         <source>Map request error (Response: %1; URL: %2)</source>
         <translation>Errore nella richiesta della mappa (Risposta: %1; URL: %2)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1910"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1920"/>
         <source>Map request failed [error: %1 url: %2]</source>
         <translation>Richiesta della mappa fallita [errore: %1 url: %2]</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1800"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1810"/>
         <source>Cannot parse multipart response: %1</source>
         <translation>Impossibile analizzare risposte multiparte: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1810"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1820"/>
         <source>Expected 2 parts, %1 received</source>
         <translation>Attese 2 parti, ricevute %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1820"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1830"/>
         <source>More than 2 parts (%1) received</source>
         <translation>Più di 2 (%1) parti ricevute</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1859"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1869"/>
         <source>Content-Transfer-Encoding %1 not supported</source>
         <translation>Codifica trasferimento contenuti %1 non supportata</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1914"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1924"/>
         <source>Not logging more than 100 request errors.</source>
         <translation>Impossibile registrare più di 100 errori di richiesta.</translation>
     </message>
@@ -171643,43 +171675,43 @@ Risposta ricevuta:
         <translation>Impossibile recuperare l&apos;insieme di dati.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="591"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="598"/>
         <source>Received coverage has wrong extent %1 (expected %2)</source>
         <translation>La coverage ricevuta ha un&apos;estensione %1 errata (attesa %2)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="591"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="648"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="820"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="840"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="850"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1073"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1208"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="598"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="655"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="832"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="852"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="862"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1085"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1220"/>
         <source>WCS</source>
         <translation>WCS</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="648"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="655"/>
         <source>Received coverage has wrong size %1 x %2 (expected %3 x %4)</source>
         <translation>La coverage ricevuta ha una dimensione %1 x %2 errata (attesa %3 x %4)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="820"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="832"/>
         <source>No data received</source>
         <translation>Nessun dato ricevuto</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="840"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="852"/>
         <source>Cannot create memory file</source>
         <translation>Impossibile creare il file in memoria</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="976"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="988"/>
         <source>Dom Exception</source>
         <translation>Errore DOM</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="977"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="989"/>
         <source>Could not get WCS Service Exception at %1 at line %2 column %3
 
 Response was:
@@ -171692,246 +171724,246 @@ La risposta è:
 %4</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1014"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1026"/>
         <source>Service Exception</source>
         <translation>Eccezione Servizio</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1023"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1035"/>
         <source>Request contains a format not offered by the server.</source>
         <translation>La richiesta contiene un formato non disponibile dal server.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1024"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1036"/>
         <source>Request is for a Coverage not offered by the service instance.</source>
         <translation>La richiesta è per una covearage non offerta dal servizio.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1025"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1037"/>
         <source>Value of (optional) UpdateSequence parameter in GetCapabilities request is equal to current value of service metadata update sequence number.</source>
         <translation>Il valore (opzionale) del parametro UpdateSequence nella richiesta di GetCapabilities è uguale al valore attuale del numero di update sequence del metadato del servizio.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1026"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1038"/>
         <source>Value of (optional) UpdateSequence parameter in GetCapabilities request is greater than current value of service metadata update sequence number.</source>
         <translation>Il valore (opzionale) del parametro UpdateSequence nella richiesta di GetCapabilities è maggiore del valore attuale del numero di update sequence del metadato del servizio.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1028"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1040"/>
         <source>Request does not include a parameter value, and the server instance did not declare a default value for that dimension.</source>
         <translation>La richiesta non include un valore di parametro, e l&apos;istanza del server non ha dichiarato un valore predefinito per questa dimensione.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1029"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1041"/>
         <source>Request contains an invalid parameter value.</source>
         <translation>La richiesta contiene un valore del parametro non valido.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1031"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1043"/>
         <source>No other exceptionCode specified by this service and server applies to this exception.</source>
         <translation>Nessun altra exceptionCode specificata da questo servizio e il server applica a questa eccezione.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1032"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1044"/>
         <source>Operation request contains an output CRS that can not be used within the output format.</source>
         <translation>La richiesta di operazione contiene un SR in uscita che non può essere usato all&apos;interno del formato in uscita.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1033"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1045"/>
         <source>Operation request specifies to &quot;store&quot; the result, but not enough storage is available to do this.</source>
         <translation>La richesta di operazione impone di salvare il risultato, ma non è disponibile spazio sufficiente per questo.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1059"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1071"/>
         <source>(No error code was reported)</source>
         <translation>(Nessun codice di errore riportato)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1067"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1079"/>
         <source>(Unknown error code)</source>
         <translation>(Codice errore sconosciuto)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1070"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1082"/>
         <source>The WCS vendor also reported: </source>
         <translation>Il fornitore WCS ha inoltre comunicato: </translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1073"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1085"/>
         <source>composed error message &apos;%1&apos;.</source>
         <translation>messaggio d&apos;errore composto &apos;%1&apos;.</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1208"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1220"/>
         <source>Cannot verify coverage full extent: %1</source>
         <translation>Impossibile verificare la completa estensione della coverage: %1</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1240"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1327"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1252"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1339"/>
         <source>Property</source>
         <translation>Proprietà</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1243"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1330"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1255"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1342"/>
         <source>Value</source>
         <translation>Valore</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1246"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1258"/>
         <source>Name (identifier)</source>
         <translation>Nome (identificatore)</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1247"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1334"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1259"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1346"/>
         <source>Title</source>
         <translation>Titolo</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1248"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1335"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1260"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1347"/>
         <source>Abstract</source>
         <translation>Riassunto</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1252"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1264"/>
         <source>Metadata Type</source>
         <translation>Tipo metadati</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1253"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1265"/>
         <source>Metadata Link</source>
         <translation>Collegamento Metadati</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1258"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1270"/>
         <source>Fixed Width</source>
         <translation>Larghezza fissa</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1259"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1271"/>
         <source>Fixed Height</source>
         <translation>Altezza fissa</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1260"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1272"/>
         <source>Native CRS</source>
         <translation>SR nativo</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1261"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1273"/>
         <source>Native Bounding Box</source>
         <translation>Perimetro di delimitazione originale</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1264"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1276"/>
         <source>WGS 84 Bounding Box</source>
         <translation>Perimetro di delimitazione WGS 84</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1272"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1277"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1284"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1289"/>
         <source>Available in CRS</source>
         <translation>Disponibile in SR</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1277"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1287"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1289"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1299"/>
         <source>(and %n more)</source>
         <comment>crs</comment>
         <translation><numerusform>(e %n in più)</numerusform><numerusform>(e %n in più)</numerusform><numerusform>(e %n in più)</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1282"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1287"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1294"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1299"/>
         <source>Available in format</source>
         <translation>Disponibile nel formato</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1301"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1313"/>
         <source>WCS Info</source>
         <translation>Informazioni WCS</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1304"/>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1357"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1316"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1369"/>
         <source>Coverages</source>
         <translation>Coverage</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1310"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1322"/>
         <source>Cache Stats</source>
         <translation>Statistiche cache</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1318"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1330"/>
         <source>Server Properties</source>
         <translation>Proprietà del server</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1338"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1350"/>
         <source>Keywords</source>
         <translation>Parole chiave</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1339"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1351"/>
         <source>Online Resource</source>
         <translation>Risorsa online</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1340"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1352"/>
         <source>Contact Person</source>
         <translation>Persona di riferimento</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1344"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1356"/>
         <source>Fees</source>
         <translation>Costi</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1345"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1357"/>
         <source>Access Constraints</source>
         <translation>Vincoli di accesso</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1346"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1358"/>
         <source>Image Formats</source>
         <translation>Formati immagine</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1347"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1359"/>
         <source>GetCapabilitiesUrl</source>
         <translation>GetCapabilitiesUrl</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1349"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1361"/>
         <source>Get Coverage Url</source>
         <translation>Ottieni URL copertura</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1349"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1361"/>
         <source>&amp;nbsp;&lt;font color=&quot;red&quot;&gt;(advertised but ignored)&lt;/font&gt;</source>
         <translation>&amp;nbsp;&lt;font color=&quot;red&quot;&gt;(annunciato ma ignorato)&lt;/font&gt;</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1373"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1385"/>
         <source>And %n more coverage(s)</source>
         <translation><numerusform>E %n ulteriori coverage</numerusform><numerusform>E %n ulteriori coverage</numerusform><numerusform>E %n ulteriori coverage</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1399"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1411"/>
         <source>Format not supported</source>
         <translation>Formato non supportato</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1508"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1520"/>
         <source>Read data error</source>
         <translation>Errore nella lettura dei dati</translation>
     </message>
     <message>
-        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1534"/>
+        <location filename="../src/providers/wcs/qgswcsprovider.cpp" line="1546"/>
         <source>RasterIO error: </source>
         <translation>Errore nell&apos;I/O del raster: </translation>
     </message>
@@ -177830,7 +177862,7 @@ Motivo: %2</translation>
     </message>
     <message>
         <source>Place each input file into a separate band</source>
-        <translation type="unfinished"/>
+        <translation>Metti ogni file in ingresso in una banda separata</translation>
     </message>
     <message>
         <source>Allow projection difference</source>
@@ -177850,11 +177882,11 @@ Motivo: %2</translation>
     </message>
     <message>
         <source>Nodata value(s) for input bands (space separated)</source>
-        <translation type="unfinished"/>
+        <translation>Valore di nodata per le bande in ingresso (separati da spazio)</translation>
     </message>
     <message>
         <source>Additional command-line parameters</source>
-        <translation type="unfinished"/>
+        <translation>Parametri aggiuntivi da linea di comando</translation>
     </message>
 </context>
 <context>
@@ -178164,12 +178196,12 @@ Controlla il log dei processi per vedere gli errori.</translation>
 <context>
     <name>expression</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6677"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6680"/>
         <source>%1: Field not found %2</source>
         <translation>%1: Campo non trovato %2</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6713"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6716"/>
         <source>%1: function cannot be evaluated without a context.</source>
         <translation>%1: la funzione non può essere valutata senza un contesto.</translation>
     </message>
@@ -178177,47 +178209,47 @@ Controlla il log dei processi per vedere gli errori.</translation>
 <context>
     <name>expressions</name>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6805"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6808"/>
         <source>Vector</source>
         <translation>Vettore</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6807"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6810"/>
         <source>Raster</source>
         <translation>Raster</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6809"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6812"/>
         <source>Mesh</source>
         <translation>Mesh</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6811"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6814"/>
         <source>Vector Tile</source>
         <translation>Tassello Vettoriale</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6813"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6816"/>
         <source>Plugin</source>
         <translation>Plugin</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6815"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6818"/>
         <source>Annotation</source>
         <translation>Annotazione</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6817"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6820"/>
         <source>Point Cloud</source>
         <translation>Nuvola di Punti</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6819"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6822"/>
         <source>Group</source>
         <translation>Gruppo</translation>
     </message>
     <message>
-        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6821"/>
+        <location filename="../src/core/expression/qgsexpressionfunction.cpp" line="6824"/>
         <source>Tiled Scene</source>
         <translation>Scena Tassellata</translation>
     </message>
