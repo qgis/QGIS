@@ -166,7 +166,7 @@ return sipGetState(sipTransferObj);
 endif()
 
 # build fails with PyQt6 >= 6.12.0 because of the duplicated mapped type
-if(${PYQT_VERSION_STR} VERSION_GREATER_EQUAL 6.12.0)
+if(${PYQT6_QT_VERSION_STR} VERSION_GREATER_EQUAL 6.12.0)
   set(SIP_DISABLE_FEATURES ${SIP_DISABLE_FEATURES} SIP_NEEDS_CONVERSION_QMAP_INT_INT)
 endif()
 
