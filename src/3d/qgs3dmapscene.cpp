@@ -553,7 +553,7 @@ bool Qgs3DMapScene::updateCameraNearFarPlanes()
   if ( mapSettings()->projectionType() == Qgis::Map3DProjectionType::Orthographic )
   {
     const float newOptDistance = optDistance * 2;
-    if ( !qgsFloatNear( newOptDistance, cameraController()->cameraPose().distanceFromCenterPoint() ) )
+    if ( !qgsFloatNear( newOptDistance, cameraController()->cameraPose().distanceFromCenterPoint(), 0.1f ) )
     {
       // Change near/far planes conservatively to make sure they still
       // encompasses all entities.
@@ -576,7 +576,7 @@ bool Qgs3DMapScene::updateCameraNearFarPlanes()
   // set near/far plane - with some tolerance in front/behind expected near/far planes
   float newFar = ffar * 2;
   float newNear = fnear / 2;
-  if ( !qgsFloatNear( newFar, camera->farPlane() ) || !qgsFloatNear( newNear, camera->nearPlane() ) )
+  if ( !qgsFloatNear( newFar, camera->farPlane(), 0.1f ) || !qgsFloatNear( newNear, camera->nearPlane(), 0.1f ) )
   {
     camera->setFarPlane( newFar );
     camera->setNearPlane( newNear );
