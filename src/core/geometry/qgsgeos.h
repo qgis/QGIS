@@ -1104,6 +1104,9 @@ class CORE_EXPORT QgsGeos : public QgsGeometryEngine
 #endif
 
     mutable geos::unique_ptr mGeos;
+
+    geos::unique_ptr mGeosSegmentized;
+
     geos::prepared_unique_ptr mGeosPrepared;
     double mPrecision = 0.0;
 

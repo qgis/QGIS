@@ -704,8 +704,8 @@ void QgsAppFileItemGuiProvider::populateContextMenu( QgsDataItem *item, QMenu *m
             QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel
           );
           message.setDefaultButton( QMessageBox::Cancel );
-          message.setButtonText( QMessageBox::Yes, tr( "Delete and Remove Layers" ) );
-          message.setButtonText( QMessageBox::No, tr( "Delete and Retain Layers" ) );
+          message.addButton( tr( "Delete and Remove Layers" ), QMessageBox::YesRole );
+          message.addButton( tr( "Delete and Retain Layers" ), QMessageBox::NoRole );
 
           QStringList layerNames;
           layerNames.reserve( layersList.size() );
@@ -856,8 +856,8 @@ bool QgsAppFileItemGuiProvider::rename( const QString &oldPath, const QString &n
       QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel
     );
     message.setDefaultButton( QMessageBox::Cancel );
-    message.setButtonText( QMessageBox::Yes, tr( "Rename and Update Layer Paths" ) );
-    message.setButtonText( QMessageBox::No, tr( "Rename but Leave Layer Paths" ) );
+    message.addButton( tr( "Rename and Update Layer Paths" ), QMessageBox::YesRole );
+    message.addButton( tr( "Rename but Leave Layer Paths" ), QMessageBox::NoRole );
 
     QStringList layerNames;
     layerNames.reserve( layersList.size() );

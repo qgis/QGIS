@@ -242,7 +242,7 @@ void TestQgsRasterFileWriter::testCreateMultiBandRaster()
   rlayer.reset();
 
   nBands = 3;
-  dp.reset( writer.createMultiBandRaster( Qgis::DataType::Byte, width, height, extent, QgsCoordinateReferenceSystem( u"EPSG:4326"_s ), nBands ) );
+  dp = writer.createMultiBandRaster( Qgis::DataType::Byte, width, height, extent, QgsCoordinateReferenceSystem( u"EPSG:4326"_s ), nBands );
   QVERIFY( dp );
   QCOMPARE( dp->xSize(), width );
   QCOMPARE( dp->ySize(), height );

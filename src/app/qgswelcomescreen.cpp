@@ -56,6 +56,12 @@ void QgsWelcomeScreenController::createBlankProject()
   QTimer::singleShot( 1, this, []() { QgisApp::instance()->fileNew( true, true ); } );
 }
 
+void QgsWelcomeScreenController::createDefaultProject()
+{
+  // QTimer needed to prevent crashes when the Item bound to the calling function is deleted by the ListView
+  QTimer::singleShot( 1, this, []() { QgisApp::instance()->fileNew( true, false ); } );
+}
+
 void QgsWelcomeScreenController::createProjectFromBasemap()
 {
   // QTimer needed to prevent crashes when the Item bound to the calling function is deleted by the ListView

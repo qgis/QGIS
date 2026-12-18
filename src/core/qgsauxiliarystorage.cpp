@@ -109,9 +109,9 @@ bool QgsAuxiliaryLayer::clear()
   return rc;
 }
 
-QgsVectorLayer *QgsAuxiliaryLayer::toSpatialLayer() const
+std::unique_ptr<QgsVectorLayer> QgsAuxiliaryLayer::toSpatialLayer() const
 {
-  QgsVectorLayer *layer = QgsMemoryProviderUtils::createMemoryLayer( u"auxiliary_layer"_s, fields(), mLayer->wkbType(), mLayer->crs() );
+  std::unique_ptr<QgsVectorLayer> layer = QgsMemoryProviderUtils::createMemoryLayer( u"auxiliary_layer"_s, fields(), mLayer->wkbType(), mLayer->crs() );
 
   const QString pkField = mJoinInfo.targetFieldName();
   QgsFeature joinFeature;

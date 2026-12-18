@@ -104,7 +104,7 @@ bool QgsExportToPostgresqlAlgorithm::prepareAlgorithm( const QVariantMap &parame
   }
   catch ( QgsProviderConnectionException & )
   {
-    QgsProcessingException( QObject::tr( "Could not retrieve connection details for %1" ).arg( connectionName ) );
+    throw QgsProcessingException( QObject::tr( "Could not retrieve connection details for %1" ).arg( connectionName ) );
   }
 
   mSchema = parameterAsSchema( parameters, u"SCHEMA"_s, context );

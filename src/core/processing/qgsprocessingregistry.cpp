@@ -83,6 +83,7 @@ QgsProcessingRegistry::QgsProcessingRegistry( QObject *parent SIP_TRANSFERTHIS )
   addParameterType( new QgsProcessingParameterTypeCoordinateOperation() );
   addParameterType( new QgsProcessingParameterTypeMapTheme() );
   addParameterType( new QgsProcessingParameterTypeDateTime() );
+  addParameterType( new QgsProcessingParameterTypeProviderConnectionType() );
   addParameterType( new QgsProcessingParameterTypeProviderConnection() );
   addParameterType( new QgsProcessingParameterTypeDatabaseSchema() );
   addParameterType( new QgsProcessingParameterTypeDatabaseTable() );
@@ -104,6 +105,7 @@ QgsProcessingRegistry::QgsProcessingRegistry( QObject *parent SIP_TRANSFERTHIS )
   addParameterType( new QgsProcessingParameterTypeInterpolationSource() );
   addParameterType( new QgsProcessingParameterTypeInterpolationPixelSize() );
   addParameterType( new QgsProcessingParameterTypeTileExtentMaxZoomList() );
+  addParameterType( new QgsProcessingParameterTypeSymbol() );
 }
 
 QgsProcessingRegistry::~QgsProcessingRegistry()

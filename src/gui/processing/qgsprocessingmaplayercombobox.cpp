@@ -212,6 +212,8 @@ QgsProcessingMapLayerComboBox::QgsProcessingMapLayerComboBox( const QgsProcessin
       filters |= Qgis::LayerFilter::VectorTileLayer;
     if ( dataTypes.contains( static_cast<int>( Qgis::ProcessingSourceType::TiledScene ) ) )
       filters |= Qgis::LayerFilter::TiledSceneLayer;
+    if ( dataTypes.contains( static_cast<int>( Qgis::ProcessingSourceType::Plugin ) ) )
+      filters |= Qgis::LayerFilter::PluginLayer;
     if ( !filters )
       filters = Qgis::LayerFilter::All;
   }

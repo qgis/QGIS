@@ -95,7 +95,7 @@ bool QgsDataItemGuiProviderUtils::handleDropUriForConnection(
   const QString connectionUri = connection->uri();
   const QString connectionProvider = connection->providerKey();
 
-  QgsDbImportVectorLayerDialog dialog( connection.release(), context.messageBar() ? context.messageBar()->parentWidget() : nullptr );
+  QgsDbImportVectorLayerDialog dialog( std::move( connection ), context.messageBar() ? context.messageBar()->parentWidget() : nullptr );
   dialog.setMapCanvas( context.mapCanvas() );
   dialog.setSourceUri( sourceUri );
   dialog.setDestinationSchema( destinationSchema );
@@ -218,7 +218,7 @@ void QgsDataItemGuiProviderUtils::handleImportVectorLayerForConnection(
   const QString connectionUri = connection->uri();
   const QString connectionProvider = connection->providerKey();
 
-  QgsDbImportVectorLayerDialog dialog( connection.release(), context.messageBar() ? context.messageBar()->parentWidget() : nullptr );
+  QgsDbImportVectorLayerDialog dialog( std::move( connection ), context.messageBar() ? context.messageBar()->parentWidget() : nullptr );
   dialog.setMapCanvas( context.mapCanvas() );
   dialog.setDestinationSchema( destinationSchema );
   if ( !dialog.exec() )

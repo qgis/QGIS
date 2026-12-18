@@ -3174,7 +3174,9 @@ class TestPyQgsOapifProvider(QgisTestCase, ProviderTestCase):
                     "type": "Feature",
                     "id": "feat.1",
                     "properties": {
-                        "center": {"type": "Point", "coordinates": [6.50, 51.80]}
+                        "center": {"type": "Point", "coordinates": [6.50, 51.80]},
+                        "ints": [1, 2],
+                        "reals": [2.0, 2.5],
                     },
                     "geometry": {"type": "Point", "coordinates": [66.33, -70.332]},
                 }
@@ -3207,15 +3209,36 @@ class TestPyQgsOapifProvider(QgisTestCase, ProviderTestCase):
         self.assertTrue(vl.isValid())
 
         self.assertEqual(vl.fields().field("center").type(), QVariant.Map)
+        self.assertEqual(vl.fields().field("ints").type(), QMetaType.Type.QVariantList)
+        self.assertEqual(vl.fields().field("ints").subType(), QMetaType.Type.Int)
+        self.assertEqual(vl.fields().field("reals").type(), QMetaType.Type.QVariantList)
+        self.assertEqual(vl.fields().field("reals").subType(), QMetaType.Type.Double)
 
         # First time we getFeatures(): comes directly from the GeoJSON layer
-        values = [f["center"] for f in vl.getFeatures()]
-        self.assertEqual(values, [{"coordinates": [6.5, 51.8], "type": "Point"}])
+        features = list(vl.getFeatures())
+        self.assertEqual(len(features), 1)
+        feature = features[0]
+        self.assertEqual(
+            feature["center"], {"coordinates": [6.5, 51.8], "type": "Point"}
+        )
+        self.assertEqual(feature["ints"], [1, 2])
+        self.assertIsInstance(feature["ints"][0], int)
+        self.assertEqual(feature["reals"], [2.0, 2.5])
+        self.assertIsInstance(feature["reals"][0], float)
 
         # Now, that comes from the Spatialite cache, through
         # serialization and deserialization
-        values = [f["center"] for f in vl.getFeatures()]
-        self.assertEqual(values, [{"coordinates": [6.5, 51.8], "type": "Point"}])
+        features = list(vl.getFeatures())
+        self.assertEqual(len(features), 1)
+        feature = features[0]
+        self.assertEqual(
+            feature["center"], {"coordinates": [6.5, 51.8], "type": "Point"}
+        )
+        self.assertEqual(feature["ints"], [1, 2])
+        self.assertIsInstance(feature["ints"][0], int)
+        self.assertEqual(feature["reals"], [2.0, 2.5])
+        # a real 2.0 stays a real
+        self.assertIsInstance(feature["reals"][0], float)
 
     def testPart5Schema(self):
         """Base test for OGC API Features Part 5 - Schema"""
@@ -3628,6 +3651,183 @@ class TestPyQgsOapifProvider(QgisTestCase, ProviderTestCase):
 
         name = vl.fields().indexOf("name")
         self.assertTrue(vl.dataProvider().changeAttributeValues({1: {name: "c"}}))
+
+    def testPart5SchemaArrayFromCache(self):
+        """Arrays items are read back from the cache"""
+
+        endpoint = (
+            self.__class__.basetestpath
+            + "/fake_qgis_http_endpoint_testPart5SchemaArrayFromCache"
+        )
+        additionalConformance = [
+            "http://www.opengis.net/spec/ogcapi-features-5/1.0/conf/schemas",
+        ]
+        collectionLinks = [
+            {
+                "type": "application/schema+json",
+                "rel": "[ogc-rel:schema]",
+                "title": "Arrays",
+                "href": "http://" + endpoint + "/collections/mycollection/schema",
+            }
+        ]
+        create_landing_page_api_collection(
+            endpoint,
+            additionalConformance=additionalConformance,
+            collectionLinks=collectionLinks,
+        )
+
+        schema = {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "http://" + endpoint + "/collections/mycollection/schema",
+            "type": "object",
+            "title": "Arrays",
+            "properties": {
+                "codes": {
+                    "type": "array",
+                    "items": {"oneOf": [{"const": "a"}, {"const": "b"}]},
+                },
+                "strings": {"type": "array", "items": {"type": "string"}},
+                "integers": {"type": "array", "items": {"type": "integer"}},
+                "numbers": {"type": "array", "items": {"type": "number"}},
+                "geometry": {
+                    "x-ogc-role": "primary-geometry",
+                    "format": "geometry-point",
+                },
+            },
+        }
+        with open(
+            sanitize(endpoint, "/collections/mycollection/schema?" + ACCEPT_SCHEMA),
+            "wb",
+        ) as f:
+            f.write(json.dumps(schema).encode("UTF-8"))
+
+        items = {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "id": "feat.1",
+                    "properties": {
+                        "codes": ["a"],
+                        "strings": ["a", "b"],
+                        "integers": [1, 2],
+                        "numbers": [2.0, 2.5],
+                    },
+                    "geometry": {"type": "Point", "coordinates": [7, 46]},
+                },
+                {
+                    "type": "Feature",
+                    "id": "feat.2",
+                    "properties": {
+                        "codes": ["a", "b"],
+                        "strings": [],
+                        "integers": [],
+                        "numbers": [],
+                    },
+                    "geometry": {"type": "Point", "coordinates": [8, 47]},
+                },
+            ],
+        }
+        filenames = [
+            sanitize(
+                endpoint,
+                f"/collections/mycollection/items?limit={limit}&" + ACCEPT_ITEMS,
+            )
+            for limit in (10, 1000)
+        ]
+        for filename in filenames:
+            with open(filename, "wb") as f:
+                f.write(json.dumps(items).encode("UTF-8"))
+
+        with open(
+            sanitize(endpoint, "/collections/mycollection/items/feat.1?VERB=OPTIONS"),
+            "wb",
+        ) as f:
+            f.write(b"HEAD, GET, PUT")
+
+        vl = QgsVectorLayer(
+            f"url='http://{endpoint}' typename='mycollection' restrictToRequestBBOX=1",
+            "test",
+            "OAPIF",
+        )
+        self.assertTrue(vl.isValid())
+        self.assertEqual(vl.fields().field("codes").type(), QMetaType.Type.QVariantList)
+        self.assertEqual(
+            vl.fields().field("codes").subType(), QMetaType.Type.UnknownType
+        )
+        self.assertEqual(
+            vl.fields().field("strings").type(), QMetaType.Type.QStringList
+        )
+        self.assertEqual(vl.fields().field("strings").subType(), QMetaType.Type.QString)
+        self.assertEqual(
+            vl.fields().field("integers").type(), QMetaType.Type.QVariantList
+        )
+        self.assertEqual(
+            vl.fields().field("integers").subType(), QMetaType.Type.LongLong
+        )
+        self.assertEqual(
+            vl.fields().field("numbers").type(), QMetaType.Type.QVariantList
+        )
+        self.assertEqual(vl.fields().field("numbers").subType(), QMetaType.Type.Double)
+
+        # from the download
+        features = list(vl.getFeatures())
+        self.assertEqual(len(features), 2)
+        self.assertEqual(features[0]["codes"], ["a"])
+        self.assertEqual(features[0]["strings"], ["a", "b"])
+        self.assertEqual(features[0]["integers"], [1, 2])
+        self.assertIsInstance(features[0]["integers"][0], int)
+        self.assertEqual(features[0]["numbers"], [2.0, 2.5])
+        self.assertIsInstance(features[0]["numbers"][0], float)
+        self.assertEqual(features[1]["codes"], ["a", "b"])
+        self.assertEqual(features[1]["strings"], [])
+        self.assertEqual(features[1]["integers"], [])
+        self.assertEqual(features[1]["numbers"], [])
+
+        # from the cache
+        for filename in filenames:
+            os.remove(filename)
+        features = list(vl.getFeatures())
+        self.assertEqual(len(features), 2)
+        self.assertEqual(features[0]["codes"], ["a"])
+        self.assertEqual(features[0]["strings"], ["a", "b"])
+        self.assertEqual(features[0]["integers"], [1, 2])
+        self.assertIsInstance(features[0]["integers"][0], int)
+        self.assertEqual(features[0]["numbers"], [2.0, 2.5])
+        self.assertIsInstance(features[0]["numbers"][0], float)
+        self.assertEqual(features[1]["codes"], ["a", "b"])
+        self.assertEqual(features[1]["strings"], [])
+        self.assertEqual(features[1]["integers"], [])
+        self.assertEqual(features[1]["numbers"], [])
+
+        # an edit (cached)
+        replaced = {
+            "geometry": {"coordinates": [7.0, 46.0], "type": "Point"},
+            "id": "feat.1",
+            "properties": {
+                "codes": ["a", "b"],
+                "strings": ["a", "b"],
+                "integers": [1, 2],
+                "numbers": [2.0, 2.5],
+            },
+            "type": "Feature",
+        }
+        with open(
+            sanitize(
+                endpoint,
+                "/collections/mycollection/items/feat.1?PUTDATA="
+                + compactJson(replaced),
+            ),
+            "wb",
+        ) as f:
+            f.write(b"")
+
+        codes = vl.fields().indexOf("codes")
+        self.assertTrue(
+            vl.dataProvider().changeAttributeValues({1: {codes: ["a", "b"]}})
+        )
+        features = list(vl.getFeatures())
+        self.assertEqual(features[0]["codes"], ["a", "b"])
 
     def testFlatgeobufOutputFormat(self):
 

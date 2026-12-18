@@ -214,7 +214,7 @@ implicitly called by :py:func:`~QgsPointCloudLayerExporter.doExport`.
 Performs the actual exporting operation.
 %End
 
-    QgsMapLayer *takeExportedLayer() /Factory/;
+    std::unique_ptr<QgsMapLayer> takeExportedLayer();
 %Docstring
 Gets a pointer to the exported layer. Caller takes ownership of the
 returned object.

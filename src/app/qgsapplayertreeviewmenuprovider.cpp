@@ -888,6 +888,16 @@ QMenu *QgsAppLayerTreeViewMenuProvider::createContextMenu()
         menuStyleManager->addAction( tr( "Load Style…" ), app, [layer] { QgsAppLayerHandling::loadStyleFromFile( layer ); } );
         menuStyleManager->addAction( tr( "Save Style…" ), app, [layer] { QgsAppLayerHandling::saveStyleFile( layer ); } );
 
+        if ( QgsMapLayerStyleGuiUtils::supportsDefaultStyle( layer ) )
+        {
+          if ( layer->dataProvider() )
+          {
+            menuStyleManager->addSeparator()->setObjectName( u"DefaultStyleSeparator"_s );
+            menuStyleManager->addAction( tr( "Save as Default" ), app, [layer] { QgsMapLayerStyleGuiUtils::saveStyleAsDefault( layer ); } );
+            menuStyleManager->addAction( tr( "Restore Default" ), app, [layer] { QgsMapLayerStyleGuiUtils::loadDefaultStyle( layer ); } );
+          }
+        }
+
         menu->addMenu( menuStyleManager );
       }
       else

@@ -247,7 +247,6 @@ bool QgsXmlSchemaAnalyzer::readAttributesFromSchemaWithGMLAS(
 
     QgsSettings settings;
     QString cacheDirectory = settings.value( u"cache/directory"_s ).toString();
-    qDebug() << "------------------ " << cacheDirectory << " -------------------------------";
     if ( cacheDirectory.isEmpty() )
       cacheDirectory = QStandardPaths::writableLocation( QStandardPaths::CacheLocation );
     if ( !cacheDirectory.endsWith( QDir::separator() ) )
@@ -256,7 +255,6 @@ bool QgsXmlSchemaAnalyzer::readAttributesFromSchemaWithGMLAS(
     }
     // Must be kept in sync with QgsOptions::clearCache()
     cacheDirectory += "gmlas_xsd_cache"_L1;
-    qDebug() << "------------------ " << cacheDirectory << " -------------------------------";
     QgsDebugMsgLevel( u"cacheDirectory = %1"_s.arg( cacheDirectory ), 4 );
     char *pszEscaped = CPLEscapeString( cacheDirectory.toStdString().c_str(), -1, CPLES_XML );
     QString config = QStringLiteral(
@@ -297,7 +295,6 @@ bool QgsXmlSchemaAnalyzer::readAttributesFromSchemaWithGMLAS(
     )
                        .arg( pszEscaped );
     CPLFree( pszEscaped );
-    qDebug() << "konfig:::::: " << config << " war die konfig";
     papszOpenOptions = CSLSetNameValue( papszOpenOptions, "CONFIG_FILE", config.toStdString().c_str() );
 
     QgsXmlSchemaAnalyzerGMLASErrorHandlerUserData userData;

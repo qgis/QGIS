@@ -187,6 +187,13 @@ The development version
     typedef QFlags<Qgis::LoadStyleFlag> LoadStyleFlags;
 
 
+    enum class StyleLoadResult /BaseType=IntEnum/
+    {
+      Failed,
+      NotFound,
+      Success
+    };
+
     enum class WkbType /BaseType=IntEnum/
     {
       Unknown,
@@ -1510,6 +1517,14 @@ The development version
       Towards,
       AwayFrom,
       Unspecified,
+    };
+
+    enum class CardinalDirection /BaseType=IntEnum/
+    {
+      North,
+      East,
+      South,
+      West,
     };
 
     enum class CoordinateOrder /BaseType=IntEnum/
@@ -4122,6 +4137,13 @@ The development version
     };
     typedef QFlags<Qgis::SaveStyleFormat> SaveStyleFormats;
 
+
+    enum class NetworkEdgeDirection
+    {
+      Forward,
+      Backward,
+      Both,
+    };
 
     static const double DEFAULT_SEARCH_RADIUS_MM;
 

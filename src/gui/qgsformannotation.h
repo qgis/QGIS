@@ -65,7 +65,7 @@ class GUI_EXPORT QgsFormAnnotation : public QgsAnnotation
     /**
      * Returns a new QgsFormAnnotation object.
      */
-    static QgsFormAnnotation *create() SIP_FACTORY { return new QgsFormAnnotation(); }
+    static std::unique_ptr<QgsFormAnnotation> create() { return std::make_unique<QgsFormAnnotation>(); }
 
   protected:
     void renderAnnotation( QgsRenderContext &context, QSizeF size ) const override;

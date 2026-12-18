@@ -62,7 +62,7 @@ class QgsNetworkAnalysisAlgorithmBase : public QgsProcessingAlgorithm
      * Loads point from the feature source for further processing.
      */
     void loadPoints(
-      QgsFeatureSource *source, QVector<QgsPointXY> *points, QHash<int, QgsAttributes> *attributes, QgsProcessingContext &context, QgsProcessingFeedback *feedback, QHash<int, QgsFeature> *features
+      QgsFeatureSource *source, QVector<QgsPointXY> *points, QHash<qsizetype, QgsAttributes> *attributes, QgsProcessingContext &context, QgsProcessingFeedback *feedback, QHash<qsizetype, QgsFeature> *features
     );
 
     std::unique_ptr<QgsFeatureSource> mNetwork;

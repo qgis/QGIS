@@ -109,7 +109,7 @@ class CORE_EXPORT QgsAuxiliaryLayer : public QgsVectorLayer
      *
      * \returns A new spatial vector layer
      */
-    QgsVectorLayer *toSpatialLayer() const;
+    std::unique_ptr<QgsVectorLayer> toSpatialLayer() const;
 
     /**
      * Deletes all features from the layer. Changes are automatically committed
