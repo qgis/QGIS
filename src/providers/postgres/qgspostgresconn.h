@@ -204,6 +204,10 @@ struct PGException
       : mWhat( r.PQresultErrorMessage() )
     {}
 
+    explicit PGException( const QString &message )
+      : mWhat( message )
+    {}
+
     QString errorMessage() const { return mWhat; }
 
   private:
@@ -229,6 +233,7 @@ constexpr int sPostgresConQueryLogFilePrefixLength = CMAKE_SOURCE_DIR[sizeof( CM
 #define LoggedPQexecNR( _class, query ) PQexecNR( query, _class, QGS_QUERY_LOG_ORIGIN_PG_CON )
 #define LoggedPQexec( _class, query ) PQexec( query, true, true, _class, QGS_QUERY_LOG_ORIGIN_PG_CON )
 #define LoggedPQexecNoLogError( _class, query ) PQexec( query, false, true, _class, QGS_QUERY_LOG_ORIGIN_PG_CON )
+#define LoggedPQexecNoRetry( _class, query ) PQexec( query, true, false, _class, QGS_QUERY_LOG_ORIGIN_PG_CON )
 
 class QgsPostgresConn : public QObject
 {
@@ -345,6 +350,18 @@ class QgsPostgresConn : public QObject
      * Thread safety must be ensured by the caller by calling QgsPostgresConn::lock() and QgsPostgresConn::unlock()
      */
     PGresult *PQgetResult();
+
+    /**
+     * PQputCopyData sends data to the server during a COPY FROM STDIN operation.
+     * Thread safety must be ensured by the caller by calling QgsPostgresConn::lock() and QgsPostgresConn::unlock()
+     */
+    int PQputCopyData( const QByteArray &buffer );
+
+    /**
+     * PQputCopyEnd ends a COPY FROM STDIN operation.
+     * Thread safety must be ensured by the caller by calling QgsPostgresConn::lock() and QgsPostgresConn::unlock()
+     */
+    int PQputCopyEnd();
 
     bool begin();
     bool commit();
@@ -478,6 +495,7 @@ class QgsPostgresConn : public QObject
     static bool allowRasterOverviewTables( const QString &connName );
     static QString schemaToRestrict( const QString &connName );
     static QString sessionRole( const QString &connName );
+    static bool disableCopyInserts( const QString &connName );
 
     /**
      * Duplicates \a src connection settings to a new \a dst connection.
