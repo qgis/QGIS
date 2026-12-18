@@ -2,7 +2,7 @@
   "vcpkg-configuration": {
     "default-registry": {
       "kind": "git",
-      "baseline": "177e8175121536d414f405ed8b3099b325a42638",
+      "baseline": "97085b00efdb109e522b6a19ee6261358b3a7b31",
       "repository": "https://github.com/microsoft/vcpkg"
     },
     "registries": [
