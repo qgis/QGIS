@@ -4405,7 +4405,7 @@ geos::unique_ptr QgsGeos::reshapePolygon( const GEOSGeometry *polygon, const GEO
   }
 
   //do inner rings intersect?
-  const GEOSGeometry **innerRings = new const GEOSGeometry *[nRings];
+  std::vector<const GEOSGeometry *> innerRings( nRings );
 
   try
   {
@@ -4427,7 +4427,6 @@ geos::unique_ptr QgsGeos::reshapePolygon( const GEOSGeometry *polygon, const GEO
 
   if ( nIntersections != 1 ) //reshape line is only allowed to intersect one ring
   {
-    delete[] innerRings;
     return nullptr;
   }
 
@@ -4435,12 +4434,11 @@ geos::unique_ptr QgsGeos::reshapePolygon( const GEOSGeometry *polygon, const GEO
   geos::unique_ptr reshapeResult = reshapeLine( lastIntersectingGeom, reshapeLineGeos, precision );
   if ( !reshapeResult )
   {
-    delete[] innerRings;
     return nullptr;
   }
 
   //if reshaping took place, we need to reassemble the polygon and its rings
-  GEOSGeometry *newRing = nullptr;
+  geos::unique_ptr newRing;
   const GEOSCoordSequence *reshapeSequence = GEOSGeom_getCoordSeq_r( context, reshapeResult.get() );
   GEOSCoordSequence *newCoordSequence = GEOSCoordSeq_clone_r( context, reshapeSequence );
 
@@ -4448,7 +4446,7 @@ geos::unique_ptr QgsGeos::reshapePolygon( const GEOSGeometry *polygon, const GEO
 
   try
   {
-    newRing = GEOSGeom_createLinearRing_r( context, newCoordSequence );
+    newRing.reset( GEOSGeom_createLinearRing_r( context, newCoordSequence ) );
   }
   catch ( QgsGeosException & )
   {
@@ -4457,50 +4455,39 @@ geos::unique_ptr QgsGeos::reshapePolygon( const GEOSGeometry *polygon, const GEO
 
   if ( !newRing )
   {
-    delete[] innerRings;
     return nullptr;
   }
 
-  GEOSGeometry *newOuterRing = nullptr;
+  geos::unique_ptr newOuterRing;
   if ( lastIntersectingRing == -1 )
-    newOuterRing = newRing;
+    newOuterRing = std::move( newRing );
   else
-    newOuterRing = GEOSGeom_clone_r( context, outerRing );
+    newOuterRing.reset( GEOSGeom_clone_r( context, outerRing ) );
 
   //check if all the rings are still inside the outer boundary
-  QVector<GEOSGeometry *> ringList;
+  std::vector<geos::unique_ptr> ringList;
   if ( nRings > 0 )
   {
-    GEOSGeometry *outerRingPoly = GEOSGeom_createPolygon_r( context, GEOSGeom_clone_r( context, newOuterRing ), nullptr, 0 );
+    geos::unique_ptr outerRingPoly( GEOSGeom_createPolygon_r( context, GEOSGeom_clone_r( context, newOuterRing.get() ), nullptr, 0 ) );
     if ( outerRingPoly )
     {
       ringList.reserve( nRings );
-      GEOSGeometry *currentRing = nullptr;
+      geos::unique_ptr currentRing;
       for ( int i = 0; i < nRings; ++i )
       {
         if ( lastIntersectingRing == i )
-          currentRing = newRing;
+          currentRing = std::move( newRing );
         else
-          currentRing = GEOSGeom_clone_r( context, innerRings[i] );
+          currentRing.reset( GEOSGeom_clone_r( context, innerRings[i] ) );
 
         //possibly a ring is no longer contained in the result polygon after reshape
-        if ( GEOSContains_r( context, outerRingPoly, currentRing ) == 1 )
-          ringList.push_back( currentRing );
-        else
-          GEOSGeom_destroy_r( context, currentRing );
+        if ( GEOSContains_r( context, outerRingPoly.get(), currentRing.get() ) == 1 )
+          ringList.push_back( std::move( currentRing ) );
       }
     }
-    GEOSGeom_destroy_r( context, outerRingPoly );
   }
 
-  GEOSGeometry **newInnerRings = new GEOSGeometry *[ringList.size()];
-  for ( int i = 0; i < ringList.size(); ++i )
-    newInnerRings[i] = ringList.at( i );
-
-  delete[] innerRings;
-
-  geos::unique_ptr reshapedPolygon( GEOSGeom_createPolygon_r( context, newOuterRing, newInnerRings, ringList.size() ) );
-  delete[] newInnerRings;
+  geos::unique_ptr reshapedPolygon( GEOSGeom_createPolygon_r( context, newOuterRing.release(), releaseGeometries( ringList ).data(), ringList.size() ) );
 
   return reshapedPolygon;
 }
