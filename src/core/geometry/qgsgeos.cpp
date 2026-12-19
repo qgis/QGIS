@@ -310,6 +310,7 @@ void QgsGeos::geometryChanged()
 {
   mGeos.reset();
   mGeosPrepared.reset();
+  mGeosSegmentized.reset();
   cacheGeos( Qgis::GeosCreationFlag::RejectOnInvalidSubGeometry );
 }
 
