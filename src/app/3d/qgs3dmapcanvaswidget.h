@@ -55,6 +55,10 @@ class QgsRubberBand;
 class QgsRubberBand3D;
 class QgsDoubleSpinBox;
 class Qgs3DMapClippingToleranceWidgetSettingsAction;
+class Qgs3DMapPointCloudPointFilterWidgetSettingsAction;
+class QCheckBox;
+class QListView;
+class QStandardItemModel;
 class QgsSettingsEntryDouble;
 class QgsSettingsEntryBool;
 class QgsGeometry;
@@ -153,7 +157,6 @@ class APP_EXPORT Qgs3DMapCanvasWidget : public QWidget
     void changePointCloudAttributeByPolygon();
     void changePointCloudAttributeByAboveLine();
     void changePointCloudAttributeByBelowLine();
-    void changePointCloudAttributePointFilter();
     void exportScene();
     void toggleNavigationWidget( bool visibility );
     void toggleEditingToolbar( bool visibility );
@@ -191,6 +194,8 @@ class APP_EXPORT Qgs3DMapCanvasWidget : public QWidget
     void updateClippingRubberBand();
     void updateProfileRubberBands( QgsElevationProfile *profile );
     void hideProfileRubberBands( QgsElevationProfile *profile );
+    void changePointCloudAttributePointFilter();
+    void updatePointCloudChangeAttributePointFilter();
 
     QString mCanvasName;
     Qgs3DMapCanvas *mCanvas = nullptr;
@@ -266,7 +271,9 @@ class APP_EXPORT Qgs3DMapCanvasWidget : public QWidget
     QgsDoubleSpinBox *mSpinChangeAttributeValue = nullptr;
     QAction *mCboChangeAttributeValueAction = nullptr;
     QAction *mSpinChangeAttributeValueAction = nullptr;
-    QString mChangeAttributePointFilter;
+    QMenu *mPointFilterMenu = nullptr;
+    QToolButton *mPointFilterButton = nullptr;
+    Qgs3DMapPointCloudPointFilterWidgetSettingsAction *mPointFilterAction = nullptr;
 
     Qgs3DMapClippingToleranceWidgetSettingsAction *mClippingToleranceAction = nullptr;
 
@@ -306,6 +313,54 @@ class Qgs3DMapClippingToleranceWidgetSettingsAction : public QWidgetAction
   private:
     QgsDoubleSpinBox *mToleranceWidget = nullptr;
     QToolButton *mLockButton = nullptr;
+};
+
+/**
+ * Widget with list of all classification attributes of point clouds that allows checking attributes which would get filtered when editing.
+ * It also contains the custom expression setter.
+ * It is not possible to mix between attribute selection and custom expression: if custom expression is set, it is used and attribute selection is ignored.
+ */
+class Qgs3DMapPointCloudPointFilterWidgetSettingsAction : public QWidgetAction
+{
+    Q_OBJECT
+
+  public:
+    Qgs3DMapPointCloudPointFilterWidgetSettingsAction( QWidget *parent = nullptr );
+
+    //! Sets the available classes, checked classes are kept if still available (used when switching datasets to keep the previous selection)
+    void setClasses( const QMap<int, QString> &classes );
+    QList<int> checkedClasses() const;
+
+    //! Sets the custom filter. If valid, it is used and the attributes part is disabled.
+    void setCustomExpression( const QString &expression );
+    QString customExpression() const { return mCustomExpression; }
+
+    void setFilterAvailable( bool available );
+    bool isFilterAvailable() const { return mFilterAvailable; }
+
+    QString filterExpression() const;
+
+    //! Returns widget text. If a single attribute is selected, its full name is returned. If multiple are selected, then the string contains numbers corresponding to the attributes selected (example: "1, 2, 5")
+    QString selectedItemsText() const;
+
+    bool eventFilter( QObject *watched, QEvent *event ) override;
+
+  signals:
+    void filterChanged();
+    void customExpressionEditRequested();
+
+  private:
+    void setAllChecked( bool checked );
+    void invertSelection();
+    void updateEnabled();
+
+    QWidget *mClassesSection = nullptr;
+    QListView *mClassesListView = nullptr;
+    QStandardItemModel *mClassesModel = nullptr;
+    QCheckBox *mCustomCheckBox = nullptr;
+    QLineEdit *mCustomLineEdit = nullptr;
+    QString mCustomExpression;
+    bool mFilterAvailable = true;
 };
 
 #endif // QGS3DMAPCANVASWIDGET_H
