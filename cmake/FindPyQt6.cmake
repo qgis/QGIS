@@ -12,6 +12,7 @@
 # This file defines the following variables:
 #
 # PYQT6_VERSION_STR - The version of PyQt6 as a human readable string.
+# PYQT6_QT_VERSION_STR - The version of Qt6 the PyQt6 bindings were compiled against.
 #
 # PYQT6_SIP_DIR - The directory holding the PyQt6 .sip files.
 #
@@ -44,6 +45,8 @@ ELSE(EXISTS PYQT6_VERSION_STR)
 
     SET(PYQT6_FOUND TRUE)
   ENDIF(PYQT6_VERSION_STR)
+
+  EXECUTE_PROCESS(COMMAND ${Python_EXECUTABLE} -c "from PyQt6 import QtCore; print(QtCore.QT_VERSION_STR, end='')"  OUTPUT_VARIABLE PYQT6_QT_VERSION_STR)
 
   IF(PYQT6_FOUND)
     IF(NOT PyQt6_FIND_QUIETLY)
