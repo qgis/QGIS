@@ -18,6 +18,12 @@ try:
 except (NameError, AttributeError):
     pass
 try:
+    QgsProcessingOutputFileDefinition.__attribute_docs__ = {'sink': 'File definition. Usually a static property set to the destination file path.', 'openOnCompletion': '``True`` if the file is to open with its default application when the algorithm finishes.\nOnly for a :py:class:`QgsProcessingParameterFileDestination` that supports it.\n\n.. seealso:: :py:func:`QgsProcessingParameterFileDestination.setSupportsOpenOnCompletion`'}
+    QgsProcessingOutputFileDefinition.__annotations__ = {'sink': 'QgsProperty', 'openOnCompletion': bool}
+    QgsProcessingOutputFileDefinition.__group__ = ['processing']
+except (NameError, AttributeError):
+    pass
+try:
     QgsProcessingParameters.isDynamic = staticmethod(QgsProcessingParameters.isDynamic)
     QgsProcessingParameters.parameterAsString = staticmethod(QgsProcessingParameters.parameterAsString)
     QgsProcessingParameters.parameterAsExpression = staticmethod(QgsProcessingParameters.parameterAsExpression)

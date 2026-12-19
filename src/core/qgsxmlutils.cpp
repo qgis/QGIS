@@ -274,6 +274,13 @@ QDomElement QgsXmlUtils::writeVariant( const QVariant &value, QDomDocument &doc 
         element.setAttribute( u"type"_s, u"QgsProcessingOutputLayerDefinition"_s );
         break;
       }
+      else if ( value.userType() == qMetaTypeId<QgsProcessingOutputFileDefinition>() )
+      {
+        const QDomElement valueElement = writeVariant( value.value< QgsProcessingOutputFileDefinition >().toVariant(), doc );
+        element.appendChild( valueElement );
+        element.setAttribute( u"type"_s, u"QgsProcessingOutputFileDefinition"_s );
+        break;
+      }
       else if ( value.userType() == qMetaTypeId<QgsProcessingFeatureSourceDefinition>() )
       {
         const QDomElement valueElement = writeVariant( value.value< QgsProcessingFeatureSourceDefinition >().toVariant(), doc );
@@ -426,6 +433,18 @@ QVariant QgsXmlUtils::readVariant( const QDomElement &element )
   else if ( type == "QgsProcessingOutputLayerDefinition"_L1 )
   {
     QgsProcessingOutputLayerDefinition res;
+    const QDomNodeList values = element.childNodes();
+    if ( values.isEmpty() )
+      return QVariant();
+
+    if ( res.loadVariant( QgsXmlUtils::readVariant( values.at( 0 ).toElement() ).toMap() ) )
+      return res;
+
+    return QVariant();
+  }
+  else if ( type == "QgsProcessingOutputFileDefinition"_L1 )
+  {
+    QgsProcessingOutputFileDefinition res;
     const QDomNodeList values = element.childNodes();
     if ( values.isEmpty() )
       return QVariant();
