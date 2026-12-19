@@ -694,11 +694,34 @@ class PyQgsOGRProvider(QgisTestCase):
             self.assertEqual(
                 gdal.GetConfigOption("GDAL_HTTP_PROXYUSERPWD"), "theUser:thePassword"
             )
+
+            # On no https setting the https proxy is set according to the http proxy
+            self.assertEqual(
+                gdal.GetConfigOption("GDAL_HTTPS_PROXY"), "theurl.com:1337"
+            )
+            # Set a specific https proxy
+            # note that the https specific credentials are not considered because not available in GDAL
+            os.environ["https_proxy"] = (
+                "http://theSecureUser:theSecurePassword@thesecureurl.com:1338"
+            )
+            QgsNetworkAccessManager.instance().setupDefaultProxyAndCache()
+            vl = QgsVectorLayer(TEST_DATA_DIR + "/" + "lines.shp", "proxy_test", "ogr")
+            self.assertTrue(vl.isValid())
+            self.assertEqual(gdal.GetConfigOption("GDAL_HTTP_PROXY"), "theurl.com:1337")
+            self.assertEqual(
+                gdal.GetConfigOption("GDAL_HTTP_PROXYUSERPWD"),
+                "theUser:thePassword",
+            )
+            self.assertEqual(
+                gdal.GetConfigOption("GDAL_HTTPS_PROXY"), "thesecureurl.com:1338"
+            )
+            os.environ.pop("https_proxy")
             os.environ.pop("http_proxy")
 
         settings.setValue("proxy/proxy-enabled", False)
         QgsNetworkAccessManager.instance().setupDefaultProxyAndCache()
         gdal.SetConfigOption("GDAL_HTTP_PROXY", "")
+        gdal.SetConfigOption("GDAL_HTTPS_PROXY", "")
         gdal.SetConfigOption("GDAL_HTTP_PROXYUSERPWD", "")
 
     def testEditGeoJsonRemoveField(self):
