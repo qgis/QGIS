@@ -123,6 +123,8 @@ class TestQgsProcessingAlgsPt1 : public QgsTest
     void fillNoData_data();
     void fillNoData();
 
+    void updateRasterWithRaster();
+
 #if GDAL_VERSION_NUM >= GDAL_COMPUTE_VERSION( 3, 13, 0 )
     void rasterCOGOutput();
 #endif
@@ -2090,6 +2092,74 @@ void TestQgsProcessingAlgsPt1::fillNoData()
   QVERIFY( ok );
 
   //...and check results with expected datasets
+  auto outputRaster = std::make_unique<QgsRasterLayer>( results.value( u"OUTPUT"_s ).toString(), "output", "gdal" );
+  std::unique_ptr<QgsRasterInterface> outputInterface( outputRaster->dataProvider()->clone() );
+
+  QCOMPARE( outputRaster->width(), expectedRasterLayer->width() );
+  QCOMPARE( outputRaster->height(), expectedRasterLayer->height() );
+
+  QgsRasterIterator outputIter( outputInterface.get() );
+  outputIter.startRasterRead( 1, outputRaster->width(), outputRaster->height(), outputInterface->extent() );
+  int outputIterLeft = 0;
+  int outputIterTop = 0;
+  int outputIterCols = 0;
+  int outputIterRows = 0;
+  int expectedIterLeft = 0;
+  int expectedIterTop = 0;
+  int expectedIterCols = 0;
+  int expectedIterRows = 0;
+
+  std::unique_ptr<QgsRasterBlock> outputRasterBlock;
+  std::unique_ptr<QgsRasterBlock> expectedRasterBlock;
+
+  while ( outputIter.readNextRasterPart( 1, outputIterCols, outputIterRows, outputRasterBlock, outputIterLeft, outputIterTop )
+          && expectedIter.readNextRasterPart( 1, expectedIterCols, expectedIterRows, expectedRasterBlock, expectedIterLeft, expectedIterTop ) )
+  {
+    for ( int row = 0; row < expectedIterRows; row++ )
+    {
+      for ( int column = 0; column < expectedIterCols; column++ )
+      {
+        const double expectedValue = expectedRasterBlock->value( row, column );
+        const double outputValue = outputRasterBlock->value( row, column );
+        QCOMPARE( outputValue, expectedValue );
+      }
+    }
+  }
+}
+
+void TestQgsProcessingAlgsPt1::updateRasterWithRaster()
+{
+  QgsProject p;
+  std::unique_ptr<QgsProcessingAlgorithm> alg( QgsApplication::processingRegistry()->createAlgorithmById( u"native:updaterasterwithraster"_s ) );
+
+  const QString myDataPath( TEST_DATA_DIR );
+
+  auto inputRasterLayer = std::make_unique<QgsRasterLayer>( myDataPath + "/raster/dem_with_hole.tif", "inputDataset", "gdal" );
+
+  p.setCrs( inputRasterLayer->crs(), true );
+
+  auto context = std::make_unique<QgsProcessingContext>();
+  context->setProject( &p );
+
+  QVariantMap parameters;
+
+  parameters.insert( u"INPUT"_s, QString( myDataPath + "/raster/dem_with_hole.tif" ) );
+  parameters.insert( u"UPDATE"_s, QString( myDataPath + "/raster/dem_hole_patch.tif" ) );
+  parameters.insert( u"FEATHER"_s, 100.0 );
+  parameters.insert( u"OUTPUT"_s, QgsProcessing::TEMPORARY_OUTPUT );
+
+  auto expectedRasterLayer = std::make_unique<QgsRasterLayer>( myDataPath + "/control_images/updateRasterWithRaster/dem_with_hole_patched.tif", "expectedDataset", "gdal" );
+  std::unique_ptr<QgsRasterInterface> expectedInterface( expectedRasterLayer->dataProvider()->clone() );
+  QgsRasterIterator expectedIter( expectedInterface.get() );
+  expectedIter.startRasterRead( 1, expectedRasterLayer->width(), expectedRasterLayer->height(), expectedInterface->extent() );
+
+  bool ok = false;
+  QgsProcessingFeedback feedback;
+  QVariantMap results;
+
+  results = alg->run( parameters, *context, &feedback, &ok );
+  QVERIFY( ok );
+
   auto outputRaster = std::make_unique<QgsRasterLayer>( results.value( u"OUTPUT"_s ).toString(), "output", "gdal" );
   std::unique_ptr<QgsRasterInterface> outputInterface( outputRaster->dataProvider()->clone() );
 
