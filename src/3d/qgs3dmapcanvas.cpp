@@ -336,6 +336,16 @@ bool Qgs3DMapCanvas::canvasEventFilter( QEvent *event )
     return true;
   }
 
+  if ( event->type() == QEvent::Wheel )
+  {
+    QWheelEvent *wheelEvent = static_cast<QWheelEvent *>( event );
+    if ( ( wheelEvent->modifiers() & Qt::AltModifier ) && crossSectionEnabled() )
+    {
+      handleCrossSectionWheelNudge( wheelEvent );
+      return true;
+    }
+  }
+
   if ( !mMapTool )
     return false;
 
@@ -357,6 +367,32 @@ bool Qgs3DMapCanvas::canvasEventFilter( QEvent *event )
       break;
   }
   return false;
+}
+
+void Qgs3DMapCanvas::handleCrossSectionWheelNudge( QWheelEvent *event )
+{
+  event->accept();
+
+  if ( !mCrossSection.isValid() )
+    return;
+
+  const QPoint angleDelta = event->angleDelta();
+  // alt modifier turns this into a horizontal scroll, so we check if y is 0 and use x
+  // it is possible this is different across OSes, so we check for both
+  const int delta = angleDelta.y() ? angleDelta.y() : angleDelta.x();
+  if ( delta == 0 )
+    return;
+
+  const double steps = static_cast<double>( delta ) / 120.0;
+  const double smoothness = ( event->modifiers() & Qt::ControlModifier ) ? 0.01 : 0.1;
+  const double distance = steps * smoothness * mCrossSection.halfWidth() * 2;
+
+  const QgsVector leftVector = QgsVector( mCrossSection.endPoint() - mCrossSection.startPoint() ).normalized().perpVector();
+  const QVector3D viewVector = camera()->viewVector();
+  const double dot = leftVector.x() * viewVector.x() + leftVector.y() * viewVector.y();
+
+  // positive distance moves to the left, flip it when the camera looks towards the right side
+  emit crossSectionNudgeRequested( dot >= 0 ? distance : -distance );
 }
 
 bool Qgs3DMapCanvas::containerEventFilter( QEvent *event )
