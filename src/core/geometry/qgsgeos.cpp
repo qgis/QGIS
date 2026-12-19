@@ -3305,17 +3305,16 @@ geos::unique_ptr QgsGeos::createGeosCompoundCurve( const QgsAbstractGeometry *cu
   try
   {
     const int nCurves = c->nCurves();
-    GEOSGeometry **curves = new GEOSGeometry *[nCurves];
+    std::vector<geos::unique_ptr> curves( nCurves );
 
     for ( int i = 0; i < nCurves; i++ )
     {
       if ( c->curveAt( i )->isSimpleCurve() )
       {
-        curves[i] = createGeosSimpleCurve( c->curveAt( i ), precision, flags ).release();
+        curves[i] = createGeosSimpleCurve( c->curveAt( i ), precision, flags );
       }
     }
-    geosCurve.reset( GEOSGeom_createCompoundCurve_r( context, curves, nCurves ) );
-    delete[] curves;
+    geosCurve.reset( GEOSGeom_createCompoundCurve_r( context, releaseGeometries( curves ).data(), nCurves ) );
   }
   CATCH_GEOS( nullptr )
   return geosCurve;
