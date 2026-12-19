@@ -33,7 +33,9 @@ QgsOapifPutFeatureRequest::QgsOapifPutFeatureRequest( const QgsDataSourceUri &ur
   : QgsBaseNetworkRequest( QgsAuthorizationSettings( uri.username(), uri.password(), QgsHttpHeaders(), uri.authConfigId() ), tr( "OAPIF" ), uri.hasParam( QgsWFSConstants::URI_PARAM_DISABLE_DECOMPRESSED_SAFETY_CHECK_THRESHOLD ) )
 {}
 
-bool QgsOapifPutFeatureRequest::putFeature( const QgsOapifSharedData *sharedData, const QString &jsonId, const QgsFeature &f, const QString &contentCrs, bool hasAxisInverted )
+bool QgsOapifPutFeatureRequest::putFeature(
+  const QgsOapifSharedData *sharedData, const QString &jsonId, const QgsFeature &f, const QString &contentCrs, bool hasAxisInverted, const QList<QNetworkReply::RawHeaderPair> &requestHeaders
+)
 {
   QgsJsonExporter exporter;
 
@@ -70,7 +72,7 @@ bool QgsOapifPutFeatureRequest::putFeature( const QgsOapifSharedData *sharedData
   QgsDebugMsgLevel( jsonFeature, 5 );
   mEmptyResponseIsValid = true;
   mFakeResponseHasHeaders = true;
-  QList<QNetworkReply::RawHeaderPair> extraHeaders;
+  QList<QNetworkReply::RawHeaderPair> extraHeaders = requestHeaders;
   if ( !contentCrs.isEmpty() )
   {
     extraHeaders.append( QNetworkReply::RawHeaderPair( QByteArray( "Content-Crs" ), contentCrs.toUtf8() ) );

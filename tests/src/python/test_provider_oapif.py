@@ -3652,6 +3652,140 @@ class TestPyQgsOapifProvider(QgisTestCase, ProviderTestCase):
         name = vl.fields().indexOf("name")
         self.assertTrue(vl.dataProvider().changeAttributeValues({1: {name: "c"}}))
 
+    def _createETagLayer(self, name, supportsPatch=True):
+        endpoint = self.__class__.basetestpath + "/fake_qgis_http_endpoint_" + name
+        create_landing_page_api_collection(
+            endpoint,
+            additionalConformance=[
+                "http://www.opengis.net/spec/ogcapi-features-5/1.0/conf/schemas"
+            ],
+            collectionLinks=[
+                {
+                    "type": "application/schema+json",
+                    "rel": "[ogc-rel:schema]",
+                    "href": "http://" + endpoint + "/collections/mycollection/schema",
+                }
+            ],
+        )
+
+        version = {"type": "string", "readOnly": True, "x-ogc-role": "etag"}
+        schema = {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "version": version,
+                "geometry": {
+                    "x-ogc-role": "primary-geometry",
+                    "format": "geometry-point",
+                },
+            },
+        }
+        with open(
+            sanitize(endpoint, "/collections/mycollection/schema?" + ACCEPT_SCHEMA),
+            "wb",
+        ) as f:
+            f.write(json.dumps(schema).encode("UTF-8"))
+
+        items = {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "id": "feat.1",
+                    "properties": {"name": "a", "version": "v1"},
+                    "geometry": {"type": "Point", "coordinates": [7, 46]},
+                }
+            ],
+        }
+        for limit in (10, 1000):
+            with open(
+                sanitize(
+                    endpoint,
+                    f"/collections/mycollection/items?limit={limit}&" + ACCEPT_ITEMS,
+                ),
+                "wb",
+            ) as f:
+                f.write(json.dumps(items).encode("UTF-8"))
+
+        with open(
+            sanitize(endpoint, "/collections/mycollection/items?VERB=OPTIONS"), "wb"
+        ) as f:
+            f.write(b"HEAD, GET, POST")
+        with open(
+            sanitize(endpoint, "/collections/mycollection/items/feat.1?VERB=OPTIONS"),
+            "wb",
+        ) as f:
+            f.write(
+                b"HEAD, GET, PUT, PATCH, DELETE"
+                if supportsPatch
+                else b"HEAD, GET, PUT, DELETE"
+            )
+
+        vl = QgsVectorLayer(
+            f"url='http://{endpoint}' typename='mycollection' restrictToRequestBBOX=1",
+            "test",
+            "OAPIF",
+        )
+        self.assertTrue(vl.isValid())
+        self.assertEqual([f.id() for f in vl.getFeatures()], [1])
+        return endpoint, vl
+
+    def testETagIfMatchOnPatchAndDelete(self):
+        """The value of the property of x-ogc-role etag is sent back in If-Match"""
+        endpoint, vl = self._createETagLayer("testETagIfMatchOnPatchAndDelete")
+        ifMatch = ['If-Match="v1"']
+
+        self._writePatchResponse(
+            endpoint, {"properties": {"name": "b"}}, extraHeaders=ifMatch
+        )
+        name = vl.fields().indexOf("name")
+        self.assertTrue(vl.dataProvider().changeAttributeValues({1: {name: "b"}}))
+
+        self._writePatchResponse(
+            endpoint,
+            {"geometry": {"coordinates": [8.0, 47.0], "type": "Point"}},
+            extraHeaders=ifMatch,
+        )
+        self.assertTrue(
+            vl.dataProvider().changeGeometryValues(
+                {1: QgsGeometry.fromWkt("Point (8 47)")}
+            )
+        )
+
+        with open(
+            sanitize(
+                endpoint,
+                '/collections/mycollection/items/feat.1?VERB=DELETE&If-Match="v1"',
+            ),
+            "wb",
+        ) as f:
+            f.write(b"")
+        self.assertTrue(vl.dataProvider().deleteFeatures([1]))
+
+    def testETagIfMatchOnPut(self):
+        endpoint, vl = self._createETagLayer(
+            "testETagIfMatchOnPut", supportsPatch=False
+        )
+        replaced = {
+            "geometry": {"coordinates": [7.0, 46.0], "type": "Point"},
+            "id": "feat.1",
+            "properties": {"name": "b"},
+            "type": "Feature",
+        }
+        with open(
+            sanitize(
+                endpoint,
+                "/collections/mycollection/items/feat.1?PUTDATA="
+                + compactJson(replaced)
+                + '&If-Match="v1"',
+            ),
+            "wb",
+        ) as f:
+            f.write(b"")
+
+        name = vl.fields().indexOf("name")
+        self.assertTrue(vl.dataProvider().changeAttributeValues({1: {name: "b"}}))
+
     def testPart5SchemaArrayFromCache(self):
         """Arrays items are read back from the cache"""
 

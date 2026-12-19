@@ -98,6 +98,9 @@ class QgsOapifSharedData final : public QObject, public QgsBackgroundCachedShare
     //! Set if an "id" is present in the "properties" object of features
     bool mFoundIdInProperties = false;
 
+    //! Name of the property which is sent in If-Match
+    QString mETagPropertyName;
+
     // Map of simple queryables items (that is as query parameters). The key of the map is a queryable name.
     QMap<QString, QgsOapifApiRequest::SimpleQueryable> mSimpleQueryables;
 

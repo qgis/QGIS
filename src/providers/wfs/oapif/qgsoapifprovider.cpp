@@ -36,6 +36,7 @@
 #include "qgsoapifshareddata.h"
 #include "qgsoapifsingleitemrequest.h"
 #include "qgsoapifutils.h"
+#include "qgsvariantutils.h"
 #include "qgswfsconstants.h"
 #include "qgswfsdescribefeaturetype.h"
 #include "qgsxmlschemaanalyzer.h"
@@ -723,9 +724,19 @@ void QgsOapifProvider::handleGetSchemaRequest( const QString &schemaUrl )
   {
     mShared->mFields = schema.mFields;
     mShared->mGeometryAttribute = schema.mGeometryColumnName;
+    mShared->mETagPropertyName = schema.mETagPropertyName;
     if ( schema.mWKBType != Qgis::WkbType::Unknown )
       mShared->mWKBType = schema.mWKBType;
   }
+}
+
+QList<QNetworkReply::RawHeaderPair> QgsOapifProvider::ifMatchHeader( QgsFeatureId fid ) const
+{
+  const int idx = mShared->mFields.indexOf( mShared->mETagPropertyName );
+  QgsFeature f;
+  if ( idx < 0 || !getFeatures( QgsFeatureRequest( fid ) ).nextFeature( f ) || QgsVariantUtils::isNull( f.attribute( idx ) ) )
+    return {};
+  return { { QByteArray( "If-Match" ), u"\"%1\""_s.arg( f.attribute( idx ).toString() ).toUtf8() } };
 }
 
 bool QgsOapifProvider::addFeatures( QgsFeatureList &flist, Flags flags )
@@ -833,11 +844,12 @@ bool QgsOapifProvider::changeGeometryValues( const QgsGeometryMap &geometry_map 
       return false;
     }
 
+    const QList<QNetworkReply::RawHeaderPair> ifMatch = ifMatchHeader( qgisFid );
     if ( mSupportsPatch )
     {
       // Push to server
       QgsOapifPatchFeatureRequest req( uri );
-      if ( !req.patchFeature( mShared.get(), jsonId, geomIt.value(), contentCrs, hasAxisInverted ) )
+      if ( !req.patchFeature( mShared.get(), jsonId, geomIt.value(), contentCrs, hasAxisInverted, ifMatch ) )
       {
         pushError( tr( "Cannot modify feature with id %1: %2" ).arg( qgisFid ).arg( req.errorMessage() ) );
         return false;
@@ -861,7 +873,7 @@ bool QgsOapifProvider::changeGeometryValues( const QgsGeometryMap &geometry_map 
 
       // Push to server
       QgsOapifPutFeatureRequest req( uri );
-      if ( !req.putFeature( mShared.get(), jsonId, f, contentCrs, hasAxisInverted ) )
+      if ( !req.putFeature( mShared.get(), jsonId, f, contentCrs, hasAxisInverted, ifMatch ) )
       {
         pushError( tr( "Cannot modify feature with id %1: %2" ).arg( qgisFid ).arg( req.errorMessage() ) );
         return false;
@@ -894,11 +906,12 @@ bool QgsOapifProvider::changeAttributeValues( const QgsChangedAttributesMap &att
       return false;
     }
 
+    const QList<QNetworkReply::RawHeaderPair> ifMatch = ifMatchHeader( qgisFid );
     if ( mSupportsPatch )
     {
       // Push to server
       QgsOapifPatchFeatureRequest req( uri );
-      if ( !req.patchFeature( mShared.get(), jsonId, attIt.value() ) )
+      if ( !req.patchFeature( mShared.get(), jsonId, attIt.value(), ifMatch ) )
       {
         pushError( tr( "Cannot modify feature with id %1: %2" ).arg( qgisFid ).arg( req.errorMessage() ) );
         return false;
@@ -926,7 +939,7 @@ bool QgsOapifProvider::changeAttributeValues( const QgsChangedAttributesMap &att
 
       // Push to server
       QgsOapifPutFeatureRequest req( uri );
-      if ( !req.putFeature( mShared.get(), jsonId, f, contentCrs, hasAxisInverted ) )
+      if ( !req.putFeature( mShared.get(), jsonId, f, contentCrs, hasAxisInverted, ifMatch ) )
       {
         pushError( tr( "Cannot modify feature with id %1: %2" ).arg( qgisFid ).arg( req.errorMessage() ) );
         return false;
@@ -958,7 +971,7 @@ bool QgsOapifProvider::deleteFeatures( const QgsFeatureIds &ids )
 
     QgsOapifDeleteFeatureRequest req( uri );
     QUrl url( mShared->mItemsUrl + QString( u"/"_s + jsonId ) );
-    if ( !req.sendDELETE( url ) )
+    if ( !req.sendDELETE( url, ifMatchHeader( id ) ) )
     {
       pushError( tr( "Feature deletion failed: %1" ).arg( req.errorMessage() ) );
       return false;
