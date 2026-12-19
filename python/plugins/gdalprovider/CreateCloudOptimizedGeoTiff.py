@@ -72,7 +72,7 @@ class CreateCloudOptimizedGeoTIFF(QgsProcessingAlgorithm):
             | QgsProcessingParameterDefinition.Flag.FlagAdvanced
         )
         creation_options_param.setMetadata(
-            {"widget_wrapper": {"widget_type": "rasteroptions"}}
+            {"widget_wrapper": {"widget_type": "rasteroptions", "format": "COG"}}
         )
         self.addParameter(creation_options_param)
 

@@ -52,6 +52,12 @@ QWidget *QgsProcessingRasterOptionsWidgetWrapper::createWidget()
     case Qgis::ProcessingMode::Standard:
     {
       mOptionsWidget = new QgsRasterFormatSaveOptionsWidget();
+
+      // allow algorithms to specify the GDAL driver used for listing and validating options (defaults to GTiff)
+      const QString format = parameterDefinition()->metadata().value( u"widget_wrapper"_s ).toMap().value( u"format"_s ).toString();
+      if ( !format.isEmpty() )
+        mOptionsWidget->setFormat( format );
+
       mOptionsWidget->setToolTip( parameterDefinition()->toolTip() );
       connect( mOptionsWidget, &QgsRasterFormatSaveOptionsWidget::optionsChanged, this, [this] { emit widgetValueHasChanged( this ); } );
       return mOptionsWidget;
