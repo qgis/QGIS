@@ -488,19 +488,14 @@ void TestQgsGeometry::isValid()
   curve.addCurve( line.clone() );
   QVERIFY( curve.isValid( error ) );
   curve.addCurve( circ.clone() );
-#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
-  // The curve at this point is no longer valid, as the circle's start coords differ from the line's end coors.
-  // (From GEOS: Sections of CompoundCurve are not contiguous: curve 0 ends at 1 1 ; curve 1 begins at 0 0)
-  QVERIFY( !curve.isValid( error ) );
-  QCOMPARE( error, u"QGIS geometry cannot be converted to a GEOS geometry"_s );
-#else
-  QVERIFY( curve.isValid( error ) );
-#endif
+  QVERIFY( curve.isValid( error ) ); // clone should not have made it, still valid
+  QCOMPARE( curve.nCurves(), 1 );
+
   QgsLineString invalidLine;
   invalidLine.addVertex( QgsPoint( 0, 0 ) );
-  curve.addCurve( invalidLine.clone() );
-  QVERIFY( !curve.isValid( error ) );
-  QCOMPARE( error, u"Curve[3]: LineString has less than 2 points and is not empty."_s );
+  curve.addCurve( invalidLine.clone() ); // invalid line shouldn't be added
+  QVERIFY( curve.isValid( error ) );
+  QCOMPARE( curve.nCurves(), 1 );
 }
 
 void TestQgsGeometry::equality()
