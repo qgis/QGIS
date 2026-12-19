@@ -17545,7 +17545,7 @@ QgsSfcgalGeometry.area: src/core/geometry/qgssfcgalgeometry.h#L350
 QgsSfcgalGeometry.asWkb: src/core/geometry/qgssfcgalgeometry.h#L160
 QgsSfcgalGeometry.asWkt: src/core/geometry/qgssfcgalgeometry.h#L179
 QgsSfcgalGeometry.centroid: src/core/geometry/qgssfcgalgeometry.h#L402
-QgsSfcgalGeometry.clearCache: src/core/geometry/qgssfcgalgeometry.h#L822
+QgsSfcgalGeometry.clearCache: src/core/geometry/qgssfcgalgeometry.h#L837
 QgsSfcgalGeometry.covers: src/core/geometry/qgssfcgalgeometry.h#L589
 QgsSfcgalGeometry.dimension: src/core/geometry/qgssfcgalgeometry.h#L238
 QgsSfcgalGeometry.dropMValue: src/core/geometry/qgssfcgalgeometry.h#L297
@@ -17559,9 +17559,9 @@ QgsSfcgalGeometry.isSimple: src/core/geometry/qgssfcgalgeometry.h#L390
 QgsSfcgalGeometry.isValid: src/core/geometry/qgssfcgalgeometry.h#L315
 QgsSfcgalGeometry.length: src/core/geometry/qgssfcgalgeometry.h#L376
 QgsSfcgalGeometry.partCount: src/core/geometry/qgssfcgalgeometry.h#L251
-QgsSfcgalGeometry.primitiveParameter: src/core/geometry/qgssfcgalgeometry.h#L789
-QgsSfcgalGeometry.primitiveSetParameter: src/core/geometry/qgssfcgalgeometry.h#L799
-QgsSfcgalGeometry.primitiveTransform: src/core/geometry/qgssfcgalgeometry.h#L815
+QgsSfcgalGeometry.primitiveParameter: src/core/geometry/qgssfcgalgeometry.h#L804
+QgsSfcgalGeometry.primitiveSetParameter: src/core/geometry/qgssfcgalgeometry.h#L814
+QgsSfcgalGeometry.primitiveTransform: src/core/geometry/qgssfcgalgeometry.h#L830
 QgsSfcgalGeometry.swapXy: src/core/geometry/qgssfcgalgeometry.h#L307
 QgsSfcgalGeometry.volume: src/core/geometry/qgssfcgalgeometry.h#L363
 QgsSfcgalGeometry.wkbType: src/core/geometry/qgssfcgalgeometry.h#L123
