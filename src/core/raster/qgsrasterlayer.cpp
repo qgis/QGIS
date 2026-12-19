@@ -155,6 +155,18 @@ QgsRasterLayer::QgsRasterLayer( const QString &uri, const QString &baseName, con
   if ( isValid() )
   {
     mTemporalProperties->setDefaultsFromDataProviderTemporalCapabilities( mDataProvider->temporalCapabilities() );
+
+    // bands represent time steps (e.g. netCDF or GRIB time dimension), set up fixed time range per band
+    if ( !mTemporalProperties->isActive() )
+    {
+      const QMap<int, QgsDateTimeRange> bandRanges = mDataProvider->bandTemporalRanges();
+      if ( !bandRanges.isEmpty() )
+      {
+        mTemporalProperties->setMode( Qgis::RasterTemporalMode::FixedRangePerBand );
+        mTemporalProperties->setFixedRangePerBand( bandRanges );
+        mTemporalProperties->setIsActive( true );
+      }
+    }
   }
 
 } // QgsRasterLayer ctor
@@ -975,7 +987,11 @@ void QgsRasterLayer::setDataProvider( QString const &provider, const QgsDataProv
     }
     case Qgis::RasterLayerType::MultiBand:
     {
-      setRendererForDrawingStyle( Qgis::RasterDrawingStyle::MultiBandColor ); //sensible default
+      // if bands have temporal ranges, representing time steps, then single band pseudo color is more sensible
+      if ( !mDataProvider->bandTemporalRanges().isEmpty() )
+        setRendererForDrawingStyle( Qgis::RasterDrawingStyle::SingleBandPseudoColor );
+      else
+        setRendererForDrawingStyle( Qgis::RasterDrawingStyle::MultiBandColor ); //sensible default
       break;
     }
     case Qgis::RasterLayerType::GrayOrUndefined:
