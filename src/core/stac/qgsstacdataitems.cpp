@@ -196,6 +196,29 @@ bool QgsStacFetchMoreItem::handleDoubleClick()
 }
 
 //
+// QgsStacFetchMoreCollection
+//
+
+QgsStacFetchMoreCollection::QgsStacFetchMoreCollection( QgsDataItem *parent, const QString &name )
+  : QgsDataItem( Qgis::BrowserItemType::Custom, parent, name, QString() )
+{
+  mState = Qgis::BrowserItemState::Populated;
+}
+
+bool QgsStacFetchMoreCollection::handleDoubleClick()
+{
+  if ( QgsStacCatalogItem *catalog = qobject_cast<QgsStacCatalogItem *>( mParent ) )
+  {
+    catalog->fetchMoreChildren( true );
+    return true;
+  }
+  else
+  {
+    return false;
+  }
+}
+
+//
 // QgsStacItemItem
 //
 
@@ -400,6 +423,18 @@ QgsStacFetchMoreItem *QgsStacCatalogItem::fetchMoreItem() const
   return nullptr;
 }
 
+QgsStacFetchMoreCollection *QgsStacCatalogItem::fetchMoreCollection() const
+{
+  for ( QgsDataItem *item : mChildren )
+  {
+    if ( QgsStacFetchMoreCollection *moreCollection = qobject_cast< QgsStacFetchMoreCollection *>( item ) )
+    {
+      return moreCollection;
+    }
+  }
+  return nullptr;
+}
+
 void QgsStacCatalogItem::childrenCreated()
 {
   QgsDataItem::childrenCreated();
@@ -476,6 +511,7 @@ QVector<QgsDataItem *> QgsStacCatalogItem::createChildren()
     }
   }
 
+  bool nextUrlIsCollection = false;
   for ( const QgsStacLink &link : links )
   {
     // skip hierarchical navigation links
@@ -496,6 +532,8 @@ QVector<QgsDataItem *> QgsStacCatalogItem::createChildren()
       if ( cols )
       {
         contents.append( createCollections( cols->takeCollections() ) );
+        mFetchMoreUrl = cols->nextUrl();
+        nextUrlIsCollection = true;
         itemsCount = cols->numberMatched();
       }
       else
@@ -523,6 +561,7 @@ QVector<QgsDataItem *> QgsStacCatalogItem::createChildren()
       {
         contents.append( createItems( ic->takeItems() ) );
         mFetchMoreUrl = ic->nextUrl();
+        nextUrlIsCollection = false;
         itemsCount = ic->numberMatched();
       }
       else
@@ -556,17 +595,42 @@ QVector<QgsDataItem *> QgsStacCatalogItem::createChildren()
     }
   }
 
-  QgsStacFetchMoreItem *moreItem = nullptr;
+  QgsDataItem *moreItem = nullptr;
   if ( !mFetchMoreUrl.isEmpty() )
   {
     if ( itemsCount >= 0 )
-      moreItem = new QgsStacFetchMoreItem( this, tr( "Double-click to fetch more (%L1 total items)..." ).arg( itemsCount ) );
+    {
+      if ( nextUrlIsCollection )
+      {
+        moreItem = new QgsStacFetchMoreCollection( this, tr( "Double-click to fetch more (%L1 total collections)..." ).arg( itemsCount ) );
+      }
+      else
+      {
+        moreItem = new QgsStacFetchMoreItem( this, tr( "Double-click to fetch more (%L1 total items)..." ).arg( itemsCount ) );
+      }
+    }
     else
-      moreItem = new QgsStacFetchMoreItem( this, tr( "Double-click to fetch more items..." ) );
+    {
+      if ( nextUrlIsCollection )
+      {
+        moreItem = new QgsStacFetchMoreCollection( this, tr( "Double-click to fetch more collections..." ) );
+      }
+      else
+      {
+        moreItem = new QgsStacFetchMoreItem( this, tr( "Double-click to fetch more items..." ) );
+      }
+    }
   }
   else if ( itemsCount > MAX_DISPLAYED_ITEMS )
   {
-    moreItem = new QgsStacFetchMoreItem( this, tr( "%1 more items" ).arg( itemsCount - MAX_DISPLAYED_ITEMS ) );
+    if ( nextUrlIsCollection )
+    {
+      moreItem = new QgsStacFetchMoreCollection( this, tr( "%1 more collections" ).arg( itemsCount - MAX_DISPLAYED_ITEMS ) );
+    }
+    else
+    {
+      moreItem = new QgsStacFetchMoreItem( this, tr( "%1 more items" ).arg( itemsCount - MAX_DISPLAYED_ITEMS ) );
+    }
   }
 
   if ( moreItem )
@@ -654,32 +718,58 @@ QVector<QgsDataItem *> QgsStacCatalogItem::createCollections( const QVector<QgsS
   return contents;
 }
 
-void QgsStacCatalogItem::fetchMoreChildren()
+void QgsStacCatalogItem::fetchMoreChildren( bool isCollection )
 {
   if ( mFetchMoreUrl.isEmpty() )
     return;
 
-  QgsStacFetchMoreItem *moreItem = fetchMoreItem();
-
   QgsStacController *c = stacController();
-  std::unique_ptr< QgsStacItemCollection > ic( c->fetchItemCollection( mFetchMoreUrl ) );
-  if ( ic )
-  {
-    populate( createItems( ic->takeItems() ) );
 
-    mFetchMoreUrl = ic->nextUrl();
-    if ( !ic->nextUrl().isEmpty() && moreItem )
+  if ( isCollection )
+  {
+    QgsStacFetchMoreCollection *moreCollection = fetchMoreCollection();
+    std::unique_ptr< QgsStacCollectionList > cols( c->fetchCollections( mFetchMoreUrl ) );
+    if ( cols )
     {
-      const int numberMatched = ic->numberMatched();
-      if ( numberMatched > -1 )
+      populate( createCollections( cols->takeCollections() ) );
+      mFetchMoreUrl = cols->nextUrl();
+      if ( !cols->nextUrl().isEmpty() && moreCollection )
       {
-        moreItem->setName( tr( "Double-click to fetch more (%L1 total items)..." ).arg( numberMatched ) );
+        const int numberMatched = cols->numberMatched();
+        if ( numberMatched > -1 )
+        {
+          moreCollection->setName( tr( "Double-click to fetch more (%L1 total items)..." ).arg( numberMatched ) );
+        }
+      }
+      else
+      {
+        // delete fetch more item
+        removeChildItem( moreCollection );
       }
     }
-    else
+  }
+  else
+  {
+    QgsStacFetchMoreItem *moreItem = fetchMoreItem();
+    std::unique_ptr< QgsStacItemCollection > ic( c->fetchItemCollection( mFetchMoreUrl ) );
+    if ( ic )
     {
-      // delete fetch more item
-      removeChildItem( moreItem );
+      populate( createItems( ic->takeItems() ) );
+
+      mFetchMoreUrl = ic->nextUrl();
+      if ( !ic->nextUrl().isEmpty() && moreItem )
+      {
+        const int numberMatched = ic->numberMatched();
+        if ( numberMatched > -1 )
+        {
+          moreItem->setName( tr( "Double-click to fetch more (%L1 total items)..." ).arg( numberMatched ) );
+        }
+      }
+      else
+      {
+        // delete fetch more item
+        removeChildItem( moreItem );
+      }
     }
   }
 }

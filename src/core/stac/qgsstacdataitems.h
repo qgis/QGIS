@@ -105,6 +105,22 @@ class CORE_EXPORT QgsStacFetchMoreItem : public QgsDataItem
     QVariant sortKey() const override { return u"3"_s; }
 };
 
+
+/**
+ * \brief Item to display that there are additional STAC collections which are not loaded.
+ * \since QGIS 4.4.1
+*/
+class CORE_EXPORT QgsStacFetchMoreCollection : public QgsDataItem
+{
+    Q_OBJECT
+  public:
+    QgsStacFetchMoreCollection( QgsDataItem *parent, const QString &name );
+
+    bool handleDoubleClick() override;
+    QVariant sortKey() const override { return u"3"_s; }
+};
+
+
 /**
  * \brief Item for STAC Items within a catalog or collection.
  * \since QGIS 3.40
@@ -161,13 +177,14 @@ class CORE_EXPORT QgsStacCatalogItem : public QgsDataCollectionItem
     //! does not transfer ownership
     QgsStacCatalog *stacCatalog() const;
 
-    void fetchMoreChildren();
+    void fetchMoreChildren( bool isCollection = false );
 
     bool isCatalog() const;
     bool isCollection() const;
     QgsStacController *stacController() const;
     QgsStacCatalog *rootCatalog() const;
     QgsStacFetchMoreItem *fetchMoreItem() const;
+    QgsStacFetchMoreCollection *fetchMoreCollection() const;
 
   public slots:
     void childrenCreated() override;
