@@ -161,6 +161,7 @@ namespace QgsWms
         SCALE,
         SELECTION,
         SHOWRULEDETAILS,
+        HIGHLIGHT_OVERLAY,
         HIGHLIGHT_GEOM,
         HIGHLIGHT_SYMBOL,
         HIGHLIGHT_LABELSTRING,
@@ -1101,6 +1102,14 @@ namespace QgsWms
        * \since QGIS 3.8
        */
       QList<QgsWmsParametersExternalLayer> externalLayersParameters() const;
+
+      /**
+       * Returns HIGHLIGHT_OVERLAY as a bool or its default value if not defined. An
+       * exception is raised if an invalid parameter is found.
+       * \returns highlightOverlay
+       * \throws QgsBadRequestException
+       */
+      bool highlightOverlay() const;
 
       /**
        * Returns HIGHLIGHT_GEOM as a list of string in WKT.
