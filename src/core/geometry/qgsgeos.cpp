@@ -3681,7 +3681,7 @@ std::unique_ptr<QgsAbstractGeometry> QgsGeos::reshapeGeometry( const QgsLineStri
       bool reshapeTookPlace = false;
 
       geos::unique_ptr currentReshapeGeometry;
-      GEOSGeometry **newGeoms = new GEOSGeometry *[numGeoms];
+      std::vector<geos::unique_ptr> newGeoms( numGeoms );
 
       for ( int i = 0; i < numGeoms; ++i )
       {
@@ -3692,26 +3692,25 @@ std::unique_ptr<QgsAbstractGeometry> QgsGeos::reshapeGeometry( const QgsLineStri
 
         if ( currentReshapeGeometry )
         {
-          newGeoms[i] = currentReshapeGeometry.release();
+          newGeoms[i] = std::move( currentReshapeGeometry );
           reshapeTookPlace = true;
         }
         else
         {
-          newGeoms[i] = GEOSGeom_clone_r( context, GEOSGetGeometryN_r( context, mGeos.get(), i ) );
+          newGeoms[i].reset( GEOSGeom_clone_r( context, GEOSGetGeometryN_r( context, mGeos.get(), i ) ) );
         }
       }
 
       geos::unique_ptr newMultiGeom;
       if ( isLine )
       {
-        newMultiGeom.reset( GEOSGeom_createCollection_r( context, GEOS_MULTILINESTRING, newGeoms, numGeoms ) );
+        newMultiGeom.reset( GEOSGeom_createCollection_r( context, GEOS_MULTILINESTRING, releaseGeometries( newGeoms ).data(), numGeoms ) );
       }
       else //multipolygon
       {
-        newMultiGeom.reset( GEOSGeom_createCollection_r( context, GEOS_MULTIPOLYGON, newGeoms, numGeoms ) );
+        newMultiGeom.reset( GEOSGeom_createCollection_r( context, GEOS_MULTIPOLYGON, releaseGeometries( newGeoms ).data(), numGeoms ) );
       }
 
-      delete[] newGeoms;
       if ( !newMultiGeom )
       {
         if ( errorCode )
