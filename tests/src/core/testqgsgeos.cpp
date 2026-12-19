@@ -56,6 +56,7 @@ class TestQgsGeos : public QObject
     void pointGeometryFromGeos();
     void linestringGeometryFromGeos_data();
     void linestringGeometryFromGeos();
+    void isValid();
 
 #if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
     void splitGeometry_data();
@@ -622,6 +623,23 @@ void TestQgsGeos::linestringGeometryFromGeos()
     QGSCOMPARENEAR( polylinePt.x(), linePt.x(), 4 * std::numeric_limits<double>::epsilon() );
     QGSCOMPARENEAR( polylinePt.y(), linePt.y(), 4 * std::numeric_limits<double>::epsilon() );
   }
+}
+
+void TestQgsGeos::isValid()
+{
+  // self-intersecting polygon
+  const QgsGeometry geom = QgsGeometry::fromWkt( u"Polygon ((0 0, 1 1, 1 0, 0 1, 0 0))"_s );
+  QgsGeos geos( geom.constGet() );
+
+  // without error message and location
+  QVERIFY( !geos.isValid() );
+
+  // with error message and location
+  QString error;
+  QgsGeometry errorLocation;
+  QVERIFY( !geos.isValid( &error, false, &errorLocation ) );
+  QVERIFY( !error.isEmpty() );
+  QCOMPARE( errorLocation.asWkt( 1 ), u"Point (0.5 0.5)"_s );
 }
 
 #if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )

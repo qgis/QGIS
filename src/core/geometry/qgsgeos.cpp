@@ -2870,6 +2870,7 @@ bool QgsGeos::isValid( QString *errorMsg, const bool allowSelfTouchingHoles, Qgs
     char *r = nullptr;
     char res = GEOSisValidDetail_r( context, mGeos.get(), allowSelfTouchingHoles ? GEOSVALID_ALLOW_SELFTOUCHING_RING_FORMING_HOLE : 0, &r, &g1 );
     const bool invalid = res != 1;
+    geos::unique_ptr geomErrorLocation( g1 );
 
     QString error;
     if ( r )
@@ -2902,13 +2903,9 @@ bool QgsGeos::isValid( QString *errorMsg, const bool allowSelfTouchingHoles, Qgs
       else
         *errorMsg = error;
 
-      if ( g1 && errorLoc )
+      if ( geomErrorLocation && errorLoc )
       {
-        *errorLoc = geometryFromGeos( g1 );
-      }
-      else if ( g1 )
-      {
-        GEOSGeom_destroy_r( context, g1 );
+        *errorLoc = geometryFromGeos( geomErrorLocation );
       }
     }
     return !invalid;
