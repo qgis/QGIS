@@ -1135,6 +1135,7 @@ void QgsSpatiaLiteProvider::handleError( const QString &sql, const QString &erro
     // ROLLBACK after some previous error
     QString error;
     ( void ) exec_sql( sqliteHandle(), u"ROLLBACK TRANSACTION TO \"%1\""_s.arg( savepointId ), uri().uri(), error, QGS_QUERY_LOG_ORIGIN );
+    ( void ) exec_sql( sqliteHandle(), u"RELEASE SAVEPOINT \"%1\""_s.arg( savepointId ), uri().uri(), error, QGS_QUERY_LOG_ORIGIN );
   }
 }
 

@@ -425,6 +425,42 @@ class CORE_EXPORT QgsVectorLayerEditBuffer : public QObject
      * \returns TRUE on success
      */
     bool commitChangesAddFeatures( bool &featuresAdded, QStringList &commitErrors );
+
+    // Holds the changes written to the data provider during commitChanges(), so
+    // that the committed*() signals can be emitted once the commit has succeeded
+    // (see emitCommittedChanges()).
+    struct CommittedChanges
+    {
+        QgsAttributeList deletedAttributeIds;
+        QgsFieldNameMap renamedAttributes;
+        QList<QgsField> addedAttributes;
+        QgsChangedAttributesMap changedAttributeValues;
+        QgsGeometryMap changedGeometries;
+        QgsFeatureIds deletedFeatureIds;
+        QgsFeatureList addedFeatures;
+    };
+
+    /**
+     * Emits the committed*() signals for the changes collected in
+     * mPendingCommittedChanges, then resets it.
+     *
+     * Listeners must not be notified while the transaction of the committing
+     * connection is still open: they may access the same datasource through another
+     * connection (e.g. the offline editing) and would find it locked.
+     */
+    void emitCommittedChanges();
+
+    /**
+     * TRUE while commitChanges() is writing inside a transaction it started
+     * itself: the committed*() signals are then deferred to emitCommittedChanges()
+     * instead of being emitted by the commitChanges*() helpers. When the layer
+     * already belongs to an external transaction (e.g. a QgsTransactionGroup) the
+     * signals keep being emitted as before.
+     */
+    bool mDeferCommittedSignals = false;
+
+    //! Changes written to the provider during commitChanges(), emitted by emitCommittedChanges()
+    CommittedChanges mPendingCommittedChanges;
 };
 
 #endif // QGSVECTORLAYEREDITBUFFER_H
