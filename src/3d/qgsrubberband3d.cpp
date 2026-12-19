@@ -243,12 +243,15 @@ void QgsRubberBand3D::setWidth( float width )
   const bool isLineOrPolygon = mGeometryType == Qgis::GeometryType::Line || mGeometryType == Qgis::GeometryType::Polygon;
   mWidth = width;
 
-  if ( isLineOrPolygon && mEdgesVisible )
+  if ( isLineOrPolygon )
   {
-    // when highlighting lines, the vertex markers should be wider
     mLineMaterial->setLineWidth( width );
     mJoinMaterial->setLineWidth( width );
-    width *= 3;
+    // when highlighting lines, the vertex markers should be wider
+    if ( mEdgesVisible )
+    {
+      width *= 3;
+    }
   }
 
   mMarkerSymbol->setSize( width );
@@ -280,7 +283,7 @@ void QgsRubberBand3D::setColor( const QColor color )
     mMarkerSymbol->setColor( color );
   }
 
-  if ( mMarkerSymbol->symbolLayerCount() > 0 && mMarkerSymbol->symbolLayer( 0 )->layerType() == "SimpleMarker"_L1 && !mOutlineColor.value() )
+  if ( mMarkerSymbol->symbolLayerCount() > 0 && mMarkerSymbol->symbolLayer( 0 )->layerType() == "SimpleMarker"_L1 && !mOutlineColor.isValid() )
   {
     mMarkerSymbol->symbolLayer( 0 )->setStrokeColor( color );
   }
@@ -288,16 +291,18 @@ void QgsRubberBand3D::setColor( const QColor color )
 
   if ( mGeometryType == Qgis::GeometryType::Polygon )
   {
-    if ( mPolygonMaterial )
-      mPolygonEntity->removeComponent( mPolygonMaterial );
+    QColor polygonColor = mColor;
+    polygonColor.setAlphaF( DEFAULT_POLYGON_OPACITY );
+    mPolygonMaterial->setColor( polygonColor );
 
-    if ( mPolygonFillVisible )
+    const bool materialIsContained = mPolygonEntity->components().contains( mPolygonMaterial );
+    if ( !materialIsContained && mPolygonFillVisible )
     {
-      QColor color = mColor;
-      color.setAlphaF( DEFAULT_POLYGON_OPACITY );
-      mPolygonMaterial = new QgsUnlitMaterial();
-      mPolygonMaterial->setColor( color );
       mPolygonEntity->addComponent( mPolygonMaterial );
+    }
+    else if ( materialIsContained && !mPolygonFillVisible )
+    {
+      mPolygonEntity->removeComponent( mPolygonMaterial );
     }
   }
 }
@@ -331,7 +336,7 @@ void QgsRubberBand3D::setMarkerShape( Qgis::MarkerShape shape )
     { u"color"_s, lineOrPolygon ? mColor.lighter( 130 ).name() : mColor.name() },
     { u"size_unit"_s, u"pixel"_s },
     { u"size"_s, QString::number( lineOrPolygon ? mWidth * 3.f : mWidth ) },
-    { u"outline_color"_s, shapeIsFilled && mOutlineColor.value() ? mOutlineColor.name() : mColor.name() },
+    { u"outline_color"_s, shapeIsFilled && mOutlineColor.isValid() ? mOutlineColor.name() : mColor.name() },
     { u"outline_style"_s, QgsSymbolLayerUtils::encodePenStyle( mMarkerOutlineStyle ) },
     { u"outline_width"_s, QString::number( lineOrPolygon ? 0.5 : 1 ) },
     { u"name"_s, QgsSimpleMarkerSymbolLayerBase::encodeShape( mMarkerShape ) }
@@ -371,7 +376,9 @@ bool QgsRubberBand3D::hasMarkersVisible() const
 void QgsRubberBand3D::setEdgesVisible( const bool visible )
 {
   mEdgesVisible = visible;
+  setWidth( mWidth );
   setColor( mColor );
+  updateGeometry();
 }
 
 bool QgsRubberBand3D::hasEdgesVisible() const
@@ -500,6 +507,12 @@ void QgsRubberBand3D::updateGeometry()
     mJoinPointCAttribute->buffer()->setData( lineData.createJoinPointCBuffer() );
     mJoinGeometryRenderer->setInstanceCount( lineData.joinPointA.size() );
     mJoinTransform->setGeoTranslation( dataOrigin );
+  }
+  else if ( mLineGeometryRenderer )
+  {
+    // edges not visible, don't render them
+    mLineGeometryRenderer->setInstanceCount( 0 );
+    mJoinGeometryRenderer->setInstanceCount( 0 );
   }
 
   // we may not want a marker on the last point as it's tracked by the mouse cursor

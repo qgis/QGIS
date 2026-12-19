@@ -50,6 +50,7 @@ class TestQgsRubberBand3DRendering : public QgsTest
     void testRubberBandPolygon();
     void testRubberBandHiddenMarker();
     void testRubberBandHiddenLastMarker();
+    void testRubberBandHiddenEdges_data();
     void testRubberBandHiddenEdges();
     void testRubberBandHiddenPolygonFill();
     void testRubberBandMarkerShape();
@@ -173,8 +174,9 @@ void TestQgsRubberBand3DRendering::testRubberBandPolygon()
   Qgs3DMapScene *scene = new Qgs3DMapScene( *map, &engine );
   engine.setRootEntity( scene );
 
-  QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Polygon );
-  pointRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
+  QgsRubberBand3D polygonRubberBand( scene, Qgis::GeometryType::Polygon );
+  polygonRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
+  polygonRubberBand.setWidth( 10.0f );
 
   scene->cameraController()->resetView( 90 );
   Qgs3DUtils::captureSceneImage( engine, scene );
@@ -250,8 +252,23 @@ void TestQgsRubberBand3DRendering::testRubberBandHiddenLastMarker()
   QGSVERIFYIMAGECHECK( "rubberband_3d_hidden_last_marker", "rubberband_3d_hidden_last_marker", img, QString(), 80, QSize( 0, 0 ), 15 );
 }
 
+void TestQgsRubberBand3DRendering::testRubberBandHiddenEdges_data()
+{
+  QTest::addColumn<bool>( "visibleBeforeGeometry" );
+  QTest::addColumn<bool>( "visibleAfterGeometry" );
+  QTest::addColumn<QString>( "expectedImage" );
+
+  QTest::newRow( "hidden_before_geometry" ) << false << false << u"rubberband_3d_hidden_edges"_s;
+  QTest::newRow( "hidden_after_geometry" ) << true << false << u"rubberband_3d_hidden_edges"_s;
+  QTest::newRow( "shown_after_geometry" ) << false << true << u"rubberband_3d_polygon"_s;
+}
+
 void TestQgsRubberBand3DRendering::testRubberBandHiddenEdges()
 {
+  QFETCH( bool, visibleBeforeGeometry );
+  QFETCH( bool, visibleAfterGeometry );
+  QFETCH( QString, expectedImage );
+
   const QgsRectangle fullExtent = mLayer->extent();
 
   Qgs3DMapSettings *map = new Qgs3DMapSettings;
@@ -267,11 +284,13 @@ void TestQgsRubberBand3DRendering::testRubberBandHiddenEdges()
   Qgs3DMapScene *scene = new Qgs3DMapScene( *map, &engine );
   engine.setRootEntity( scene );
 
-  QgsRubberBand3D pointRubberBand( scene, Qgis::GeometryType::Polygon );
-  pointRubberBand.setEdgesVisible( false );
-  pointRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
+  QgsRubberBand3D polygonRubberBand( scene, Qgis::GeometryType::Polygon );
+  polygonRubberBand.setWidth( 10.0f );
+  polygonRubberBand.setEdgesVisible( visibleBeforeGeometry );
+  polygonRubberBand.setGeometry( QgsGeometry( new QgsPolygon( mPoints->clone() ) ) );
+  polygonRubberBand.setEdgesVisible( visibleAfterGeometry );
 
-  QVERIFY( !pointRubberBand.hasEdgesVisible() );
+  QCOMPARE( polygonRubberBand.hasEdgesVisible(), visibleAfterGeometry );
 
   scene->cameraController()->resetView( 90 );
   Qgs3DUtils::captureSceneImage( engine, scene );
@@ -280,7 +299,7 @@ void TestQgsRubberBand3DRendering::testRubberBandHiddenEdges()
   // find a better fix in the future.
   const QImage img = Qgs3DUtils::captureSceneImage( engine, scene );
 
-  QGSVERIFYIMAGECHECK( "rubberband_3d_hidden_edges", "rubberband_3d_hidden_edges", img, QString(), 80, QSize( 0, 0 ), 15 );
+  QGSVERIFYIMAGECHECK( expectedImage, expectedImage, img, QString(), 80, QSize( 0, 0 ), 15 );
 }
 
 void TestQgsRubberBand3DRendering::testRubberBandHiddenPolygonFill()
