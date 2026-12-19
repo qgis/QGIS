@@ -360,14 +360,13 @@ int Qgs3DMapScene::totalPendingJobsCount() const
 double Qgs3DMapScene::worldSpaceError( double epsilon, double distance ) const
 {
   Qt3DRender::QCamera *camera = mCameraController->camera();
-  const double fov = camera->fieldOfView();
-  const QSize size = mEngine->size();
-  const int screenSizePx = std::max( size.width(), size.height() ); // TODO: is this correct?
+  const double fov = qDegreesToRadians( camera->fieldOfView() );
+  const int screenHeightPx = mEngine->size().height();
 
   // see Qgs3DUtils::screenSpaceError() for the inverse calculation (world space error to screen space error)
   // with explanation of the math.
   const double frustumWidthAtDistance = 2 * distance * tan( fov / 2 );
-  const double err = frustumWidthAtDistance * epsilon / screenSizePx;
+  const double err = frustumWidthAtDistance * epsilon / screenHeightPx;
   return err;
 }
 
@@ -429,7 +428,7 @@ bool Qgs3DMapScene::updateScene( bool forceUpdate )
   sceneContext.cameraFov = camera->fieldOfView();
   sceneContext.cameraPos = camera->position();
   const QSize size = mEngine->size();
-  sceneContext.screenSizePx = std::max( size.width(), size.height() ); // TODO: is this correct?
+  sceneContext.screenHeightPx = size.height();
 
   // Make our own projection matrix so that frustum culling done by the
   // entities isn't dependent on the current near/far planes, which would then
