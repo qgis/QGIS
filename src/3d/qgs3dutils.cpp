@@ -956,30 +956,23 @@ QgsRayCastResult Qgs3DUtils::castRay( Qgs3DMapScene *scene, const QgsRay3D &ray,
   return results;
 }
 
-float Qgs3DUtils::screenSpaceError( float epsilon, float distance, int screenSize, float fov )
+float Qgs3DUtils::screenSpaceError( float epsilon, float distance, int screenWidth, const QMatrix4x4 &projectionMatrix )
 {
   /* This routine approximately calculates how an error (epsilon) of an object in world coordinates
    * at given distance (between camera and the object) will look like in screen coordinates.
    *
-   * the math below simply uses triangle similarity:
-   *
-   *             epsilon                       phi
-   *   -----------------------------  = ----------------
-   *   [ frustum width at distance ]    [ screen width ]
-   *
-   * Then we solve for phi, substituting [frustum width at distance] = 2 * distance * tan(fov / 2)
-   *
-   *  ________xxx__      xxx = real world error (epsilon)
-   *  \     |     /        x = screen space error (phi)
-   *   \    |    /
-   *    \___|_x_/   near plane (screen space)
-   *     \  |  /
-   *      \ | /
-   *       \|/    angle = field of view
-   *       camera
+   * It does this by taking the difference between projecting (0, 0, distance)
+   * and (epsilon, 0, distance) and assuming that this distance will be roughly
+   * the same for any other point epsilon away from (0, 0, distance).
    */
-  float phi = epsilon * static_cast<float>( screenSize ) / static_cast<float>( 2 * distance * tan( fov * M_PI / ( 2 * 180 ) ) );
-  return phi;
+
+  // Guard against zero distance returning NaN.
+  if ( distance < 1e-6f )
+    return 1e16;
+
+  const QVector3D point1 = projectionMatrix.map( QVector3D( 0, 0, distance ) );
+  const QVector3D point2 = projectionMatrix.map( QVector3D( epsilon, 0, distance ) );
+  return point1.distanceToPoint( point2 ) / 2 * screenWidth;
 }
 
 void Qgs3DUtils::computeBoundingBoxNearFarPlanes( const QgsAABB &bbox, const QMatrix4x4 &viewMatrix, float &fnear, float &ffar )
