@@ -84,6 +84,27 @@ class TestPythonUtils(QgisTestCase):
 
         self.assertEqual(sorted_plugins, expected_sorted_plugins)
 
+    def test_get_plugin_deps(self):
+        utils.plugin_paths = [os.path.join(unitTestDataPath(), "test_plugin_path")]
+        utils.updateAvailablePlugins()  # Required to have a proper plugins_metadata_parser
+
+        expected_plugin_deps = {
+            "plugin path test": "1.0",
+            "dependent_plugin_1": "2",
+            "dependent_plugin_2": "3",
+        }
+
+        self.assertEqual(
+            utils.get_plugin_deps("dependent_plugin_with_operator"),
+            expected_plugin_deps,
+        )
+
+        expected_plugin_deps = {"plugin path test": None}
+
+        self.assertEqual(
+            utils.get_plugin_deps("dependent_plugin_1"), expected_plugin_deps
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
