@@ -45,6 +45,8 @@
 #include "qgsrasteridentifyresult.h"
 #include "qgsrasterlayer.h"
 #include "qgsrasterlayerelevationproperties.h"
+#include "qgsrasterlayertemporalproperties.h"
+#include "qgsrasterlayerutils.h"
 #include "qgsrenderer.h"
 #include "qgssettingsentryenumflag.h"
 #include "qgssettingsregistrycore.h"
@@ -1394,8 +1396,45 @@ bool QgsMapToolIdentify::identifyRasterLayer(
         feature.setGeometry( QgsGeometry::fromRect( pixelRect ) );
       }
 
+      // pass information about rendered band to results
+      QString renderedBandName;
+      bool renderedBandMatched = false;
+      int renderedBand = -1;
+      const QgsRasterLayerTemporalProperties *rasterTemporalProperties = qobject_cast<const QgsRasterLayerTemporalProperties *>( layer->temporalProperties() );
+      if ( identifyContext.isTemporal() && rasterTemporalProperties && rasterTemporalProperties->isActive() )
+      {
+        switch ( rasterTemporalProperties->mode() )
+        {
+          case Qgis::RasterTemporalMode::FixedRangePerBand:
+            // only in this mode is the rendered band selected by the temporal range, the elevation range
+            // is still taken into account if the layer also has elevation range per band
+            renderedBand = QgsRasterLayerUtils::renderedBandForElevationAndTemporalRange( layer, identifyContext.temporalRange(), identifyContext.zRange(), renderedBandMatched );
+            break;
+
+          case Qgis::RasterTemporalMode::FixedTemporalRange:
+          case Qgis::RasterTemporalMode::FixedDateTime:
+          case Qgis::RasterTemporalMode::TemporalRangeFromDataProvider:
+          case Qgis::RasterTemporalMode::RedrawLayerOnly:
+          case Qgis::RasterTemporalMode::RepresentsTemporalValues:
+            // band is not selected by the temporal range, any band choice would come from the elevation range only
+            break;
+        }
+      }
+      if ( renderedBandMatched && renderedBand > 0 )
+      {
+        renderedBandName = dprovider->generateBandName( renderedBand );
+        // add band name and value to derived attributes
+        derivedAttributes.insert( renderedBandName, attributes.value( renderedBandName ) );
+      }
+
       IdentifyResult result( qobject_cast<QgsMapLayer *>( layer ), label, QgsFields(), feature, derivedAttributes );
       result.mAttributes = attributes;
+      if ( !renderedBandName.isEmpty() )
+      {
+        // store the rendered band name in the result parameters for reference
+        result.mParams.insert( u"renderedBand"_s, renderedBandName );
+      }
+
       results->append( result );
     }
     else if ( format == Qgis::RasterIdentifyFormat::Feature )

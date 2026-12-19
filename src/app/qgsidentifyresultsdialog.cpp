@@ -18,6 +18,7 @@
 
 #include "qgsconfig.h"
 
+#include <QAbstractItemView>
 #include <QAction>
 #include <QActionGroup>
 #include <QClipboard>
@@ -27,18 +28,22 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFont>
+#include <QHelpEvent>
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QPainter>
 #include <QPixmap>
 #include <QPushButton>
 #include <QScreen>
 #include <QString>
+#include <QStyle>
 #include <QTextDocument>
 #include <QToolButton>
+#include <QToolTip>
 #include <QTreeWidgetItem>
 #include <QTreeWidgetItemIterator>
 
@@ -112,6 +117,7 @@ using namespace Qt::StringLiterals;
 // we store the representedValue to UserRole + 2 and read from that when copying to clipboard
 constexpr int REPRESENTED_VALUE_ROLE = Qt::UserRole + 2;
 constexpr int RAW_STRING_VALUE_ROLE = Qt::UserRole + 3;
+constexpr int IS_CURRENT_TEMPORAL_ROLE = Qt::UserRole + 4;
 
 const QgsSettingsEntryBool *QgsIdentifyResultsDialog::settingHideNullValues
   = new QgsSettingsEntryBool( u"hide-null-values"_s, QgsSettingsTree::sTreeIdentify, false, u"Whether to hide attributes with NULL values in the identify feature result"_s );
@@ -420,6 +426,7 @@ QgsIdentifyResultsDialog::QgsIdentifyResultsDialog( QgsMapCanvas *canvas, QWidge
   lstResults->setColumnCount( 2 );
   lstResults->sortByColumn( -1, Qt::AscendingOrder );
   lstResults->setIndentation( QgsGuiUtils::scaleIconSize( 12 ) );
+  lstResults->setItemDelegateForColumn( 0, new QgsIdentifyResultsTreeWidgetItemDelegate( lstResults ) );
   setColumnText( 0, tr( "Feature" ) );
   setColumnText( 1, tr( "Value" ) );
 
@@ -1180,11 +1187,40 @@ void QgsIdentifyResultsDialog::addFeature(
       attrItem->setContent( tr( "No attributes." ).toUtf8(), u"text/plain; charset=utf-8"_s );
     }
   }
-  else
+
+  // band currently rendered for the map's temporal range (if any), only reported by QgsMapToolIdentify for the Value format
+  const QString renderedBand = currentFormat == Qgis::RasterIdentifyFormat::Value ? params.value( u"renderedBand"_s ).toString() : QString();
+
+  // when a rendered band is known, it is shown in the (expanded) derived attributes
+  // and the values of all bands are grouped into a collapsed "Bands" item
+  QTreeWidgetItem *bandsItem = nullptr;
+  switch ( currentFormat )
   {
-    for ( QMap<QString, QString>::const_iterator it = attributes.begin(); it != attributes.end(); ++it )
+    case Qgis::RasterIdentifyFormat::Html:
+    case Qgis::RasterIdentifyFormat::Text:
+      // attributes are shown in the web view item
+      break;
+
+    case Qgis::RasterIdentifyFormat::Undefined:
+    case Qgis::RasterIdentifyFormat::Value:
+    case Qgis::RasterIdentifyFormat::Feature:
     {
-      featItem->addChild( new QTreeWidgetItem( QStringList() << it.key() << it.value() ) );
+      QTreeWidgetItem *bandsParent = featItem;
+      if ( !renderedBand.isEmpty() )
+      {
+        bandsItem = new QTreeWidgetItem( QStringList() << tr( "Bands" ) );
+        bandsItem->setData( 0, Qt::UserRole, "bands" );
+        bandsParent = bandsItem;
+      }
+
+      for ( QMap<QString, QString>::const_iterator it = attributes.begin(); it != attributes.end(); ++it )
+      {
+        QTreeWidgetItem *attrItem = new QTreeWidgetItem( QStringList() << it.key() << it.value() );
+        if ( !renderedBand.isEmpty() && it.key() == renderedBand )
+          attrItem->setData( 0, IS_CURRENT_TEMPORAL_ROLE, true );
+        bandsParent->addChild( attrItem );
+      }
+      break;
     }
   }
 
@@ -1197,8 +1233,20 @@ void QgsIdentifyResultsDialog::addFeature(
 
     for ( QMap<QString, QString>::const_iterator it = derivedAttributes.begin(); it != derivedAttributes.end(); ++it )
     {
-      derivedItem->addChild( new QTreeWidgetItem( QStringList() << it.key() << it.value() ) );
+      QTreeWidgetItem *derivedAttrItem = new QTreeWidgetItem( QStringList() << it.key() << it.value() );
+      if ( !renderedBand.isEmpty() && it.key() == renderedBand )
+        derivedAttrItem->setData( 0, IS_CURRENT_TEMPORAL_ROLE, true );
+      derivedItem->addChild( derivedAttrItem );
     }
+
+    if ( !renderedBand.isEmpty() )
+      derivedItem->setExpanded( true );
+  }
+
+  if ( bandsItem )
+  {
+    // added after the derived attributes, collapsed by default
+    featItem->addChild( bandsItem );
   }
 
   // table
@@ -2624,6 +2672,16 @@ void QgsIdentifyResultsDialog::copyFeatureAttributes()
     for ( int i = 0; i < featItem->childCount(); i++ )
     {
       QTreeWidgetItem *item = featItem->child( i );
+      // if this item represents raster band values grouped under a "Bands" item
+      if ( item->data( 0, Qt::UserRole ).toString() == "bands"_L1 )
+      {
+        for ( int j = 0; j < item->childCount(); j++ )
+        {
+          QTreeWidgetItem *bandItem = item->child( j );
+          text += u"%1: %2\n"_s.arg( bandItem->data( 0, Qt::DisplayRole ).toString(), bandItem->data( 1, Qt::DisplayRole ).toString() );
+        }
+        continue;
+      }
       if ( item->childCount() > 0 )
         continue;
       text += u"%1: %2\n"_s.arg( item->data( 0, Qt::DisplayRole ).toString(), item->data( 1, Qt::DisplayRole ).toString() );
@@ -2892,4 +2950,64 @@ void QgsIdentifyResultsDialog::setExpressionContextScope( const QgsExpressionCon
 QgsExpressionContextScope QgsIdentifyResultsDialog::expressionContextScope() const
 {
   return mExpressionContextScope;
+}
+
+void QgsIdentifyResultsTreeWidgetItemDelegate::paint( QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index ) const
+{
+  if ( !index.data( IS_CURRENT_TEMPORAL_ROLE ).toBool() )
+  {
+    QStyledItemDelegate::paint( painter, option, index );
+    return;
+  }
+
+  // the following currently only handles the temporal indicator for raster layers, but could be extended for other layer info in the future
+
+  // draw the indicator right aligned in the cell, same as layer tree view indicators
+  QStyleOptionViewItem opt( option );
+  initStyleOption( &opt, index );
+  const QWidget *widget = opt.widget;
+  QStyle *style = widget ? widget->style() : QApplication::style();
+  const QRect textRect = style->subElementRect( QStyle::SE_ItemViewItemText, &opt, widget );
+
+  const int h = textRect.height();
+
+  // elide the text so that it does not run under the indicator icon, the style would otherwise
+  // elide it to the full width of the cell and the icon would be painted over the text (or its ellipsis)
+  const int availableTextWidth = std::max( 0, textRect.width() - h );
+  opt.text = opt.fontMetrics.elidedText( opt.text, opt.textElideMode, availableTextWidth );
+  style->drawControl( QStyle::CE_ItemViewItem, &opt, painter, widget );
+
+  const int spacing = h / 10;
+  const int x = opt.direction == Qt::RightToLeft ? opt.rect.left() : opt.rect.right() - h;
+  const QRect iconRect( x + spacing, textRect.top() + spacing, h - spacing * 2, h - spacing * 2 );
+
+  QIcon::Mode mode = QIcon::Normal;
+  if ( !( opt.state & QStyle::State_Enabled ) )
+    mode = QIcon::Disabled;
+  else if ( opt.state & QStyle::State_Selected )
+    mode = QIcon::Selected;
+
+  // paint the temporal indicator icon
+  QgsApplication::getThemeIcon( u"/mIndicatorTemporal.svg"_s ).paint( painter, iconRect, Qt::AlignCenter, mode );
+}
+
+QSize QgsIdentifyResultsTreeWidgetItemDelegate::sizeHint( const QStyleOptionViewItem &option, const QModelIndex &index ) const
+{
+  QSize size = QStyledItemDelegate::sizeHint( option, index );
+  if ( index.data( IS_CURRENT_TEMPORAL_ROLE ).toBool() )
+  {
+    // reserve room for the right aligned indicator, so it does not overlap the text
+    size.setWidth( size.width() + size.height() );
+  }
+  return size;
+}
+
+bool QgsIdentifyResultsTreeWidgetItemDelegate::helpEvent( QHelpEvent *event, QAbstractItemView *view, const QStyleOptionViewItem &option, const QModelIndex &index )
+{
+  if ( event && event->type() == QEvent::ToolTip && index.data( IS_CURRENT_TEMPORAL_ROLE ).toBool() )
+  {
+    QToolTip::showText( event->globalPos(), tr( "Band currently rendered for the map's temporal range" ), view );
+    return true;
+  }
+  return QStyledItemDelegate::helpEvent( event, view, option, index );
 }
