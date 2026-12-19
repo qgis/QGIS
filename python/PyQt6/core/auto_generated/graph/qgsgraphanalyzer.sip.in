@@ -81,6 +81,23 @@ Solve shortest path problem using Dijkstra algorithm
     PyTuple_SET_ITEM( sipRes, 1, l2 );
 %End
 
+    static std::unique_ptr< QgsAbstractGeometry > constructPathGeometry(
+      const QgsGraph &graph, const QVector<qsizetype> &tree, qsizetype startVertexIdx, qsizetype endVertexIdx, bool preserveCurves = false
+    );
+%Docstring
+Reconstructs the path geometry from a start to end vertex, using a
+shortest path tree.
+
+If ``preserveCurves`` is ``True``, circular components are retained in a
+:py:class:`QgsCompoundCurve` when present, otherwise a
+:py:class:`QgsLineString` is returned.
+
+Returns ``None`` if no path exists between ``startVertexIdx`` and
+``endVertexIdx``.
+
+.. versionadded:: 4.6
+%End
+
     static std::unique_ptr< QgsGraph > shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum );
 %Docstring
 Returns shortest path tree with root-node in startVertexIdx

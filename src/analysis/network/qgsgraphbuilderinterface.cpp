@@ -41,3 +41,6 @@ void QgsGraphBuilderInterface::addEdge( qsizetype pt1id, const QgsPointXY &pt1, 
   Q_UNUSED( pt2 )
   Q_UNUSED( strategies )
 }
+
+void QgsGraphBuilderInterface::addEdge( qsizetype, qsizetype, const QVector<QVariant> &, const QgsGeometry & )
+{}

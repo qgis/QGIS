@@ -17,7 +17,11 @@
 
 #include "qgsalgorithmshortestpathpointtopoint.h"
 
+#include "qgscompoundcurve.h"
+#include "qgscurve.h"
 #include "qgsgraphanalyzer.h"
+#include "qgslinestring.h"
+#include "qgssimplecurve.h"
 
 #include <QString>
 
@@ -86,7 +90,7 @@ QVariantMap QgsShortestPathPointToPointAlgorithm::processAlgorithm( const QVaria
   fields.append( QgsField( u"cost"_s, QMetaType::Type::Double ) );
 
   QString dest;
-  std::unique_ptr<QgsFeatureSink> sink( parameterAsSink( parameters, u"OUTPUT"_s, context, dest, fields, Qgis::WkbType::LineString, mNetwork->sourceCrs() ) );
+  std::unique_ptr<QgsFeatureSink> sink( parameterAsSink( parameters, u"OUTPUT"_s, context, dest, fields, QgsWkbTypes::singleType( mNetwork->wkbType() ), mNetwork->sourceCrs() ) );
   if ( !sink )
     throw QgsProcessingException( invalidSinkError( parameters, u"OUTPUT"_s ) );
 
@@ -150,22 +154,20 @@ QVariantMap QgsShortestPathPointToPointAlgorithm::processAlgorithm( const QVaria
     throw QgsProcessingException( QObject::tr( "There is no route from start point to end point." ) );
   }
 
-  QVector<QgsPointXY> route;
-  route.push_front( graph->vertexPoint( idxEnd ) );
   const double cost = costs.at( idxEnd );
-  while ( idxEnd != idxStart )
+
+  const QgsGeometry path( QgsGraphAnalyzer::constructPathGeometry( *graph.get(), tree, idxStart, idxEnd, QgsWkbTypes::isCurvedType( mNetwork->wkbType() ) ) );
+  if ( path.isNull() )
   {
-    idxEnd = graph->edgeFromVertex( tree.at( idxEnd ) );
-    route.push_front( graph->vertexPoint( idxEnd ) );
+    throw QgsProcessingException( QObject::tr( "There is no route from start point to end point." ) );
   }
 
   feedback->pushInfo( QObject::tr( "Writing results…" ) );
-  const QgsGeometry geom = QgsGeometry::fromPolylineXY( route );
   QgsFeature feat;
   feat.setFields( fields );
   QgsAttributes attributes;
   attributes << startPoint.toString() << endPoint.toString() << cost / mMultiplier;
-  feat.setGeometry( geom );
+  feat.setGeometry( path );
   feat.setAttributes( attributes );
   if ( !sink->addFeature( feat, QgsFeatureSink::FastInsert ) )
     throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );

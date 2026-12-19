@@ -18,6 +18,7 @@
 
 #include "qgis.h"
 #include "qgis_analysis.h"
+#include "qgscoordinatetransformcontext.h"
 #include "qgsgraphdirector.h"
 
 class QgsGraphBuilderInterface;
@@ -32,7 +33,69 @@ class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
 {
   public:
     /**
-     * Default constructor
+     * \ingroup analysis
+     * \brief Encapsulates parameters for layer to graph conversions.
+     * \since QGIS 4.6
+     */
+    class ANALYSIS_EXPORT DirectorParameters
+    {
+      public:
+        /**
+       * Constructor for DirectorParameters, with the specified coordinate transform context.
+       */
+        DirectorParameters( const QgsCoordinateTransformContext &transformContext )
+          : mTransformContext( transformContext )
+        {}
+
+        //! Index for the field containing direction values
+        int directionFieldId = -1;
+
+        /**
+       * String representing a line which can be traversed in the forward direction only.
+       *
+       * \see directionFieldId
+       * \see defaultDirection
+       */
+        QString forwardDirectionValue;
+
+        /**
+       * String representing a line which can be traversed in the reverse direction only.
+       *
+       * \see directionFieldId
+       * \see defaultDirection
+       */
+        QString reverseDirectionValue;
+
+        /**
+       * String representing a line which can be traversed in both directions.
+       *
+       * \see directionFieldId
+       * \see defaultDirection
+       */
+        QString bothDirectionsValue;
+
+        /**
+       * Default direction which lines can be traversed in.
+       */
+        Qgis::NetworkEdgeDirection defaultDirection = Qgis::NetworkEdgeDirection::Both;
+
+        /**
+       * Graph director flags.
+       */
+        Qgis::GraphDirectorFlags flags;
+
+        /**
+         * Returns the associated transform context.
+         */
+        QgsCoordinateTransformContext transformContext() const { return mTransformContext; }
+
+      private:
+        QgsCoordinateTransformContext mTransformContext;
+    };
+
+    /**
+     * Constructor for QgsVectorLayerDirector.
+     *
      * \param source feature source representing network
      * \param directionFieldId field containing direction value
      * \param directDirectionValue value for direct one-way road
@@ -40,16 +103,24 @@ class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
      * \param bothDirectionValue value for two-way (bidirectional) road
      * \param defaultDirection default direction. Will be used if corresponding
      * attribute value is not set or does not equal to the given values
+     *
+     * \deprecated QGIS 4.6. Use the constructor with DirectorParameters argument instead.
      */
-    QgsVectorLayerDirector(
+    Q_DECL_DEPRECATED QgsVectorLayerDirector(
       QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, Qgis::NetworkEdgeDirection defaultDirection
-    );
+    ) SIP_DEPRECATED;
 
-    /*
-     * MANDATORY DIRECTOR PROPERTY DECLARATION
+    /**
+     * Constructor for QgsVectorLayerDirector.
+     *
+     * \param source feature source representing network
+     * \param parameters parameters which control graph building
+     *
+     * \since QGIS 4.6
      */
-    void makeGraph( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints SIP_OUT, QgsFeedback *feedback = nullptr ) const override;
+    QgsVectorLayerDirector( QgsFeatureSource *source, const QgsVectorLayerDirector::DirectorParameters &parameters );
 
+    void makeGraph( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints SIP_OUT, QgsFeedback *feedback = nullptr ) const override;
     QString name() const override;
 
 #ifndef SIP_RUN
@@ -87,12 +158,17 @@ class ANALYSIS_EXPORT QgsVectorLayerDirector : public QgsGraphDirector
 #endif
 
   private:
+    void makeGraphSegmentsAsEdges( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints, QgsFeedback *feedback = nullptr ) const;
+    void makeGraphRetainGeometry( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints, QgsFeedback *feedback = nullptr ) const;
+
     QgsFeatureSource *mSource = nullptr;
+    QgsCoordinateTransformContext mTransformContext;
     int mDirectionFieldId = -1;
     QString mDirectDirectionValue;
     QString mReverseDirectionValue;
     QString mBothDirectionValue;
     Qgis::NetworkEdgeDirection mDefaultDirection = Qgis::NetworkEdgeDirection::Both;
+    Qgis::GraphDirectorFlags mFlags = Qgis::GraphDirectorFlags();
 
     mutable std::vector<std::vector<VertexSourceInfo>> mVertexSources;
 

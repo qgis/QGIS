@@ -19,6 +19,7 @@
 #include "qgis_analysis.h"
 #include "qgscoordinatereferencesystem.h"
 #include "qgsdistancearea.h"
+#include "qgsgeometry.h"
 
 #include <QVariant>
 #include <QVector>
@@ -93,8 +94,21 @@ class ANALYSIS_EXPORT QgsGraphBuilderInterface
      * \param pt2   second vertex coordinates
      * \param strategies optimization strategies
      * \note pt1id, pt1 and pt2id, pt2 is a redundant interface. You can use vertex coordinates or their identificators.
+     *
+     * \deprecated QGIS 4.6. Use the version without the pt1, pt2 arguments instead.
      */
-    virtual void addEdge( qsizetype pt1id, const QgsPointXY &pt1, qsizetype pt2id, const QgsPointXY &pt2, const QVector<QVariant> &strategies );
+    Q_DECL_DEPRECATED virtual void addEdge( qsizetype pt1id, const QgsPointXY &pt1, qsizetype pt2id, const QgsPointXY &pt2, const QVector<QVariant> &strategies ) SIP_DEPRECATED;
+
+    /**
+     * Add edge to the graph
+     * \param fromVertexId origin vertex identificator
+     * \param toVertexId destination vertex identificator
+     * \param strategies optimization strategies
+     * \param geometry a geometry can optionally be associated with the edge, allowing for retaining a full linestring or curved geometry representation of the edge
+     *
+     * \since QGIS 4.6
+     */
+    virtual void addEdge( qsizetype fromVertexId, qsizetype toVertexId, const QVector<QVariant> &strategies, const QgsGeometry &geometry = QgsGeometry() );
 
   private:
     QgsCoordinateReferenceSystem mCrs;

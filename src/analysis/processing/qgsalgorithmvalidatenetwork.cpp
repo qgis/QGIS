@@ -314,7 +314,13 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
   multiFeedback.pushInfo( QObject::tr( "Building graph for topology validation…" ) );
   multiFeedback.setCurrentStep( 1 );
 
-  QgsVectorLayerDirector director( networkSource.get(), directionFieldIdx, forwardValue, backwardValue, bothValue, Qgis::NetworkEdgeDirection::Both );
+  QgsVectorLayerDirector::DirectorParameters directorParameters( context.transformContext() );
+  directorParameters.directionFieldId = directionFieldIdx;
+  directorParameters.forwardDirectionValue = forwardValue;
+  directorParameters.reverseDirectionValue = backwardValue;
+  directorParameters.bothDirectionsValue = bothValue;
+  directorParameters.defaultDirection = Qgis::NetworkEdgeDirection::Both;
+  QgsVectorLayerDirector director( networkSource.get(), directorParameters );
   QgsGraphBuilder builder( networkSource->sourceCrs(), true, tolerance, context.ellipsoid() );
 
   QVector<QgsPointXY> snappedPoints;
@@ -332,7 +338,7 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
   // of point geometries only, finalized once before reading
   QgsSpatialIndexKDBush nodeIndex;
   // standard QgsSpatialIndex for edges -- we can't use the faster KDBush index for these, as that is point only
-  QgsSpatialIndex edgeIndex( QgsSpatialIndex::FlagStoreFeatureGeometries );
+  QgsSpatialIndex edgeIndex;
 
   const qsizetype vertexIdUpperBound = graph->vertexIdUpperBound();
 
@@ -367,10 +373,10 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
       if ( !graph->hasEdge( i ) )
         continue;
 
-      const QgsPointXY p1 = graph->vertexPoint( graph->edgeFromVertex( i ) );
-      const QgsPointXY p2 = graph->vertexPoint( graph->edgeToVertex( i ) );
+      const QgsGeometry edgeGeom = graph->edgeGeometry( i );
+      const QgsRectangle edgeBoundingBox = !edgeGeom.isNull() ? edgeGeom.boundingBox() : QgsRectangle( graph->vertexPoint( graph->edgeFromVertex( i ) ), graph->vertexPoint( graph->edgeToVertex( i ) ) );
 
-      edgeIndex.addFeature( i, QgsRectangle( p1, p2 ) );
+      edgeIndex.addFeature( i, edgeBoundingBox );
       elementsProcessed++;
       multiFeedback.setProgress( static_cast< double >( elementsProcessed ) * indexStep );
     }
@@ -378,7 +384,7 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
 
   // perform topology checks
   multiFeedback.pushInfo( QObject::tr( "Validating graph topology…" ) );
-  multiFeedback.setCurrentStep( 2 );
+  multiFeedback.setCurrentStep( 3 );
 
   const double topoStep = vertexIdUpperBound > 0 ? 100.0 / vertexIdUpperBound : 1;
 
@@ -443,7 +449,7 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
         bool skip = false;
         for ( const qsizetype edge : incomingEdges )
         {
-          if ( graph->edgeFromVertex( edge ) == i )
+          if ( graph->edgeFromVertex( edge ) == data.id )
           {
             skip = true;
             break;
@@ -523,6 +529,7 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
       // only keep the closest violation
       NodeError closestError;
 
+      const QgsGeometry ptGeom = QgsGeometry::fromPointXY( pt );
       const QList<QgsFeatureId> edgeIds = edgeIndex.intersects( QgsRectangle::fromCenterAndSize( pt, toleranceNodeToSegment * 2, toleranceNodeToSegment * 2 ) );
       for ( QgsFeatureId edgeIdx : edgeIds )
       {
@@ -534,9 +541,18 @@ QVariantMap QgsValidateNetworkAlgorithm::processAlgorithm( const QVariantMap &pa
 
         const QgsPointXY p1 = graph->vertexPoint( edgeFromVertex );
         const QgsPointXY p2 = graph->vertexPoint( edgeToVertex );
+        QgsGeometry edgeGeom = graph->edgeGeometry( edgeIdx );
+        if ( edgeGeom.isNull() )
+        {
+          edgeGeom = QgsGeometry::fromPolylineXY( { p1, p2 } );
+        }
 
-        QgsPointXY closestPt;
-        const double distanceToSegment = std::sqrt( pt.sqrDistToSegment( p1.x(), p1.y(), p2.x(), p2.y(), closestPt ) );
+        const QgsGeometry closestGeom = edgeGeom.nearestPoint( ptGeom );
+        if ( closestGeom.isNull() )
+          continue;
+
+        const QgsPointXY closestPt = closestGeom.asPoint();
+        const double distanceToSegment = pt.distance( closestPt );
         if ( distanceToSegment >= toleranceNodeToSegment )
           continue;
 

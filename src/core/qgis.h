@@ -7414,6 +7414,25 @@ int QgisEvent = QEvent::User + 1;
     Q_ENUM( NetworkEdgeDirection )
 
     /**
+     * Graph director flags.
+     *
+     * \since QGIS 4.6
+     */
+    enum class GraphDirectorFlag : int SIP_ENUM_BASETYPE( IntFlag )
+    {
+      UseSegmentsAsEdges = 1 << 0, //!< Incoming geometries are split to separate two-vertex line segments before being added to the graph. \deprecated QGIS 4.6. Will be removed in QGIS 5.0, the caller should manually convert geometries to line segments if this behavior is desired.
+    };
+    Q_ENUM( GraphDirectorFlag )
+
+    /**
+     * Graph director flags.
+     *
+     * \since QGIS 4.6
+     */
+    Q_DECLARE_FLAGS( GraphDirectorFlags, GraphDirectorFlag )
+    Q_FLAG( GraphDirectorFlags )
+
+    /**
      * Identify search radius in mm
      */
     static const double DEFAULT_SEARCH_RADIUS_MM;
@@ -7711,6 +7730,7 @@ Q_DECLARE_OPERATORS_FOR_FLAGS( Qgis::PdfRenderFlags )
 Q_DECLARE_OPERATORS_FOR_FLAGS( Qgis::RubberBandComponents )
 Q_DECLARE_OPERATORS_FOR_FLAGS( Qgis::ScaleBarUnitLabelPlacements )
 Q_DECLARE_OPERATORS_FOR_FLAGS( Qgis::SaveStyleFormats )
+Q_DECLARE_OPERATORS_FOR_FLAGS( Qgis::GraphDirectorFlags )
 Q_DECLARE_METATYPE( Qgis::LayoutRenderFlags )
 Q_DECLARE_METATYPE( QTimeZone )
 

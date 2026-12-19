@@ -18,6 +18,7 @@
 
 #include "qgis_core.h"
 #include "qgis_sip.h"
+#include "qgsgeometry.h"
 #include "qgsgraphedge.h"
 #include "qgsgraphvertex.h"
 #include "qgspointxy.h"
@@ -58,18 +59,24 @@ class CORE_EXPORT QgsGraph
      * Add an edge to the graph, going from the \a fromVertexIdx
      * to \a toVertexIdx.
      *
+     * Since QGIS 4.6, a \a geometry can optionally be associated with the edge, allowing for retaining a
+     * full linestring or curved geometry representation of the edge.
+     *
      * \returns the index of the newly added edge.
      */
-    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies );
+    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies, const QgsGeometry& geometry = QgsGeometry() );
 #else
     /**
      * Add an edge to the graph, going from the \a fromVertexIdx
      * to \a toVertexIdx.
      *
+     * Since QGIS 4.6, a \a geometry can optionally be associated with the edge, allowing for retaining a
+     * full linestring or curved geometry representation of the edge.
+     *
      * \returns the index of the newly added edge.
      * \throws IndexError if the fromVertexIdx or toVertexIdx is not found.
      */
-    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies ) SIP_HOLDGIL;
+    qsizetype addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies, const QgsGeometry& geometry = QgsGeometry() ) SIP_HOLDGIL;
     //%MethodCode
     if ( !sipCpp->hasVertex( a0 ) )
     {
@@ -85,7 +92,7 @@ class CORE_EXPORT QgsGraph
     }
     else
     {
-      sipRes = sipCpp->addEdge( a0, a1, *a2 );
+      sipRes = sipCpp->addEdge( a0, a1, *a2, *a3 );
     }
     //%End
 #endif
@@ -473,6 +480,18 @@ class CORE_EXPORT QgsGraph
      * \since QGIS 4.6
      */
     QVariant edgeCost( qsizetype edge, int strategyIndex ) const { return mEdgeStrategyValues[strategyIndex][edge]; }
+
+    /**
+     * Returns the geometry associated with an \a edge, if available.
+     *
+     * This allows for retrieving the full linestring or curved geometry
+     * representation of the edge, if it was specified when adding the edge.
+     *
+     * Returns a null geometry if no edge geometry is available.
+     *
+     * \since QGIS 4.6
+     */
+    QgsGeometry edgeGeometry( qsizetype edge ) const { return mEdgeGeometries.value( edge ); }
 #endif
 
   private:
@@ -506,6 +525,7 @@ class CORE_EXPORT QgsGraph
     // this is so we don't have a massive outer vector with a child vector for every edge, but rather just have a small size outer container
     // (typically just one element), with a value container that grows with the number of edges.
     QVector<QVector<QVariant>> mEdgeStrategyValues;
+    QVector< QgsGeometry > mEdgeGeometries;
 
     mutable QHash<QgsPointXY, qsizetype> mPointToVertexId;
     mutable bool mPointIndexDirty = true;

@@ -4145,6 +4145,14 @@ The development version
       Both,
     };
 
+    enum class GraphDirectorFlag /BaseType=IntFlag/
+    {
+      UseSegmentsAsEdges,
+    };
+
+    typedef QFlags<Qgis::GraphDirectorFlag> GraphDirectorFlags;
+
+
     static const double DEFAULT_SEARCH_RADIUS_MM;
 
     static const float DEFAULT_MAPTOPIXEL_THRESHOLD;
@@ -4499,6 +4507,8 @@ QFlags<Qgis::RubberBandComponent> operator|(Qgis::RubberBandComponent f1, QFlags
 QFlags<Qgis::ScaleBarUnitLabelPlacement> operator|(Qgis::ScaleBarUnitLabelPlacement f1, QFlags<Qgis::ScaleBarUnitLabelPlacement> f2);
 
 QFlags<Qgis::SaveStyleFormat> operator|(Qgis::SaveStyleFormat f1, QFlags<Qgis::SaveStyleFormat> f2);
+
+QFlags<Qgis::GraphDirectorFlag> operator|(Qgis::GraphDirectorFlag f1, QFlags<Qgis::GraphDirectorFlag> f2);
 
 
 

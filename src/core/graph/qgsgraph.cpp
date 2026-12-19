@@ -15,6 +15,7 @@
 
 #include "qgsgraph.h"
 
+#include "qgscurve.h"
 #include "qgsgraphedge.h"
 #include "qgsgraphvertex.h"
 
@@ -83,7 +84,7 @@ qsizetype QgsGraph::addVertex( const QgsPointXY &pt, const QVector<double> &cost
   return newVertexIndex;
 }
 
-qsizetype QgsGraph::addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies )
+qsizetype QgsGraph::addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, const QVector<QVariant> &strategies, const QgsGeometry &geometry )
 {
   if ( !hasVertex( fromVertexIdx ) || !hasVertex( toVertexIdx ) )
   {
@@ -102,6 +103,11 @@ qsizetype QgsGraph::addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, con
     }
   }
 
+  if ( !geometry.isNull() )
+  {
+    mEdgeGeometries.resize( mEdgeFrom.size() );
+  }
+
   qsizetype newEdgeIndex = 0;
   if ( !mFreeEdges.isEmpty() )
   {
@@ -112,6 +118,10 @@ qsizetype QgsGraph::addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, con
     for ( qsizetype s = 0; s < mEdgeStrategyValues.size(); ++s )
       mEdgeStrategyValues[s][newEdgeIndex] = strategies.value( s );
     mEdgeIsActive[newEdgeIndex] = true;
+    if ( !geometry.isNull() || !mEdgeGeometries.isEmpty() )
+    {
+      mEdgeGeometries[newEdgeIndex] = geometry;
+    }
   }
   else
   {
@@ -121,6 +131,10 @@ qsizetype QgsGraph::addEdge( qsizetype fromVertexIdx, qsizetype toVertexIdx, con
     for ( qsizetype s = 0; s < mEdgeStrategyValues.size(); ++s )
       mEdgeStrategyValues[s].push_back( strategies.value( s ) );
     mEdgeIsActive.push_back( true );
+    if ( !geometry.isNull() || !mEdgeGeometries.isEmpty() )
+    {
+      mEdgeGeometries.push_back( geometry );
+    }
   }
 
   ++mEdgeCount;
@@ -192,6 +206,10 @@ void QgsGraph::removeVertex( qsizetype index )
     for ( qsizetype s = 0; s < mEdgeStrategyValues.size(); ++s )
       mEdgeStrategyValues[s][edgeId] = QVariant();
     mEdgeIsActive[edgeId] = false;
+    if ( !mEdgeGeometries.isEmpty() )
+    {
+      mEdgeGeometries[edgeId] = QgsGeometry();
+    }
 
     mFreeEdges.push_back( edgeId );
     --mEdgeCount;
@@ -215,7 +233,7 @@ QgsGraphEdge QgsGraph::edge( qsizetype idx ) const
     Q_ASSERT_X( false, "QgsGraph::edge()", "Invalid edge ID" );
     return QgsGraphEdge();
   }
-  QgsGraphEdge res( idx, mEdgeFrom[idx], mEdgeTo[idx] );
+  QgsGraphEdge res( idx, mEdgeFrom[idx], mEdgeTo[idx], mEdgeGeometries.value( idx ) );
   res.mStrategies.resize( mEdgeStrategyValues.size() );
   for ( qsizetype s = 0; s < mEdgeStrategyValues.size(); ++s )
     res.mStrategies[s] = mEdgeStrategyValues[s][idx];
@@ -233,6 +251,10 @@ void QgsGraph::removeEdge( qsizetype index )
   for ( qsizetype s = 0; s < mEdgeStrategyValues.size(); ++s )
     mEdgeStrategyValues[s][index] = QVariant();
   mEdgeIsActive[index] = false;
+  if ( !mEdgeGeometries.isEmpty() )
+  {
+    mEdgeGeometries[index] = QgsGeometry();
+  }
 
   mFreeEdges.push_back( index );
   --mEdgeCount;
@@ -311,7 +333,27 @@ bool QgsGraph::splitEdge( qsizetype edgeIdx, double fraction, qsizetype &newVert
   const double f2 = 1.0 - f1;
   const QgsPointXY &fromPt = mVertexPoints[fromIdx];
   const QgsPointXY &toPt = mVertexPoints[toIdx];
-  const QgsPointXY splitPt( fromPt.x() + f1 * ( toPt.x() - fromPt.x() ), fromPt.y() + f1 * ( toPt.y() - fromPt.y() ) );
+
+  QgsPointXY splitPt;
+  const QgsGeometry edgeGeometry = mEdgeGeometries.value( edgeIdx );
+  QgsGeometry edge1Geometry;
+  QgsGeometry edge2Geometry;
+  if ( edgeGeometry.isNull() )
+  {
+    splitPt = QgsPointXY( fromPt.x() + f1 * ( toPt.x() - fromPt.x() ), fromPt.y() + f1 * ( toPt.y() - fromPt.y() ) );
+  }
+  else
+  {
+    // interpolate actual split point from edge geometry
+    const double edgeLength = edgeGeometry.length();
+    const double splitLength = f1 * edgeLength;
+    splitPt = edgeGeometry.interpolate( splitLength ).asPoint();
+    if ( const QgsCurve *edgeCurve = qgsgeometry_cast< const QgsCurve * >( edgeGeometry.constGet() ) )
+    {
+      edge1Geometry = QgsGeometry( edgeCurve->curveSubstring( 0, splitLength ) );
+      edge2Geometry = QgsGeometry( edgeCurve->curveSubstring( splitLength, edgeLength ) );
+    }
+  }
 
   // have to retrieve opposite edge BEFORE doing any edge removal
   const qsizetype oppositeEdgeIdx = splitOpposite ? findOppositeEdge( edgeIdx ) : -1;
@@ -340,11 +382,15 @@ bool QgsGraph::splitEdge( qsizetype edgeIdx, double fraction, qsizetype &newVert
   mOutgoingEdges[fromIdx].removeOne( edgeIdx );
   mIncomingEdges[toIdx].removeOne( edgeIdx );
   mEdgeIsActive[edgeIdx] = false;
+  if ( !mEdgeGeometries.isEmpty() )
+  {
+    mEdgeGeometries[edgeIdx] = QgsGeometry();
+  }
   mFreeEdges.push_back( edgeIdx );
   --mEdgeCount;
 
-  firstNewEdge = addEdge( fromIdx, newVertex, scaleStrategies( edgeStrategies, f1 ) );
-  secondNewEdge = addEdge( newVertex, toIdx, scaleStrategies( edgeStrategies, f2 ) );
+  firstNewEdge = addEdge( fromIdx, newVertex, scaleStrategies( edgeStrategies, f1 ), edge1Geometry );
+  secondNewEdge = addEdge( newVertex, toIdx, scaleStrategies( edgeStrategies, f2 ), edge2Geometry );
 
   if ( oppositeEdgeIdx != -1 && hasEdge( oppositeEdgeIdx ) )
   {
@@ -354,14 +400,34 @@ bool QgsGraph::splitEdge( qsizetype edgeIdx, double fraction, qsizetype &newVert
       oppositeEdgeStrategies[s] = std::move( mEdgeStrategyValues[s][oppositeEdgeIdx] );
       mEdgeStrategyValues[s][oppositeEdgeIdx] = QVariant();
     }
+
+    const QgsGeometry oppositeEdgeGeometry = mEdgeGeometries.value( oppositeEdgeIdx );
+    QgsGeometry oppositeEdge1Geometry;
+    QgsGeometry oppositeEdge2Geometry;
+    if ( !oppositeEdgeGeometry.isNull() )
+    {
+      // interpolate actual split point from edge geometry
+      const double edgeLength = oppositeEdgeGeometry.length();
+      const double splitLength = f2 * edgeLength;
+      if ( const QgsCurve *edgeCurve = qgsgeometry_cast< const QgsCurve * >( oppositeEdgeGeometry.constGet() ) )
+      {
+        oppositeEdge1Geometry = QgsGeometry( edgeCurve->curveSubstring( 0, splitLength ) );
+        oppositeEdge2Geometry = QgsGeometry( edgeCurve->curveSubstring( splitLength, edgeLength ) );
+      }
+    }
+
     mOutgoingEdges[toIdx].removeOne( oppositeEdgeIdx );
     mIncomingEdges[fromIdx].removeOne( oppositeEdgeIdx );
     mEdgeIsActive[oppositeEdgeIdx] = false;
+    if ( !mEdgeGeometries.isEmpty() )
+    {
+      mEdgeGeometries[oppositeEdgeIdx] = QgsGeometry();
+    }
     mFreeEdges.push_back( oppositeEdgeIdx );
     --mEdgeCount;
 
-    addEdge( toIdx, newVertex, scaleStrategies( oppositeEdgeStrategies, f2 ) );
-    addEdge( newVertex, fromIdx, scaleStrategies( oppositeEdgeStrategies, f1 ) );
+    addEdge( toIdx, newVertex, scaleStrategies( oppositeEdgeStrategies, f2 ), oppositeEdge1Geometry );
+    addEdge( newVertex, fromIdx, scaleStrategies( oppositeEdgeStrategies, f1 ), oppositeEdge2Geometry );
   }
 
   return true;

@@ -18,6 +18,7 @@
 
 #include "qgis_core.h"
 #include "qgis_sip.h"
+#include "qgsgeometry.h"
 
 #include <QString>
 #include <QVariant>
@@ -41,8 +42,10 @@ class CORE_EXPORT QgsGraphEdge
      * \param id edge ID (since QGIS 4.6)
      * \param fromVertex from vertex ID (since QGIS 4.6)
      * \param toVertex to vertex ID (since QGIS 4.6)
+     * \param geometry optional geometry which is associated with the edge, allowing for retaining a
+     * full linestring or curved geometry representation of the edge (since QGIS 4.6)
      */
-    explicit QgsGraphEdge( qsizetype id = 0, qsizetype fromVertex = 0, qsizetype toVertex = 0 )
+    explicit QgsGraphEdge( qsizetype id = 0, qsizetype fromVertex = 0, qsizetype toVertex = 0, const QgsGeometry &geometry = QgsGeometry() )
     SIP_HOLDGIL;
 
 #ifdef SIP_RUN
@@ -88,12 +91,24 @@ class CORE_EXPORT QgsGraphEdge
      */
     qsizetype fromVertex() const SIP_HOLDGIL;
 
+    /**
+     * Returns the geometry associated with the edge, if available.
+     *
+     * This allows for retrieving the full linestring or curved geometry
+     * representation of the edge, if it was specified when constructing the edge.
+     *
+     * \since QGIS 4.6
+     */
+    QgsGeometry geometry() const SIP_HOLDGIL { return mGeometry; }
+
   private:
     qsizetype mId = 0;
     QVector<QVariant> mStrategies;
 
     qsizetype mFromIdx = 0;
     qsizetype mToIdx = 0;
+
+    QgsGeometry mGeometry;
 
     friend class QgsGraph;
 };
