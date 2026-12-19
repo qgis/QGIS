@@ -2487,11 +2487,30 @@ QgsAbstractGeometry *QgsGeos::simplify( double tolerance, QString *errorMsg, Qgs
   {
     return nullptr;
   }
+
+  GEOSGeometry *usedGeos = nullptr;
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
+  if ( QgsWkbTypes::isCurvedType( mGeometry->wkbType() ) )
+  {
+    if ( !mGeosSegmentized )
+    {
+      // Segmentize the input since GEOSTopologyPreserveSimplify_r does not accept curves
+      std::unique_ptr< QgsAbstractGeometry > segmentized( mGeometry->segmentize() );
+      mGeosSegmentized = asGeos( segmentized.get() );
+    }
+    usedGeos = mGeosSegmentized.get();
+  }
+  else
+#endif
+  {
+    usedGeos = mGeos.get();
+  }
+
   geos::unique_ptr geos;
   try
   {
     QgsScopedGeosContextRegisterFeedback interrupt( feedback );
-    geos.reset( GEOSTopologyPreserveSimplify_r( QgsGeosContext::get(), mGeos.get(), tolerance ) );
+    geos.reset( GEOSTopologyPreserveSimplify_r( QgsGeosContext::get(), usedGeos, tolerance ) );
   }
   CATCH_GEOS_WITH_ERRMSG( nullptr )
   return fromGeos( geos.get() ).release();
