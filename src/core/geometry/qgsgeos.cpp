@@ -4214,8 +4214,8 @@ geos::unique_ptr QgsGeos::reshapeLine( const GEOSGeometry *line, const GEOSGeome
       return nullptr;
   }
 
-  QVector<GEOSGeometry *> resultLineParts; //collection with the line segments that will be contained in result
-  QVector<GEOSGeometry *> probableParts;   //parts where we can decide on inclusion only after going through all the candidates
+  std::vector<geos::unique_ptr> resultLineParts; //collection with the line segments that will be contained in result
+  std::vector<geos::unique_ptr> probableParts;   //parts where we can decide on inclusion only after going through all the candidates
 
   for ( int i = 0; i < numMergedLines; ++i )
   {
@@ -4225,9 +4225,9 @@ geos::unique_ptr QgsGeos::reshapeLine( const GEOSGeometry *line, const GEOSGeome
     bool alreadyAdded = false;
     double distance = 0;
     double bufferDistance = std::pow( 10.0L, geomDigits( currentGeom ) - 11 );
-    for ( const GEOSGeometry *other : std::as_const( resultLineParts ) )
+    for ( const geos::unique_ptr &other : resultLineParts )
     {
-      GEOSHausdorffDistance_r( context, currentGeom, other, &distance );
+      GEOSHausdorffDistance_r( context, currentGeom, other.get(), &distance );
       if ( distance < bufferDistance )
       {
         alreadyAdded = true;
@@ -4280,49 +4280,44 @@ geos::unique_ptr QgsGeos::reshapeLine( const GEOSGeometry *line, const GEOSGeome
     //logic to decide if this part belongs to the result
     if ( !isRing && nEndpointsSameAsOriginalLine == 1 && nEndpointsOnOriginalLine == 2 && currentGeomOverlapsOriginalGeom )
     {
-      resultLineParts.push_back( GEOSGeom_clone_r( context, currentGeom ) );
+      resultLineParts.emplace_back( GEOSGeom_clone_r( context, currentGeom ) );
     }
     //for closed rings, we take one segment from the candidate list
     else if ( isRing && nEndpointsOnOriginalLine == 2 && currentGeomOverlapsOriginalGeom )
     {
-      probableParts.push_back( GEOSGeom_clone_r( context, currentGeom ) );
+      probableParts.emplace_back( GEOSGeom_clone_r( context, currentGeom ) );
     }
     else if ( nEndpointsOnOriginalLine == 2 && !currentGeomOverlapsOriginalGeom )
     {
-      resultLineParts.push_back( GEOSGeom_clone_r( context, currentGeom ) );
+      resultLineParts.emplace_back( GEOSGeom_clone_r( context, currentGeom ) );
     }
     else if ( nEndpointsSameAsOriginalLine == 2 && !currentGeomOverlapsOriginalGeom )
     {
-      resultLineParts.push_back( GEOSGeom_clone_r( context, currentGeom ) );
+      resultLineParts.emplace_back( GEOSGeom_clone_r( context, currentGeom ) );
     }
     else if ( currentGeomOverlapsOriginalGeom && currentGeomOverlapsReshapeLine )
     {
-      resultLineParts.push_back( GEOSGeom_clone_r( context, currentGeom ) );
+      resultLineParts.emplace_back( GEOSGeom_clone_r( context, currentGeom ) );
     }
   }
 
   //add the longest segment from the probable list for rings (only used for polygon rings)
-  if ( isRing && !probableParts.isEmpty() )
+  if ( isRing && !probableParts.empty() )
   {
     geos::unique_ptr maxGeom; //the longest geometry in the probabla list
-    GEOSGeometry *currentGeom = nullptr;
     double maxLength = -std::numeric_limits<double>::max();
     double currentLength = 0;
-    for ( int i = 0; i < probableParts.size(); ++i )
+    for ( size_t i = 0; i < probableParts.size(); ++i )
     {
-      currentGeom = probableParts.at( i );
-      GEOSLength_r( context, currentGeom, &currentLength );
+      geos::unique_ptr &currentGeom = probableParts.at( i );
+      GEOSLength_r( context, currentGeom.get(), &currentLength );
       if ( currentLength > maxLength )
       {
         maxLength = currentLength;
-        maxGeom.reset( currentGeom );
-      }
-      else
-      {
-        GEOSGeom_destroy_r( context, currentGeom );
+        maxGeom = std::move( currentGeom );
       }
     }
-    resultLineParts.push_back( maxGeom.release() );
+    resultLineParts.emplace_back( std::move( maxGeom ) );
   }
 
   geos::unique_ptr result;
@@ -4331,19 +4326,12 @@ geos::unique_ptr QgsGeos::reshapeLine( const GEOSGeometry *line, const GEOSGeome
 
   if ( resultLineParts.size() == 1 ) //the whole result was reshaped
   {
-    result.reset( resultLineParts[0] );
+    result = std::move( resultLineParts[0] );
   }
   else //>1
   {
-    GEOSGeometry **lineArray = new GEOSGeometry *[resultLineParts.size()];
-    for ( int i = 0; i < resultLineParts.size(); ++i )
-    {
-      lineArray[i] = resultLineParts[i];
-    }
-
     //create multiline from resultLineParts
-    geos::unique_ptr multiLineGeom( GEOSGeom_createCollection_r( context, GEOS_MULTILINESTRING, lineArray, resultLineParts.size() ) );
-    delete[] lineArray;
+    geos::unique_ptr multiLineGeom( GEOSGeom_createCollection_r( context, GEOS_MULTILINESTRING, releaseGeometries( resultLineParts ).data(), resultLineParts.size() ) );
 
     //then do a linemerge with the newly combined partstrings
     result.reset( GEOSLineMerge_r( context, multiLineGeom.get() ) );
