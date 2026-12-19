@@ -42,7 +42,7 @@ QSize QgsPluginItemDelegate::sizeHint( const QStyleOptionViewItem &option, const
   Q_UNUSED( option )
   Q_UNUSED( index )
   // Calculate row height, adds some 20% padding
-  const int pixelsHigh = QApplication::fontMetrics().height() * 1.4;
+  const int pixelsHigh = static_cast<int>( QFontMetricsF( option.font ).height() * 1.4 );
   return QSize( pixelsHigh, pixelsHigh );
 }
 
@@ -52,7 +52,7 @@ void QgsPluginItemDelegate::paint( QPainter *painter, const QStyleOptionViewItem
   const QgsScopedQPainterState painterState( painter );
   painter->setRenderHint( QPainter::SmoothPixmapTransform );
   QStyle *style = QApplication::style();
-  const int pixelsHigh = QApplication::fontMetrics().height();
+  const int pixelsHigh = static_cast<int>( QFontMetricsF( option.font ).height() );
 
   // Draw the background
   style->drawPrimitive( QStyle::PE_PanelItemViewItem, &option, painter, nullptr );
