@@ -3943,15 +3943,14 @@ double QgsGeos::lineLocatePoint( double x, double y, QString *errorMsg, QgsFeedb
 
 QgsGeometry QgsGeos::polygonize( const QVector<const QgsAbstractGeometry *> &geometries, QString *errorMsg, QgsFeedback *feedback )
 {
-  GEOSGeometry **const lineGeosGeometries = new GEOSGeometry *[geometries.size()];
-  int validLines = 0;
+  std::vector<geos::unique_ptr> lineGeosGeometries;
+  lineGeosGeometries.reserve( geometries.size() );
   for ( const QgsAbstractGeometry *g : geometries )
   {
     geos::unique_ptr l = asGeos( g );
     if ( l )
     {
-      lineGeosGeometries[validLines] = l.release();
-      validLines++;
+      lineGeosGeometries.emplace_back( std::move( l ) );
     }
   }
 
