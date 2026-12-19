@@ -222,6 +222,20 @@ class GUI_EXPORT QgsFieldExpressionWidget : public QWidget
     void setAllowEvalErrors( bool allowEvalErrors );
 
     /**
+     * Allow forcing the interpretation of numeric values as an expression, even
+     * if a field with the same name is found.
+     *
+     */
+    void setAllowForceNumeric( bool allowForceNumeric );
+
+    /**
+     * Allow forcing the interpretation of numeric values as an expression, even
+     * if a field with the same name is found.
+     *
+     */
+    bool allowForceNumeric() const;
+
+    /**
      * Returns the visibility of the button
      *
      * If button is hidden, the widget essentially becomes an editable combo box
@@ -291,11 +305,8 @@ class GUI_EXPORT QgsFieldExpressionWidget : public QWidget
     //! open the expression dialog to edit the current or add a new expression
     void editExpression();
 
-    //! when expression is edited by the user in the line edit, it will be checked for validity
-    void expressionEdited( const QString &expression );
-
-    //! when expression has been edited (finished) it will be added to the model
-    void expressionEditingFinished();
+    //! when expression has been edited it will be added to the model
+    void expressionEdited( const QString &expression = QString() );
 
     void currentFieldChanged();
 
@@ -310,8 +321,6 @@ class GUI_EXPORT QgsFieldExpressionWidget : public QWidget
 
   protected:
     void changeEvent( QEvent *event ) override;
-
-    bool eventFilter( QObject *watched, QEvent *event ) override;
 
   private slots:
     void reloadLayer();
@@ -329,6 +338,7 @@ class GUI_EXPORT QgsFieldExpressionWidget : public QWidget
     const QgsExpressionContextGenerator *mExpressionContextGenerator = nullptr;
     QString mBackupExpression;
     bool mAllowEvalErrors = false;
+    bool mAllowForceNumeric = false;
 
     QString mCustomPreviewLabel;
     QList<QPair<QString, QVariant>> mCustomChoices;
