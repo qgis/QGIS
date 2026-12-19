@@ -1,0 +1,12 @@
+{
+  "name": "vcpkg-python-scripts",
+  "version-date": "2025-05-20",
+  "port-version": 5,
+  "documentation": "https://vcpkg.io/en/docs/README.html",
+  "license": "MIT",
+  "supports": "native",
+  "dependencies": [
+    "py-gpep517",
+    "python3"
+  ]
+}
