@@ -675,6 +675,15 @@ class GUI_EXPORT QgsAdvancedDigitizingDockWidget : public QgsDockWidget, private
      */
     void updateTransientGeometryProperties( const QgsReferencedGeometry &geometry ) SIP_SKIP;
 
+    /**
+     * Updates angle widgets if angle units changed
+     *
+     * \note Not available in Python bindings
+     *
+     * \since QGIS 4.6
+     */
+    void updateAngleWidgets() SIP_SKIP;
+
   signals:
 
     /**
@@ -1257,6 +1266,8 @@ class GUI_EXPORT QgsAdvancedDigitizingDockWidget : public QgsDockWidget, private
 
     QMenu *mCommonAngleActionsMenu = nullptr;
     QMenu *mFloaterActionsMenu = nullptr;
+
+    static const QList<double> baseCommonAngles;
 
     /* Store whether the target layer supports Z and M, to avoid unnecessary checks
      * when floater settings are changed */
