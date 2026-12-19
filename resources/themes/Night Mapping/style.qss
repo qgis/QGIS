@@ -1225,6 +1225,12 @@ QgsCustomLayerOrderWidget QListView::indicator:selected:disabled {
     background-color: transparent;
 }
 
+QgsSymbolSelectorWidget QTreeView::indicator:indeterminate {
+    border: none;
+    background-color: transparent;
+    image: none;
+}
+
 /* ==================================================================================== */
 /* TABLE VIEW                                                                           */
 /* ==================================================================================== */
