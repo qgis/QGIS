@@ -59,6 +59,7 @@ Returns the half-width of the cross section
 Sets the half-width of the cross section
 %End
 
+
     QgsGeometry asGeometry( const QgsCoordinateTransform *ct = 0 ) const;
 %Docstring
 Returns the cross section extent as a geometry (Polygon or LineString).

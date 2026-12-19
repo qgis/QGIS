@@ -56,6 +56,8 @@ class _3D_EXPORT QgsCrossSection
     //! Sets the half-width of the cross section
     void setHalfWidth( const double halfWidth ) { mHalfWidth = halfWidth; }
 
+    // TODO: QGIS 5, either make the transform in asGeometry() const ref, or remove it and handle the transform after getting the geometry
+
     /**
      * Returns the cross section extent as a geometry (Polygon or LineString).
      * If a coordinate transform is provided, the geometry is transformed.
