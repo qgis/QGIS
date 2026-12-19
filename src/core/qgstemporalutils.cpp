@@ -331,6 +331,75 @@ QString QgsTimeDuration::toString() const
   return text;
 }
 
+QString QgsTimeDuration::toDisplayString() const
+{
+  int component_count = ( years > 0 ) + ( months > 0 ) + ( weeks > 0 ) + ( days > 0 ) + ( hours > 0 ) + ( minutes > 0 ) + ( seconds > 0 );
+  if ( !component_count )
+  {
+    return QString();
+  }
+
+  int current_count = 0;
+
+  QString text = QObject::tr( "Every " );
+
+  auto addConnector = [component_count, &text]( const int count ) {
+    if ( component_count > 1 && count > 0 )
+    {
+      if ( count == component_count - 1 )
+        text.append( QObject::tr( " and " ) );
+      else if ( count < component_count - 1 )
+        text.append( QObject::tr( ", " ) );
+    }
+  };
+
+  if ( years )
+  {
+    text.append( QObject::tr( "%n year(s)", nullptr, years ) );
+    current_count++;
+  }
+  if ( months )
+  {
+    addConnector( current_count );
+    text.append( QObject::tr( "%n month(s)", nullptr, months ) );
+    current_count++;
+  }
+  if ( weeks )
+  {
+    addConnector( current_count );
+    text.append( QObject::tr( "%n week(s)", nullptr, weeks ) );
+    current_count++;
+  }
+  if ( days )
+  {
+    addConnector( current_count );
+    text.append( QObject::tr( "%n day(s)", nullptr, days ) );
+    current_count++;
+  }
+
+  if ( hours )
+  {
+    addConnector( current_count );
+    text.append( QObject::tr( "%n hour(s)", nullptr, hours ) );
+    current_count++;
+  }
+  if ( minutes )
+  {
+    addConnector( current_count );
+    text.append( QObject::tr( "%n minute(s)", nullptr, minutes ) );
+    current_count++;
+  }
+  if ( seconds )
+  {
+    addConnector( current_count );
+    text.append( QObject::tr( "%1 second(s)" ).arg( seconds ) );
+  }
+
+  text.append( u"."_s );
+
+  return text;
+}
+
 long long QgsTimeDuration::toSeconds() const
 {
   long long secs = 0.0;
