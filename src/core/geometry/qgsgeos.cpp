@@ -3359,25 +3359,20 @@ geos::unique_ptr QgsGeos::createGeosCurvePolygon( const QgsAbstractGeometry *pol
       }
     }
 
-    GEOSGeometry **holes = nullptr;
-    if ( !holesToExport.empty() )
+    std::vector<geos::unique_ptr> holes( holesToExport.size() );
+    for ( int i = 0; i < holesToExport.size(); ++i )
     {
-      holes = new GEOSGeometry *[holesToExport.size()];
-      for ( int i = 0; i < holesToExport.size(); ++i )
+      if ( holesToExport[i]->isSimpleCurve() )
       {
-        if ( holesToExport[i]->isSimpleCurve() )
-        {
-          holes[i] = createGeosSimpleCurve( holesToExport[i], precision, flags ).release();
-        }
-        else
-        {
-          holes[i] = createGeosCompoundCurve( holesToExport[i], precision, flags ).release();
-        }
+        holes[i] = createGeosSimpleCurve( holesToExport[i], precision, flags );
+      }
+      else
+      {
+        holes[i] = createGeosCompoundCurve( holesToExport[i], precision, flags );
       }
     }
 
-    geosCurvePolygon.reset( GEOSGeom_createCurvePolygon_r( context, exteriorRingGeos.release(), holes, holesToExport.size() ) );
-    delete[] holes;
+    geosCurvePolygon.reset( GEOSGeom_createCurvePolygon_r( context, exteriorRingGeos.release(), releaseGeometries( holes ).data(), holesToExport.size() ) );
   }
   CATCH_GEOS( nullptr )
 
