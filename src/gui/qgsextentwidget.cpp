@@ -541,6 +541,37 @@ void QgsExtentWidget::setOutputExtentFromCurrent()
   }
 }
 
+void QgsExtentWidget::currentLayerChanged( QgsMapLayer *layer )
+{
+  if ( mCurrentVectorLayer )
+  {
+    disconnect( mCurrentVectorLayer, &QgsVectorLayer::selectionChanged, this, &QgsExtentWidget::selectionChanged );
+  }
+
+  mCurrentVectorLayer = qobject_cast<QgsVectorLayer *>( layer );
+
+  if ( mCurrentVectorLayer )
+  {
+    mUseCurrentSelectionAction->setEnabled( mCurrentVectorLayer->selectedFeatureCount() > 0 );
+    connect( mCurrentVectorLayer, &QgsVectorLayer::selectionChanged, this, &QgsExtentWidget::selectionChanged );
+  }
+  else
+  {
+    mUseCurrentSelectionAction->setEnabled( false );
+  }
+}
+
+void QgsExtentWidget::selectionChanged( const QgsFeatureIds &, const QgsFeatureIds &, bool )
+{
+  if ( mCurrentVectorLayer->selectedFeatureCount() == 0 )
+  {
+    mUseCurrentSelectionAction->setEnabled( false );
+  }
+  else
+  {
+    mUseCurrentSelectionAction->setEnabled( true );
+  }
+}
 
 void QgsExtentWidget::setOutputExtentFromOriginal()
 {
@@ -645,6 +676,8 @@ void QgsExtentWidget::setMapCanvas( QgsMapCanvas *canvas, bool drawOnCanvasOptio
     mCondensedToolButton->setIcon( QgsApplication::getThemeIcon( u"/mActionMapIdentification.svg"_s ) );
     connect( mCondensedToolButton, &QAbstractButton::clicked, this, &QgsExtentWidget::setOutputExtentFromCurrent );
     mCondensedToolButton->setPopupMode( QToolButton::MenuButtonPopup );
+    connect( mCanvas, &QgsMapCanvas::currentLayerChanged, this, &QgsExtentWidget::currentLayerChanged );
+    currentLayerChanged( mCanvas->currentLayer() );
   }
   else
   {
