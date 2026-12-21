@@ -2120,6 +2120,9 @@ tests:
   - algorithm: native:serviceareafrompoint
     name: Service area from point (shortest, lines)
     ellipsoid: WGS84
+    condition:
+      geos:
+        at_least: 31500
     params:
       DEFAULT_DIRECTION: 2
       DEFAULT_SPEED: 50.0
@@ -2150,8 +2153,46 @@ tests:
             fid: skip
 
   - algorithm: native:serviceareafrompoint
+    name: Service area from point (shortest, lines) (GEOS < 3.15)
+    ellipsoid: WGS84
+    condition:
+      geos:
+        less_than: 31500
+    params:
+      DEFAULT_DIRECTION: 2
+      DEFAULT_SPEED: 50.0
+      INCLUDE_BOUNDS: false
+      INPUT:
+        name: roads.gml
+        type: vector
+      START_POINT: 1003654.8065293541,6222397.723338357 [EPSG:32733]
+      STRATEGY: 0
+      TOLERANCE: 0.0
+      TRAVEL_COST: 400.0
+      VALUE_BACKWARD: ''
+      VALUE_BOTH: ''
+      VALUE_FORWARD: ''
+    results:
+      OUTPUT_LINES:
+        name: expected/service_area_from_point_lines_old_geos.gml
+        type: vector
+        compare:
+          ignore_crs_check: true
+          geometry:
+            precision: 2
+          fields:
+            cost:
+              precision: 2
+            start: skip
+            end: skip
+            fid: skip
+
+  - algorithm: native:serviceareafrompoint
     name: Service area from point (fastest, old parameter)
     ellipsoid: WGS84
+    condition:
+      geos:
+        at_least: 31500
     params:
       DEFAULT_DIRECTION: 2
       DEFAULT_SPEED: 50.0
@@ -2185,7 +2226,48 @@ tests:
             fid: skip
 
   - algorithm: native:serviceareafrompoint
+    name: Service area from point (fastest, old parameter) GEOS < 3.15
+    ellipsoid: WGS84
+    condition:
+      geos:
+        less_than: 31500
+    params:
+      DEFAULT_DIRECTION: 2
+      DEFAULT_SPEED: 50.0
+      INCLUDE_BOUNDS: false
+      INPUT:
+        name: roads.gml|layername=roads
+        type: vector
+      START_POINT: 1002424.321122,6221845.996330 [EPSG:32733]
+      STRATEGY: 1
+      TOLERANCE: 0.0
+      TRAVEL_COST: 36
+      VALUE_BACKWARD: ''
+      VALUE_BOTH: ''
+      VALUE_FORWARD: ''
+    results:
+      OUTPUT:
+        name: expected/service_area_fastest_nodes_old_geos.gml
+        type: vector
+        compare:
+          geometry:
+            precision: 3
+          fields:
+            fid: skip
+      OUTPUT_LINES:
+        name: expected/service_area_fastests_lines_old_geos.gml
+        type: vector
+        compare:
+          geometry:
+            precision: 3
+          fields:
+            fid: skip
+
+  - algorithm: native:serviceareafrompoint
     name: Service area from point (fastest, new parameter)
+    condition:
+      geos:
+        at_least: 31500
     ellipsoid: WGS84
     params:
       DEFAULT_DIRECTION: 2
@@ -2212,6 +2294,44 @@ tests:
             fid: skip
       OUTPUT_LINES:
         name: expected/service_area_fastests_lines.gml
+        type: vector
+        compare:
+          geometry:
+            precision: 3
+          fields:
+            fid: skip
+
+  - algorithm: native:serviceareafrompoint
+    name: Service area from point (fastest, new parameter) (old GEOS)
+    ellipsoid: WGS84
+    condition:
+      geos:
+        less_than: 31500
+    params:
+      DEFAULT_DIRECTION: 2
+      DEFAULT_SPEED: 50.0
+      INCLUDE_BOUNDS: false
+      INPUT:
+        name: roads.gml|layername=roads
+        type: vector
+      START_POINT: 1002424.321122,6221845.996330 [EPSG:32733]
+      STRATEGY: 1
+      TOLERANCE: 0.0
+      TRAVEL_COST2: 0.01
+      VALUE_BACKWARD: ''
+      VALUE_BOTH: ''
+      VALUE_FORWARD: ''
+    results:
+      OUTPUT:
+        name: expected/service_area_fastest_nodes_old_geos.gml
+        type: vector
+        compare:
+          geometry:
+            precision: 3
+          fields:
+            fid: skip
+      OUTPUT_LINES:
+        name: expected/service_area_fastests_lines_old_geos.gml
         type: vector
         compare:
           geometry:
@@ -2309,6 +2429,9 @@ tests:
 
   - algorithm: native:serviceareafromlayer
     name: Service area from layer (shortest, lines)
+    condition:
+      geos:
+        at_least: 31500
     ellipsoid: WGS84
     params:
       DEFAULT_DIRECTION: 2
@@ -2344,8 +2467,50 @@ tests:
           - type
 
   - algorithm: native:serviceareafromlayer
+    name: Service area from layer (shortest, lines) (old GEOS)
+    ellipsoid: WGS84
+    condition:
+      geos:
+        less_than: 31500
+    params:
+      DEFAULT_DIRECTION: 2
+      DEFAULT_SPEED: 50.0
+      INCLUDE_BOUNDS: false
+      INPUT:
+        name: roads.gml
+        type: vector
+      START_POINTS:
+        name: custom/route_points.gml
+        type: vector
+      STRATEGY: 0
+      TOLERANCE: 0.0
+      TRAVEL_COST: 700.0
+      VALUE_BACKWARD: ''
+      VALUE_BOTH: ''
+      VALUE_FORWARD: ''
+    results:
+      OUTPUT_LINES:
+        name: expected/service_area_from_layer_lines_old_geos.gml
+        type: vector
+        compare:
+          ignore_crs_check: true
+          geometry:
+            precision: 2
+          fields:
+            cost:
+              precision: 2
+            start: skip
+            end: skip
+        pk:
+          - d
+          - type
+
+  - algorithm: native:serviceareafromlayer
     name: Service area from layer (shortest, nodes, max distance from network)
     ellipsoid: WGS84
+    condition:
+      geos:
+        at_least: 31500
     params:
       DEFAULT_DIRECTION: 2
       DEFAULT_SPEED: 50.0
@@ -2393,9 +2558,67 @@ tests:
             end: skip
         pk:
           - d
+
+  - algorithm: native:serviceareafromlayer
+    name: Service area from layer (shortest, nodes, max distance from network) (old GEOS)
+    ellipsoid: WGS84
+    condition:
+      geos:
+        less_than: 31500
+    params:
+      DEFAULT_DIRECTION: 2
+      DEFAULT_SPEED: 50.0
+      INCLUDE_BOUNDS: false
+      INPUT:
+        name: roads.gml|layername=roads
+        type: vector
+      POINT_TOLERANCE: 1.0
+      START_POINTS:
+        name: custom/route_points.gml|layername=route_points
+        type: vector
+      STRATEGY: 0
+      TOLERANCE: 0.0
+      TRAVEL_COST2: 100.0
+      VALUE_BACKWARD: ''
+      VALUE_BOTH: ''
+      VALUE_FORWARD: ''
+    results:
+      OUTPUT_LINES:
+        name: expected/service_area_from_layer_lines_tolerance_old_geos.gml
+        type: vector
+        compare:
+          ignore_crs_check: true
+          geometry:
+            precision: 2
+          fields:
+            cost:
+              precision: 2
+            start: skip
+            end: skip
+        pk:
+          - d
+          - type
+      OUTPUT_NON_ROUTABLE:
+        name: expected/service_area_from_layer_non_routable_tolerance.gml
+        type: vector
+        compare:
+          ignore_crs_check: true
+          geometry:
+            precision: 2
+          fields:
+            cost:
+              precision: 2
+            start: skip
+            end: skip
+        pk:
+          - d
+
   - algorithm: native:serviceareafromlayer
     name: Service area from layer dynamic cost
     ellipsoid: WGS84
+    condition:
+      geos:
+        at_least: 31500
     params:
       DEFAULT_DIRECTION: 2
       DEFAULT_SPEED: 50.0
@@ -2417,6 +2640,47 @@ tests:
     results:
       OUTPUT_LINES:
         name: expected/service_area_dynamic.gml
+        type: vector
+        compare:
+          ignore_crs_check: true
+          geometry:
+            precision: 2
+          fields:
+            cost:
+              precision: 2
+            start: skip
+            end: skip
+        pk:
+          - d
+          - type
+
+  - algorithm: native:serviceareafromlayer
+    name: Service area from layer dynamic cost (old GEOS)
+    ellipsoid: WGS84
+    condition:
+      geos:
+        less_than: 31500
+    params:
+      DEFAULT_DIRECTION: 2
+      DEFAULT_SPEED: 50.0
+      INCLUDE_BOUNDS: false
+      INPUT:
+        name: roads.gml|layername=roads
+        type: vector
+      START_POINTS:
+        name: custom/route_points.gml|layername=route_points
+        type: vector
+      STRATEGY: 0
+      TOLERANCE: 0.0
+      TRAVEL_COST2:
+        expression: d*100
+        type: property
+      VALUE_BACKWARD: ''
+      VALUE_BOTH: ''
+      VALUE_FORWARD: ''
+    results:
+      OUTPUT_LINES:
+        name: expected/service_area_dynamic_old_geos.gml
         type: vector
         compare:
           ignore_crs_check: true
