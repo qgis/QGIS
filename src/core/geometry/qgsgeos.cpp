@@ -3415,18 +3415,13 @@ geos::unique_ptr QgsGeos::createGeosPolygon( const QgsAbstractGeometry *poly, do
       }
     }
 
-    GEOSGeometry **holes = nullptr;
-    if ( !holesToExport.empty() )
+    std::vector<geos::unique_ptr> holes( holesToExport.size() );
+    for ( int i = 0; i < holesToExport.size(); ++i )
     {
-      holes = new GEOSGeometry *[holesToExport.size()];
-      for ( int i = 0; i < holesToExport.size(); ++i )
-      {
-        holes[i] = GEOSGeom_createLinearRing_r( context, createCoordinateSequence( holesToExport[i], precision, true ) );
-      }
+      holes[i].reset( GEOSGeom_createLinearRing_r( context, createCoordinateSequence( holesToExport[i], precision, true ) ) );
     }
 
-    geosPolygon.reset( GEOSGeom_createPolygon_r( context, exteriorRingGeos.release(), holes, holesToExport.size() ) );
-    delete[] holes;
+    geosPolygon.reset( GEOSGeom_createPolygon_r( context, exteriorRingGeos.release(), releaseGeometries( holes ).data(), holes.size() ) );
   }
   CATCH_GEOS( nullptr )
 
