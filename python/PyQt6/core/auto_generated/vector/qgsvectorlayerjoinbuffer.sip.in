@@ -23,7 +23,11 @@ Manages joined fields for a vector layer.
 #include "qgsvectorlayerjoinbuffer.h"
 %End
   public:
-    QgsVectorLayerJoinBuffer( QgsVectorLayer *layer = 0 );
+    QgsVectorLayerJoinBuffer( QgsVectorLayer *layer /TransferThis/ = 0 );
+%Docstring
+Constructs a join buffer for ``layer``. Ownership is transferred to
+``layer``.
+%End
 
     bool addJoin( const QgsVectorLayerJoinInfo &joinInfo );
 %Docstring
@@ -146,9 +150,11 @@ Returns ``True`` if the join information is about auxiliary layer,
          ``False`` otherwise
 %End
 
-    std::unique_ptr<QgsVectorLayerJoinBuffer> clone() const;
+    QgsVectorLayerJoinBuffer *clone() const /Factory/;
 %Docstring
-Create a copy of the join buffer
+Creates a copy of the join buffer. Join buffer is parented to layer, so
+its ownership is transferred to layer if current layer is not null, else
+ownership is transferred to caller.
 %End
 
     virtual bool addFeatures( QgsFeatureList &features, QgsFeatureSink::Flags flags = QgsFeatureSink::Flags() );

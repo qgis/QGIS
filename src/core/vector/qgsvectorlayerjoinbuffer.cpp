@@ -31,7 +31,8 @@
 using namespace Qt::StringLiterals;
 
 QgsVectorLayerJoinBuffer::QgsVectorLayerJoinBuffer( QgsVectorLayer *layer )
-  : mLayer( layer )
+  : QObject( layer )
+  , mLayer( layer )
 {}
 
 static QList<QgsVectorLayer *> _outEdges( QgsVectorLayer *vl )
@@ -504,9 +505,9 @@ QgsFeature QgsVectorLayerJoinBuffer::targetedFeatureOf( const QgsVectorLayerJoin
   return targetedFeature;
 }
 
-std::unique_ptr<QgsVectorLayerJoinBuffer> QgsVectorLayerJoinBuffer::clone() const
+QgsVectorLayerJoinBuffer *QgsVectorLayerJoinBuffer::clone() const
 {
-  auto cloned = std::make_unique<QgsVectorLayerJoinBuffer>( mLayer );
+  QgsVectorLayerJoinBuffer *cloned = new QgsVectorLayerJoinBuffer( mLayer );
   cloned->mVectorJoins = mVectorJoins;
   return cloned;
 }

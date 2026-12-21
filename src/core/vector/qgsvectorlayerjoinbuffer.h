@@ -37,7 +37,10 @@ class CORE_EXPORT QgsVectorLayerJoinBuffer : public QObject, public QgsFeatureSi
 {
     Q_OBJECT
   public:
-    QgsVectorLayerJoinBuffer( QgsVectorLayer *layer = nullptr );
+    /**
+     * Constructs a join buffer for \a layer. Ownership is transferred to \a layer.
+     */
+    QgsVectorLayerJoinBuffer( QgsVectorLayer *layer SIP_TRANSFERTHIS = nullptr );
 
     /**
      * Joins another vector layer to this layer
@@ -137,9 +140,11 @@ class CORE_EXPORT QgsVectorLayerJoinBuffer : public QObject, public QgsFeatureSi
     bool isAuxiliaryJoin( const QgsVectorLayerJoinInfo &info ) const;
 
     /**
-     * Create a copy of the join buffer
+     * Creates a copy of the join buffer. Join buffer is parented to layer, so its
+     * ownership is transferred to layer if current layer is not null, else ownership is transferred
+     * to caller.
      */
-    std::unique_ptr<QgsVectorLayerJoinBuffer> clone() const;
+    QgsVectorLayerJoinBuffer *clone() const SIP_FACTORY;
 
     using QgsFeatureSink::addFeatures;
     /**
