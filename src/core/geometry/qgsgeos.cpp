@@ -4606,6 +4606,18 @@ int QgsGeos::geomDigits( const GEOSGeometry *geom )
   return maxDigits;
 }
 
+std::vector<GEOSGeometry *> QgsGeos::releaseGeometries( std::vector<geos::unique_ptr> &geoms )
+{
+  std::vector<GEOSGeometry *> rawGeometries;
+  rawGeometries.reserve( geoms.size() );
+  for ( geos::unique_ptr &geom : geoms )
+  {
+    rawGeometries.push_back( geom.release() );
+  }
+
+  return rawGeometries;
+}
+
 QgsScopedGeosContextRegisterFeedback::QgsScopedGeosContextRegisterFeedback( QgsFeedback *feedback )
 #if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 14, 0 )
   : mFeedback( feedback )

@@ -1188,6 +1188,11 @@ class CORE_EXPORT QgsGeos : public QgsGeometryEngine
     static int pointContainedInLine( const GEOSGeometry *point, const GEOSGeometry *line );
     static int geomDigits( const GEOSGeometry *geom );
     void subdivideRecursive( const GEOSGeometry *currentPart, int maxNodes, int depth, QgsGeometryCollection *parts, const QgsRectangle &clipRect, double gridSize = -1 ) const;
+
+    /**
+     * Releases the geometries owned by \a geoms into a raw array
+     */
+    static std::vector<GEOSGeometry *> releaseGeometries( std::vector<geos::unique_ptr> &geoms );
 };
 
 /// @cond PRIVATE
