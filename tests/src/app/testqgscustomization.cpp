@@ -1237,6 +1237,7 @@ void TestQgsCustomization::testModelLoad()
   mCustomizationFile = std::make_unique<QTemporaryFile>();
   QVERIFY( mCustomizationFile->open() ); // fileName is not available until open
 
+  customization->setEnabled( true );
   customization->writeFile( mCustomizationFile->fileName() );
 
   QgsCustomizationDialog::QgsCustomizationModel model( mQgisApp.get(), QgsCustomizationDialog::QgsCustomizationModel::Mode::ItemVisibility );
@@ -1279,6 +1280,15 @@ void TestQgsCustomization::testModelLoad()
 
     QCOMPARE( model.data( exitActionIndex, Qt::ItemDataRole::CheckStateRole ), Qt::CheckState::Unchecked );
   }
+
+  model.apply();
+
+  QVERIFY( getItem<QgsCustomization::QgsActionItem>( "Menus/mProjectMenu/mActionExit" ) );
+  QVERIFY( !getItem<QgsCustomization::QgsActionItem>( "Menus/mProjectMenu/mActionExit" )->isVisible() );
+
+  QVERIFY( !findQAction( u"Menus/mProjectMenu/mActionExit"_s ) );
+  QVERIFY( findQWidget<QToolBar>( "ToolBars/mFileToolBar" ) );
+  QVERIFY( findQWidget<QToolBar>( "ToolBars/mFileToolBar" )->isVisible() );
 }
 
 QGSTEST_MAIN( TestQgsCustomization )

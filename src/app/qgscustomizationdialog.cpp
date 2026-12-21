@@ -270,6 +270,7 @@ QString QgsCustomizationDialog::QgsCustomizationModel::readFile( const QString &
 {
   beginResetModel();
   QString error = mCustomization->readFile( filePath );
+  mCustomization->load();
   initRootItems();
   endResetModel();
 
