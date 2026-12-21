@@ -1423,8 +1423,6 @@ bool QgsMapToolIdentify::identifyRasterLayer(
       if ( renderedBandMatched && renderedBand > 0 )
       {
         renderedBandName = dprovider->generateBandName( renderedBand );
-        // add band name and value to derived attributes
-        derivedAttributes.insert( renderedBandName, attributes.value( renderedBandName ) );
       }
 
       IdentifyResult result( qobject_cast<QgsMapLayer *>( layer ), label, QgsFields(), feature, derivedAttributes );
