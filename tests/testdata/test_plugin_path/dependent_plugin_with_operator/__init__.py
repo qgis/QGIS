@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QAction
+from qgis.PyQt.QtWidgets import QAction
 
 
 def classFactory(iface):
