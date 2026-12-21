@@ -1191,8 +1191,8 @@ void QgsIdentifyResultsDialog::addFeature(
   // band currently rendered for the map's temporal range (if any), only reported by QgsMapToolIdentify for the Value format
   const QString renderedBand = currentFormat == Qgis::RasterIdentifyFormat::Value ? params.value( u"renderedBand"_s ).toString() : QString();
 
-  // when a rendered band is known, it is shown in the (expanded) derived attributes
-  // and the values of all bands are grouped into a collapsed "Bands" item
+  // when a rendered band is known, it is shown first (with the temporal indicator), followed by the
+  // derived attributes, and the values of all bands are grouped into a collapsed "All Bands" item
   QTreeWidgetItem *bandsItem = nullptr;
   switch ( currentFormat )
   {
@@ -1208,7 +1208,11 @@ void QgsIdentifyResultsDialog::addFeature(
       QTreeWidgetItem *bandsParent = featItem;
       if ( !renderedBand.isEmpty() )
       {
-        bandsItem = new QTreeWidgetItem( QStringList() << tr( "Bands" ) );
+        QTreeWidgetItem *renderedBandItem = new QTreeWidgetItem( QStringList() << renderedBand << attributes.value( renderedBand ) );
+        renderedBandItem->setData( 0, IS_CURRENT_TEMPORAL_ROLE, true );
+        featItem->addChild( renderedBandItem );
+
+        bandsItem = new QTreeWidgetItem( QStringList() << tr( "All Bands" ) );
         bandsItem->setData( 0, Qt::UserRole, "bands" );
         bandsParent = bandsItem;
       }
@@ -1233,14 +1237,8 @@ void QgsIdentifyResultsDialog::addFeature(
 
     for ( QMap<QString, QString>::const_iterator it = derivedAttributes.begin(); it != derivedAttributes.end(); ++it )
     {
-      QTreeWidgetItem *derivedAttrItem = new QTreeWidgetItem( QStringList() << it.key() << it.value() );
-      if ( !renderedBand.isEmpty() && it.key() == renderedBand )
-        derivedAttrItem->setData( 0, IS_CURRENT_TEMPORAL_ROLE, true );
-      derivedItem->addChild( derivedAttrItem );
+      derivedItem->addChild( new QTreeWidgetItem( QStringList() << it.key() << it.value() ) );
     }
-
-    if ( !renderedBand.isEmpty() )
-      derivedItem->setExpanded( true );
   }
 
   if ( bandsItem )
@@ -2672,7 +2670,11 @@ void QgsIdentifyResultsDialog::copyFeatureAttributes()
     for ( int i = 0; i < featItem->childCount(); i++ )
     {
       QTreeWidgetItem *item = featItem->child( i );
-      // if this item represents raster band values grouped under a "Bands" item
+
+      // the currently rendered raster band is duplicated from the "All Bands" item
+      if ( item->data( 0, IS_CURRENT_TEMPORAL_ROLE ).toBool() )
+        continue;
+      // if this item represents raster band values grouped under an "All Bands" item
       if ( item->data( 0, Qt::UserRole ).toString() == "bands"_L1 )
       {
         for ( int j = 0; j < item->childCount(); j++ )
