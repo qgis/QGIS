@@ -2994,7 +2994,7 @@ bool QgsGeos::isSimple( QString *errorMsg ) const
   CATCH_GEOS_WITH_ERRMSG( false )
 }
 
-GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, double precision, bool forceClose )
+geos::coord_sequence_unique_ptr QgsGeos::createCoordinateSequence( const QgsCurve *curve, double precision, bool forceClose )
 {
   GEOSContextHandle_t context = QgsGeosContext::get();
   const QgsSimpleCurve *simpleCurve;
@@ -3080,7 +3080,7 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
       }
       CATCH_GEOS( nullptr )
     }
-    return coordSeq.release();
+    return coordSeq;
   }
 #endif
 
@@ -3170,7 +3170,7 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
   }
   CATCH_GEOS( nullptr )
 
-  return coordSeq.release();
+  return coordSeq;
 }
 
 geos::unique_ptr QgsGeos::createGeosPoint( const QgsAbstractGeometry *point, int coordDims, double precision, Qgis::GeosCreationFlags )
@@ -3257,14 +3257,14 @@ geos::unique_ptr QgsGeos::createGeosLinestring( const QgsAbstractGeometry *curve
   if ( !c )
     return nullptr;
 
-  GEOSCoordSequence *coordSeq = createCoordinateSequence( c, precision );
+  geos::coord_sequence_unique_ptr coordSeq = createCoordinateSequence( c, precision );
   if ( !coordSeq )
     return nullptr;
 
   geos::unique_ptr geosGeom;
   try
   {
-    geosGeom.reset( GEOSGeom_createLineString_r( QgsGeosContext::get(), coordSeq ) );
+    geosGeom.reset( GEOSGeom_createLineString_r( QgsGeosContext::get(), coordSeq.release() ) );
   }
   CATCH_GEOS( nullptr )
   return geosGeom;
@@ -3280,7 +3280,7 @@ geos::unique_ptr QgsGeos::createGeosSimpleCurve( const QgsAbstractGeometry *curv
   if ( !c->isSimpleCurve() )
     return nullptr;
 
-  GEOSCoordSequence *coordSeq = createCoordinateSequence( c, precision );
+  geos::coord_sequence_unique_ptr coordSeq = createCoordinateSequence( c, precision );
   if ( !coordSeq )
     return nullptr;
 
@@ -3289,11 +3289,11 @@ geos::unique_ptr QgsGeos::createGeosSimpleCurve( const QgsAbstractGeometry *curv
   {
     if ( !c->hasCurvedSegments() )
     {
-      geosGeom.reset( GEOSGeom_createLineString_r( QgsGeosContext::get(), coordSeq ) );
+      geosGeom.reset( GEOSGeom_createLineString_r( QgsGeosContext::get(), coordSeq.release() ) );
     }
     else
     {
-      geosGeom.reset( GEOSGeom_createCircularString_r( QgsGeosContext::get(), coordSeq ) );
+      geosGeom.reset( GEOSGeom_createCircularString_r( QgsGeosContext::get(), coordSeq.release() ) );
     }
   }
   CATCH_GEOS( nullptr )
@@ -3402,7 +3402,7 @@ geos::unique_ptr QgsGeos::createGeosPolygon( const QgsAbstractGeometry *poly, do
   geos::unique_ptr geosPolygon;
   try
   {
-    geos::unique_ptr exteriorRingGeos( GEOSGeom_createLinearRing_r( context, createCoordinateSequence( exteriorRing, precision, true ) ) );
+    geos::unique_ptr exteriorRingGeos( GEOSGeom_createLinearRing_r( context, createCoordinateSequence( exteriorRing, precision, true ).release() ) );
 
     const int nInteriorRings = polygon->numInteriorRings();
     QList< const QgsCurve * > holesToExport;
@@ -3419,7 +3419,7 @@ geos::unique_ptr QgsGeos::createGeosPolygon( const QgsAbstractGeometry *poly, do
     std::vector<geos::unique_ptr> holes( holesToExport.size() );
     for ( int i = 0; i < holesToExport.size(); ++i )
     {
-      holes[i].reset( GEOSGeom_createLinearRing_r( context, createCoordinateSequence( holesToExport[i], precision, true ) ) );
+      holes[i].reset( GEOSGeom_createLinearRing_r( context, createCoordinateSequence( holesToExport[i], precision, true ).release() ) );
     }
 
     geosPolygon.reset( GEOSGeom_createPolygon_r( context, exteriorRingGeos.release(), releaseGeometries( holes ).data(), holes.size() ) );
