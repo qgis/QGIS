@@ -157,6 +157,14 @@ namespace geos
      * geos context.
      */
       void CORE_EXPORT operator()( GEOSCoordSequence *sequence ) const;
+
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 10, 0 )
+      /**
+       * Destroys the GEOS valid parameters object \a params, using the static QGIS
+       * geos context.
+       */
+      void CORE_EXPORT operator()( GEOSMakeValidParams *params ) const;
+#endif
   };
 
   /**
@@ -178,6 +186,13 @@ namespace geos
    * Scoped GEOS coordinate sequence pointer.
    */
   using coord_sequence_unique_ptr = std::unique_ptr< GEOSCoordSequence, GeosDeleter>;
+
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 10, 0 )
+  /**
+   * Scoped GEOS make valid parameters pointer.
+   */
+  using make_valid_params_unique_ptr = std::unique_ptr< GEOSMakeValidParams, GeosDeleter >;
+#endif
 
 } //namespace geos
 #endif

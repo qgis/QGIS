@@ -196,6 +196,13 @@ void geos::GeosDeleter::operator()( GEOSCoordSequence *sequence ) const
   GEOSCoordSeq_destroy_r( QgsGeosContext::get(), sequence );
 }
 
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 10, 0 )
+void geos::GeosDeleter::operator()( GEOSMakeValidParams *params ) const
+{
+  GEOSMakeValidParams_destroy_r( QgsGeosContext::get(), params );
+}
+#endif
+
 ///@endcond
 
 
@@ -246,7 +253,8 @@ std::unique_ptr<QgsAbstractGeometry> QgsGeos::makeValid( Qgis::MakeValidMethod m
   CATCH_GEOS_WITH_ERRMSG( nullptr )
 #else
 
-  GEOSMakeValidParams *params = GEOSMakeValidParams_create_r( context );
+  geos::make_valid_params_unique_ptr params( GEOSMakeValidParams_create_r( context ) );
+
   QgsScopedGeosContextRegisterFeedback interrupt( feedback );
 
   geos::unique_ptr geos;
@@ -255,17 +263,16 @@ std::unique_ptr<QgsAbstractGeometry> QgsGeos::makeValid( Qgis::MakeValidMethod m
     switch ( method )
     {
       case Qgis::MakeValidMethod::Linework:
-        GEOSMakeValidParams_setMethod_r( context, params, GEOS_MAKE_VALID_LINEWORK );
+        GEOSMakeValidParams_setMethod_r( context, params.get(), GEOS_MAKE_VALID_LINEWORK );
         break;
 
       case Qgis::MakeValidMethod::Structure:
-        GEOSMakeValidParams_setMethod_r( context, params, GEOS_MAKE_VALID_STRUCTURE );
+        GEOSMakeValidParams_setMethod_r( context, params.get(), GEOS_MAKE_VALID_STRUCTURE );
         break;
     }
-    GEOSMakeValidParams_setKeepCollapsed_r( context, params, keepCollapsed ? 1 : 0 );
+    GEOSMakeValidParams_setKeepCollapsed_r( context, params.get(), keepCollapsed ? 1 : 0 );
 
-    geos.reset( GEOSMakeValidWithParams_r( context, mGeos.get(), params ) );
-    GEOSMakeValidParams_destroy_r( context, params );
+    geos.reset( GEOSMakeValidWithParams_r( context, mGeos.get(), params.get() ) );
   }
   catch ( QgsGeosException &e )
   {
@@ -273,7 +280,6 @@ std::unique_ptr<QgsAbstractGeometry> QgsGeos::makeValid( Qgis::MakeValidMethod m
     {
       *errorMsg = e.what();
     }
-    GEOSMakeValidParams_destroy_r( context, params );
     return nullptr;
   }
 #endif
