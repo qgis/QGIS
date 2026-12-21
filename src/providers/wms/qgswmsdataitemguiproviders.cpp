@@ -18,6 +18,7 @@
 #include "qgsapplication.h"
 #include "qgsdataitemguiproviderutils.h"
 #include "qgsmanageconnectionsdialog.h"
+#include "qgsnewhttpconnection.h"
 #include "qgssettingsentryenumflag.h"
 #include "qgswmsconnection.h"
 #include "qgswmsdataitems.h"
@@ -99,7 +100,7 @@ QWidget *QgsWmsDataItemGuiProvider::createParamWidget( QgsDataItem *root, QgsDat
 
 void QgsWmsDataItemGuiProvider::editConnection( QgsDataItem *item )
 {
-  QgsWmsNewConnection nc( nullptr, item->name() );
+  QgsWmsNewConnection nc( nullptr, item->name(), QgsNewHttpConnection::FlagShowHttpSettings );
 
   if ( nc.exec() )
   {
@@ -146,7 +147,7 @@ void QgsWmsDataItemGuiProvider::duplicateConnection( QgsDataItem *item )
 
 void QgsWmsDataItemGuiProvider::newConnection( QgsDataItem *item )
 {
-  QgsWmsNewConnection nc( QgsApplication::instance()->activeWindow(), QString() );
+  QgsWmsNewConnection nc( QgsApplication::instance()->activeWindow(), QString(), QgsNewHttpConnection::FlagShowHttpSettings );
 
   if ( nc.exec() )
   {
