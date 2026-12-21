@@ -248,22 +248,22 @@ std::unique_ptr<QgsAbstractGeometry> QgsGeos::makeValid( Qgis::MakeValidMethod m
 
   GEOSMakeValidParams *params = GEOSMakeValidParams_create_r( context );
   QgsScopedGeosContextRegisterFeedback interrupt( feedback );
-  switch ( method )
-  {
-    case Qgis::MakeValidMethod::Linework:
-      GEOSMakeValidParams_setMethod_r( context, params, GEOS_MAKE_VALID_LINEWORK );
-      break;
-
-    case Qgis::MakeValidMethod::Structure:
-      GEOSMakeValidParams_setMethod_r( context, params, GEOS_MAKE_VALID_STRUCTURE );
-      break;
-  }
-
-  GEOSMakeValidParams_setKeepCollapsed_r( context, params, keepCollapsed ? 1 : 0 );
 
   geos::unique_ptr geos;
   try
   {
+    switch ( method )
+    {
+      case Qgis::MakeValidMethod::Linework:
+        GEOSMakeValidParams_setMethod_r( context, params, GEOS_MAKE_VALID_LINEWORK );
+        break;
+
+      case Qgis::MakeValidMethod::Structure:
+        GEOSMakeValidParams_setMethod_r( context, params, GEOS_MAKE_VALID_STRUCTURE );
+        break;
+    }
+    GEOSMakeValidParams_setKeepCollapsed_r( context, params, keepCollapsed ? 1 : 0 );
+
     geos.reset( GEOSMakeValidWithParams_r( context, mGeos.get(), params ) );
     GEOSMakeValidParams_destroy_r( context, params );
   }
