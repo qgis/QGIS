@@ -3198,9 +3198,9 @@ geos::unique_ptr QgsGeos::createGeosPointXY( double x, double y, bool hasZ, doub
     }
 
 #ifdef GEOS_SUPPORTS_ZM
-    GEOSCoordSequence *coordSeq = GEOSCoordSeq_createWithDimensions_r( context, 1, hasZ ? 1 : 0, hasM ? 1 : 0 );
+    geos::coord_sequence_unique_ptr coordSeq( GEOSCoordSeq_createWithDimensions_r( context, 1, hasZ ? 1 : 0, hasM ? 1 : 0 ) );
 #else
-    GEOSCoordSequence *coordSeq = GEOSCoordSeq_create_r( context, 1, coordDims );
+    geos::coord_sequence_unique_ptr coordSeq( GEOSCoordSeq_create_r( context, 1, coordDims ) );
 #endif
     if ( !coordSeq )
     {
@@ -3209,37 +3209,37 @@ geos::unique_ptr QgsGeos::createGeosPointXY( double x, double y, bool hasZ, doub
     }
     if ( precision > 0. )
     {
-      GEOSCoordSeq_setX_r( context, coordSeq, 0, std::round( x / precision ) * precision );
-      GEOSCoordSeq_setY_r( context, coordSeq, 0, std::round( y / precision ) * precision );
+      GEOSCoordSeq_setX_r( context, coordSeq.get(), 0, std::round( x / precision ) * precision );
+      GEOSCoordSeq_setY_r( context, coordSeq.get(), 0, std::round( y / precision ) * precision );
       if ( hasZ )
       {
 #ifdef GEOS_SUPPORTS_ZM
-        GEOSCoordSeq_setZ_r( context, coordSeq, 0, z );
+        GEOSCoordSeq_setZ_r( context, coordSeq.get(), 0, z );
 #else
-        GEOSCoordSeq_setOrdinate_r( context, coordSeq, 0, 2, std::round( z / precision ) * precision );
+        GEOSCoordSeq_setOrdinate_r( context, coordSeq.get(), 0, 2, std::round( z / precision ) * precision );
 #endif
       }
     }
     else
     {
-      GEOSCoordSeq_setX_r( context, coordSeq, 0, x );
-      GEOSCoordSeq_setY_r( context, coordSeq, 0, y );
+      GEOSCoordSeq_setX_r( context, coordSeq.get(), 0, x );
+      GEOSCoordSeq_setY_r( context, coordSeq.get(), 0, y );
       if ( hasZ )
       {
 #ifdef GEOS_SUPPORTS_ZM
-        GEOSCoordSeq_setZ_r( context, coordSeq, 0, z );
+        GEOSCoordSeq_setZ_r( context, coordSeq.get(), 0, z );
 #else
-        GEOSCoordSeq_setOrdinate_r( context, coordSeq, 0, 2, z );
+        GEOSCoordSeq_setOrdinate_r( context, coordSeq.get(), 0, 2, z );
 #endif
       }
     }
 #ifdef GEOS_SUPPORTS_ZM
     if ( hasM )
     {
-      GEOSCoordSeq_setM_r( context, coordSeq, 0, m );
+      GEOSCoordSeq_setM_r( context, coordSeq.get(), 0, m );
     }
 #endif
-    geosPoint.reset( GEOSGeom_createPoint_r( context, coordSeq ) );
+    geosPoint.reset( GEOSGeom_createPoint_r( context, coordSeq.release() ) );
   }
   CATCH_GEOS( nullptr )
   return geosPoint;
