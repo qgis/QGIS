@@ -1427,11 +1427,10 @@ void TestQgsIdentify::identifyRasterTemporalRenderedBand()
   QList<QgsMapToolIdentify::IdentifyResult> results = testIdentifyRaster( tempLayer.get(), -2.5, 5.5 );
   QCOMPARE( results.length(), 1 );
   QCOMPARE( results.at( 0 ).mParams.value( u"renderedBand"_s ).toString(), u"Band 2"_s );
-  // rendered band with its value is part of the derived attributes
-  QVERIFY( results.at( 0 ).mDerivedAttributes.contains( u"Band 2"_s ) );
-  QCOMPARE( results.at( 0 ).mDerivedAttributes.value( u"Band 2"_s ), results.at( 0 ).mAttributes.value( u"Band 2"_s ) );
-  QCOMPARE( results.at( 0 ).mDerivedAttributes.value( u"Band 2"_s ), u"2"_s );
+  QCOMPARE( results.at( 0 ).mAttributes.value( u"Band 2"_s ), u"2"_s );
+  // band values are not part of the derived attributes
   QVERIFY( !results.at( 0 ).mDerivedAttributes.contains( u"Band 1"_s ) );
+  QVERIFY( !results.at( 0 ).mDerivedAttributes.contains( u"Band 2"_s ) );
   QVERIFY( !results.at( 0 ).mDerivedAttributes.contains( u"Band 3"_s ) );
   // all band values are still reported
   QCOMPARE( results.at( 0 ).mAttributes.count(), 3 );
@@ -1441,8 +1440,7 @@ void TestQgsIdentify::identifyRasterTemporalRenderedBand()
   results = testIdentifyRaster( tempLayer.get(), -2.5, 5.5 );
   QCOMPARE( results.length(), 1 );
   QCOMPARE( results.at( 0 ).mParams.value( u"renderedBand"_s ).toString(), u"Band 3"_s );
-  QVERIFY( results.at( 0 ).mDerivedAttributes.contains( u"Band 3"_s ) );
-  QVERIFY( !results.at( 0 ).mDerivedAttributes.contains( u"Band 2"_s ) );
+  QVERIFY( !results.at( 0 ).mDerivedAttributes.contains( u"Band 3"_s ) );
 
   // temporal controller off - no rendered band
   canvas->setTemporalRange( QgsDateTimeRange() );
