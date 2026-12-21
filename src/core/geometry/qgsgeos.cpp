@@ -3959,12 +3959,14 @@ QgsGeometry QgsGeos::polygonize( const QVector<const QgsAbstractGeometry *> &geo
   try
   {
     QgsScopedGeosContextRegisterFeedback interrupt( feedback );
-    geos::unique_ptr result( GEOSPolygonize_r( context, lineGeosGeometries, validLines ) );
-    for ( int i = 0; i < validLines; ++i )
+    geos::unique_ptr collection = createGeosCollection( GEOS_GEOMETRYCOLLECTION, lineGeosGeometries );
+    if ( !collection )
     {
-      GEOSGeom_destroy_r( context, lineGeosGeometries[i] );
+      return QgsGeometry();
     }
-    delete[] lineGeosGeometries;
+
+    const GEOSGeometry *lines = collection.get();
+    geos::unique_ptr result( GEOSPolygonize_r( context, &lines, 1 ) );
     return QgsGeometry( fromGeos( result.get() ) );
   }
   catch ( QgsGeosException &e )
@@ -3973,11 +3975,6 @@ QgsGeometry QgsGeos::polygonize( const QVector<const QgsAbstractGeometry *> &geo
     {
       *errorMsg = e.what();
     }
-    for ( int i = 0; i < validLines; ++i )
-    {
-      GEOSGeom_destroy_r( context, lineGeosGeometries[i] );
-    }
-    delete[] lineGeosGeometries;
     return QgsGeometry();
   }
 }
