@@ -14,7 +14,7 @@ __copyright__ = "Copyright 2018, GISCE-TI S.L."
 import configparser
 import re
 from enum import Enum
-from typing import Optional
+from typing import Optional, Self
 
 from qgis.utils import metadataParser, updateAvailablePlugins
 
@@ -69,7 +69,7 @@ class RequiredVersion:
         """
         return self.mOperator
 
-    def isCompatible(self, version) -> bool:
+    def isCompatible(self, version: str) -> bool:
         """
         Returns True if given version is compatible with this required version
         """
@@ -86,7 +86,7 @@ class RequiredVersion:
             return compareVersions(version, self.mVersion) < 2
 
     @classmethod
-    def fromString(cls, dependency):
+    def fromString(cls, dependency: str) -> Self:
         """
         Returns RequiredVersion built upon dependency string description. Examples
         XXX>2.3
