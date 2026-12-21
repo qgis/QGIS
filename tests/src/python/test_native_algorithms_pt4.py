@@ -38,20 +38,6 @@ class TestNativeAlgorithms4(QgisTestCase, AlgorithmsTestBase.AlgorithmsTest):
         from processing.core.Processing import Processing
 
         Processing.initialize()
-
-        # change the model provider folder so that it looks in the test directory for models
-        cls._original_models_folder = QgsSettings().value(
-            "Processing/Configuration/MODELS_FOLDER"
-        )
-
-        QgsSettings().setValue(
-            "Processing/Configuration/MODELS_FOLDER",
-            os.path.join(TEST_DATA_DIR, "processing", "models"),
-        )
-        for p in QgsApplication.processingRegistry().providers():
-            if p.id() == "model":
-                p.refreshAlgorithms()
-
         cls.cleanup_paths = []
         cls.in_place_layers = {}
         cls.vector_layer_params = {}
@@ -63,10 +49,6 @@ class TestNativeAlgorithms4(QgisTestCase, AlgorithmsTestBase.AlgorithmsTest):
         Processing.deinitialize()
         for path in cls.cleanup_paths:
             shutil.rmtree(path)
-
-        QgsSettings().setValue(
-            "Processing/Configuration/MODELS_FOLDER", cls._original_models_folder
-        )
 
     def definition_file(self):
         return "native_algorithm_tests4.yaml"

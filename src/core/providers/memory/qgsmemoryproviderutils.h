@@ -45,13 +45,13 @@ class CORE_EXPORT QgsMemoryProviderUtils
      * \param crs optional layer CRS for layers with geometry
      * \param loadDefaultStyle optional load default style toggle
      */
-    static QgsVectorLayer *createMemoryLayer(
+    static std::unique_ptr<QgsVectorLayer> createMemoryLayer(
       const QString &name,
       const QgsFields &fields,
       Qgis::WkbType geometryType = Qgis::WkbType::NoGeometry,
       const QgsCoordinateReferenceSystem &crs = QgsCoordinateReferenceSystem(),
       bool loadDefaultStyle = true
-    ) SIP_FACTORY;
+    );
 };
 
 #endif // QGSMEMORYPROVIDERUTILS_H

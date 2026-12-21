@@ -100,6 +100,7 @@
 #include "qgsalgorithmdropmzvalues.h"
 #include "qgsalgorithmdxfexport.h"
 #include "qgsalgorithmexecuteandloadpostgisquery.h"
+#include "qgsalgorithmexecutedatabasequery.h"
 #include "qgsalgorithmexecutepostgisquery.h"
 #include "qgsalgorithmexecutespatialitequery.h"
 #include "qgsalgorithmexecutespatialitequeryregistered.h"
@@ -109,6 +110,7 @@
 #include "qgsalgorithmexportgeometryattributes.h"
 #include "qgsalgorithmexportlayersinformation.h"
 #include "qgsalgorithmexportmesh.h"
+#include "qgsalgorithmexporttodatabase.h"
 #include "qgsalgorithmexporttopostgresql.h"
 #include "qgsalgorithmexporttospatialite.h"
 #include "qgsalgorithmexporttospatialiteregistered.h"
@@ -188,6 +190,7 @@ using namespace Qt::StringLiterals;
 #include "qgsalgorithmlinedensity.h"
 #include "qgsalgorithmlineintersection.h"
 #include "qgsalgorithmlinesubstring.h"
+#include "qgsalgorithmlinestopolygons.h"
 #include "qgsalgorithmloadlayer.h"
 #include "qgsalgorithmmeancoordinates.h"
 #include "qgsalgorithmmergelines.h"
@@ -271,6 +274,7 @@ using namespace Qt::StringLiterals;
 #include "qgsalgorithmselectbyexpression.h"
 #include "qgsalgorithmserviceareafromlayer.h"
 #include "qgsalgorithmserviceareafrompoint.h"
+#include "qgsalgorithmsetlayersymbol.h"
 #include "qgsalgorithmsetlayerencoding.h"
 #include "qgsalgorithmsetmvalue.h"
 #include "qgsalgorithmsetvariable.h"
@@ -303,6 +307,7 @@ using namespace Qt::StringLiterals;
 #include "qgsalgorithmtexttofloat.h"
 #include "qgsalgorithmtininterpolation.h"
 #include "qgsalgorithmtinmeshcreation.h"
+#include "qgsalgorithmtopologicalcolors.h"
 #include "qgsalgorithmtotalcurvature.h"
 #include "qgsalgorithmtpsinterpolation.h"
 #include "qgsalgorithmtransect.h"
@@ -418,6 +423,7 @@ void QgsNativeAlgorithms::loadAlgorithms()
   addAlgorithm( new QgsChannelNetworkFromDemAlgorithm() );
   addAlgorithm( new QgsChannelNetworkFromFlowDirAndOrderAlgorithm() );
   addAlgorithm( new QgsCheckValidityAlgorithm() );
+  addAlgorithm( new QgsExecuteDatabaseQueryAlgorithm() );
   addAlgorithm( new QgsGeometryCheckSegmentLengthAlgorithm() );
   addAlgorithm( new QgsGeometryCheckAngleAlgorithm() );
   addAlgorithm( new QgsGeometryCheckAreaAlgorithm() );
@@ -488,6 +494,7 @@ void QgsNativeAlgorithms::loadAlgorithms()
   addAlgorithm( new QgsExportMeshFacesAlgorithm() );
   addAlgorithm( new QgsExportMeshEdgesAlgorithm() );
   addAlgorithm( new QgsExportMeshOnGridAlgorithm() );
+  addAlgorithm( new QgsExportToDatabaseAlgorithm() );
   addAlgorithm( new QgsExportToPostgresqlAlgorithm() );
   addAlgorithm( new QgsExportToRegisteredSpatialiteAlgorithm() );
   addAlgorithm( new QgsExportToSpatialiteAlgorithm() );
@@ -567,6 +574,7 @@ void QgsNativeAlgorithms::loadAlgorithms()
   addAlgorithm( new QgsLineDensityAlgorithm() );
   addAlgorithm( new QgsLineIntersectionAlgorithm() );
   addAlgorithm( new QgsLineSubstringAlgorithm() );
+  addAlgorithm( new QgsLinesToPolygonsAlgorithm() );
   addAlgorithm( new QgsLoadLayerAlgorithm() );
   addAlgorithm( new QgsLocalThinPlateSplineAlgorithm() );
   addAlgorithm( new QgsMeanCoordinatesAlgorithm() );
@@ -678,6 +686,7 @@ void QgsNativeAlgorithms::loadAlgorithms()
   addAlgorithm( new QgsServiceAreaFromLayerAlgorithm() );
   addAlgorithm( new QgsServiceAreaFromPointAlgorithm() );
   addAlgorithm( new QgsSetLayerEncodingAlgorithm() );
+  addAlgorithm( new QgsSetLayerSymbolAlgorithm() );
   addAlgorithm( new QgsSetMetadataFieldsAlgorithm() );
   addAlgorithm( new QgsSetMValueAlgorithm() );
   addAlgorithm( new QgsSetProjectVariableAlgorithm() );
@@ -713,6 +722,7 @@ void QgsNativeAlgorithms::loadAlgorithms()
   addAlgorithm( new QgsTextToFloatAlgorithm() );
   addAlgorithm( new QgsTinInterpolationAlgorithm() );
   addAlgorithm( new QgsTinMeshCreationAlgorithm() );
+  addAlgorithm( new QgsTopologicalColoringAlgorithm() );
   addAlgorithm( new QgsTotalCurvatureAlgorithm() );
   addAlgorithm( new QgsTransectAlgorithm() );
   addAlgorithm( new QgsTransectFixedDistanceAlgorithm() );

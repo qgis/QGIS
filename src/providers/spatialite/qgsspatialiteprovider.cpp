@@ -5952,7 +5952,7 @@ QString QgsSpatiaLiteProviderMetadata::relativeToAbsoluteUri( const QString &src
 
 QgsProviderMetadata::ProviderCapabilities QgsSpatiaLiteProviderMetadata::providerCapabilities() const
 {
-  return FileBasedUris;
+  return FileBasedUris | DatabaseConnections;
 }
 
 

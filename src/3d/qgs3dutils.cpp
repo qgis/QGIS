@@ -856,7 +856,7 @@ QVector3D Qgs3DUtils::screenPointToWorldPos( const QPoint &screenPoint, double d
   };
 
   // Apply inverse of projection matrix, then view matrix, to get from NDC to world coords.
-  return camera->viewMatrix().inverted() * camera->projectionMatrix().inverted() * screenPointNdc;
+  return camera->viewMatrix().inverted().map( camera->projectionMatrix().inverted().map( screenPointNdc ) );
 }
 
 void Qgs3DUtils::pitchAndYawFromViewVector( QVector3D vect, double &pitch, double &yaw )
@@ -1153,8 +1153,9 @@ QgsPoint Qgs3DUtils::screenPointToMapCoordinates( const QPoint &screenPoint, con
   const float pointDistance = ( cameraController->camera()->farPlane() + cameraController->camera()->nearPlane() ) / 2;
   const QVector3D worldPoint = ray.point( pointDistance );
   const QgsVector3D mapTransform = worldToMapCoordinates( worldPoint, mapSettings->origin() );
-  const QgsPoint mapPoint( mapTransform.x(), mapTransform.y(), mapTransform.z() );
-  return mapPoint;
+  // z is multiplied by the vertical scale, undo it.
+  const double verticalScale = mapSettings->terrainSettings() ? mapSettings->terrainSettings()->verticalScale() : 1.0;
+  return QgsPoint( mapTransform.x(), mapTransform.y(), mapTransform.z() / verticalScale );
 }
 
 QVector3D Qgs3DUtils::calculateDirectionalLightUpVector( const QVector3D &lightDirection )

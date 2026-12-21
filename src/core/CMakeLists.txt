@@ -205,6 +205,11 @@ set(QGIS_CORE_SRCS
   externalstorage/qgssimplecopyexternalstorage.cpp
   externalstorage/qgshttpexternalstorage.cpp
 
+  graph/qgsgraph.cpp
+  graph/qgsgraphanalyzer.cpp
+  graph/qgsgraphedge.cpp
+  graph/qgsgraphvertex.cpp
+
   layertree/qgscolorramplegendnode.cpp
   layertree/qgscolorramplegendnodesettings.cpp
   layertree/qgslayertreefiltersettings.cpp
@@ -293,6 +298,7 @@ set(QGIS_CORE_SRCS
   painting/qgsnullpainterdevice.cpp
   painting/qgspaintenginehack.cpp
   painting/qgspainting.cpp
+  painting/qgspicture.cpp
 
   pdf/qgspdfrenderer.cpp
 
@@ -1688,6 +1694,11 @@ set(QGIS_CORE_HDRS
   gps/qgssatelliteinformation.h
   gps/qgsvectorlayergpslogger.h
 
+  graph/qgsgraph.h
+  graph/qgsgraphanalyzer.h
+  graph/qgsgraphedge.h
+  graph/qgsgraphvertex.h
+
   labeling/qgscalloutposition.h
   labeling/qgslabelfeature.h
   labeling/qgslabeling.h
@@ -1845,6 +1856,7 @@ set(QGIS_CORE_HDRS
   painting/qgsnullpainterdevice.h
   painting/qgspaintenginehack.h
   painting/qgspainting.h
+  painting/qgspicture.h
 
   pal/costcalculator.h
   pal/feature.h
@@ -2791,6 +2803,7 @@ target_include_directories(qgis_core PUBLIC
   geometry
   geocoding
   gps
+  graph
   labeling
   labeling/rules
   layertree

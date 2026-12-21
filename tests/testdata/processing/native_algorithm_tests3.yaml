@@ -252,6 +252,9 @@ tests:
         name: expected/voronoi.gml
         type: vector
         pk: id
+        compare:
+          geometry:
+            normalize: True
 
   - algorithm: native:voronoipolygons
     name: Voronoi with buffer region (GEOS < 3.12.2)
@@ -305,9 +308,12 @@ tests:
         name: expected/voronoi_no_attributes.gml
         type: vector
         pk: id
+        compare:
+          geometry:
+            normalize: True
 
   - algorithm: native:voronoipolygons
-    name: Vornoi with vertical and horizontal Voronoi edges
+    name: Voronoi with vertical and horizontal Voronoi edges
     params:
       BUFFER: 0.0
       INPUT:
@@ -318,9 +324,12 @@ tests:
         name: expected/pointsvoronoi1diagram.gml
         type: vector
         pk: id
+        compare:
+          geometry:
+            normalize: True
 
   - algorithm: native:voronoipolygons
-    name: Vornoi with configuration that may cause numerical issues
+    name: Voronoi with configuration that may cause numerical issues
     params:
       BUFFER: 0.0
       INPUT:
@@ -336,6 +345,7 @@ tests:
             gml_id: skip
           geometry:
             precision: 2
+            normalize: True
 
   - algorithm: native:voronoipolygons
     name: Voronoi polygons, ensure filtering output to only polygon parts
@@ -355,6 +365,7 @@ tests:
             gml_id: skip
           geometry:
             precision: 2
+            normalize: True
 
   - algorithm: native:explodelines
     name: Explode lines

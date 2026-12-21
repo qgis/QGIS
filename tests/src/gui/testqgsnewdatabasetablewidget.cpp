@@ -115,11 +115,11 @@ void TestQgsNewDatabaseTableNameWidget::testWidgetSignalsPostgres()
 
   QVERIFY( !w->isValid() );
 
-  QSignalSpy validationSpy( w.get(), SIGNAL( validationChanged( bool ) ) );
-  QSignalSpy schemaSpy( w.get(), SIGNAL( schemaNameChanged( QString ) ) );
-  QSignalSpy tableSpy( w.get(), SIGNAL( tableNameChanged( QString ) ) );
-  QSignalSpy providerSpy( w.get(), SIGNAL( providerKeyChanged( QString ) ) );
-  QSignalSpy uriSpy( w.get(), SIGNAL( uriChanged( QString ) ) );
+  QSignalSpy validationSpy( w.get(), &QgsNewDatabaseTableNameWidget::validationChanged );
+  QSignalSpy schemaSpy( w.get(), &QgsNewDatabaseTableNameWidget::schemaNameChanged );
+  QSignalSpy tableSpy( w.get(), &QgsNewDatabaseTableNameWidget::tableNameChanged );
+  QSignalSpy providerSpy( w.get(), &QgsNewDatabaseTableNameWidget::providerKeyChanged );
+  QSignalSpy uriSpy( w.get(), &QgsNewDatabaseTableNameWidget::uriChanged );
 
   index = w->mBrowserProxyModel.mapToSource( w->mBrowserProxyModel.index( 0, 0 ) );
   QVERIFY( index.isValid() );
@@ -215,32 +215,25 @@ void TestQgsNewDatabaseTableNameWidget::testWidgetSignalsPostgres()
 
 void TestQgsNewDatabaseTableNameWidget::testWidgetSignalsGeopackage()
 {
-#ifdef ENABLE_PGTEST
   std::unique_ptr<QgsNewDatabaseTableNameWidget> w { std::make_unique<QgsNewDatabaseTableNameWidget>( nullptr, QStringList { "ogr" } ) };
-
-  auto index = w->mBrowserModel->findPath( u"pg:/PG_1"_s );
-  QVERIFY( index.isValid() );
-  w->mBrowserModel->dataItem( index )->populate( true );
   w->mBrowserTreeView->expandAll();
 
   QVERIFY( !w->isValid() );
 
-  QSignalSpy validationSpy( w.get(), SIGNAL( validationChanged( bool ) ) );
-  QSignalSpy schemaSpy( w.get(), SIGNAL( schemaNameChanged( QString ) ) );
-  const QSignalSpy tableSpy( w.get(), SIGNAL( tableNameChanged( QString ) ) );
-  const QSignalSpy providerSpy( w.get(), SIGNAL( providerKeyChanged( QString ) ) );
-  QSignalSpy uriSpy( w.get(), SIGNAL( uriChanged( QString ) ) );
+  QSignalSpy validationSpy( w.get(), &QgsNewDatabaseTableNameWidget::validationChanged );
+  QSignalSpy schemaSpy( w.get(), &QgsNewDatabaseTableNameWidget::schemaNameChanged );
+  QSignalSpy uriSpy( w.get(), &QgsNewDatabaseTableNameWidget::uriChanged );
 
-  /*
+#if 0
   QDialog d;
   QVBoxLayout l;
   l.addWidget( w.get() );
   d.setLayout( &l );
   d.exec();
-  //*/
+#endif
 
   uriSpy.clear();
-  index = w->mBrowserModel->findPath( u"gpkg:/%1"_s.arg( mGpkgPath ) );
+  QModelIndex index = w->mBrowserModel->findPath( u"gpkg:/%1"_s.arg( mGpkgPath ) );
   QVERIFY( index.isValid() );
   w->mBrowserTreeView->scrollTo( w->mBrowserProxyModel.mapFromSource( index ) );
   const auto rect = w->mBrowserTreeView->visualRect( w->mBrowserProxyModel.mapFromSource( index ) );
@@ -266,7 +259,6 @@ void TestQgsNewDatabaseTableNameWidget::testWidgetSignalsGeopackage()
   QCOMPARE( w->schema(), mGpkgPath );
   QCOMPARE( w->dataProviderKey(), QString( "ogr" ) );
   QCOMPARE( w->uri(), QString( mGpkgPath + u"|layername=newTableName"_s ) );
-#endif
 }
 
 QGSTEST_MAIN( TestQgsNewDatabaseTableNameWidget )

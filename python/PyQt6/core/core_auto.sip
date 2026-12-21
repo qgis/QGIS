@@ -411,6 +411,10 @@
 %Include auto_generated/gps/qgsgpsconnectionregistry.sip
 %Include auto_generated/gps/qgssatelliteinformation.sip
 %Include auto_generated/gps/qgsvectorlayergpslogger.sip
+%Include auto_generated/graph/qgsgraph.sip
+%Include auto_generated/graph/qgsgraphanalyzer.sip
+%Include auto_generated/graph/qgsgraphedge.sip
+%Include auto_generated/graph/qgsgraphvertex.sip
 %Include auto_generated/labeling/qgscalloutposition.sip
 %Include auto_generated/labeling/qgslabeling.sip
 %Include auto_generated/labeling/qgslabelingengine.sip
@@ -539,6 +543,7 @@
 %Include auto_generated/painting/qgsnullpainterdevice.sip
 %Include auto_generated/painting/qgspaintenginehack.sip
 %Include auto_generated/painting/qgspainting.sip
+%Include auto_generated/painting/qgspicture.sip
 %Include auto_generated/pdf/qgspdfrenderer.sip
 %Include auto_generated/plot/qgsbarchartplot.sip
 %Include auto_generated/plot/qgslinechartplot.sip

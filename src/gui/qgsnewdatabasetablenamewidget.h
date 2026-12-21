@@ -97,6 +97,13 @@ class GUI_EXPORT QgsNewDatabaseTableNameWidget : public QgsPanelWidget, private 
     //! Scroll to last selected index and expand it's children
     void showEvent( QShowEvent *e ) override;
 
+    /**
+     * Sets whether the widget allows the user to enter an existing table name.
+     *
+     * \since QGIS 4.6
+     */
+    void setAllowExistingNames( bool allow );
+
   signals:
 
     /**
@@ -160,6 +167,7 @@ class GUI_EXPORT QgsNewDatabaseTableNameWidget : public QgsPanelWidget, private 
     QString mValidationError;
     //! Table names cache
     QMap<QString, QStringList> mTableNamesCache;
+    bool mAllowExisting = false;
 
     static QStringList FILESYSTEM_BASED_DATAITEM_PROVIDERS;
 

@@ -365,7 +365,7 @@ void QgsExternalResourceWidget::loadDocument( const QString &path )
         mContent->cancel();
       }
 
-      mContent = mFileWidget->externalStorage()->fetch( resolvedPath, storageAuthConfigId() );
+      mContent = mFileWidget->externalStorage()->fetch( resolvedPath, storageAuthConfigId() ).release();
 
       mMediaWidget->setVisible( false );
       mPixmapLabel->setVisible( false );

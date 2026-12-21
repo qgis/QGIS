@@ -1131,6 +1131,12 @@ QgsCustomLayerOrderWidget QListView::indicator:indeterminate:disabled {
     image: url(@theme_path/icons/qcheckbox-checked-disabled.svg);
 }
 
+QgsSymbolSelectorWidget QTreeView::indicator:indeterminate {
+    border: none;
+    background-color: transparent;
+    image: none;
+}
+
 /* ==================================================================================== */
 /* TABLE VIEW                                                                           */
 /* ==================================================================================== */

@@ -86,7 +86,7 @@ QString QgsMapLayerFactory::typeToString( Qgis::LayerType type )
   return QString();
 }
 
-QgsMapLayer *QgsMapLayerFactory::createLayer( const QString &uri, const QString &name, Qgis::LayerType type, const LayerOptions &options, const QString &provider )
+std::unique_ptr<QgsMapLayer> QgsMapLayerFactory::createLayer( const QString &uri, const QString &name, Qgis::LayerType type, const LayerOptions &options, const QString &provider )
 {
   switch ( type )
   {
@@ -96,7 +96,7 @@ QgsMapLayer *QgsMapLayerFactory::createLayer( const QString &uri, const QString 
       vectorOptions.transformContext = options.transformContext;
       vectorOptions.loadDefaultStyle = options.loadDefaultStyle;
       vectorOptions.loadAllStoredStyles = options.loadAllStoredStyles;
-      return new QgsVectorLayer( uri, name, provider, vectorOptions );
+      return std::make_unique<QgsVectorLayer>( uri, name, provider, vectorOptions );
     }
 
     case Qgis::LayerType::Raster:
@@ -104,7 +104,7 @@ QgsMapLayer *QgsMapLayerFactory::createLayer( const QString &uri, const QString 
       QgsRasterLayer::LayerOptions rasterOptions;
       rasterOptions.transformContext = options.transformContext;
       rasterOptions.loadDefaultStyle = options.loadDefaultStyle;
-      return new QgsRasterLayer( uri, name, provider, rasterOptions );
+      return std::make_unique<QgsRasterLayer>( uri, name, provider, rasterOptions );
     }
 
     case Qgis::LayerType::Mesh:
@@ -112,25 +112,25 @@ QgsMapLayer *QgsMapLayerFactory::createLayer( const QString &uri, const QString 
       QgsMeshLayer::LayerOptions meshOptions;
       meshOptions.transformContext = options.transformContext;
       meshOptions.loadDefaultStyle = options.loadDefaultStyle;
-      return new QgsMeshLayer( uri, name, provider, meshOptions );
+      return std::make_unique<QgsMeshLayer>( uri, name, provider, meshOptions );
     }
 
     case Qgis::LayerType::VectorTile:
     {
       const QgsVectorTileLayer::LayerOptions vectorTileOptions( options.transformContext );
-      return new QgsVectorTileLayer( uri, name, vectorTileOptions );
+      return std::make_unique<QgsVectorTileLayer>( uri, name, vectorTileOptions );
     }
 
     case Qgis::LayerType::Annotation:
     {
       const QgsAnnotationLayer::LayerOptions annotationOptions( options.transformContext );
-      return new QgsAnnotationLayer( name, annotationOptions );
+      return std::make_unique<QgsAnnotationLayer>( name, annotationOptions );
     }
 
     case Qgis::LayerType::Group:
     {
       const QgsGroupLayer::LayerOptions groupOptions( options.transformContext );
-      return new QgsGroupLayer( name, groupOptions );
+      return std::make_unique<QgsGroupLayer>( name, groupOptions );
     }
 
     case Qgis::LayerType::PointCloud:
@@ -138,7 +138,7 @@ QgsMapLayer *QgsMapLayerFactory::createLayer( const QString &uri, const QString 
       QgsPointCloudLayer::LayerOptions pointCloudOptions;
       pointCloudOptions.loadDefaultStyle = options.loadDefaultStyle;
       pointCloudOptions.transformContext = options.transformContext;
-      return new QgsPointCloudLayer( uri, name, provider, pointCloudOptions );
+      return std::make_unique<QgsPointCloudLayer>( uri, name, provider, pointCloudOptions );
     }
 
     case Qgis::LayerType::TiledScene:
@@ -146,7 +146,7 @@ QgsMapLayer *QgsMapLayerFactory::createLayer( const QString &uri, const QString 
       QgsTiledSceneLayer::LayerOptions tiledSceneOptions;
       tiledSceneOptions.loadDefaultStyle = options.loadDefaultStyle;
       tiledSceneOptions.transformContext = options.transformContext;
-      return new QgsTiledSceneLayer( uri, name, provider, tiledSceneOptions );
+      return std::make_unique<QgsTiledSceneLayer>( uri, name, provider, tiledSceneOptions );
     }
 
     case Qgis::LayerType::Plugin:

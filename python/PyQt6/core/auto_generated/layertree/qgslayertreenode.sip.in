@@ -187,14 +187,14 @@ return their identifier.
 .. versionadded:: 4.4
 %End
 
-    static QgsLayerTreeNode *readXml( QDomElement &element, const QgsReadWriteContext &context ) /Factory/;
+    static std::unique_ptr<QgsLayerTreeNode> readXml( QDomElement &element, const QgsReadWriteContext &context );
 %Docstring
 Read layer tree from XML. Returns new instance. Does not resolve textual
 references to layers. Call
 :py:func:`~QgsLayerTreeNode.resolveReferences` afterwards to do it.
 %End
 
-    static QgsLayerTreeNode *readXml( QDomElement &element, const QgsProject *project ) /Factory/;
+    static std::unique_ptr<QgsLayerTreeNode> readXml( QDomElement &element, const QgsProject *project );
 %Docstring
 Read layer tree from XML. Returns new instance. Also resolves textual
 references to layers from the project (calls

@@ -29,7 +29,6 @@ from .FieldPyculator import FieldsPyculator
 from .HubDistanceLines import HubDistanceLines
 from .HubDistancePoints import HubDistancePoints
 from .KNearestConcaveHull import KNearestConcaveHull
-from .LinesToPolygons import LinesToPolygons
 from .MeanAndStdDevPlot import MeanAndStdDevPlot
 from .PointsDisplacement import PointsDisplacement
 from .PointsFromLines import PointsFromLines
@@ -42,7 +41,6 @@ from .RectanglesOvalsDiamondsVariable import RectanglesOvalsDiamondsVariable
 from .RegularPoints import RegularPoints
 from .SetRasterStyle import SetRasterStyle
 from .SetVectorStyle import SetVectorStyle
-from .TopoColors import TopoColor
 from .VariableDistanceBuffer import VariableDistanceBuffer
 from .VectorLayerHistogram import VectorLayerHistogram
 from .VectorLayerScatterplot import VectorLayerScatterplot
@@ -69,7 +67,6 @@ class QgisAlgorithmProvider(QgsProcessingProvider):
             HubDistanceLines(),
             HubDistancePoints(),
             KNearestConcaveHull(),
-            LinesToPolygons(),
             MeanAndStdDevPlot(),
             PointsDisplacement(),
             PointsFromLines(),
@@ -82,7 +79,6 @@ class QgisAlgorithmProvider(QgsProcessingProvider):
             RegularPoints(),
             SetRasterStyle(),
             SetVectorStyle(),
-            TopoColor(),
             VariableDistanceBuffer(),
             VectorLayerHistogram(),
             VectorLayerScatterplot(),

@@ -59,9 +59,10 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject, public Q
     //! Available item states
     enum State
     {
-      Normal,   //!< Normal state
-      Selected, //!< Item is selected
-      Hover,    //!< Cursor is hovering over an deselected item
+      Normal,      //!< Normal state
+      Selected,    //!< Item is selected
+      Hover,       //!< Cursor is hovering over an deselected item
+      Highlighted, //!< Component is being highlighted, eg to draw attention to it. \since QGIS 4.6
     };
 
     //! Available flags
@@ -214,6 +215,13 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject, public Q
     State state() const;
 
     /**
+     * Sets whether the component should be shown in a highlighted state.
+     *
+     * \since QGIS 4.6
+     */
+    void setHighlighted( bool highlighted );
+
+    /**
      * Returns the number of link points associated with the component on the specified \a edge.
      */
     virtual int linkPointCount( Qt::Edge edge ) const;
@@ -222,6 +230,14 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject, public Q
      * Returns the text to use for the link point with the specified \a index on the specified \a edge.
      */
     virtual QString linkPointText( Qt::Edge edge, int index ) const;
+
+    /**
+     * Returns TRUE if the link point with the specified \a index on the specified \a edge should be shown
+     * in a highlighted state.
+     *
+     * \since QGIS 4.6
+     */
+    virtual bool shouldHighlightLinkPoint( Qt::Edge edge, int index ) const;
 
     /**
      * Returns the location of the link point with the specified \a index on the specified \a edge.
@@ -432,6 +448,8 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject, public Q
 
     void fold( Qt::Edge edge, bool folded );
 
+    void paintHighlight( QPainter *painter );
+
     std::unique_ptr<QgsProcessingModelComponent> mComponent;
     QgsProcessingModelAlgorithm *mModel = nullptr;
 
@@ -459,11 +477,13 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject, public Q
     static constexpr double TEXT_MARGIN = 4;
     static constexpr double RECT_PEN_SIZE = 2;
     static constexpr double RECT_OUTLINE_SIZE = 10;
+    static constexpr double HIGHLIGHT_SIZE = 14.0;
     QSizeF mButtonSize { DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_HEIGHT };
 
     QFont mFont;
 
     bool mIsHovering = false;
+    bool mIsHighlighted = false;
     QSizeF mTempSize;
 };
 Q_DECLARE_OPERATORS_FOR_FLAGS( QgsModelComponentGraphicItem::Flags )
@@ -510,6 +530,8 @@ class GUI_EXPORT QgsModelParameterGraphicItem : public QgsModelComponentGraphicI
 
     int linkPointCount( Qt::Edge edge ) const override;
     QString linkPointText( Qt::Edge edge, int index ) const override;
+    bool shouldHighlightLinkPoint( Qt::Edge edge, int index ) const override;
+
     void updateStoredComponentPosition( const QPointF &pos, const QSizeF &size ) override;
 
   protected slots:
@@ -625,6 +647,13 @@ class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGra
      */
     void applyEdit( const QgsProcessingModelChildAlgorithm &algorithm );
 
+    /**
+     * Sets the output name to highlight, or an empty string to remove the highlight.
+     *
+     * \since QGIS 4.6
+     */
+    void setHighlightedOutput( const QString &outputName );
+
   signals:
 
     /**
@@ -675,6 +704,7 @@ class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGra
 
     int linkPointCount( Qt::Edge edge ) const override;
     QString linkPointText( Qt::Edge edge, int index ) const override;
+    bool shouldHighlightLinkPoint( Qt::Edge edge, int index ) const override;
     void updateStoredComponentPosition( const QPointF &pos, const QSizeF &size ) override;
 
   protected slots:
@@ -700,6 +730,7 @@ class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGra
     QgsProcessingModelChildAlgorithmResult mResults;
     double mProgress = -1;
     bool mIsValid = true;
+    QString mHighlightedOutputName;
 };
 
 /**

@@ -190,7 +190,7 @@ void TestQgsPdalProvider::querySublayers()
 
   // make sure result is valid to load layer from
   const QgsProviderSublayerDetails::LayerOptions options { QgsCoordinateTransformContext() };
-  std::unique_ptr<QgsPointCloudLayer> ml( qgis::down_cast<QgsPointCloudLayer *>( res.at( 0 ).toLayer( options ) ) );
+  std::unique_ptr<QgsPointCloudLayer> ml = qgis::unique_ptr_static_cast<QgsPointCloudLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( ml->isValid() );
 }
 

@@ -57,8 +57,8 @@ class CORE_EXPORT QgsEsriI3SDataProvider final : public QgsTiledSceneDataProvide
     QgsDoubleRange zRange() const final;
 
   private:
-    bool loadFromRestService( const QString &uri, json &layerJson, QString &i3sVersion );
-    bool loadFromSlpk( const QString &uri, json &layerJson, QString &i3sVersion );
+    bool loadFromRestService( const QString &uri, json &layerJson );
+    bool loadFromSlpk( const QString &uri, json &layerJson );
     bool checkI3SVersion( const QString &i3sVersion );
 
     bool mIsValid = false;

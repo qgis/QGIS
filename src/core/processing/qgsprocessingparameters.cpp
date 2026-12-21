@@ -39,6 +39,8 @@
 #include "qgsrasterfilewriter.h"
 #include "qgsreferencedgeometry.h"
 #include "qgssettings.h"
+#include "qgssymbolconverter.h"
+#include "qgssymbolconverterregistry.h"
 #include "qgssymbollayerutils.h"
 #include "qgsunittypes.h"
 #include "qgsvariantutils.h"
@@ -2264,6 +2266,64 @@ QColor QgsProcessingParameters::parameterAsColor( const QgsProcessingParameterDe
   return c;
 }
 
+std::unique_ptr<QgsSymbol> QgsProcessingParameters::parameterAsSymbol( const QgsProcessingParameterDefinition *definition, const QVariant &value, QgsProcessingContext & )
+{
+  if ( !definition )
+    return nullptr;
+
+  if ( value.userType() == QMetaType::QVariantMap )
+  {
+    const QVariantMap map = value.toMap();
+    if ( !map.contains( u"format"_s ) || !map.contains( u"symbol"_s ) )
+      return nullptr;
+
+    const QgsAbstractSymbolConverter *converter = QgsApplication::symbolConverterRegistry()->converter( map.value( u"format"_s ).toString() );
+    if ( !converter )
+      return nullptr;
+
+    QgsReadWriteContext rwContext;
+    QgsSymbolConverterContext symbolContext( rwContext );
+    if ( auto symbolParam = dynamic_cast< const QgsProcessingParameterSymbol * >( definition ) )
+    {
+      symbolContext.setTypeHint( symbolParam->symbolType() );
+    }
+    try
+    {
+      std::unique_ptr<QgsSymbol> res = converter->createSymbol( map.value( u"symbol"_s ), symbolContext );
+      if ( !res )
+      {
+        QgsDebugError( symbolContext.errors().join( "\n" ) );
+      }
+      return res;
+    }
+    catch ( QgsNotSupportedException &e )
+    {
+      QgsDebugError( e.what() );
+      return nullptr;
+    }
+  }
+  else if ( value.userType() == QMetaType::QString )
+  {
+    const QString symbolXml = value.toString();
+    QDomDocument doc;
+    if ( !doc.setContent( symbolXml ) )
+      return nullptr;
+
+    QgsReadWriteContext context;
+    std::unique_ptr<QgsSymbol> symbol = QgsSymbolLayerUtils::loadSymbol( doc.documentElement(), context );
+    return symbol;
+  }
+  return nullptr;
+}
+
+std::unique_ptr<QgsSymbol> QgsProcessingParameters::parameterAsSymbol( const QgsProcessingParameterDefinition *definition, const QVariantMap &parameters, QgsProcessingContext &context )
+{
+  if ( !definition )
+    return nullptr;
+
+  return parameterAsSymbol( definition, parameters.value( definition->name() ), context );
+}
+
 QString QgsProcessingParameters::parameterAsConnectionName( const QgsProcessingParameterDefinition *definition, const QVariantMap &parameters, const QgsProcessingContext &context )
 {
   if ( !definition )
@@ -2520,6 +2580,8 @@ std::unique_ptr<QgsProcessingParameterDefinition> QgsProcessingParameters::param
     return QgsProcessingParameterMapTheme::fromScriptCode( name, description, isOptional, definition );
   else if ( type == "datetime"_L1 )
     return QgsProcessingParameterDateTime::fromScriptCode( name, description, isOptional, definition );
+  else if ( type == "providerconnectiontype"_L1 )
+    return QgsProcessingParameterProviderConnectionType::fromScriptCode( name, description, isOptional, definition );
   else if ( type == "providerconnection"_L1 )
     return QgsProcessingParameterProviderConnection::fromScriptCode( name, description, isOptional, definition );
   else if ( type == "databaseschema"_L1 )
@@ -9220,12 +9282,59 @@ QString QgsProcessingParameterDateTime::userFriendlyString( const QVariant &valu
 }
 
 //
+// QgsProcessingParameterProviderConnectionType
+//
+
+QgsProcessingParameterProviderConnectionType::QgsProcessingParameterProviderConnectionType( const QString &name, const QString &description, const QVariant &defaultValue, bool optional )
+  : QgsProcessingParameterDefinition( name, description, defaultValue, optional )
+{}
+
+
+QgsProcessingParameterDefinition *QgsProcessingParameterProviderConnectionType::clone() const
+{
+  return new QgsProcessingParameterProviderConnectionType( *this );
+}
+
+QString QgsProcessingParameterProviderConnectionType::valueAsPythonString( const QVariant &value, QgsProcessingContext & ) const
+{
+  if ( !value.isValid() )
+    return u"None"_s;
+
+  if ( value.userType() == qMetaTypeId<QgsProperty>() )
+    return u"QgsProperty.fromExpression('%1')"_s.arg( value.value< QgsProperty >().asExpression() );
+
+  return QgsProcessingUtils::stringToPythonLiteral( value.toString() );
+}
+
+std::unique_ptr<QgsProcessingParameterProviderConnectionType> QgsProcessingParameterProviderConnectionType::fromScriptCode(
+  const QString &name, const QString &description, bool isOptional, const QString &definition
+)
+{
+  QString def = definition;
+
+  if ( def.startsWith( '"' ) || def.startsWith( '\'' ) )
+    def = def.mid( 1 );
+  if ( def.endsWith( '"' ) || def.endsWith( '\'' ) )
+    def.chop( 1 );
+
+  QVariant defaultValue = def;
+
+  if ( defaultValue == "None"_L1 || defaultValue.toString().isEmpty() )
+    defaultValue = QVariant();
+
+  return std::make_unique<QgsProcessingParameterProviderConnectionType>( name, description, defaultValue, isOptional );
+}
+
+//
 // QgsProcessingParameterProviderConnection
 //
 
-QgsProcessingParameterProviderConnection::QgsProcessingParameterProviderConnection( const QString &name, const QString &description, const QString &provider, const QVariant &defaultValue, bool optional )
+QgsProcessingParameterProviderConnection::QgsProcessingParameterProviderConnection(
+  const QString &name, const QString &description, const QString &provider, const QVariant &defaultValue, bool optional, const QString &parentConnectionTypeParameterName
+)
   : QgsProcessingParameterDefinition( name, description, defaultValue, optional )
   , mProviderId( provider )
+  , mParentConnectionTypeParameterName( parentConnectionTypeParameterName )
 {}
 
 
@@ -9279,8 +9388,13 @@ QString QgsProcessingParameterProviderConnection::asPythonString( const QgsProce
         code += ", optional=True"_L1;
 
       QgsProcessingContext c;
-      code += u", defaultValue=%1)"_s.arg( valueAsPythonString( mDefault, c ) );
+      code += u", defaultValue=%1"_s.arg( valueAsPythonString( mDefault, c ) );
 
+      if ( !mParentConnectionTypeParameterName.isEmpty() )
+      {
+        code += u", parentConnectionTypeParameterName=%1"_s.arg( QgsProcessingUtils::stringToPythonLiteral( mParentConnectionTypeParameterName ) );
+      }
+      code += ')';
       return code;
     }
   }
@@ -9291,6 +9405,10 @@ QVariantMap QgsProcessingParameterProviderConnection::toVariantMap() const
 {
   QVariantMap map = QgsProcessingParameterDefinition::toVariantMap();
   map.insert( u"provider"_s, mProviderId );
+  if ( !mParentConnectionTypeParameterName.isEmpty() )
+  {
+    map.insert( u"parentConnectionTypeParameterName"_s, mParentConnectionTypeParameterName );
+  }
   return map;
 }
 
@@ -9298,7 +9416,26 @@ bool QgsProcessingParameterProviderConnection::fromVariantMap( const QVariantMap
 {
   QgsProcessingParameterDefinition::fromVariantMap( map );
   mProviderId = map.value( u"provider"_s ).toString();
+  mParentConnectionTypeParameterName = map.value( u"parentConnectionTypeParameterName"_s ).toString();
   return true;
+}
+
+QStringList QgsProcessingParameterProviderConnection::dependsOnOtherParameters() const
+{
+  QStringList depends;
+  if ( !mParentConnectionTypeParameterName.isEmpty() )
+    depends << mParentConnectionTypeParameterName;
+  return depends;
+}
+
+QString QgsProcessingParameterProviderConnection::parentConnectionTypeParameterName() const
+{
+  return mParentConnectionTypeParameterName;
+}
+
+void QgsProcessingParameterProviderConnection::setParentConnectionTypeParameterName( const QString &name )
+{
+  mParentConnectionTypeParameterName = name;
 }
 
 std::unique_ptr<QgsProcessingParameterProviderConnection> QgsProcessingParameterProviderConnection::fromScriptCode( const QString &name, const QString &description, bool isOptional, const QString &definition )
@@ -10308,4 +10445,110 @@ std::unique_ptr<QgsProcessingParameterVectorTileDestination> QgsProcessingParame
 )
 {
   return std::make_unique<QgsProcessingParameterVectorTileDestination>( name, description, definition.isEmpty() ? QVariant() : definition, isOptional );
+}
+
+//
+// QgsProcessingParameterSymbol
+//
+
+QgsProcessingParameterSymbol::QgsProcessingParameterSymbol( const QString &name, const QString &description, Qgis::SymbolType symbolType, const QVariant &defaultValue, bool optional )
+  : QgsProcessingParameterDefinition( name, description, defaultValue, optional )
+  , mSymbolType( symbolType )
+{}
+
+QgsProcessingParameterDefinition *QgsProcessingParameterSymbol::clone() const
+{
+  return new QgsProcessingParameterSymbol( *this );
+}
+
+bool QgsProcessingParameterSymbol::checkValueIsAcceptable( const QVariant &input, QgsProcessingContext * ) const
+{
+  if ( !input.isValid() && !mDefault.isValid() )
+    return mFlags & Qgis::ProcessingParameterFlag::Optional;
+
+  if ( ( input.userType() == QMetaType::Type::QString && input.toString().isEmpty() ) || ( !input.isValid() && mDefault.userType() == QMetaType::Type::QString && mDefault.toString().isEmpty() ) )
+    return mFlags & Qgis::ProcessingParameterFlag::Optional;
+
+  if ( input.userType() == QMetaType::Type::QString )
+  {
+    const QString symbolXml = input.toString();
+    QDomDocument doc;
+    if ( !doc.setContent( symbolXml ) )
+      return false;
+
+    QgsReadWriteContext context;
+    std::unique_ptr<QgsSymbol> symbol = QgsSymbolLayerUtils::loadSymbol( doc.documentElement(), context );
+    return symbol.get();
+  }
+  else if ( input.userType() == QMetaType::Type::QVariantMap )
+  {
+    const QVariantMap map = input.toMap();
+    if ( !map.contains( u"format"_s ) || !map.contains( u"symbol"_s ) )
+      return false;
+
+    return true;
+  }
+
+  return false;
+}
+
+QString QgsProcessingParameterSymbol::valueAsPythonString( const QVariant &value, QgsProcessingContext & ) const
+{
+  if ( !value.isValid() )
+    return u"None"_s;
+
+  if ( value.userType() == qMetaTypeId<QgsProperty>() )
+    return u"QgsProperty.fromExpression('%1')"_s.arg( value.value< QgsProperty >().asExpression() );
+
+  return QgsProcessingUtils::variantToPythonLiteral( value );
+}
+
+QString QgsProcessingParameterSymbol::asPythonString( QgsProcessing::PythonOutputType outputType ) const
+{
+  switch ( outputType )
+  {
+    case QgsProcessing::PythonOutputType::PythonQgsProcessingAlgorithmSubclass:
+    {
+      QString code = u"QgsProcessingParameterSymbol('%1', %2, "_s.arg( name(), QgsProcessingUtils::stringToPythonLiteral( description() ) );
+      code += u"symbolType=Qgis.SymbolType.%1"_s.arg( qgsEnumValueToKey( mSymbolType ) );
+      if ( mFlags & Qgis::ProcessingParameterFlag::Optional )
+        code += ", optional=True"_L1;
+      QgsProcessingContext c;
+      code += u", defaultValue=%1)"_s.arg( valueAsPythonString( mDefault, c ) );
+      return code;
+    }
+  }
+  return QString();
+}
+
+QVariantMap QgsProcessingParameterSymbol::toVariantMap() const
+{
+  QVariantMap map = QgsProcessingParameterDefinition::toVariantMap();
+  map.insert( u"symbolType"_s, qgsEnumValueToKey( mSymbolType ) );
+  return map;
+}
+
+bool QgsProcessingParameterSymbol::fromVariantMap( const QVariantMap &map )
+{
+  QgsProcessingParameterDefinition::fromVariantMap( map );
+  mSymbolType = qgsEnumKeyToValue( map.value( u"symbolType"_s ).toString(), Qgis::SymbolType::Fill );
+  return true;
+}
+
+QString QgsProcessingParameterSymbol::userFriendlyString( const QVariant &value ) const
+{
+  if ( QgsVariantUtils::isNull( value ) )
+    return QString();
+
+  return QObject::tr( "Symbol" );
+}
+
+Qgis::SymbolType QgsProcessingParameterSymbol::symbolType() const
+{
+  return mSymbolType;
+}
+
+void QgsProcessingParameterSymbol::setSymbolType( Qgis::SymbolType type )
+{
+  mSymbolType = type;
 }

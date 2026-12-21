@@ -42,6 +42,7 @@
 #include <QPalette>
 #include <QPicture>
 #include <QString>
+#include <QStyleOptionGraphicsItem>
 #include <QSvgRenderer>
 
 #include "moc_qgsmodelcomponentgraphicitem.cpp"
@@ -327,6 +328,20 @@ QRectF QgsModelComponentGraphicItem::boundingRect() const
     outlineSize = RECT_OUTLINE_SIZE + 0.5; // 0.5 for antialiasing
   }
 
+  if ( state() == Highlighted )
+  {
+    // we want the highlight effect to be independent on the view zoom
+    double scale = 1.0;
+    if ( scene() && !scene()->views().isEmpty() )
+    {
+      scale = QStyleOptionGraphicsItem::levelOfDetailFromTransform( scene()->views().constFirst()->transform() );
+      if ( scale <= 0 )
+        scale = 1;
+    }
+    const double highlightSize = HIGHLIGHT_SIZE / scale;
+    outlineSize = std::max( outlineSize, highlightSize + 0.5 / scale );
+  }
+
   return QRectF(
     -( itemSize().width() ) / 2 - RECT_PEN_SIZE - outlineSize,
     -( itemSize().height() ) / 2 - hUp - RECT_PEN_SIZE - outlineSize,
@@ -367,6 +382,10 @@ void QgsModelComponentGraphicItem::paintBackground( QPainter *painter, const QSt
         color = color.darker( 105 );
         break;
 
+      case Highlighted:
+        color = color.lighter( 105 );
+        break;
+
       case Normal:
         break;
     }
@@ -389,6 +408,11 @@ void QgsModelComponentGraphicItem::paintBackground( QPainter *painter, const QSt
 
 void QgsModelComponentGraphicItem::paintOutline( QPainter *painter, const QStyleOptionGraphicsItem *, QWidget * )
 {
+  if ( state() == Highlighted )
+  {
+    paintHighlight( painter );
+  }
+
   const QColor outline = outlineColor();
   if ( outline.isValid() )
   {
@@ -423,6 +447,9 @@ void QgsModelComponentGraphicItem::paint( QPainter *painter, const QStyleOptionG
       case Hover:
         color = color.darker( 105 );
         break;
+      case Highlighted:
+        color = color.lighter( 105 );
+        break;
 
       case Normal:
         break;
@@ -433,7 +460,11 @@ void QgsModelComponentGraphicItem::paint( QPainter *painter, const QStyleOptionG
   {
     foreColor = textColor( state() );
   }
-  painter->setFont( font() );
+  const QFont standardFont = font();
+  QFont highlightedFont = standardFont;
+  highlightedFont.setBold( true );
+
+  painter->setFont( standardFont );
   painter->setPen( QPen( foreColor ) );
 
   QString text;
@@ -456,7 +487,9 @@ void QgsModelComponentGraphicItem::paint( QPainter *painter, const QStyleOptionG
 
   painter->setPen( QPen( QApplication::palette().color( QPalette::Text ) ) );
 
+  const bool isHighlighted = state() == State::Highlighted;
   const QFontMetricsF fm( font() );
+  const QFontMetricsF highlightMetrics( highlightedFont );
   double y;
   QPointF pt;
   if ( linkPointCount( Qt::TopEdge ) )
@@ -469,12 +502,18 @@ void QgsModelComponentGraphicItem::paint( QPainter *painter, const QStyleOptionG
       for ( int idx = 0; idx < linkPointCount( Qt::TopEdge ); ++idx )
       {
         text = linkPointText( Qt::TopEdge, idx );
-        y = linkPoint( Qt::TopEdge, idx, false ).y() + fm.capHeight() / 2.0;
+
+        const bool highlighted = isHighlighted && shouldHighlightLinkPoint( Qt::TopEdge, idx );
+        painter->setFont( highlighted ? highlightedFont : standardFont );
+
+        const double capHeight = isHighlighted ? highlightMetrics.capHeight() : fm.capHeight();
+        y = linkPoint( Qt::TopEdge, idx, false ).y() + capHeight / 2.0;
         pt = QPointF( -componentSize.width() / 2 + SOCKET_MARGIN + 10, y );
         painter->drawText( pt, text );
       }
     }
   }
+  painter->setFont( standardFont );
   if ( linkPointCount( Qt::BottomEdge ) )
   {
     y = linkPoint( Qt::BottomEdge, -1, false ).y() + fm.capHeight() / 2.0;
@@ -486,14 +525,21 @@ void QgsModelComponentGraphicItem::paint( QPainter *painter, const QStyleOptionG
       for ( int idx = 0; idx < linkPointCount( Qt::BottomEdge ); ++idx )
       {
         text = linkPointText( Qt::BottomEdge, idx );
-        y = linkPoint( Qt::BottomEdge, idx, false ).y() + fm.capHeight() / 2.0;
-        double w = fm.boundingRect( text ).width();
+        const bool highlighted = isHighlighted && shouldHighlightLinkPoint( Qt::BottomEdge, idx );
+        painter->setFont( highlighted ? highlightedFont : standardFont );
+
+        const double capHeight = isHighlighted ? highlightMetrics.capHeight() : fm.capHeight();
+
+        y = linkPoint( Qt::BottomEdge, idx, false ).y() + capHeight / 2.0;
+        const double w = highlighted ? highlightMetrics.boundingRect( text ).width() : fm.boundingRect( text ).width();
+
         const double x = componentSize.width() / 2.0 - w - SOCKET_MARGIN - 10;
 
         painter->drawText( QPointF( x, y ), text );
       }
     }
   }
+  painter->setFont( standardFont );
 
   const QPixmap px = iconPixmap();
   if ( !px.isNull() )
@@ -650,6 +696,52 @@ void QgsModelComponentGraphicItem::fold( Qt::Edge edge, bool folded )
   update();
 }
 
+void QgsModelComponentGraphicItem::paintHighlight( QPainter *painter )
+{
+  // highlight effect should be constant in terms of pixels, ie it shouldn't scale with the view zoom
+  double scale = QStyleOptionGraphicsItem::levelOfDetailFromTransform( painter->transform() );
+  if ( scale <= 0.0 )
+    scale = 1;
+  const double highlightSize = HIGHLIGHT_SIZE / scale;
+
+  const QColor highlightColor = strokeColor( Highlighted );
+
+  painter->save();
+  painter->setRenderHint( QPainter::RenderHint::Antialiasing, true );
+  painter->setPen( Qt::NoPen );
+
+  // the highlight effect is an "outer glow". But to keep things cheap we
+  // just use a basic vector outer glow, by stacking a few rectangles of growing
+  // size on top of each other. This is just to draw attention to a component,
+  // we don't need anything fancy...
+  const QRectF actualRect = itemRect();
+  constexpr int STEPS = 5; // more steps = smoother. I think this actually looks nicer with a visible step, not completely smooth
+  constexpr double CORNER_RADIUS = 0.8;
+  for ( int i = STEPS; i >= 1; --i )
+  {
+    const double thisStepFraction = static_cast<double>( i ) / STEPS;
+    const double thisStepSize = highlightSize * thisStepFraction;
+    const QRectF thisStepRect = actualRect.adjusted( -thisStepSize, -thisStepSize, thisStepSize, thisStepSize );
+
+    const double thisStepCornerRadius = thisStepSize * CORNER_RADIUS;
+
+    QColor thisStepColor = highlightColor;
+    // nothing special about these numbers, they just look nicer then a straight linear opacity gradient!
+    const double thisStepOpacity = std::clamp( std::pow( 1.0 - thisStepFraction, 1.5 ) * 0.5, 0.0, 1.0 );
+    thisStepColor.setAlphaF( thisStepOpacity );
+    painter->setBrush( thisStepColor );
+
+    // draw this step's rect as a hollow glow (ie clip out the center bit)
+    QPainterPath path;
+    path.setFillRule( Qt::OddEvenFill );
+    path.addRoundedRect( thisStepRect, thisStepCornerRadius, thisStepCornerRadius );
+    path.addRect( actualRect );
+    painter->drawPath( path );
+  }
+
+  painter->restore();
+}
+
 QString QgsModelComponentGraphicItem::label() const
 {
   return mLabel;
@@ -661,9 +753,21 @@ void QgsModelComponentGraphicItem::setLabel( const QString &label )
   update();
 }
 
+void QgsModelComponentGraphicItem::setHighlighted( bool highlighted )
+{
+  if ( highlighted == mIsHighlighted )
+    return;
+
+  prepareGeometryChange();
+  mIsHighlighted = highlighted;
+  update();
+}
+
 QgsModelComponentGraphicItem::State QgsModelComponentGraphicItem::state() const
 {
-  if ( isSelected() )
+  if ( mIsHighlighted )
+    return Highlighted;
+  else if ( isSelected() )
     return Selected;
   else if ( mIsHovering )
     return Hover;
@@ -679,6 +783,11 @@ int QgsModelComponentGraphicItem::linkPointCount( Qt::Edge ) const
 QString QgsModelComponentGraphicItem::linkPointText( Qt::Edge, int ) const
 {
   return QString();
+}
+
+bool QgsModelComponentGraphicItem::shouldHighlightLinkPoint( Qt::Edge, int ) const
+{
+  return false;
 }
 
 QPointF QgsModelComponentGraphicItem::linkPoint( Qt::Edge edge, int index, bool incoming ) const
@@ -933,7 +1042,9 @@ QColor QgsModelParameterGraphicItem::fillColor( QgsModelComponentGraphicItem::St
     case Hover:
       c = c.darker( 105 );
       break;
-
+    case Highlighted:
+      c = c.lighter( 105 );
+      break;
     case Normal:
       break;
   }
@@ -948,6 +1059,7 @@ QColor QgsModelParameterGraphicItem::strokeColor( QgsModelComponentGraphicItem::
       return QColor( 116, 113, 68 );
     case Hover:
     case Normal:
+    case Highlighted:
       return QColor( 234, 226, 118 );
   }
   return QColor();
@@ -1003,6 +1115,11 @@ QString QgsModelParameterGraphicItem::linkPointText( Qt::Edge, int index ) const
   }
 
   return QString();
+}
+
+bool QgsModelParameterGraphicItem::shouldHighlightLinkPoint( Qt::Edge edge, int index ) const
+{
+  return edge == Qt::BottomEdge && index == 0;
 }
 
 QColor QgsModelParameterGraphicItem::linkColor( Qt::Edge /* unused in this implementation because parameters only have a bottom edge */, int index ) const
@@ -1310,6 +1427,9 @@ QColor QgsModelChildAlgorithmGraphicItem::fillColor( QgsModelComponentGraphicIte
     case Hover:
       c = c.darker( 105 );
       break;
+    case Highlighted:
+      c = c.darker( 105 );
+      break;
 
     case Normal:
       break;
@@ -1325,6 +1445,7 @@ QColor QgsModelChildAlgorithmGraphicItem::strokeColor( QgsModelComponentGraphicI
       return mIsValid ? QColor( 50, 50, 50 ) : QColor( 80, 0, 0 );
     case Hover:
     case Normal:
+    case Highlighted:
       return mIsValid ? Qt::gray : QColor( 134, 0, 0 );
   }
   return QColor();
@@ -1533,6 +1654,21 @@ QString QgsModelChildAlgorithmGraphicItem::linkPointText( Qt::Edge edge, int ind
   return QString();
 }
 
+bool QgsModelChildAlgorithmGraphicItem::shouldHighlightLinkPoint( Qt::Edge edge, int index ) const
+{
+  if ( mHighlightedOutputName.isEmpty() || edge != Qt::Edge::BottomEdge )
+    return false;
+
+  const QgsProcessingModelChildAlgorithm *child = dynamic_cast<const QgsProcessingModelChildAlgorithm *>( component() );
+  if ( !child || !child->algorithm() || index >= child->algorithm()->outputDefinitions().length() )
+  {
+    return false;
+  }
+
+  const QgsProcessingOutputDefinition *output = child->algorithm()->outputDefinitions().at( index );
+  return output->name() == mHighlightedOutputName;
+}
+
 void QgsModelChildAlgorithmGraphicItem::updateStoredComponentPosition( const QPointF &pos, const QSizeF &size )
 {
   if ( QgsProcessingModelChildAlgorithm *child = dynamic_cast<QgsProcessingModelChildAlgorithm *>( component() ) )
@@ -1713,6 +1849,15 @@ void QgsModelChildAlgorithmGraphicItem::applyEdit( const QgsProcessingModelChild
   emit changed();
 }
 
+void QgsModelChildAlgorithmGraphicItem::setHighlightedOutput( const QString &outputName )
+{
+  if ( mHighlightedOutputName == outputName )
+    return;
+
+  mHighlightedOutputName = outputName;
+  update();
+}
+
 void QgsModelChildAlgorithmGraphicItem::paintBackground( QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget )
 {
   if ( mProgress < 0 )
@@ -1737,7 +1882,9 @@ void QgsModelChildAlgorithmGraphicItem::paintBackground( QPainter *painter, cons
       case Hover:
         color = color.darker( 105 );
         break;
-
+      case Highlighted:
+        color = color.lighter( 105 );
+        break;
       case Normal:
         break;
     }
@@ -1885,6 +2032,9 @@ QColor QgsModelOutputGraphicItem::fillColor( QgsModelComponentGraphicItem::State
     case Hover:
       c = c.darker( 105 );
       break;
+    case Highlighted:
+      c = c.lighter( 105 );
+      break;
 
     case Normal:
       break;
@@ -1900,6 +2050,7 @@ QColor QgsModelOutputGraphicItem::strokeColor( QgsModelComponentGraphicItem::Sta
       return QColor( 42, 65, 42 );
     case Hover:
     case Normal:
+    case Highlighted:
       return QColor( 90, 140, 90 );
   }
   return QColor();
@@ -2069,6 +2220,9 @@ QColor QgsModelGroupBoxGraphicItem::fillColor( QgsModelComponentGraphicItem::Sta
     case Hover:
       c = c.darker( 105 );
       break;
+    case Highlighted:
+      c = c.lighter( 105 );
+      break;
 
     case Normal:
       break;
@@ -2084,6 +2238,7 @@ QColor QgsModelGroupBoxGraphicItem::strokeColor( QgsModelComponentGraphicItem::S
       return QColor( 50, 50, 50 );
     case Hover:
     case Normal:
+    case Highlighted:
       return QColor( 150, 150, 150 );
   }
   return QColor();
@@ -2263,6 +2418,9 @@ QColor QgsModelCommentGraphicItem::fillColor( QgsModelComponentGraphicItem::Stat
     case Hover:
       c = c.darker( 105 );
       break;
+    case Highlighted:
+      c = c.lighter( 105 );
+      break;
 
     case Normal:
       break;
@@ -2278,6 +2436,7 @@ QColor QgsModelCommentGraphicItem::strokeColor( QgsModelComponentGraphicItem::St
       return QColor( 50, 50, 50 );
     case Hover:
     case Normal:
+    case Highlighted:
       return QColor( 150, 150, 150 );
   }
   return QColor();

@@ -156,6 +156,14 @@ QVariantMap QgsJoinByAttributeAlgorithm::processAlgorithm( const QVariantMap &pa
   if ( joinField2Index < 0 )
     throw QgsProcessingException( QObject::tr( "Invalid join field from layer 2: “%1” does not exist" ).arg( field2Name ) );
 
+  const QgsField field1 = input->fields().field( joinField1Index );
+  const QgsField field2 = input->fields().field( joinField2Index );
+  if ( field1.type() != field2.type() )
+    feedback->pushWarning(
+      QObject::tr( "Joined fields have different types: %1 (%2) vs %3 (%4). The join may be unsuccessful." )
+        .arg( QMetaType( field1.type() ).name(), field1.name(), QMetaType( field2.type() ).name(), field2.name() )
+    );
+
   QgsFields outFields2;
   QgsAttributeList fields2Indices;
   if ( fieldsToCopy.empty() )

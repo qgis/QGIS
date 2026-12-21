@@ -1461,5 +1461,19 @@ sfcgal::shared_prim QgsSfcgalEngine::primitiveScale( const sfcgal::primitive *pr
 
 #endif
 
+#if SFCGAL_VERSION_NUM >= SFCGAL_COMPUTE_VERSION( 3, 0, 0 )
+sfcgal::shared_prim QgsSfcgalEngine::createPyramid( double base_side_length, double height, unsigned int base_num_sides, QString *errorMsg )
+{
+  sfcgal::primitive *result = sfcgal_primitive_create( SFCGAL_TYPE_PYRAMID );
+  CHECK_SUCCESS( errorMsg, nullptr );
+
+  sfcgal_primitive_set_parameter_double( result, "base_side_length", base_side_length );
+  sfcgal_primitive_set_parameter_double( result, "height", height );
+  sfcgal_primitive_set_parameter_int( result, "base_num_sides", base_num_sides );
+  CHECK_SUCCESS( errorMsg, nullptr );
+
+  return sfcgal::make_shared_prim( result );
+}
+#endif
 
 #endif // #ifdef HAVE_SFCGAL

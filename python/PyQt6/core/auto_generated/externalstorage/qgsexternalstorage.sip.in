@@ -36,7 +36,7 @@ Returns the translated external storage name, which should be used for
 any user-visible display of the external storage name.
 %End
 
-    QgsExternalStorageStoredContent *store( const QString &filePath, const QString &url, const QString &authCfg = QString(), Qgis::ActionStart storingMode = Qgis::ActionStart::Deferred ) const /Factory/;
+    std::unique_ptr<QgsExternalStorageStoredContent> store( const QString &filePath, const QString &url, const QString &authCfg = QString(), Qgis::ActionStart storingMode = Qgis::ActionStart::Deferred ) const;
 %Docstring
 Stores file ``filePath`` to the ``url`` for this project external
 storage. Storing process is run in background. Returns a
@@ -60,7 +60,7 @@ case its needed.
 Caller takes ownership of the returned symbol.
 %End
 
-    QgsExternalStorageFetchedContent *fetch( const QString &url, const QString &authCfg = QString(), Qgis::ActionStart fetchingMode = Qgis::ActionStart::Deferred ) const /Factory/;
+    std::unique_ptr<QgsExternalStorageFetchedContent> fetch( const QString &url, const QString &authCfg = QString(), Qgis::ActionStart fetchingMode = Qgis::ActionStart::Deferred ) const;
 %Docstring
 Fetches file from ``url`` for this project external storage. Fetching
 process is run in background. Returns a

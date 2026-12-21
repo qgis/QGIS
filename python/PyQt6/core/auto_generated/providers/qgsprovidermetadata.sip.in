@@ -205,6 +205,7 @@ to be able to later load the associated shared library object.
       FileBasedUris,
       SaveLayerMetadata,
       ParallelCreateProvider,
+      DatabaseConnections,
     };
     typedef QFlags<QgsProviderMetadata::ProviderCapability> ProviderCapabilities;
 

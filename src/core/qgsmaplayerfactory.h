@@ -97,7 +97,7 @@ class CORE_EXPORT QgsMapLayerFactory
      *
      * \since QGIS 3.22
      */
-    static QgsMapLayer *createLayer( const QString &uri, const QString &name, Qgis::LayerType type, const LayerOptions &options, const QString &provider = QString() ) SIP_FACTORY;
+    static std::unique_ptr<QgsMapLayer> createLayer( const QString &uri, const QString &name, Qgis::LayerType type, const LayerOptions &options, const QString &provider = QString() );
 };
 
 #endif // QGSMAPLAYERFACTORY_H

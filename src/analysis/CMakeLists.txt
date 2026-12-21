@@ -67,6 +67,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmcheckgeometryangle.cpp
   processing/qgsalgorithmcheckvalidity.cpp
   processing/qgsalgorithmd8base.cpp
+  processing/qgsalgorithmexecutedatabasequery.cpp
   processing/qgsalgorithmexecutesql.cpp
   processing/qgsalgorithmextrude.cpp
   processing/qgsalgorithmfixgeometryduplicatenodes.cpp
@@ -140,6 +141,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmexportgeometryattributes.cpp
   processing/qgsalgorithmexportlayersinformation.cpp
   processing/qgsalgorithmexportmesh.cpp
+  processing/qgsalgorithmexporttodatabase.cpp
   processing/qgsalgorithmexporttopostgresql.cpp
   processing/qgsalgorithmexporttospatialiteregistered.cpp
   processing/qgsalgorithmexporttospatialite.cpp
@@ -201,6 +203,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmlinedensity.cpp
   processing/qgsalgorithmlineintersection.cpp
   processing/qgsalgorithmlinesubstring.cpp
+  processing/qgsalgorithmlinestopolygons.cpp
   processing/qgsalgorithmloadlayer.cpp
   processing/qgsalgorithmmeancoordinates.cpp
   processing/qgsalgorithmmergelines.cpp
@@ -287,6 +290,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmserviceareafromlayer.cpp
   processing/qgsalgorithmserviceareafrompoint.cpp
   processing/qgsalgorithmsetlayerencoding.cpp
+  processing/qgsalgorithmsetlayersymbol.cpp
   processing/qgsalgorithmsetmvalue.cpp
   processing/qgsalgorithmsetvariable.cpp
   processing/qgsalgorithmsetzvalue.cpp
@@ -319,6 +323,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmtexttofloat.cpp
   processing/qgsalgorithmtininterpolation.cpp
   processing/qgsalgorithmtinmeshcreation.cpp
+  processing/qgsalgorithmtopologicalcolors.cpp
   processing/qgsalgorithmtotalcurvature.cpp
   processing/qgsalgorithmtransect.cpp
   processing/qgsalgorithmtransectbase.cpp
@@ -402,13 +407,11 @@ set(QGIS_ANALYSIS_SRCS
   mesh/qgsmeshcontours.cpp
   mesh/qgsmeshtriangulation.cpp
 
-  network/qgsgraph.cpp
   network/qgsgraphbuilder.cpp
   network/qgsgraphbuilderinterface.cpp
   network/qgsnetworkspeedstrategy.cpp
   network/qgsnetworkdistancestrategy.cpp
   network/qgsvectorlayerdirector.cpp
-  network/qgsgraphanalyzer.cpp
 
   vector/geometry_checker/qgsfeaturepool.cpp
   vector/geometry_checker/qgsgeometryanglecheck.cpp
@@ -475,8 +478,6 @@ set(QGIS_ANALYSIS_HDRS
   mesh/qgsmeshcontours.h
   mesh/qgsmeshtriangulation.h
 
-  network/qgsgraph.h
-  network/qgsgraphanalyzer.h
   network/qgsgraphbuilder.h
   network/qgsgraphbuilderinterface.h
   network/qgsgraphdirector.h

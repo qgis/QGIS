@@ -43,7 +43,7 @@ class GUI_EXPORT QgsNewMemoryLayerDialog : public QDialog, private Ui::QgsNewMem
      * \param defaultCrs default layer CRS to show in dialog
      * \returns new memory layer
      */
-    static QgsVectorLayer *runAndCreateLayer( QWidget *parent = nullptr, const QgsCoordinateReferenceSystem &defaultCrs = QgsCoordinateReferenceSystem() );
+    static std::unique_ptr<QgsVectorLayer> runAndCreateLayer( QWidget *parent = nullptr, const QgsCoordinateReferenceSystem &defaultCrs = QgsCoordinateReferenceSystem() );
 
     /**
      * New dialog constructor.

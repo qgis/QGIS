@@ -78,6 +78,11 @@ void QgsExecuteRegisteredSpatialiteQueryAlgorithm::initAlgorithm( const QVariant
   addParameter( sqlParam.release() );
 }
 
+Qgis::ProcessingAlgorithmFlags QgsExecuteRegisteredSpatialiteQueryAlgorithm::flags() const
+{
+  return QgsProcessingAlgorithm::flags() | Qgis::ProcessingAlgorithmFlag::Deprecated;
+}
+
 QVariantMap QgsExecuteRegisteredSpatialiteQueryAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )
 {
   QGS_MARK_ALGORITHM_SOURCE

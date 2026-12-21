@@ -31,7 +31,7 @@
 
 using namespace Qt::StringLiterals;
 
-QgsTransaction *QgsTransaction::create( const QString &connString, const QString &providerKey )
+std::unique_ptr<QgsTransaction> QgsTransaction::create( const QString &connString, const QString &providerKey )
 {
   return QgsProviderRegistry::instance()->createTransaction( providerKey, connString );
 }

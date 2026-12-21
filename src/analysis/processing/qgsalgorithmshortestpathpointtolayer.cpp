@@ -18,7 +18,6 @@
 #include "qgsalgorithmshortestpathpointtolayer.h"
 
 #include "qgsgraphanalyzer.h"
-#include "qgsmessagelog.h"
 
 #include <QString>
 
@@ -129,7 +128,7 @@ QVariantMap QgsShortestPathPointToLayerAlgorithm::processAlgorithm( const QVaria
 
   QVector<QgsPointXY> points;
   points.push_front( startPoint );
-  QHash<int, QgsAttributes> sourceAttributes;
+  QHash<qsizetype, QgsAttributes> sourceAttributes;
   loadPoints( endPoints.get(), &points, &sourceAttributes, context, feedback, nullptr );
 
   feedback->pushInfo( QObject::tr( "Building graph…" ) );
@@ -158,22 +157,17 @@ QVariantMap QgsShortestPathPointToLayerAlgorithm::processAlgorithm( const QVaria
 
   feedback->pushInfo( QObject::tr( "Calculating shortest paths…" ) );
   std::unique_ptr<QgsGraph> graph( mBuilder->takeGraph() );
-  const int idxStart = graph->findVertex( snappedStartPoint );
-  int idxEnd;
-
-  QVector<int> tree;
-  QVector<double> costs;
-  QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs );
-
-  QVector<QgsPointXY> route;
-  double cost;
+  const qsizetype idxStart = graph->findVertex( snappedStartPoint );
 
   QgsFeature feat;
   feat.setFields( fields );
   QgsAttributes attributes;
 
-  const double step = points.size() > 0 ? 100.0 / points.size() : 1;
-  for ( int i = 1; i < points.size(); i++ )
+  // collect all the end points upfront, so we can optimize the dijkstra calculation with knowledge of these endpoints
+  QVector<qsizetype> endVertexIds( points.size(), -1 );
+  QVector<bool> isUnreachable( points.size(), false );
+  QVector<qsizetype> endVertexIndexes;
+  for ( qsizetype i = 1; i < points.size(); i++ )
   {
     if ( feedback->isCanceled() )
     {
@@ -182,7 +176,6 @@ QVariantMap QgsShortestPathPointToLayerAlgorithm::processAlgorithm( const QVaria
 
     const QgsPointXY snappedPoint = snappedPoints.at( i );
     const QgsPointXY originalPoint = points.at( i );
-
     if ( pointDistanceThreshold >= 0 )
     {
       double distancePointToNetwork = 0;
@@ -197,6 +190,7 @@ QVariantMap QgsShortestPathPointToLayerAlgorithm::processAlgorithm( const QVaria
 
       if ( distancePointToNetwork > pointDistanceThreshold )
       {
+        isUnreachable[i] = true;
         feedback->pushWarning( QObject::tr( "Point is too far from the network layer (%1, maximum permitted is %2)" ).arg( distancePointToNetwork ).arg( pointDistanceThreshold ) );
         if ( nonRoutableSink )
         {
@@ -209,13 +203,46 @@ QVariantMap QgsShortestPathPointToLayerAlgorithm::processAlgorithm( const QVaria
             feedback->featureAddedToSink( u"OUTPUT_NON_ROUTABLE"_s );
         }
 
-        feedback->setProgress( i * step );
         continue;
       }
     }
 
-    idxEnd = graph->findVertex( snappedPoint );
-    if ( tree.at( idxEnd ) == -1 )
+    const qsizetype idxEnd = graph->findVertex( snappedPoint );
+    endVertexIds[i] = idxEnd;
+    if ( idxEnd >= 0 )
+    {
+      endVertexIndexes.append( idxEnd );
+    }
+  }
+
+  QVector<qsizetype> tree;
+  QVector<double> costs;
+  if ( !endVertexIndexes.isEmpty() && !feedback->isCanceled() )
+  {
+    QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs, endVertexIndexes );
+  }
+
+  QVector<QgsPointXY> route;
+
+  const double step = points.size() > 0 ? 100.0 / points.size() : 1;
+  for ( qsizetype i = 1; i < points.size(); i++ )
+  {
+    if ( feedback->isCanceled() )
+    {
+      break;
+    }
+
+    if ( isUnreachable[i] )
+    {
+      feedback->setProgress( i * step );
+      continue;
+    }
+
+    const QgsPointXY snappedPoint = snappedPoints.at( i );
+    const QgsPointXY originalPoint = points.at( i );
+
+    qsizetype idxEnd = graph->findVertex( snappedPoint );
+    if ( idxEnd == -1 || tree.at( idxEnd ) == -1 )
     {
       feedback->reportError( QObject::tr( "There is no route from start point (%1) to end point (%2)." ).arg( startPoint.toString(), originalPoint.toString() ) );
       feat.clearGeometry();
@@ -231,12 +258,12 @@ QVariantMap QgsShortestPathPointToLayerAlgorithm::processAlgorithm( const QVaria
     }
 
     route.clear();
-    route.push_front( graph->vertex( idxEnd ).point() );
-    cost = costs.at( idxEnd );
+    route.push_front( graph->vertexPoint( idxEnd ) );
+    const double cost = costs.at( idxEnd );
     while ( idxEnd != idxStart )
     {
-      idxEnd = graph->edge( tree.at( idxEnd ) ).fromVertex();
-      route.push_front( graph->vertex( idxEnd ).point() );
+      idxEnd = graph->edgeFromVertex( tree.at( idxEnd ) );
+      route.push_front( graph->vertexPoint( idxEnd ) );
     }
 
     const QgsGeometry geom = QgsGeometry::fromPolylineXY( route );

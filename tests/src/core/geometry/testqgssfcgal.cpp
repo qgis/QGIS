@@ -104,6 +104,7 @@ class TestQgsSfcgal : public QgsTest
     void primitiveCone();
     void primitiveCube();
     void primitiveCylinder();
+    void primitivePyramid();
     void primitiveSphere();
     void primitiveTorus();
     void toSolid();
@@ -467,7 +468,7 @@ void TestQgsSfcgal::isEqual()
 #endif
 
   // test with offset geometry
-  QgsVector3D vector( 1.0, 1.0, 0 );
+  QgsVector3D vector( 0.05, 0.05, 0 );
 #if SFCGAL_VERSION_NUM < SFCGAL_COMPUTE_VERSION( 2, 1, 0 )
   QVERIFY_EXCEPTION_THROWN( geomA.translate( vector ), QgsNotSupportedException );
 #else
@@ -478,6 +479,12 @@ void TestQgsSfcgal::isEqual()
 
   // should be accepted
   QVERIFY2( geomA.fuzzyEqual( *( geomB.get() ), 0.05 ), "Should be equals" );
+
+// previous versions contained a bug
+#if SFCGAL_VERSION_NUM >= SFCGAL_COMPUTE_VERSION( 2, 3, 1 )
+  QVERIFY2( !geomA.fuzzyEqual( *( geomB.get() ), 0.04 ), "Should not be equals" );
+#endif
+
 #endif
 
 // primitives
@@ -1371,6 +1378,28 @@ void TestQgsSfcgal::primitiveCylinder()
   QCOMPARE( poly2->asWkt( 1 ), expectedCylinder->asWkt( 1 ) );
 #else
   QVERIFY_EXCEPTION_THROWN( QgsSfcgalGeometry::createCylinder( 6, 12, 16 ), QgsNotSupportedException );
+#endif
+}
+
+void TestQgsSfcgal::primitivePyramid()
+{
+#if SFCGAL_VERSION_NUM >= SFCGAL_COMPUTE_VERSION( 3, 0, 0 )
+  std::unique_ptr<QgsSfcgalGeometry> pyramid = QgsSfcgalGeometry::createPyramid( 4.0, 10.0, 4 );
+  QCOMPARE( pyramid->wkbType(), Qgis::WkbType::PolyhedralSurfaceZ );
+  QCOMPARE( pyramid->geometryType(), "pyramid" );
+
+  // check clone
+  std::unique_ptr<QgsSfcgalGeometry> pyramid2 = pyramid->clone();
+  QVERIFY( *pyramid == *pyramid2 );
+
+  // check export as SFCGAL geometry
+  std::unique_ptr<QgsSfcgalGeometry> poly = pyramid->primitiveAsPolyhedralSurface();
+  std::unique_ptr<QgsSfcgalGeometry> expectedPyramid = openWktFile( "pyramid.wkt" );
+  QCOMPARE( poly->asWkt( 1 ), expectedPyramid->asWkt( 1 ) );
+  std::unique_ptr<QgsSfcgalGeometry> poly2 = pyramid2->primitiveAsPolyhedralSurface();
+  QCOMPARE( poly2->asWkt( 1 ), expectedPyramid->asWkt( 1 ) );
+#else
+  QVERIFY_EXCEPTION_THROWN( QgsSfcgalGeometry::createPyramid( 4.0, 10.0, 4 ), QgsNotSupportedException );
 #endif
 }
 
