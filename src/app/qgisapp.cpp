@@ -6306,12 +6306,14 @@ void QgisApp::newMemoryLayer()
 
   if ( newLayer )
   {
+    QgsVectorLayer *pNewLayer = newLayer.release();
+
     //then add the layer to the view
     QList<QgsMapLayer *> layers;
-    layers << newLayer.release();
+    layers << pNewLayer;
 
     QgsProject::instance()->addMapLayers( layers );
-    newLayer->startEditing();
+    pNewLayer->startEditing();
   }
 }
 
