@@ -784,6 +784,11 @@ void TestQgsCustomization::testModel()
   // apply values
   model.apply();
 
+  // the action is no longer visible
+  QVERIFY( !findQAction( "ToolBars/mLayerToolBar/mActionAddRasterLayer" ) );
+  QVERIFY( findQWidget<QToolBar>( "ToolBars/mHelpToolBar" ) );
+  QVERIFY( !findQWidget<QToolBar>( "ToolBars/mHelpToolBar" )->isVisible() );
+
   {
     QModelIndex toolBarsIndex = model.index( 4, 0 );
     QCOMPARE( model.data( toolBarsIndex, Qt::ItemDataRole::DisplayRole ), u"ToolBars"_s );
@@ -800,9 +805,11 @@ void TestQgsCustomization::testModel()
     QCOMPARE( model.data( addRasterLayerIndex, Qt::ItemDataRole::CheckStateRole ), Qt::CheckState::Unchecked );
   }
 
-  // the action is no longer visible
-  QVERIFY( !findQAction( "ToolBars/mLayerToolBar/mActionAddRasterLayer" ) );
+  // apply values
+  model.apply();
 
+  // the action is visible again
+  QVERIFY( !findQAction( "ToolBars/mLayerToolBar/mActionAddRasterLayer" ) );
   QVERIFY( findQWidget<QToolBar>( "ToolBars/mHelpToolBar" ) );
   QVERIFY( !findQWidget<QToolBar>( "ToolBars/mHelpToolBar" )->isVisible() );
 
