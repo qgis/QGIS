@@ -3017,7 +3017,7 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
   {
     return nullptr;
   }
-  GEOSCoordSequence *coordSeq = nullptr;
+  geos::coord_sequence_unique_ptr coordSeq;
 
   const int numPoints = simpleCurve->numPoints();
 
@@ -3037,9 +3037,9 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
       try
       {
 #ifdef GEOS_SUPPORTS_ZM
-        coordSeq = GEOSCoordSeq_copyFromArrays_r( context, simpleCurve->xData(), simpleCurve->yData(), simpleCurve->zData(), simpleCurve->mData(), numPoints );
+        coordSeq.reset( GEOSCoordSeq_copyFromArrays_r( context, simpleCurve->xData(), simpleCurve->yData(), simpleCurve->zData(), simpleCurve->mData(), numPoints ) );
 #else
-        coordSeq = GEOSCoordSeq_copyFromArrays_r( context, simpleCurve->xData(), simpleCurve->yData(), simpleCurve->zData(), nullptr, numPoints );
+        coordSeq.reset( GEOSCoordSeq_copyFromArrays_r( context, simpleCurve->xData(), simpleCurve->yData(), simpleCurve->zData(), nullptr, numPoints ) );
 #endif
         if ( !coordSeq )
         {
@@ -3065,7 +3065,7 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
         m.append( m.at( 0 ) );
       try
       {
-        coordSeq = GEOSCoordSeq_copyFromArrays_r( context, x.constData(), y.constData(), !hasZ ? nullptr : z.constData(), !hasM ? nullptr : m.constData(), numPoints + 1 );
+        coordSeq.reset( GEOSCoordSeq_copyFromArrays_r( context, x.constData(), y.constData(), !hasZ ? nullptr : z.constData(), !hasM ? nullptr : m.constData(), numPoints + 1 ) );
         if ( !coordSeq )
         {
           QgsDebugError( u"GEOS Exception: Could not create closed coordinate sequence for %1 points"_s.arg( numPoints + 1 ) );
@@ -3074,7 +3074,7 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
       }
       CATCH_GEOS( nullptr )
     }
-    return coordSeq;
+    return coordSeq.release();
   }
 #endif
 
@@ -3097,7 +3097,7 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
 
   try
   {
-    coordSeq = GEOSCoordSeq_create_r( context, numOutPoints, coordDims );
+    coordSeq.reset( GEOSCoordSeq_create_r( context, numOutPoints, coordDims ) );
     if ( !coordSeq )
     {
       QgsDebugError( u"GEOS Exception: Could not create coordinate sequence for %1 points in %2 dimensions"_s.arg( numPoints ).arg( coordDims ) );
@@ -3123,15 +3123,15 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
         }
         if ( hasZ )
         {
-          GEOSCoordSeq_setXYZ_r( context, coordSeq, i, std::round( *xData++ / precision ) * precision, std::round( *yData++ / precision ) * precision, std::round( *zData++ / precision ) * precision );
+          GEOSCoordSeq_setXYZ_r( context, coordSeq.get(), i, std::round( *xData++ / precision ) * precision, std::round( *yData++ / precision ) * precision, std::round( *zData++ / precision ) * precision );
         }
         else
         {
-          GEOSCoordSeq_setXY_r( context, coordSeq, i, std::round( *xData++ / precision ) * precision, std::round( *yData++ / precision ) * precision );
+          GEOSCoordSeq_setXY_r( context, coordSeq.get(), i, std::round( *xData++ / precision ) * precision, std::round( *yData++ / precision ) * precision );
         }
         if ( hasM )
         {
-          GEOSCoordSeq_setOrdinate_r( context, coordSeq, i, 3, *mData++ );
+          GEOSCoordSeq_setOrdinate_r( context, coordSeq.get(), i, 3, *mData++ );
         }
       }
     }
@@ -3149,22 +3149,22 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
         }
         if ( hasZ )
         {
-          GEOSCoordSeq_setXYZ_r( context, coordSeq, i, *xData++, *yData++, *zData++ );
+          GEOSCoordSeq_setXYZ_r( context, coordSeq.get(), i, *xData++, *yData++, *zData++ );
         }
         else
         {
-          GEOSCoordSeq_setXY_r( context, coordSeq, i, *xData++, *yData++ );
+          GEOSCoordSeq_setXY_r( context, coordSeq.get(), i, *xData++, *yData++ );
         }
         if ( hasM )
         {
-          GEOSCoordSeq_setOrdinate_r( context, coordSeq, i, 3, *mData++ );
+          GEOSCoordSeq_setOrdinate_r( context, coordSeq.get(), i, 3, *mData++ );
         }
       }
     }
   }
   CATCH_GEOS( nullptr )
 
-  return coordSeq;
+  return coordSeq.release();
 }
 
 geos::unique_ptr QgsGeos::createGeosPoint( const QgsAbstractGeometry *point, int coordDims, double precision, Qgis::GeosCreationFlags )
