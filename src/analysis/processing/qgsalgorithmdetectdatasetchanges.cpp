@@ -63,7 +63,9 @@ void QgsDetectVectorChangesAlgorithm::initAlgorithm( const QVariantMap & )
   revisedParam->setHelp( QObject::tr( "The revised or modified vector layer." ) );
   addParameter( revisedParam.release() );
 
-  addParameter( new QgsProcessingParameterField( u"UNIQUE_ID"_s, QObject::tr( "Unique ID field" ), QVariant(), u"ORIGINAL"_s, Qgis::ProcessingFieldParameterDataType::Any, false, true ) );
+  auto uniqueIdParam = std::make_unique<QgsProcessingParameterField>( u"UNIQUE_ID"_s, QObject::tr( "Unique ID field" ), QVariant(), u"ORIGINAL"_s, Qgis::ProcessingFieldParameterDataType::Any, false, true );
+  uniqueIdParam->setHelp( QObject::tr( "Field storing unique values for feature identification." ) );
+  addParameter( uniqueIdParam.release() );
 
   auto compareAttributesParam = std::make_unique<
     QgsProcessingParameterField>( u"COMPARE_ATTRIBUTES"_s, QObject::tr( "Attributes to compare (or none to compare geometry only)" ), QVariant(), u"ORIGINAL"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true );

@@ -73,9 +73,17 @@ QgsExecuteDatabaseQueryAlgorithm *QgsExecuteDatabaseQueryAlgorithm::createInstan
 
 void QgsExecuteDatabaseQueryAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterProviderConnectionType( u"CONNECTION_TYPE"_s, QObject::tr( "Connection type" ) ) );
-  addParameter( new QgsProcessingParameterProviderConnection( u"DATABASE"_s, QObject::tr( "Database (connection name)" ), QString(), QVariant(), false, u"CONNECTION_TYPE"_s ) );
-  addParameter( new QgsProcessingParameterString( u"SQL"_s, QObject::tr( "SQL query" ), QVariant(), true ) );
+  auto connectionTypeParam = std::make_unique<QgsProcessingParameterProviderConnectionType>( u"CONNECTION_TYPE"_s, QObject::tr( "Connection type" ) );
+  connectionTypeParam->setHelp( QObject::tr( "The provider used to connect to the database." ) );
+  addParameter( connectionTypeParam.release() );
+
+  auto databaseParam = std::make_unique<QgsProcessingParameterProviderConnection>( u"DATABASE"_s, QObject::tr( "Database (connection name)" ), QString(), QVariant(), false, u"CONNECTION_TYPE"_s );
+  databaseParam->setHelp( QObject::tr( "The database connection (not the database name)." ) );
+  addParameter( databaseParam.release() );
+
+  auto sqlParam = std::make_unique<QgsProcessingParameterString>( u"SQL"_s, QObject::tr( "SQL query" ), QVariant(), true );
+  sqlParam->setHelp( QObject::tr( "Defines the SQL query, for example 'UPDATE my_table SET field=10'." ) );
+  addParameter( sqlParam.release() );
 }
 
 QVariantMap QgsExecuteDatabaseQueryAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )

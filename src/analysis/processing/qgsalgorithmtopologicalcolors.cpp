@@ -90,13 +90,28 @@ void QgsTopologicalColoringAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) ) );
 
-  addParameter( new QgsProcessingParameterNumber( u"MIN_COLORS"_s, QObject::tr( "Minimum number of color" ), Qgis::ProcessingNumberParameterType::Integer, 4, false, 1, 1000 ) );
+  auto minColorsParam = std::make_unique<QgsProcessingParameterNumber>( u"MIN_COLORS"_s, QObject::tr( "Minimum number of color" ), Qgis::ProcessingNumberParameterType::Integer, 4, false, 1, 1000 );
+  minColorsParam->setHelp( QObject::tr( "The minimum number of colors to assign." ) );
+  addParameter( minColorsParam.release() );
 
-  addParameter( new QgsProcessingParameterDistance( u"MIN_DISTANCE"_s, QObject::tr( "Minimum distance between features" ), 0, u"INPUT"_s, false, 0 ) );
+  auto minDistanceParam = std::make_unique<QgsProcessingParameterDistance>( u"MIN_DISTANCE"_s, QObject::tr( "Minimum distance between features" ), 0, u"INPUT"_s, false, 0 );
+  minDistanceParam->setHelp( QObject::tr( "Prevent nearby (but non-touching) features from being assigned equal colors." ) );
+  addParameter( minDistanceParam.release() );
 
-  addParameter(
-    new QgsProcessingParameterEnum( u"BALANCE"_s, QObject::tr( "Balance color assignment" ), { QObject::tr( "By feature count" ), QObject::tr( "By assigned area" ), QObject::tr( "By distance between colors" ) }, false, 0 )
-  );
+  auto balanceParam = std::make_unique<
+    QgsProcessingParameterEnum>( u"BALANCE"_s, QObject::tr( "Balance color assignment" ), QStringList() << QObject::tr( "By feature count" ) << QObject::tr( "By assigned area" ) << QObject::tr( "By distance between colors" ), false, 0 );
+  balanceParam->setHelp( u"%1\n%2\n\n%3\n%4\n\n%5\n%6"_s.arg(
+    QObject::tr( "By feature count:" ),
+    QObject::tr( "Attempts to assign colors so that the count of features assigned to each individual color index is balanced." ),
+    QObject::tr( "By assigned area:" ),
+    QObject::tr(
+      "Assigns colors so that the total area of features assigned to each color is balanced. This mode can be useful to help avoid large features resulting in one of the colors appearing more "
+      "dominant on a colored map."
+    ),
+    QObject::tr( "By distance between colors:" ),
+    QObject::tr( "Assigns colors in order to maximize the distance between features of the same color. This mode helps to create a more uniform distribution of colors across a map." )
+  ) );
+  addParameter( balanceParam.release() );
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Colored" ), Qgis::ProcessingSourceType::VectorPolygon ) );
 }
