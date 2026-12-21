@@ -71,7 +71,7 @@ void QgsPdalExportVectorAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter( new QgsProcessingParameterPointCloudLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
 
   auto attributeParam = std::make_unique<QgsProcessingParameterPointCloudAttribute>( u"ATTRIBUTE"_s, QObject::tr( "Attribute" ), QVariant(), u"INPUT"_s, true, true );
-  attributeParam->setHelp( QObject::tr( "One or more fields of the point cloud layer to export with the points." ) );
+  attributeParam->setHelp( QObject::tr( "One or more attributes from the point cloud layer to export with the points." ) );
   addParameter( attributeParam.release() );
 
   createCommonParameters();

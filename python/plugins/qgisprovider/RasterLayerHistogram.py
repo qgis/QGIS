@@ -57,7 +57,7 @@ class RasterLayerHistogram(QgisAlgorithm):
         param = QgsProcessingParameterBand(
             self.BAND, self.tr("Band number"), 1, self.INPUT
         )
-        param.setHelp(self.tr("Raster band to use for the histogram"))
+        param.setHelp(self.tr("Raster band to use for the histogram."))
         self.addParameter(param)
 
         param = QgsProcessingParameterNumber(

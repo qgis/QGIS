@@ -78,7 +78,7 @@ void QgsPdalHeightAboveGroundTriangulationAlgorithm::initAlgorithm( const QVaria
   addParameter( new QgsProcessingParameterPointCloudLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
 
   auto replaceZParam = std::make_unique<QgsProcessingParameterBoolean>( u"REPLACE_Z"_s, QObject::tr( "Replace Z values with height above ground" ), true );
-  replaceZParam->setHelp( QObject::tr( "If set to True, Z coordinate will be replaced with the height above ground value. Otherwise, the original Z values are kept." ) );
+  replaceZParam->setHelp( QObject::tr( "If checked, the Z coordinate will be replaced with the height above ground value. Otherwise, the original Z values are kept." ) );
   addParameter( replaceZParam.release() );
 
   auto countParam = std::make_unique<QgsProcessingParameterNumber>( u"COUNT"_s, QObject::tr( "Number of ground neighbors for terrain construction" ), Qgis::ProcessingNumberParameterType::Integer, 10 );

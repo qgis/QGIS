@@ -106,7 +106,7 @@ class HubDistancePoints(QgisAlgorithm):
         )
         field_param.setHelp(
             self.tr(
-                "Field to use to uniquely identify features of the destination layer. Used in the output attribute table"
+                "Field to use to uniquely identify features of the destination layer. Used in the output attribute table."
             )
         )
         self.addParameter(field_param)

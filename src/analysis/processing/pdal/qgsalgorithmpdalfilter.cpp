@@ -73,11 +73,11 @@ void QgsPdalFilterAlgorithm::initAlgorithm( const QVariantMap & )
 
   auto filterExpressionParam
     = std::make_unique<QgsProcessingParameterExpression>( u"FILTER_EXPRESSION"_s, QObject::tr( "Filter expression" ), QVariant(), u"INPUT"_s, false, Qgis::ExpressionType::PointCloud );
-  filterExpressionParam->setHelp( QObject::tr( "A PDAL expression for selecting a subset of features in the point cloud data" ) );
+  filterExpressionParam->setHelp( QObject::tr( "An expression for selecting a subset of points from the point cloud data." ) );
   addParameter( filterExpressionParam.release() );
 
   auto filterExtentParam = std::make_unique<QgsProcessingParameterExtent>( u"FILTER_EXTENT"_s, QObject::tr( "Cropping extent" ), QVariant(), true );
-  filterExtentParam->setHelp( QObject::tr( "A map extent for selecting a subset of features in the point cloud data" ) );
+  filterExtentParam->setHelp( QObject::tr( "An optional map extent to use to filter points from the point cloud data." ) );
   addParameter( filterExtentParam.release() );
 
   createVpcOutputFormatParameter();

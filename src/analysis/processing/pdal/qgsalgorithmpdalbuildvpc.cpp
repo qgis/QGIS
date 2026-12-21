@@ -76,11 +76,11 @@ void QgsPdalBuildVpcAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter( layersParam.release() );
 
   auto boundaryParam = std::make_unique<QgsProcessingParameterBoolean>( u"BOUNDARY"_s, QObject::tr( "Calculate boundary polygons" ), false );
-  boundaryParam->setHelp( QObject::tr( "Set to True to show the exact boundaries of data (rather than just rectangular extent)" ) );
+  boundaryParam->setHelp( QObject::tr( "If checked, the exact boundaries of data will be calculated (rather than just rectangular extent)." ) );
   addParameter( boundaryParam.release() );
 
   auto statisticsParam = std::make_unique<QgsProcessingParameterBoolean>( u"STATISTICS"_s, QObject::tr( "Calculate statistics" ), false );
-  statisticsParam->setHelp( QObject::tr( "Set to True to understand ranges of values of the various attributes" ) );
+  statisticsParam->setHelp( QObject::tr( "If checked, statistics about the used values for each attribute will be calculated." ) );
   addParameter( statisticsParam.release() );
 
   auto overviewParam = std::make_unique<QgsProcessingParameterBoolean>( u"OVERVIEW"_s, QObject::tr( "Build overview point cloud" ), false );

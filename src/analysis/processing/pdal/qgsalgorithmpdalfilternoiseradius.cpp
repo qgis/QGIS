@@ -74,7 +74,7 @@ void QgsPdalFilterNoiseRadiusAlgorithm::initAlgorithm( const QVariantMap & )
 
   auto removeNoisePointsParam = std::make_unique<QgsProcessingParameterBoolean>( u"REMOVE_NOISE_POINTS"_s, QObject::tr( "Remove noise points" ), false );
   removeNoisePointsParam->setHelp(
-    QObject::tr( "Set to True to remove points classified as noise from the output point cloud. If False, noise points are kept in the output but remain classified as noise." )
+    QObject::tr( "If checked, points classified as noise will be removed from the output point cloud. If unchecked, noise points are kept in the output but remain classified as noise." )
   );
   addParameter( removeNoisePointsParam.release() );
 

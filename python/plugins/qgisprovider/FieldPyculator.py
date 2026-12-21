@@ -144,7 +144,7 @@ class FieldsPyculator(QgisAlgorithm):
             self.tr("The Python formula to evaluate.")
             + "\n"
             + self.tr(
-                "To access an existing field use its name enclosed in the angle brackets."
+                "To access an existing field use its name enclosed in angle brackets."
             )
             + "\n"
             + self.tr("For example, to uppercase values of the “address” field:")
