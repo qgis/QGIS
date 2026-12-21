@@ -1075,7 +1075,7 @@ class CORE_EXPORT QgsGeos : public QgsGeometryEngine
     SIP_SKIP static std::unique_ptr< QgsPolygon > fromGeosPolygon( const GEOSGeometry *geos );
 
     /**
-     * Returns a geos geometry - caller takes ownership of the object (should be deleted with GEOSGeom_destroy_r)
+     * Returns a unique_ptr GEOS geometry corresponding to \a geometry.
      * \param geometry geometry to convert to GEOS representation
      * \param precision The precision of the grid to which to snap the geometry vertices. If 0, no snapping is performed.
      * \param flags GEOS creation flags (since QGIS 3.40)
@@ -1084,8 +1084,8 @@ class CORE_EXPORT QgsGeos : public QgsGeometryEngine
     SIP_SKIP static geos::unique_ptr asGeos( const QgsGeometry &geometry, double precision = 0, Qgis::GeosCreationFlags flags = Qgis::GeosCreationFlags() );
 
     /**
-     * Returns a geos geometry - caller takes ownership of the object (should be deleted with GEOSGeom_destroy_r)
-     * \param geometry geometry to convert to GEOS representation
+     * Returns a unique_ptr GEOS geometry corresponding to \a geometry.
+     * \param geometry geometry to convert to GEOS representation. Ownership is not transferred.
      * \param precision The precision of the grid to which to snap the geometry vertices. If 0, no snapping is performed.
      * \param flags GEOS creation flags (since QGIS 3.40)
      * \note The third parameter was prior to QGIS 3.40 a boolean which has been incorporated into the flag
