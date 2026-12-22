@@ -485,6 +485,31 @@ class CORE_EXPORT QgsAbstractDatabaseProviderConnection : public QgsAbstractProv
     };
 
     /**
+     * \brief Contains index properties.
+     *
+     * \since QGIS 4.6
+     */
+    struct CORE_EXPORT Index
+    {
+        Index( const QString &name = QString(), const QString &schema = QString(), const QString &table = QString(), const QStringList &columns = QStringList() )
+          : name( name )
+          , schema( schema )
+          , table( table )
+          , columns( columns )
+        {}
+        //! Name of the index
+        QString name;
+        //! Schema this index belongs to
+        QString schema;
+        //! Table this index belongs to
+        QString table;
+        //! List of columns index is bind to
+        QStringList columns;
+
+        bool operator==( const Index &other ) const { return name == other.name && schema == other.schema && table == other.table && columns == other.columns; }
+    };
+
+    /**
      * The Capability enum represents the operations supported by the connection.
      *
      * \see Qgis::DatabaseProviderConnectionCapability2
@@ -868,6 +893,33 @@ class CORE_EXPORT QgsAbstractDatabaseProviderConnection : public QgsAbstractProv
      * \since QGIS 3.14
      */
     virtual void deleteSpatialIndex( const QString &schema, const QString &name, const QString &geometryColumn ) const SIP_THROW( QgsProviderConnectionException );
+
+    /**
+     * Creates an index using the properties defined in \a index.
+     *
+     * \throws QgsProviderConnectionException if any errors are encountered.
+     * \since QGIS 4.6
+     */
+    virtual void createIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const SIP_THROW( QgsProviderConnectionException );
+
+    /**
+     * Returns a list of indexes.
+     *
+     * Indexes backing a primary key or unique constraint are not reported, as they
+     * cannot be removed with deleteIndex().
+     *
+     * \throws QgsProviderConnectionException if any errors are encountered.
+     * \since QGIS 4.6
+     */
+    virtual QList<QgsAbstractDatabaseProviderConnection::Index> indexes( const QString &schema, const QString &table ) const SIP_THROW( QgsProviderConnectionException );
+
+    /**
+     * Deletes the index using the properties defined in \a index.
+     *
+     * \throws QgsProviderConnectionException if any errors are encountered.
+     * \since QGIS 4.6
+     */
+    virtual void deleteIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const SIP_THROW( QgsProviderConnectionException );
 
     /**
      * Returns information on the tables in the given schema.
