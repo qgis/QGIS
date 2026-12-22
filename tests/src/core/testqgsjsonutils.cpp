@@ -152,6 +152,8 @@ void TestQgsJsonUtils::testParseJson()
   QCOMPARE( QString::fromStdString( QgsJsonUtils::jsonFromVariant( QgsJsonUtils::parseJson( QString() ) ).dump() ), QString( "null" ) );
   // invalid json -> null
   QCOMPARE( QString::fromStdString( QgsJsonUtils::jsonFromVariant( QgsJsonUtils::parseJson( u"invalid json"_s ) ).dump() ), QString( "null" ) );
+  // out of range -> null
+  QCOMPARE( QString::fromStdString( QgsJsonUtils::jsonFromVariant( QgsJsonUtils::parseJson( u"1e9999"_s ) ).dump() ), QString( "null" ) );
   // String lists
   QCOMPARE( QString::fromStdString( QgsJsonUtils::jsonFromVariant( QStringList() << u"A string"_s << u"Another string"_s ).dump() ), QString( R"raw(["A string","Another string"])raw" ) );
   QCOMPARE( QString::fromStdString( QgsJsonUtils::jsonFromVariant( QStringList() << u"A string"_s ).dump() ), QString( R"raw(["A string"])raw" ) );
