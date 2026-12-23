@@ -164,7 +164,9 @@ void QgsRasterLayerTemporalPropertiesWidget::saveTemporalProperties()
 void QgsRasterLayerTemporalPropertiesWidget::syncToLayer()
 {
   const QgsRasterLayerTemporalProperties *temporalProperties = qobject_cast<const QgsRasterLayerTemporalProperties *>( mLayer->temporalProperties() );
-  mModeComboBox->setCurrentIndex( mModeComboBox->findData( QVariant::fromValue( temporalProperties->mode() ) ) );
+  // block signals, modeChanged() should only react to mode changes made by the user
+  whileBlocking( mModeComboBox )->setCurrentIndex( mModeComboBox->findData( QVariant::fromValue( temporalProperties->mode() ) ) );
+
   switch ( temporalProperties->mode() )
   {
     case Qgis::RasterTemporalMode::TemporalRangeFromDataProvider:
@@ -201,9 +203,6 @@ void QgsRasterLayerTemporalPropertiesWidget::syncToLayer()
   mEndTemporalDateTimeEdit->setDateTime( temporalProperties->fixedTemporalRange().end() );
 
   mFixedRangePerBandModel->setLayerData( mLayer, temporalProperties->fixedRangePerBand() );
-
-  if ( !mFixedRangePerBandModel->hasAnyStartOrEndValue() )
-    prefillFixedRangePerBandFromProvider();
 
   updateFixedRangePerBandSummary();
   mBandRangesTable->horizontalHeader()->setSectionResizeMode( 0, QHeaderView::Stretch );
@@ -258,6 +257,8 @@ void QgsRasterLayerTemporalPropertiesWidget::modeChanged()
         break;
       case Qgis::RasterTemporalMode::FixedRangePerBand:
         mStackedWidget->setCurrentWidget( mPageFixedRangePerBand );
+        if ( !mFixedRangePerBandModel->hasAnyStartOrEndValue() )
+          prefillFixedRangePerBandFromProvider();
         break;
       case Qgis::RasterTemporalMode::RepresentsTemporalValues:
         mStackedWidget->setCurrentWidget( mPageRepresentsTemporalValues );
