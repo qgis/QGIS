@@ -373,6 +373,7 @@ exp_list:
            parser_ctx->currentErrorType = errorType;
            exp_error(&yyloc, parser_ctx, QObject::tr( "All parameters following a named parameter must also be named." ).toUtf8().constData() );
            delete $1;
+           delete $3;
            YYERROR;
          }
          else
