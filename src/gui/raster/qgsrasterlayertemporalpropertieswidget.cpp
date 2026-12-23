@@ -312,18 +312,15 @@ void QgsRasterLayerTemporalPropertiesWidget::calculateRangeByExpression( bool is
 void QgsRasterLayerTemporalPropertiesWidget::updateFixedRangePerBandSummary()
 {
   const QgsRasterDataProvider *provider = mLayer ? mLayer->dataProvider() : nullptr;
-  const QDateTime firstDateTime = provider ? provider->firstBandDateTime() : QDateTime();
-  const QDateTime lastDateTime = provider ? provider->lastBandDateTime() : QDateTime();
+  const QList<QDateTime> dateTimes = provider ? provider->sortedUniqueBandDateTimes() : QList<QDateTime>();
 
-  // if first or last date time is not valid, hide and skip
-  if ( !firstDateTime.isValid() || !lastDateTime.isValid() )
+  // if no band has a date time, hide and skip
+  if ( dateTimes.isEmpty() )
   {
     mFixedRangePerBandSummaryLabel->clear();
     mFixedRangePerBandSummaryLabel->hide();
     return;
   }
-
-  const QList<QDateTime> dateTimes = provider->sortedUniqueBandDateTimes();
 
   const QString dateTimeFormat = u"yyyy-MM-dd HH:mm"_s;
   QStringList parts;
@@ -357,7 +354,7 @@ void QgsRasterLayerTemporalPropertiesWidget::updateFixedRangePerBandSummary()
     }
   }
 
-  parts << tr( "from %1 to %2 (UTC, standard calendar)" ).arg( u"<b>%1</b>"_s.arg( firstDateTime.toString( dateTimeFormat ) ), u"<b>%1</b>"_s.arg( lastDateTime.toString( dateTimeFormat ) ) );
+  parts << tr( "from %1 to %2 (UTC, standard calendar)" ).arg( u"<b>%1</b>"_s.arg( dateTimes.constFirst().toString( dateTimeFormat ) ), u"<b>%1</b>"_s.arg( dateTimes.constLast().toString( dateTimeFormat ) ) );
 
   QString dates = tr( "Dates read from file" );
 

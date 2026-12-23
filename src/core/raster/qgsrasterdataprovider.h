@@ -830,8 +830,6 @@ class CORE_EXPORT QgsRasterDataProvider : public QgsDataProvider, public QgsRast
      * Returns the date times associated with the raster bands (e.g. netCDF CF time dimension or GRIB valid time),
      * as a map of band number to date time. Bands without an associated date time are not included.
      *
-     * \see firstBandDateTime()
-     * \see lastBandDateTime()
      * \see sortedUniqueBandDateTimes()
      * \since QGIS 4.6
      */
@@ -840,32 +838,10 @@ class CORE_EXPORT QgsRasterDataProvider : public QgsDataProvider, public QgsRast
     /**
      * Returns the sorted and unique date times associated with the raster bands.
      *
-     * \see firstBandDateTime()
-     * \see lastBandDateTime()
-     * \see sortedUniqueBandDateTimes()
+     * \see bandDateTimes()
      * \since QGIS 4.6
      */
     QList<QDateTime> sortedUniqueBandDateTimes() const;
-
-    /**
-     * Returns the earliest date time associated with the raster bands,
-     * or an invalid QDateTime if no band has a date time.
-     *
-     * \see lastBandDateTime()
-     * \see sortedUniqueBandDateTimes()
-     * \since QGIS 4.6
-     */
-    QDateTime firstBandDateTime() const;
-
-    /**
-     * Returns the latest date time associated with the raster bands,
-     * or an invalid QDateTime if no band has a date time.
-     *
-     * \see firstBandDateTime()
-     * \see sortedUniqueBandDateTimes()
-     * \since QGIS 4.6
-     */
-    QDateTime lastBandDateTime() const;
 
     /**
      * Returns temporal ranges for the raster bands, calculated from the band date times.

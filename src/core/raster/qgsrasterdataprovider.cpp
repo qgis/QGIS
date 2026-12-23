@@ -792,18 +792,6 @@ QList<QDateTime> QgsRasterDataProvider::sortedUniqueBandDateTimes() const
   return dateTimes;
 }
 
-QDateTime QgsRasterDataProvider::firstBandDateTime() const
-{
-  const QList<QDateTime> dateTimes = sortedUniqueBandDateTimes();
-  return dateTimes.isEmpty() ? QDateTime() : dateTimes.constFirst();
-}
-
-QDateTime QgsRasterDataProvider::lastBandDateTime() const
-{
-  const QList<QDateTime> dateTimes = sortedUniqueBandDateTimes();
-  return dateTimes.isEmpty() ? QDateTime() : dateTimes.constLast();
-}
-
 QMap<int, QgsDateTimeRange> QgsRasterDataProvider::bandTemporalRanges() const
 {
   QMap<int, QgsDateTimeRange> ranges;
