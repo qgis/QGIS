@@ -77,7 +77,7 @@ void TestQgsGeos::compareGeoms( const QgsAbstractGeometry *inputGeom, const QStr
   bool hasM = GEOSHasM_r( context, geos.get() );
   QCOMPARE( inputGeom->isMeasure(), hasM );
 
-  auto geom = QgsGeos::fromGeos( geos.release() );
+  auto geom = QgsGeos::fromGeos( geos.get() );
   QCOMPARE( inputGeom->is3D(), geom->is3D() );
   QCOMPARE( inputGeom->isMeasure(), geom->isMeasure() );
   QVERIFY( geom );
