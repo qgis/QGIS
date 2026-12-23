@@ -174,7 +174,7 @@ void addParserLocation(YYLTYPE* yyloc, QgsExpressionNode *node)
 %destructor { delete $$; } <namednode>
 %destructor { delete $$; } <text>
 %destructor { delete $$; } <whenthen>
-%destructor { delete $$; } <whenthenlist>
+%destructor { qDeleteAll( *$$ ); delete $$; } <whenthenlist>
 
 %%
 
