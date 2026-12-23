@@ -2047,22 +2047,22 @@ void QgsPalLayerSettings::calculateLabelMetrics(
     return;
   }
 
-  Qgis::TextOrientation orientation = format.orientation();
-
   bool addDirSymb = mLineSettings.addDirectionSymbol();
   QString leftDirSymb = mLineSettings.leftDirectionSymbol();
   QString rightDirSymb = mLineSettings.rightDirectionSymbol();
   QgsLabelLineSettings::DirectionSymbolPlacement placeDirSymb = mLineSettings.directionSymbolPlacement();
-  double multilineH = mFormat.lineHeight();
+
+  // Create a copy we'll apply relevant data-defined values to
+  QgsTextFormat tmpFormat = QgsTextFormat(format);
 
   if ( dataDefinedValues.contains( QgsPalLayerSettings::Property::TextOrientation ) )
   {
-    orientation = QgsTextRendererUtils::decodeTextOrientation( dataDefinedValues.value( QgsPalLayerSettings::Property::TextOrientation ).toString() );
+    tmpFormat.setOrientation(QgsTextRendererUtils::decodeTextOrientation( dataDefinedValues.value( QgsPalLayerSettings::Property::TextOrientation ).toString() ));
   }
 
   if ( dataDefinedValues.contains( QgsPalLayerSettings::Property::MultiLineHeight ) )
   {
-    multilineH = dataDefinedValues.value( QgsPalLayerSettings::Property::MultiLineHeight ).toDouble();
+    tmpFormat.setLineHeight(dataDefinedValues.value( QgsPalLayerSettings::Property::MultiLineHeight ).toDouble());
   }
 
   if ( dataDefinedValues.contains( QgsPalLayerSettings::Property::DirSymbDraw ) )
@@ -2087,7 +2087,7 @@ void QgsPalLayerSettings::calculateLabelMetrics(
     }
   }
 
-  const double lineHeightPainterUnits = context.convertToPainterUnits( mFormat.lineHeight(), mFormat.lineHeightUnit() );
+  const double lineHeightPainterUnits = context.convertToPainterUnits( tmpFormat.lineHeight(), tmpFormat.lineHeightUnit() );
 
   //consider the space needed for the direction symbol
   QSizeF maximumExtraSpaceAllowance( 0, 0 );
@@ -2106,7 +2106,7 @@ void QgsPalLayerSettings::calculateLabelMetrics(
 
       case QgsLabelLineSettings::DirectionSymbolPlacement::SymbolAbove:
       case QgsLabelLineSettings::DirectionSymbolPlacement::SymbolBelow:
-        maximumExtraSpaceAllowance = QSizeF( 0, ( mFormat.lineHeightUnit() == Qgis::RenderUnit::Percentage ? ( ( fm.ascent() + fm.descent() ) * multilineH ) : lineHeightPainterUnits ) );
+        maximumExtraSpaceAllowance = QSizeF( 0, ( mFormat.lineHeightUnit() == Qgis::RenderUnit::Percentage ? ( ( fm.ascent() + fm.descent() ) * tmpFormat.lineHeight() ) : lineHeightPainterUnits ) );
         minimumSize = QSizeF( fm.horizontalAdvance( dirSym ), 0 );
         break;
     }
@@ -2117,12 +2117,12 @@ void QgsPalLayerSettings::calculateLabelMetrics(
   double rw = 0.0;
   double rh = 0.0;
 
-  documentMetrics = QgsTextDocumentMetrics::calculateMetrics( document, format, context );
-  const QSizeF documentSize = documentMetrics.documentSize( Qgis::TextLayoutMode::Labeling, orientation != Qgis::TextOrientation::RotationBased ? orientation : Qgis::TextOrientation::Horizontal );
+  documentMetrics = QgsTextDocumentMetrics::calculateMetrics( document, tmpFormat, context );
+  const QSizeF documentSize = documentMetrics.documentSize( Qgis::TextLayoutMode::Labeling, tmpFormat.orientation() != Qgis::TextOrientation::RotationBased ? tmpFormat.orientation() : Qgis::TextOrientation::Horizontal );
   w = std::max( minimumSize.width(), documentSize.width() + maximumExtraSpaceAllowance.width() );
   h = std::max( minimumSize.height(), documentSize.height() + maximumExtraSpaceAllowance.height() );
 
-  if ( orientation == Qgis::TextOrientation::RotationBased )
+  if ( tmpFormat.orientation() == Qgis::TextOrientation::RotationBased )
   {
     const QSizeF rotatedSize = documentMetrics.documentSize( Qgis::TextLayoutMode::Labeling, Qgis::TextOrientation::Vertical );
     rh = std::max( minimumSize.width(), rotatedSize.width() + maximumExtraSpaceAllowance.width() );
@@ -2135,7 +2135,7 @@ void QgsPalLayerSettings::calculateLabelMetrics(
 
   // TODO -- does this need to account for maximumExtraSpaceAllowance / minimumSize ? Right now the size
   // of line direction symbols will be ignored
-  const QRectF outerBoundsPixels = documentMetrics.outerBounds( Qgis::TextLayoutMode::Labeling, orientation );
+  const QRectF outerBoundsPixels = documentMetrics.outerBounds( Qgis::TextLayoutMode::Labeling, tmpFormat.orientation() );
 
   outerBounds = QRectF( outerBoundsPixels.left() * uPP, outerBoundsPixels.top() * uPP, outerBoundsPixels.width() * uPP, outerBoundsPixels.height() * uPP );
 }
