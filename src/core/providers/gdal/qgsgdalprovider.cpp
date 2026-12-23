@@ -1349,7 +1349,7 @@ QString QgsGdalProvider::generateBandName( int bandNumber ) const
         QString metadataValue = values.at( 1 );
         if ( values.at( 0 ) == "NETCDF_DIM_EXTRA"_L1 || values.at( 0 ) == "GTIFF_DIM_EXTRA"_L1 )
         {
-          dimExtraValues = metadataValue.replace( '{', QString() ).replace( '}', QString() ).split( ',' );
+          dimExtraValues = metadataValue.remove( '{' ).remove( '}' ).split( ',' );
         }
         else
         {
@@ -1448,7 +1448,7 @@ void QgsGdalProvider::initBandDateTimes()
       val = values.at( 1 );
       if ( values.at( 0 ) == "NETCDF_DIM_EXTRA"_L1 || values.at( 0 ) == "GTIFF_DIM_EXTRA"_L1 )
       {
-        dimExtraValues = val.replace( '{', QString() ).replace( '}', QString() ).split( ',' );
+        dimExtraValues = val.remove( '{' ).remove( '}' ).split( ',' );
       }
       else if ( values.at( 0 ).endsWith( "#calendar"_L1 ) )
       {
