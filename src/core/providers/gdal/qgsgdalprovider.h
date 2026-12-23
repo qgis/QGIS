@@ -29,7 +29,6 @@
 #include "qgsrasterdataprovider.h"
 #include "qgsrectangle.h"
 
-#include <QDateTime>
 #include <QDomElement>
 #include <QMap>
 #include <QString>

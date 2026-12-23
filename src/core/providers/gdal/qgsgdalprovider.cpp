@@ -53,6 +53,7 @@ using namespace Qt::StringLiterals;
 #include "qgsmetadatautils.h"
 #include "qgsgdalclouddataitems.h"
 
+#include <QDateTime>
 #include <QImage>
 #include <QColor>
 #include <QProcess>
