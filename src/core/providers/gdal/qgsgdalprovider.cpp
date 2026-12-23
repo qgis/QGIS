@@ -1353,7 +1353,7 @@ QString QgsGdalProvider::generateBandName( int bandNumber ) const
         }
         else
         {
-          unitsMap[values.at( 0 ).split( '#' ).at( 0 )] = metadataValue;
+          calendarMap[values.at( 0 ).left( values.at( 0 ).indexOf( '#' ) )] = metadataValue;
         }
       }
       if ( !dimExtraValues.isEmpty() )
