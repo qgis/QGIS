@@ -1342,18 +1342,18 @@ QString QgsGdalProvider::generateBandName( int bandNumber ) const
       QMap<QString, QString> unitsMap;
       for ( QStringList::const_iterator i = metadata.constBegin(); i != metadata.constEnd(); ++i )
       {
-        QString val( *i );
+        const QString val( *i );
         if ( !val.startsWith( "NETCDF_DIM_EXTRA"_L1 ) && !val.startsWith( "GTIFF_DIM_EXTRA"_L1 ) && !val.contains( "#units="_L1 ) )
           continue;
         QStringList values = val.split( '=' );
-        val = values.at( 1 );
+        QString metadataValue = values.at( 1 );
         if ( values.at( 0 ) == "NETCDF_DIM_EXTRA"_L1 || values.at( 0 ) == "GTIFF_DIM_EXTRA"_L1 )
         {
-          dimExtraValues = val.replace( '{', QString() ).replace( '}', QString() ).split( ',' );
+          dimExtraValues = metadataValue.replace( '{', QString() ).replace( '}', QString() ).split( ',' );
         }
         else
         {
-          unitsMap[values.at( 0 ).split( '#' ).at( 0 )] = val;
+          unitsMap[values.at( 0 ).split( '#' ).at( 0 )] = metadataValue;
         }
       }
       if ( !dimExtraValues.isEmpty() )
