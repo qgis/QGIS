@@ -17,6 +17,8 @@
 
 #include "qgsrasterlayertemporalpropertieswidget.h"
 
+#include <cmath>
+
 #include "qgsapplication.h"
 #include "qgsdatetimeedit.h"
 #include "qgsexpressionbuilderdialog.h"
@@ -325,7 +327,7 @@ void QgsRasterLayerTemporalPropertiesWidget::updateFixedRangePerBandSummary()
 
   const QString dateTimeFormat = u"yyyy-MM-dd HH:mm"_s;
   QStringList parts;
-  parts << tr( "<b>%1 time step(s)</b>" ).arg( dateTimes.size() );
+  parts << u"<b>%1</b>"_s.arg( tr( "%n time step(s)", nullptr, static_cast<int>( dateTimes.size() ) ) );
 
   if ( dateTimes.size() > 1 )
   {
@@ -338,24 +340,24 @@ void QgsRasterLayerTemporalPropertiesWidget::updateFixedRangePerBandSummary()
     {
       QStringList stepParts;
       if ( step.years )
-        stepParts << tr( "<b>%1 year(s)</b>" ).arg( step.years );
+        stepParts << tr( "%n year(s)", nullptr, step.years );
       if ( step.months )
-        stepParts << tr( "<b>%1 month(s)</b>" ).arg( step.months );
+        stepParts << tr( "%n month(s)", nullptr, step.months );
       if ( step.weeks )
-        stepParts << tr( "<b>%1 week(s)</b>" ).arg( step.weeks );
+        stepParts << tr( "%n week(s)", nullptr, step.weeks );
       if ( step.days )
-        stepParts << tr( "<b>%1 day(s)</b>" ).arg( step.days );
+        stepParts << tr( "%n day(s)", nullptr, step.days );
       if ( step.hours )
-        stepParts << tr( "<b>%1 hour(s)</b>" ).arg( step.hours );
+        stepParts << tr( "%n hour(s)", nullptr, step.hours );
       if ( step.minutes )
-        stepParts << tr( "<b>%1 minute(s)</b>" ).arg( step.minutes );
+        stepParts << tr( "%n minute(s)", nullptr, step.minutes );
       if ( step.seconds != 0 )
-        stepParts << tr( "<b>%1 second(s)</b>" ).arg( step.seconds );
-      parts << tr( "<b>every %1</b>" ).arg( stepParts.join( ' '_L1 ) );
+        stepParts << tr( "%1 second(s)", nullptr, static_cast<int>( std::ceil( step.seconds ) ) ).arg( step.seconds ); // seconds may be fractional, so %n cannot be used
+      parts << u"<b>%1</b>"_s.arg( tr( "every %1" ).arg( stepParts.join( ' '_L1 ) ) );
     }
   }
 
-  parts << tr( "from <b>%1</b> to <b>%2</b> (UTC, standard calendar)" ).arg( firstDateTime.toString( dateTimeFormat ), lastDateTime.toString( dateTimeFormat ) );
+  parts << tr( "from %1 to %2 (UTC, standard calendar)" ).arg( u"<b>%1</b>"_s.arg( firstDateTime.toString( dateTimeFormat ) ), u"<b>%1</b>"_s.arg( lastDateTime.toString( dateTimeFormat ) ) );
 
   QString dates = tr( "Dates read from file" );
 
