@@ -1351,7 +1351,7 @@ QString QgsGdalProvider::generateBandName( int bandNumber ) const
         {
           dimExtraValues = metadataValue.remove( '{' ).remove( '}' ).split( ',' );
         }
-        else
+        else if ( values.at( 0 ).endsWith( "#units"_L1 ) )
         {
           unitsMap[values.at( 0 ).left( values.at( 0 ).indexOf( '#' ) )] = metadataValue;
         }
