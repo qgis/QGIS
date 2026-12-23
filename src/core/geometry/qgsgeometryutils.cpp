@@ -1623,6 +1623,11 @@ std::unique_ptr< QgsAbstractGeometry > QgsGeometryUtils::doChamferFilletOnVertex
 {
   if ( !curve )
     throw QgsInvalidArgumentException( "Curve is null." );
+  QString error;
+  if ( !curve->isValid( error ) )
+  {
+    throw QgsInvalidArgumentException( u"Cannot do operation on an invalid curve: %1"_s.arg( error ) );
+  }
   if ( curve->isClosed() )
   {
     if ( curve->numPoints() < 4 )
@@ -1776,10 +1781,9 @@ std::unique_ptr< QgsAbstractGeometry > QgsGeometryUtils::doChamferFilletOnVertex
     for ( int i = 0; i < targetCurveIndex; ++i )
     {
       std::unique_ptr<QgsCurve> tmpCurv( compound->curveAt( i )->clone() );
-      if ( curve->isClosed() && vertexIndex == curve->numPoints() - 1 )
+      if ( i == 0 && curve->isClosed() && vertexIndex == curve->numPoints() - 1 )
       {
-        tmpCurv->insertVertex( QgsVertexId( 0, 0, 1 ), lastNewPoint );
-        tmpCurv->deleteVertex( QgsVertexId( 0, 0, 0 ) );
+        tmpCurv->moveVertex( QgsVertexId( 0, 0, 0 ), lastNewPoint );
       }
       newCompound->addCurve( tmpCurv.release() );
     }
@@ -1792,7 +1796,8 @@ std::unique_ptr< QgsAbstractGeometry > QgsGeometryUtils::doChamferFilletOnVertex
       {
         beforePoints.append( targetCurve->vertexAt( QgsVertexId( 0, 0, j ) ) );
       }
-      beforePoints.append( firstNewPoint );
+      if ( firstNewPoint != pPrev )
+        beforePoints.append( firstNewPoint );
 
       if ( beforePoints.size() > 1 )
       {
@@ -1832,7 +1837,8 @@ std::unique_ptr< QgsAbstractGeometry > QgsGeometryUtils::doChamferFilletOnVertex
     if ( vertexInCurve < targetCurve->numPoints() - 1 )
     {
       QVector<QgsPoint> afterPoints;
-      afterPoints.append( lastNewPoint );
+      if ( lastNewPoint != pNext )
+        afterPoints.append( lastNewPoint );
       for ( int j = vertexInCurve + 1; j < targetCurve->numPoints(); ++j )
       {
         afterPoints.append( targetCurve->vertexAt( QgsVertexId( 0, 0, j ) ) );
@@ -1845,22 +1851,37 @@ std::unique_ptr< QgsAbstractGeometry > QgsGeometryUtils::doChamferFilletOnVertex
       }
     }
 
+    // check if we changed the last point of a curve, which means we have to adjust the start point of the next
+    if ( vertexInCurve == targetCurve->numPoints() - 1 && targetCurveIndex + 1 < compound->nCurves() )
+    {
+      std::unique_ptr<QgsCurve> tmpCurv( compound->curveAt( targetCurveIndex + 1 )->clone() );
+      if ( tmpCurv->startPoint() != newCompound->endPoint() )
+      {
+        tmpCurv->moveVertex( QgsVertexId( 0, 0, 0 ), newCompound->endPoint() );
+      }
+      targetCurveIndex++;
+      newCompound->addCurve( tmpCurv.release() );
+    }
+
     // Add curves after the target curve
     for ( int i = targetCurveIndex + 1; i < compound->nCurves(); ++i )
     {
       std::unique_ptr<QgsCurve> tmpCurv( compound->curveAt( i )->clone() );
-      if ( curve->isClosed() && vertexIndex == 0 )
+      if ( i == compound->nCurves() - 1 && curve->isClosed() && vertexIndex == 0 )
       {
-        tmpCurv->insertVertex( QgsVertexId( 0, 0, tmpCurv->numPoints() - 1 ), firstNewPoint );
-        tmpCurv->deleteVertex( QgsVertexId( 0, 0, tmpCurv->numPoints() - 1 ) );
+        tmpCurv->moveVertex( QgsVertexId( 0, 0, tmpCurv->numPoints() - 1 ), firstNewPoint );
       }
       newCompound->addCurve( tmpCurv.release() );
     }
 
+    if ( !newCompound->isValid( error ) )
+    {
+      throw QgsInvalidArgumentException( u"Operation resulted in an invalid geometry: %1"_s.arg( error ) );
+    }
     return newCompound;
   }
 
-  throw QgsInvalidArgumentException( "While generating output: curse is not a QgsLineString nor a QgsCompoundCurve." );
+  throw QgsInvalidArgumentException( "While generating output: curve is not a QgsLineString nor a QgsCompoundCurve." );
 }
 
 bool QgsGeometryUtils::pointsAreCollinear( const QgsPoint &pt1, const QgsPoint &pt2, const QgsPoint &pt3, double epsilon )

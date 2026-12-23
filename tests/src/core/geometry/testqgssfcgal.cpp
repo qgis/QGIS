@@ -104,6 +104,7 @@ class TestQgsSfcgal : public QgsTest
     void primitiveCone();
     void primitiveCube();
     void primitiveCylinder();
+    void primitivePyramid();
     void primitiveSphere();
     void primitiveTorus();
     void toSolid();
@@ -1377,6 +1378,28 @@ void TestQgsSfcgal::primitiveCylinder()
   QCOMPARE( poly2->asWkt( 1 ), expectedCylinder->asWkt( 1 ) );
 #else
   QVERIFY_EXCEPTION_THROWN( QgsSfcgalGeometry::createCylinder( 6, 12, 16 ), QgsNotSupportedException );
+#endif
+}
+
+void TestQgsSfcgal::primitivePyramid()
+{
+#if SFCGAL_VERSION_NUM >= SFCGAL_COMPUTE_VERSION( 3, 0, 0 )
+  std::unique_ptr<QgsSfcgalGeometry> pyramid = QgsSfcgalGeometry::createPyramid( 4.0, 10.0, 4 );
+  QCOMPARE( pyramid->wkbType(), Qgis::WkbType::PolyhedralSurfaceZ );
+  QCOMPARE( pyramid->geometryType(), "pyramid" );
+
+  // check clone
+  std::unique_ptr<QgsSfcgalGeometry> pyramid2 = pyramid->clone();
+  QVERIFY( *pyramid == *pyramid2 );
+
+  // check export as SFCGAL geometry
+  std::unique_ptr<QgsSfcgalGeometry> poly = pyramid->primitiveAsPolyhedralSurface();
+  std::unique_ptr<QgsSfcgalGeometry> expectedPyramid = openWktFile( "pyramid.wkt" );
+  QCOMPARE( poly->asWkt( 1 ), expectedPyramid->asWkt( 1 ) );
+  std::unique_ptr<QgsSfcgalGeometry> poly2 = pyramid2->primitiveAsPolyhedralSurface();
+  QCOMPARE( poly2->asWkt( 1 ), expectedPyramid->asWkt( 1 ) );
+#else
+  QVERIFY_EXCEPTION_THROWN( QgsSfcgalGeometry::createPyramid( 4.0, 10.0, 4 ), QgsNotSupportedException );
 #endif
 }
 

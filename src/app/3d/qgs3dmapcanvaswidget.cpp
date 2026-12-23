@@ -1619,7 +1619,7 @@ void Qgs3DMapCanvasWidget::updateProfileCursorPosition( QgsElevationProfile *pro
     data.cursorLineRubberBand = std::make_unique<QgsRubberBand3D>( mCanvas->scene(), Qgis::GeometryType::Line );
     data.cursorLineRubberBand->setColor( QColor( 0, 0, 0, 200 ) );
     data.cursorLineRubberBand->setWidth( 3 );
-    data.cursorLineRubberBand->setMarkersEnabled( false );
+    data.cursorLineRubberBand->setMarkersVisible( false );
   }
 
   QgsGeometry cursorGeom( new QgsLineString(
@@ -1678,7 +1678,7 @@ void Qgs3DMapCanvasWidget::updateProfileCursorPosition( QgsElevationProfile *pro
     data.cursorPolygonRubberBand = std::make_unique<QgsRubberBand3D>( mCanvas->scene(), Qgis::GeometryType::Polygon );
     data.cursorPolygonRubberBand->setColor( QColor( 50, 50, 50, 100 ) );
     data.cursorPolygonRubberBand->setWidth( 0 );
-    data.cursorPolygonRubberBand->setMarkersEnabled( false );
+    data.cursorPolygonRubberBand->setMarkersVisible( false );
   }
 
   data.cursorPolygonRubberBand->setGeometry( polyGeom );
@@ -1774,8 +1774,8 @@ void Qgs3DMapCanvasWidget::updateProfileRubberBands( QgsElevationProfile *profil
     data.rubberBandZMin->setColor( QColor( 200, 200, 200, 200 ) );
     data.rubberBandZMin->setOutlineColor( QColor( 200, 200, 200, 200 ) );
     data.rubberBandZMin->setWidth( 3 );
-    data.rubberBandZMin->setMarkersEnabled( false );
-    data.rubberBandZMin->setFillEnabled( false );
+    data.rubberBandZMin->setMarkersVisible( false );
+    data.rubberBandZMin->setFillVisible( false );
   }
 
   if ( !data.rubberBandZMax )
@@ -1784,8 +1784,8 @@ void Qgs3DMapCanvasWidget::updateProfileRubberBands( QgsElevationProfile *profil
     data.rubberBandZMax->setColor( QColor( 200, 200, 200, 200 ) );
     data.rubberBandZMax->setOutlineColor( QColor( 200, 200, 200, 200 ) );
     data.rubberBandZMax->setWidth( 3 );
-    data.rubberBandZMax->setMarkersEnabled( false );
-    data.rubberBandZMax->setFillEnabled( false );
+    data.rubberBandZMax->setMarkersVisible( false );
+    data.rubberBandZMax->setFillVisible( false );
   }
 
   QgsGeometry geomZMin = rubberBandGeom;
@@ -1881,7 +1881,7 @@ void Qgs3DMapCanvasWidget::updateProfileRubberBands( QgsElevationProfile *profil
       data.rubberBandSideLines[i] = std::make_unique<QgsRubberBand3D>( mCanvas->scene(), Qgis::GeometryType::Line );
       data.rubberBandSideLines[i]->setColor( QColor( 200, 200, 200, 150 ) );
       data.rubberBandSideLines[i]->setWidth( 3 );
-      data.rubberBandSideLines[i]->setMarkersEnabled( false );
+      data.rubberBandSideLines[i]->setMarkersVisible( false );
     }
 
     data.rubberBandSideLines[i]->setGeometry( lineGeom );

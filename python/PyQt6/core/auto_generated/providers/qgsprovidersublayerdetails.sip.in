@@ -88,7 +88,7 @@ Constructor for LayerOptions with ``transformContext``.
         bool loadAllStoredStyle;
     };
 
-    QgsMapLayer *toLayer( const LayerOptions &options ) const /Factory/;
+    std::unique_ptr<QgsMapLayer> toLayer( const LayerOptions &options ) const;
 %Docstring
 Creates a new :py:class:`QgsMapLayer` object associated with the
 sublayer.

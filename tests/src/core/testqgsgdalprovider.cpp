@@ -592,16 +592,13 @@ void TestQgsGdalProvider::interactionBetweenRasterChangeAndCache()
 
   // Create a all-0 dataset
   auto provider = QgsRasterDataProvider::create( u"gdal"_s, filename, "GTiff", 1, Qgis::DataType::Byte, 1, 1, geoTransform, crs );
-  delete provider;
 
   // Open it
-  provider = dynamic_cast<QgsRasterDataProvider *>( QgsProviderRegistry::instance()->createProvider( u"gdal"_s, filename, QgsDataProvider::ProviderOptions() ) );
+  provider = std::unique_ptr<QgsRasterDataProvider>( dynamic_cast<QgsRasterDataProvider *>( QgsProviderRegistry::instance()->createProvider( u"gdal"_s, filename, QgsDataProvider::ProviderOptions() ) ) );
   QVERIFY( provider );
-  auto rp = dynamic_cast<QgsRasterDataProvider *>( provider );
-  QVERIFY( rp );
 
   // Create a first clone, and destroys it
-  auto rpClone = dynamic_cast<QgsRasterDataProvider *>( rp->clone() );
+  auto rpClone = dynamic_cast<QgsRasterDataProvider *>( provider->clone() );
   QVERIFY( rpClone );
   QCOMPARE( rpClone->sample( QgsPointXY( 0.5, -0.5 ), 1 ), 0.0 );
   delete rpClone;
@@ -609,21 +606,20 @@ void TestQgsGdalProvider::interactionBetweenRasterChangeAndCache()
   // to the one that was used by rpClone
 
   // Modify the raster
-  rp->setEditable( true );
+  provider->setEditable( true );
   auto rblock = new QgsRasterBlock( Qgis::DataType::Byte, 1, 1 );
   rblock->setValue( 0, 0, 255 );
-  rp->writeBlock( rblock, 1, 0, 0 );
+  provider->writeBlock( rblock, 1, 0, 0 );
   delete rblock;
-  rp->setEditable( false );
+  provider->setEditable( false );
 
   // Creates a new clone, and check that we get an updated sample value
-  rpClone = dynamic_cast<QgsRasterDataProvider *>( rp->clone() );
+  rpClone = dynamic_cast<QgsRasterDataProvider *>( provider->clone() );
   QVERIFY( rpClone );
   QCOMPARE( rpClone->sample( QgsPointXY( 0.5, -0.5 ), 1 ), 255.0 );
   delete rpClone;
 
   provider->remove();
-  delete provider;
 }
 
 void TestQgsGdalProvider::scale0()
@@ -688,7 +684,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
 
   // make sure result is valid to load layer from
   const QgsProviderSublayerDetails::LayerOptions options { QgsCoordinateTransformContext() };
-  std::unique_ptr<QgsRasterLayer> rl( qgis::down_cast<QgsRasterLayer *>( res.at( 0 ).toLayer( options ) ) );
+  std::unique_ptr<QgsRasterLayer> rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
 
   // geopackage with two raster layers
@@ -701,7 +697,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( res.at( 0 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 0 ).driverName(), u"GPKG"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 0 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
   QCOMPARE( res.at( 1 ).layerNumber(), 2 );
   QCOMPARE( res.at( 1 ).name(), u"band2"_s );
@@ -710,7 +706,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( res.at( 1 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 1 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 1 ).driverName(), u"GPKG"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 1 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 1 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
   // geopackage with one raster layer with an identifier
   res = mGdalMetadata->querySublayers( QStringLiteral( TEST_DATA_DIR ) + "/qgis_server/test_project_wms_grouped_layers.gpkg" );
@@ -733,7 +729,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( res.at( 0 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 0 ).driverName(), u"AIG"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 0 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
 
   // aigrid, pointing to .adf file
@@ -746,7 +742,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( res.at( 0 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 0 ).driverName(), u"AIG"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 0 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
 
   // zip archive, only 1 file
@@ -760,7 +756,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( sl.providerKey(), u"gdal"_s );
   QCOMPARE( sl.type(), Qgis::LayerType::Raster );
   QCOMPARE( sl.driverName(), u"GTiff"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( sl.toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( sl.toLayer( options ) );
   QVERIFY( rl->isValid() );
 
   // multi-layer archive
@@ -773,7 +769,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( res.at( 0 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 0 ).driverName(), u"GTiff"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 0 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
   QCOMPARE( res.at( 1 ).layerNumber(), 1 );
   QCOMPARE( res.at( 1 ).name(), u"landsat_b1.tif"_s );
@@ -782,7 +778,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( res.at( 1 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 1 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 1 ).driverName(), u"GTiff"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 1 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 1 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
   QCOMPARE( res.at( 2 ).layerNumber(), 1 );
   QCOMPARE( res.at( 2 ).name(), u"landsat_b1.vrt"_s );
@@ -791,7 +787,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( res.at( 2 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 2 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 2 ).driverName(), u"VRT"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 2 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 2 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
 
   // multi-layer archive, but with specific suffix specified
@@ -804,7 +800,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( res.at( 0 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 0 ).driverName(), u"GTiff"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 0 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
   res = mGdalMetadata->querySublayers( u"/vsitar/"_s + QStringLiteral( TEST_DATA_DIR ) + "/zip/testtar.tgz/landsat_b1.tif" );
   QCOMPARE( res.count(), 1 );
@@ -815,7 +811,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( res.at( 0 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 0 ).driverName(), u"GTiff"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 0 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
 
   res = mGdalMetadata->querySublayers( u"/vsizip/"_s + QStringLiteral( TEST_DATA_DIR ) + "/zip/testzip.zip/landsat_b1.vrt" );
@@ -850,7 +846,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( res.at( 0 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 0 ).driverName(), u"SENTINEL2"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 0 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
 
   // tiff with two raster layers and TIFF Tags describing sublayers
@@ -866,7 +862,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 0 ).driverName(), u"GTiff"_s );
   QVERIFY( !res.at( 0 ).skippedContainerScan() );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 0 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
   QCOMPARE( res.at( 1 ).layerNumber(), 2 );
   QCOMPARE( res.at( 1 ).name(), u"Test Document Name 2"_s );
@@ -876,7 +872,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( res.at( 1 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 1 ).driverName(), u"GTiff"_s );
   QVERIFY( !res.at( 1 ).skippedContainerScan() );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 1 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 1 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
 
   // without flag, description should NOT be resolved
@@ -890,7 +886,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 0 ).driverName(), u"GTiff"_s );
   QVERIFY( res.at( 0 ).skippedContainerScan() );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 0 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
   QCOMPARE( res.at( 1 ).layerNumber(), 2 );
   QCOMPARE( res.at( 1 ).name(), u"GTIFF_DIR:2:%1"_s.arg( QStringLiteral( TEST_DATA_DIR ) + "/raster/gtiff_subdataset_tags.tif" ) );
@@ -900,7 +896,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers()
   QCOMPARE( res.at( 1 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 1 ).driverName(), u"GTiff"_s );
   QVERIFY( res.at( 1 ).skippedContainerScan() );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 1 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 1 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
 }
 
@@ -925,7 +921,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers_NetCDF()
   QCOMPARE( res.at( 0 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 0 ).driverName(), u"netCDF"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 0 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
   QCOMPARE( res.at( 1 ).layerNumber(), 2 );
   QCOMPARE( res.at( 1 ).name(), u"layerface_Z"_s );
@@ -934,7 +930,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers_NetCDF()
   QCOMPARE( res.at( 1 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 1 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 1 ).driverName(), u"netCDF"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 1 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 1 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
 
   // netcdf with open options
@@ -947,7 +943,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers_NetCDF()
   QCOMPARE( res.at( 0 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 0 ).driverName(), u"netCDF"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 0 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
   QCOMPARE( res.at( 1 ).layerNumber(), 2 );
   QCOMPARE( res.at( 1 ).name(), u"layerface_Z"_s );
@@ -956,7 +952,7 @@ void TestQgsGdalProvider::testGdalProviderQuerySublayers_NetCDF()
   QCOMPARE( res.at( 1 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 1 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 1 ).driverName(), u"netCDF"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 1 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 1 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
 }
 
@@ -1195,7 +1191,7 @@ void TestQgsGdalProvider::testGeolocation()
   QCOMPARE( res.at( 0 ).providerKey(), u"gdal"_s );
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Raster );
   QCOMPARE( res.at( 0 ).driverName(), u"HDF5"_s );
-  rl.reset( qgis::down_cast<QgsRasterLayer *>( res.at( 0 ).toLayer( options ) ) );
+  rl = qgis::unique_ptr_static_cast<QgsRasterLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( rl->isValid() );
   QCOMPARE( rl->crs().authid(), "EPSG:4326"_L1 );
   QGSCOMPARENEAR( rl->extent().xMinimum(), -2.5, 0.1 );

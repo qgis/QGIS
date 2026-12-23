@@ -764,9 +764,6 @@ class CORE_EXPORT QgsSfcgalEngine
      * \param sizeZ the box height
      * \param errorMsg Error message returned by SFGCAL
      *
-     * \throws QgsSfcgalException if an error was encountered during the operation
-     * \throws QgsNotSupportedException on QGIS builds based on SFCGAL < 2.3.
-     *
      * \since QGIS 4.2
      */
     static sfcgal::shared_prim createBox( double sizeX, double sizeY, double sizeZ, QString *errorMsg = nullptr );
@@ -779,9 +776,6 @@ class CORE_EXPORT QgsSfcgalEngine
      * \param topRadius The top face radius of the cone
      * \param radial The number of radial divisions
      * \param errorMsg Error message returned by SFGCAL
-     *
-     * \throws QgsSfcgalException if an error was encountered during the operation
-     * \throws QgsNotSupportedException on QGIS builds based on SFCGAL < 2.3.
      *
      * \since QGIS 4.2
      */
@@ -802,9 +796,6 @@ class CORE_EXPORT QgsSfcgalEngine
      * \param radial The number of radial divisions
      * \param errorMsg Error message returned by SFGCAL
      *
-     * \throws QgsSfcgalException if an error was encountered during the operation
-     * \throws QgsNotSupportedException on QGIS builds based on SFCGAL < 2.3.
-     *
      * \since QGIS 4.2
      */
     static sfcgal::shared_prim createCylinder( double radius, double height, unsigned int radial, QString *errorMsg = nullptr );
@@ -815,9 +806,6 @@ class CORE_EXPORT QgsSfcgalEngine
      * \param radius The radius of the sphere
      * \param subdivisions The number of icosahedron subdivisions (0=12 vertices, 1=42, 2=162, etc.)
      * \param errorMsg Error message returned by SFGCAL
-     *
-     * \throws QgsSfcgalException if an error was encountered during the operation
-     * \throws QgsNotSupportedException on QGIS builds based on SFCGAL < 2.3.
      *
      * \since QGIS 4.2
      */
@@ -831,9 +819,6 @@ class CORE_EXPORT QgsSfcgalEngine
      * \param mainRadial The number of main radial divisions
      * \param tubeRadial The number of tube radial divisions
      * \param errorMsg Error message returned by SFGCAL
-     *
-     * \throws QgsSfcgalException if an error was encountered during the operation
-     * \throws QgsNotSupportedException on QGIS builds based on SFCGAL < 2.3.
      *
      * \since QGIS 4.2
      */
@@ -952,6 +937,20 @@ class CORE_EXPORT QgsSfcgalEngine
      * \since QGIS 4.2
      */
     static sfcgal::shared_prim primitiveScale( const sfcgal::primitive *prim, const QgsVector3D &scaleFactor, const QgsPoint &center = QgsPoint(), QString *errorMsg = nullptr );
+#endif
+
+#if SFCGAL_VERSION_NUM >= SFCGAL_COMPUTE_VERSION( 3, 0, 0 )
+    /**
+     * Create a pyramid primitive
+     *
+     * \param base_side_length The length of one side of the regular polygon base
+     * \param height The height of the pyramid
+     * \param base_num_sides The number of sides in the regular polygon base
+     * \param errorMsg Error message returned by SFGCAL
+     *
+     * \since QGIS 4.6
+     */
+    static sfcgal::shared_prim createPyramid( double base_side_length, double height, unsigned int base_num_sides, QString *errorMsg = nullptr );
 #endif
 };
 

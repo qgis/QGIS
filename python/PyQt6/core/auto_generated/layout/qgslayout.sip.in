@@ -58,7 +58,7 @@ layout.
 
     ~QgsLayout();
 
-    QgsLayout *clone() const /Factory/;
+    std::unique_ptr<QgsLayout> clone() const;
 %Docstring
 Creates a clone of the layout. Ownership of the return layout is
 transferred to the caller.

@@ -323,6 +323,7 @@ set(QGIS_ANALYSIS_SRCS
   processing/qgsalgorithmtexttofloat.cpp
   processing/qgsalgorithmtininterpolation.cpp
   processing/qgsalgorithmtinmeshcreation.cpp
+  processing/qgsalgorithmtopologicalcolors.cpp
   processing/qgsalgorithmtotalcurvature.cpp
   processing/qgsalgorithmtransect.cpp
   processing/qgsalgorithmtransectbase.cpp

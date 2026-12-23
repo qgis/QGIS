@@ -5096,7 +5096,6 @@ QgsNewMemoryLayerDialog.accept: src/gui/qgsnewmemorylayerdialog.h#L77
 QgsNewMemoryLayerDialog.crs: src/gui/qgsnewmemorylayerdialog.h#L66
 QgsNewMemoryLayerDialog.fields: src/gui/qgsnewmemorylayerdialog.h#L75
 QgsNewMemoryLayerDialog.layerName: src/gui/qgsnewmemorylayerdialog.h#L69
-QgsNewMemoryLayerDialog.runAndCreateLayer: src/gui/qgsnewmemorylayerdialog.h#L46
 QgsNewMemoryLayerDialog.selectedType: src/gui/qgsnewmemorylayerdialog.h#L54
 QgsNewMemoryLayerDialog.setCrs: src/gui/qgsnewmemorylayerdialog.h#L60
 QgsNewMemoryLayerDialog: src/gui/qgsnewmemorylayerdialog.h#L35
@@ -6342,6 +6341,7 @@ QgsRasterLayerSaveAsDialog.yResolution: src/gui/qgsrasterlayersaveasdialog.h#L71
 QgsRasterLayerSaveAsDialog: src/gui/qgsrasterlayersaveasdialog.h#L35
 QgsRasterLayerTemporalPropertiesWidget.addWidget: src/gui/raster/qgsrasterlayertemporalpropertieswidget.h#L104
 QgsRasterLayerTemporalPropertiesWidget.saveTemporalProperties: src/gui/raster/qgsrasterlayertemporalpropertieswidget.h#L92
+QgsRasterLayerTemporalPropertiesWidget.setFixedRangePerBandEnabled: src/gui/raster/qgsrasterlayertemporalpropertieswidget.h#L111
 QgsRasterLayerTemporalPropertiesWidget.syncToLayer: src/gui/raster/qgsrasterlayertemporalpropertieswidget.h#L97
 QgsRasterLayerTemporalPropertiesWidget: src/gui/raster/qgsrasterlayertemporalpropertieswidget.h#L80
 QgsRasterLineSymbolLayerWidget.create: src/gui/symbology/qgssymbollayerwidget.h#L858

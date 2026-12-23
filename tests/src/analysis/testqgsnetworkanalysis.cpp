@@ -30,6 +30,7 @@ using namespace Qt::StringLiterals;
 #include "qgsgraph.h"
 #include "qgsgraphanalyzer.h"
 #include "qgsnetworkspeedstrategy.h"
+#include "qgsgeos.h"
 
 class TestQgsNetworkAnalysis : public QgsTest
 {
@@ -47,13 +48,17 @@ class TestQgsNetworkAnalysis : public QgsTest
     void cleanup();         // will be called after every testfunction.
     void testGraph();
     void testBuild();
+    void testBuildRetainGeometries();
     void testBuildTolerance();
+    void testBuildToleranceRetainGeometries();
     void dijkkjkjkskkjsktra();
     void testRouteFail();
     void testRouteFail2();
     void testSpeedStrategy();
     void testCurvedGeometries();
+    void testCurvedGeometriesRetain();
     void testDjikstraShortcutEndPointVertices();
+    void testVertexColoring();
 
   private:
     std::unique_ptr<QgsVectorLayer> buildNetwork();
@@ -148,7 +153,9 @@ std::unique_ptr<QgsVectorLayer> TestQgsNetworkAnalysis::buildNetwork()
 void TestQgsNetworkAnalysis::testBuild()
 {
   std::unique_ptr<QgsVectorLayer> network = buildNetwork();
+  Q_NOWARN_DEPRECATED_PUSH
   auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both );
+  Q_NOWARN_DEPRECATED_POP
   auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
   director->addStrategy( strategy.release() );
   auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
@@ -211,6 +218,172 @@ void TestQgsNetworkAnalysis::testBuild()
   graph = builder->takeGraph();
   QCOMPARE( graph->vertexCount(), 5 );
   QCOMPARE( graph->edgeCount(), 8 );
+}
+
+void TestQgsNetworkAnalysis::testBuildRetainGeometries()
+{
+  std::unique_ptr<QgsVectorLayer> network = buildNetwork();
+
+  QgsFeature ff( 1 );
+  const QgsGeometry refGeom = QgsGeometry::fromWkt( u"LineString(10 10, 30 10)"_s );
+  ff.setGeometry( refGeom );
+  ff.setAttributes( QgsAttributes() << 2 );
+  QgsFeatureList flist;
+  flist << ff;
+  network->dataProvider()->addFeatures( flist );
+
+  QgsVectorLayerDirector::DirectorParameters parameters( QgsCoordinateTransformContext {} );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), parameters );
+  auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
+  director->addStrategy( strategy.release() );
+  auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
+
+  QVector<QgsPointXY> snapped;
+  director->makeGraph( builder.get(), QVector<QgsPointXY>() << QgsPointXY( 0, 0 ) << QgsPointXY( 10, 10 ), snapped );
+  QCOMPARE( snapped, QVector<QgsPointXY>() << QgsPointXY( 0, 0 ) << QgsPointXY( 10, 10 ) );
+  std::unique_ptr<QgsGraph> graph( builder->takeGraph() );
+  QCOMPARE( graph->vertexCount(), 3 );
+  QCOMPARE( graph->edgeCount(), 4 );
+  QCOMPARE( graph->vertex( 0 ).point(), QgsPointXY( 0, 0 ) );
+  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
+  QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
+  QCOMPARE( graph->edge( 0 ).toVertex(), 1 );
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt(), u"LineString (0 0, 10 0, 10 10)"_s );
+  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
+  QCOMPARE( graph->edge( 1 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt(), u"LineString (10 10, 10 0, 0 0)"_s );
+  QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 10, 10 ) );
+  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 1 << 2 );
+  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 0 << 3 );
+
+  QCOMPARE( graph->edge( 3 ).fromVertex(), 2 );
+  QCOMPARE( graph->edge( 3 ).toVertex(), 1 );
+  QCOMPARE( graph->edge( 3 ).geometry().asWkt(), u"LineString (30 10, 10 10)"_s );
+  QCOMPARE( graph->edge( 2 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 2 ).toVertex(), 2 );
+  QCOMPARE( graph->edge( 2 ).geometry().asWkt(), u"LineString (10 10, 30 10)"_s );
+  QCOMPARE( graph->vertex( 2 ).point(), QgsPointXY( 30, 10 ) );
+  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<qsizetype>() << 3 );
+  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<qsizetype>() << 2 );
+
+  // test sources for vertices
+  {
+    const std::vector< QgsVectorLayerDirector::VertexSourceInfo > &sources = director->sourcesForVertex( 0 );
+    QCOMPARE( sources.size(), 1 );
+    QCOMPARE( sources.at( 0 ).fid, 1 );
+    QCOMPARE( sources.at( 0 ).partId, 0 );
+  }
+  {
+    const std::vector< QgsVectorLayerDirector::VertexSourceInfo > &sources = director->sourcesForVertex( 1 );
+    QCOMPARE( sources.size(), 2 );
+    QCOMPARE( sources.at( 0 ).fid, 1 );
+    QCOMPARE( sources.at( 0 ).partId, 0 );
+    QCOMPARE( sources.at( 1 ).fid, 2 );
+    QCOMPARE( sources.at( 1 ).partId, 0 );
+  }
+  {
+    const std::vector< QgsVectorLayerDirector::VertexSourceInfo > &sources = director->sourcesForVertex( 2 );
+    QCOMPARE( sources.size(), 1 );
+    QCOMPARE( sources.at( 0 ).fid, 2 );
+    QCOMPARE( sources.at( 0 ).partId, 0 );
+  }
+
+  // with tie points
+  builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
+  director->makeGraph( builder.get(), QVector<QgsPointXY>() << QgsPointXY( 10, 0 ) << QgsPointXY( 10, 10 ), snapped );
+  QCOMPARE( snapped, QVector<QgsPointXY>() << QgsPointXY( 10, 0 ) << QgsPointXY( 10, 10 ) );
+
+  graph = builder->takeGraph();
+  QCOMPARE( graph->vertexCount(), 4 );
+  QCOMPARE( graph->edgeCount(), 6 );
+  QCOMPARE( graph->vertex( 0 ).point(), QgsPointXY( 0, 0 ) );
+  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
+  QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
+  QCOMPARE( graph->edge( 0 ).toVertex(), 3 );
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt(), u"LineString (0 0, 10 0)"_s );
+  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
+  QCOMPARE( graph->edge( 1 ).fromVertex(), 3 );
+  QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt(), u"LineString (10 0, 0 0)"_s );
+  QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 10, 10 ) );
+  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 3 << 4 );
+  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 2 << 5 );
+  QCOMPARE( graph->edge( 3 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 3 ).toVertex(), 3 );
+  QCOMPARE( graph->edge( 3 ).geometry().asWkt(), u"LineString (10 10, 10 0)"_s );
+  QCOMPARE( graph->edge( 2 ).fromVertex(), 3 );
+  QCOMPARE( graph->edge( 2 ).toVertex(), 1 );
+  QCOMPARE( graph->edge( 2 ).geometry().asWkt(), u"LineString (10 0, 10 10)"_s );
+  QCOMPARE( graph->vertex( 2 ).point(), QgsPointXY( 30, 10 ) );
+  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<qsizetype>() << 5 );
+  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<qsizetype>() << 4 );
+  QCOMPARE( graph->edge( 4 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 4 ).toVertex(), 2 );
+  QCOMPARE( graph->edge( 4 ).geometry().asWkt(), u"LineString (10 10, 30 10)"_s );
+  QCOMPARE( graph->edge( 5 ).fromVertex(), 2 );
+  QCOMPARE( graph->edge( 5 ).toVertex(), 1 );
+  QCOMPARE( graph->edge( 5 ).geometry().asWkt(), u"LineString (30 10, 10 10)"_s );
+  QCOMPARE( graph->vertex( 3 ).point(), QgsPointXY( 10, 0 ) );
+  QCOMPARE( graph->vertex( 3 ).outgoingEdges(), QList<qsizetype>() << 1 << 2 );
+  QCOMPARE( graph->vertex( 3 ).incomingEdges(), QList<qsizetype>() << 0 << 3 );
+
+  builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
+  director->makeGraph( builder.get(), QVector<QgsPointXY>(), snapped );
+  QCOMPARE( snapped, QVector<QgsPointXY>() );
+
+  builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
+  director->makeGraph( builder.get(), QVector<QgsPointXY>() << QgsPointXY( 0.2, 0.1 ) << QgsPointXY( 10.1, 9 ), snapped );
+  QCOMPARE( snapped, QVector<QgsPointXY>() << QgsPointXY( 0.2, 0.0 ) << QgsPointXY( 10.0, 9 ) );
+  graph = builder->takeGraph();
+  QCOMPARE( graph->vertexCount(), 5 );
+  QCOMPARE( graph->edgeCount(), 8 );
+
+  QCOMPARE( graph->vertex( 0 ).point(), QgsPointXY( 0, 0 ) );
+  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
+  QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
+  QCOMPARE( graph->edge( 0 ).toVertex(), 3 );
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt( 1 ), u"LineString (0 0, 0.2 0)"_s );
+  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
+  QCOMPARE( graph->edge( 1 ).fromVertex(), 3 );
+  QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt( 1 ), u"LineString (0.2 0, 0 0)"_s );
+  QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 10, 10 ) );
+  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 5 << 6 );
+  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 4 << 7 );
+  QCOMPARE( graph->edge( 3 ).fromVertex(), 4 );
+  QCOMPARE( graph->edge( 3 ).toVertex(), 3 );
+  QCOMPARE( graph->edge( 3 ).geometry().asWkt( 1 ), u"LineString (10 9, 10 0, 0.2 0)"_s );
+  QCOMPARE( graph->edge( 2 ).fromVertex(), 3 );
+  QCOMPARE( graph->edge( 2 ).toVertex(), 4 );
+  QCOMPARE( graph->edge( 2 ).geometry().asWkt( 1 ), u"LineString (0.2 0, 10 0, 10 9)"_s );
+  QCOMPARE( graph->vertex( 2 ).point(), QgsPointXY( 30, 10 ) );
+  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<qsizetype>() << 7 );
+  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<qsizetype>() << 6 );
+  QCOMPARE( graph->edge( 4 ).fromVertex(), 4 );
+  QCOMPARE( graph->edge( 4 ).toVertex(), 1 );
+  QCOMPARE( graph->edge( 4 ).geometry().asWkt(), u"LineString (10 9, 10 10)"_s );
+  QCOMPARE( graph->edge( 5 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 5 ).toVertex(), 4 );
+  QCOMPARE( graph->edge( 5 ).geometry().asWkt(), u"LineString (10 10, 10 9)"_s );
+  QCOMPARE( graph->vertex( 3 ).point(), QgsPointXY( 0.2, 0 ) );
+  QCOMPARE( graph->vertex( 3 ).outgoingEdges(), QList<qsizetype>() << 1 << 2 );
+  QCOMPARE( graph->vertex( 3 ).incomingEdges(), QList<qsizetype>() << 0 << 3 );
+  QCOMPARE( graph->edge( 4 ).fromVertex(), 4 );
+  QCOMPARE( graph->edge( 4 ).toVertex(), 1 );
+  QCOMPARE( graph->edge( 4 ).geometry().asWkt(), u"LineString (10 9, 10 10)"_s );
+  QCOMPARE( graph->edge( 5 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 5 ).toVertex(), 4 );
+  QCOMPARE( graph->edge( 5 ).geometry().asWkt(), u"LineString (10 10, 10 9)"_s );
+  QCOMPARE( graph->edge( 6 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 6 ).toVertex(), 2 );
+  QCOMPARE( graph->edge( 6 ).geometry().asWkt(), u"LineString (10 10, 30 10)"_s );
+  QCOMPARE( graph->edge( 7 ).fromVertex(), 2 );
+  QCOMPARE( graph->edge( 7 ).toVertex(), 1 );
+  QCOMPARE( graph->edge( 7 ).geometry().asWkt(), u"LineString (30 10, 10 10)"_s );
+  QCOMPARE( graph->vertex( 3 ).point(), QgsPointXY( 0.2, 0 ) );
+  QCOMPARE( graph->vertex( 3 ).outgoingEdges(), QList<qsizetype>() << 1 << 2 );
+  QCOMPARE( graph->vertex( 3 ).incomingEdges(), QList<qsizetype>() << 0 << 3 );
 }
 
 void TestQgsNetworkAnalysis::testBuildTolerance()
@@ -318,6 +491,108 @@ void TestQgsNetworkAnalysis::testBuildTolerance()
   }
   {
     const std::vector< QgsVectorLayerDirector::VertexSourceInfo > &sources = director->sourcesForVertex( 3 );
+    QCOMPARE( sources.size(), 1 );
+    QCOMPARE( sources.at( 0 ).fid, 2 );
+    QCOMPARE( sources.at( 0 ).partId, 0 );
+  }
+}
+
+void TestQgsNetworkAnalysis::testBuildToleranceRetainGeometries()
+{
+  std::unique_ptr<QgsVectorLayer> network = buildNetwork();
+  // has already a linestring LineString(0 0, 10 0, 10 10)
+
+  QgsFeature ff( 0 );
+  // 0.1 distance gap
+  const QgsGeometry refGeom = QgsGeometry::fromWkt( u"LineString(10.1 10, 20 10 )"_s );
+  ff.setGeometry( refGeom );
+  QgsFeatureList flist;
+  flist << ff;
+  network->dataProvider()->addFeatures( flist );
+
+  QgsVectorLayerDirector::DirectorParameters parameters( QgsCoordinateTransformContext {} );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), parameters );
+  auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
+  director->addStrategy( strategy.release() );
+  auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
+
+  QVector<QgsPointXY> snapped;
+  director->makeGraph( builder.get(), QVector<QgsPointXY>(), snapped );
+  std::unique_ptr<QgsGraph> graph( builder->takeGraph() );
+  QCOMPARE( graph->vertexCount(), 4 );
+  QCOMPARE( graph->edgeCount(), 4 );
+  QCOMPARE( graph->vertex( 0 ).point(), QgsPointXY( 0, 0 ) );
+  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
+  QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
+  QCOMPARE( graph->edge( 0 ).toVertex(), 1 );
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt(), u"LineString (0 0, 10 0, 10 10)"_s );
+  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
+  QCOMPARE( graph->edge( 1 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt(), u"LineString (10 10, 10 0, 0 0)"_s );
+  QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 10, 10 ) );
+  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 1 );
+  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 0 );
+  QCOMPARE( graph->edge( 3 ).fromVertex(), 3 );
+  QCOMPARE( graph->edge( 3 ).toVertex(), 2 );
+  QCOMPARE( graph->edge( 3 ).geometry().asWkt( 1 ), u"LineString (20 10, 10.1 10)"_s );
+  QCOMPARE( graph->edge( 2 ).fromVertex(), 2 );
+  QCOMPARE( graph->edge( 2 ).toVertex(), 3 );
+  QCOMPARE( graph->edge( 2 ).geometry().asWkt( 1 ), u"LineString (10.1 10, 20 10)"_s );
+  QCOMPARE( graph->vertex( 2 ).point(), QgsPointXY( 10.1, 10 ) );
+  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<qsizetype>() << 2 );
+  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<qsizetype>() << 3 );
+  QCOMPARE( graph->vertex( 3 ).point(), QgsPointXY( 20, 10 ) );
+  QCOMPARE( graph->vertex( 3 ).outgoingEdges(), QList<qsizetype>() << 3 );
+  QCOMPARE( graph->vertex( 3 ).incomingEdges(), QList<qsizetype>() << 2 );
+
+  // with tolerance
+  const double tolerance = 0.11;
+
+  builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, tolerance );
+  director->makeGraph( builder.get(), QVector<QgsPointXY>(), snapped );
+  graph = builder->takeGraph();
+  QCOMPARE( graph->vertexCount(), 3 );
+  QCOMPARE( graph->edgeCount(), 4 );
+  QCOMPARE( graph->vertex( 0 ).point(), QgsPointXY( 0, 0 ) );
+  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
+  QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
+  QCOMPARE( graph->edge( 0 ).toVertex(), 1 );
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt(), u"LineString (0 0, 10 0, 10 10)"_s );
+  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
+  QCOMPARE( graph->edge( 1 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt(), u"LineString (10 10, 10 0, 0 0)"_s );
+  QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 10, 10 ) );
+  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 1 << 2 );
+  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 0 << 3 );
+  QCOMPARE( graph->edge( 3 ).fromVertex(), 2 );
+  QCOMPARE( graph->edge( 3 ).toVertex(), 1 );
+  QCOMPARE( graph->edge( 3 ).geometry().asWkt( 1 ), u"LineString (20 10, 10.1 10)"_s );
+  QCOMPARE( graph->edge( 2 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 2 ).toVertex(), 2 );
+  QCOMPARE( graph->edge( 2 ).geometry().asWkt( 1 ), u"LineString (10.1 10, 20 10)"_s );
+  QCOMPARE( graph->vertex( 2 ).point(), QgsPointXY( 20, 10 ) );
+  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<qsizetype>() << 3 );
+  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<qsizetype>() << 2 );
+
+  // test sources for vertices
+  {
+    const std::vector< QgsVectorLayerDirector::VertexSourceInfo > &sources = director->sourcesForVertex( 0 );
+    QCOMPARE( sources.size(), 1 );
+    QCOMPARE( sources.at( 0 ).fid, 1 );
+    QCOMPARE( sources.at( 0 ).partId, 0 );
+  }
+  {
+    const std::vector< QgsVectorLayerDirector::VertexSourceInfo > &sources = director->sourcesForVertex( 1 );
+    QCOMPARE( sources.size(), 2 );
+    QCOMPARE( sources.at( 0 ).fid, 1 );
+    QCOMPARE( sources.at( 0 ).partId, 0 );
+    QCOMPARE( sources.at( 1 ).fid, 2 );
+    QCOMPARE( sources.at( 1 ).partId, 0 );
+  }
+  {
+    const std::vector< QgsVectorLayerDirector::VertexSourceInfo > &sources = director->sourcesForVertex( 2 );
     QCOMPARE( sources.size(), 1 );
     QCOMPARE( sources.at( 0 ).fid, 2 );
     QCOMPARE( sources.at( 0 ).partId, 0 );
@@ -660,7 +935,7 @@ void TestQgsNetworkAnalysis::testSpeedStrategy()
 
 void TestQgsNetworkAnalysis::testCurvedGeometries()
 {
-  // CompaundCurve containing straight lines
+  // CompoundCurve containing straight lines
   auto network = std::make_unique<QgsVectorLayer>( u"CompoundCurve?crs=epsg:4326&field=cost:int"_s, u"x"_s, u"memory"_s );
 
   QgsFeature ff( 0 );
@@ -714,13 +989,15 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   QCOMPARE( graph->vertexCount(), 5 );
   QCOMPARE( graph->edgeCount(), 8 );
 
-  // CompaundCurve containing both straight line and CircularString
+  // CompoundCurve containing both straight line and CircularString
   network.reset( new QgsVectorLayer( u"CompoundCurve?crs=epsg:4326&field=cost:int"_s, u"x"_s, u"memory"_s ) );
   refGeom = QgsGeometry::fromWkt( u"CompoundCurve((0 0, 5 0), CircularString(5 0, 7.5 2.5, 10 0))"_s );
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
 
+  Q_NOWARN_DEPRECATED_PUSH
   director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both ) );
+  Q_NOWARN_DEPRECATED_POP
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
@@ -752,7 +1029,9 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   refGeom = QgsGeometry::fromWkt( u"CircularString(0 0, 5 5, 10 0)"_s );
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
+  Q_NOWARN_DEPRECATED_PUSH
   director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both ) );
+  Q_NOWARN_DEPRECATED_POP
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
@@ -807,7 +1086,9 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
   refGeom = QgsGeometry::fromWkt( u"MultiCurve(CircularString(0 0, 2.5 2.5, 5 0), CircularString(5 0, 7.5 -2.5, 10 0))"_s );
   ff.setGeometry( refGeom );
   network->dataProvider()->addFeatures( QgsFeatureList() << ff );
+  Q_NOWARN_DEPRECATED_PUSH
   director.reset( new QgsVectorLayerDirector( network.get(), -1, QString(), QString(), QString(), Qgis::NetworkEdgeDirection::Both ) );
+  Q_NOWARN_DEPRECATED_POP
   strategy.reset( new QgsNetworkDistanceStrategy() );
   director->addStrategy( strategy.release() );
   builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
@@ -833,6 +1114,200 @@ void TestQgsNetworkAnalysis::testCurvedGeometries()
     }
   }
   QVERIFY( junctionFound );
+}
+
+void TestQgsNetworkAnalysis::testCurvedGeometriesRetain()
+{
+  // CompoundCurve containing straight lines
+  auto network = std::make_unique<QgsVectorLayer>( u"CompoundCurve?crs=epsg:4326&field=cost:int"_s, u"x"_s, u"memory"_s );
+
+  QgsFeature ff( 0 );
+  QgsGeometry refGeom = QgsGeometry::fromWkt( u"COMPOUNDCURVE((0 0, 10 0), (10 0, 10 10))"_s );
+  ff.setGeometry( refGeom );
+  ff.setAttributes( QgsAttributes() << 1 );
+  network->dataProvider()->addFeatures( QgsFeatureList() << ff );
+
+  QgsVectorLayerDirector::DirectorParameters parameters( QgsCoordinateTransformContext {} );
+  auto director = std::make_unique<QgsVectorLayerDirector>( network.get(), parameters );
+  auto strategy = std::make_unique<QgsNetworkDistanceStrategy>();
+  director->addStrategy( strategy.release() );
+  auto builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
+
+  QVector<QgsPointXY> snapped;
+  director->makeGraph( builder.get(), QVector<QgsPointXY>() << QgsPointXY( 0, 0 ) << QgsPointXY( 10, 10 ), snapped );
+  QCOMPARE( snapped, QVector<QgsPointXY>() << QgsPointXY( 0, 0 ) << QgsPointXY( 10, 10 ) );
+  std::unique_ptr<QgsGraph> graph( builder->takeGraph() );
+  QCOMPARE( graph->vertexCount(), 2 );
+  QCOMPARE( graph->edgeCount(), 2 );
+  QCOMPARE( graph->vertex( 0 ).point(), QgsPointXY( 0, 0 ) );
+  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
+  QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
+  QCOMPARE( graph->edge( 0 ).toVertex(), 1 );
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt(), u"CompoundCurve ((0 0, 10 0),(10 0, 10 10))"_s );
+  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
+  QCOMPARE( graph->edge( 1 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt(), u"CompoundCurve ((10 10, 10 0),(10 0, 0 0))"_s );
+  QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 10, 10 ) );
+  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 1 );
+  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 0 );
+
+  builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
+  director->makeGraph( builder.get(), QVector<QgsPointXY>() << QgsPointXY( 10, 0 ) << QgsPointXY( 10, 10 ), snapped );
+  QCOMPARE( snapped, QVector<QgsPointXY>() << QgsPointXY( 10, 0 ) << QgsPointXY( 10, 10 ) );
+
+  builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
+  director->makeGraph( builder.get(), QVector<QgsPointXY>(), snapped );
+  QCOMPARE( snapped, QVector<QgsPointXY>() );
+
+  builder = std::make_unique<QgsGraphBuilder>( network->sourceCrs(), true, 0 );
+  director->makeGraph( builder.get(), QVector<QgsPointXY>() << QgsPointXY( 0.2, 0.1 ) << QgsPointXY( 10.1, 9 ), snapped );
+  QCOMPARE( snapped, QVector<QgsPointXY>() << QgsPointXY( 0.2, 0.0 ) << QgsPointXY( 10.0, 9 ) );
+  graph = builder->takeGraph();
+  QCOMPARE( graph->vertexCount(), 4 );
+  QCOMPARE( graph->edgeCount(), 6 );
+
+  // CompoundCurve containing both straight line and CircularString
+  network.reset( new QgsVectorLayer( u"CompoundCurve?crs=epsg:4326&field=cost:int"_s, u"x"_s, u"memory"_s ) );
+  refGeom = QgsGeometry::fromWkt( u"CompoundCurve((0 0, 5 0), CircularString(5 0, 7.5 2.5, 10 0))"_s );
+  ff.setGeometry( refGeom );
+  network->dataProvider()->addFeatures( QgsFeatureList() << ff );
+
+  director.reset( new QgsVectorLayerDirector( network.get(), parameters ) );
+  strategy.reset( new QgsNetworkDistanceStrategy() );
+  director->addStrategy( strategy.release() );
+  builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
+  snapped.clear();
+  director->makeGraph( builder.get(), QVector<QgsPointXY>() << QgsPointXY( 0, 0 ) << QgsPointXY( 5, 0 ) << QgsPointXY( 10, 0 ), snapped );
+  QCOMPARE( snapped, QVector<QgsPointXY>() << QgsPointXY( 0, 0 ) << QgsPointXY( 5, 0 ) << QgsPointXY( 10, 0 ) );
+  graph = builder->takeGraph();
+  QCOMPARE( graph->vertexCount(), 3 );
+  QCOMPARE( graph->edgeCount(), 4 );
+  QCOMPARE( graph->vertex( 0 ).point(), QgsPointXY( 0, 0 ) );
+  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
+  QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
+  QCOMPARE( graph->edge( 0 ).toVertex(), 2 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt( 1 ), u"CompoundCurve ((0 0, 5 0),CircularString (5 0, 5 0, 5 0))"_s );
+#else
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt( 1 ), u"LineString (0 0, 5 0)"_s );
+#endif
+  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
+  QCOMPARE( graph->edge( 1 ).fromVertex(), 2 );
+  QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt( 1 ), u"CompoundCurve (CircularString (5 0, 5 0, 5 0),(5 0, 0 0))"_s );
+#else
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt( 1 ), u"LineString (5 0, 0 0)"_s );
+#endif
+  QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 10, 0 ) );
+  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 3 );
+  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 2 );
+  QCOMPARE( graph->vertex( 2 ).point(), QgsPointXY( 5, 0 ) );
+  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<qsizetype>() << 1 << 2 );
+  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<qsizetype>() << 0 << 3 );
+  QCOMPARE( graph->edge( 2 ).fromVertex(), 2 );
+  QCOMPARE( graph->edge( 2 ).toVertex(), 1 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
+  QCOMPARE( graph->edge( 2 ).geometry().asWkt( 1 ), u"CompoundCurve ((5 0, 5 0),CircularString (5 0, 7.5 2.5, 10 0))"_s );
+#else
+  QCOMPARE( graph->edge( 2 ).geometry().asWkt( 1 ).left( 27 ), u"LineString (5 0, 5 0, 5 0.1"_s );
+#endif
+  QCOMPARE( graph->edge( 3 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 3 ).toVertex(), 2 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
+  QCOMPARE( graph->edge( 3 ).geometry().asWkt( 1 ), u"CompoundCurve (CircularString (10 0, 7.5 2.5, 5 0),(5 0, 5 0))"_s );
+#else
+  QCOMPARE( graph->edge( 3 ).geometry().asWkt( 1 ).left( 38 ), u"LineString (10 0, 10 0, 10 0.1, 10 0.1"_s );
+#endif
+  // CircularString
+  network.reset( new QgsVectorLayer( u"CircularString?crs=epsg:4326&field=cost:int"_s, u"x"_s, u"memory"_s ) );
+  refGeom = QgsGeometry::fromWkt( u"CircularString(0 0, 5 5, 10 0)"_s );
+  ff.setGeometry( refGeom );
+  network->dataProvider()->addFeatures( QgsFeatureList() << ff );
+  director.reset( new QgsVectorLayerDirector( network.get(), parameters ) );
+  strategy.reset( new QgsNetworkDistanceStrategy() );
+  director->addStrategy( strategy.release() );
+  builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
+  snapped.clear();
+  director->makeGraph( builder.get(), QVector<QgsPointXY>() << QgsPointXY( 0, 0 ) << QgsPointXY( 10, 0 ), snapped );
+  QCOMPARE( snapped, QVector<QgsPointXY>() << QgsPointXY( 0, 0 ) << QgsPointXY( 10, 0 ) );
+  graph = builder->takeGraph();
+  QCOMPARE( graph->vertexCount(), 2 );
+  QCOMPARE( graph->edgeCount(), 2 );
+  QCOMPARE( graph->vertex( 0 ).point(), QgsPointXY( 0, 0 ) );
+  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
+  QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
+  QCOMPARE( graph->edge( 0 ).toVertex(), 1 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt( 1 ), u"CircularString (0 0, 5 5, 10 0)"_s );
+#else
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt( 1 ).left( 36 ), u"LineString (0 0, 0 0.1, 0 0.2, 0 0.3"_s );
+#endif
+  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
+  QCOMPARE( graph->edge( 1 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt( 1 ), u"CircularString (10 0, 5 5, 0 0)"_s );
+#else
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt( 1 ).left( 40 ), u"LineString (10 0, 10 0.1, 10 0.2, 10 0.3"_s );
+#endif
+  QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 10, 0 ) );
+  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 1 );
+  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 0 );
+
+  // MultiCurve
+  network.reset( new QgsVectorLayer( u"MultiCurve?crs=epsg:4326&field=cost:int"_s, u"x"_s, u"memory"_s ) );
+  refGeom = QgsGeometry::fromWkt( u"MultiCurve(CircularString(0 0, 2.5 2.5, 5 0), CircularString(5 0, 7.5 -2.5, 10 0))"_s );
+  ff.setGeometry( refGeom );
+  network->dataProvider()->addFeatures( QgsFeatureList() << ff );
+  director.reset( new QgsVectorLayerDirector( network.get(), parameters ) );
+  strategy.reset( new QgsNetworkDistanceStrategy() );
+  director->addStrategy( strategy.release() );
+  builder.reset( new QgsGraphBuilder( network->sourceCrs(), true, 0 ) );
+  snapped.clear();
+  director->makeGraph( builder.get(), QVector<QgsPointXY>() << QgsPointXY( 0, 0 ) << QgsPointXY( 5, 0 ) << QgsPointXY( 10, 0 ), snapped );
+  QCOMPARE( snapped, QVector<QgsPointXY>() << QgsPointXY( 0, 0 ) << QgsPointXY( 5, 0 ) << QgsPointXY( 10, 0 ) );
+  graph = builder->takeGraph();
+  QCOMPARE( graph->vertexCount(), 3 );
+  QCOMPARE( graph->edgeCount(), 4 );
+  QCOMPARE( graph->vertex( 0 ).point(), QgsPointXY( 0, 0 ) );
+  QCOMPARE( graph->vertex( 0 ).outgoingEdges(), QList<qsizetype>() << 0 );
+  QCOMPARE( graph->edge( 0 ).fromVertex(), 0 );
+  QCOMPARE( graph->edge( 0 ).toVertex(), 1 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt( 1 ), u"CircularString (0 0, 2.5 2.5, 5 0)"_s );
+#else
+  QCOMPARE( graph->edge( 0 ).geometry().asWkt( 1 ).left( 41 ), u"LineString (0 0, 0 0, 0 0.1, 0 0.1, 0 0.2"_s );
+#endif
+  QCOMPARE( graph->vertex( 0 ).incomingEdges(), QList<qsizetype>() << 1 );
+  QCOMPARE( graph->edge( 1 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 1 ).toVertex(), 0 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt( 1 ), u"CircularString (5 0, 2.5 2.5, 0 0)"_s );
+#else
+  QCOMPARE( graph->edge( 1 ).geometry().asWkt( 1 ).left( 41 ), u"LineString (5 0, 5 0, 5 0.1, 5 0.1, 5 0.2"_s );
+#endif
+  QCOMPARE( graph->vertex( 1 ).point(), QgsPointXY( 5, 0 ) );
+  QCOMPARE( graph->vertex( 1 ).outgoingEdges(), QList<qsizetype>() << 1 << 2 );
+  QCOMPARE( graph->vertex( 1 ).incomingEdges(), QList<qsizetype>() << 0 << 3 );
+  QCOMPARE( graph->vertex( 2 ).point(), QgsPointXY( 10, 0 ) );
+  QCOMPARE( graph->vertex( 2 ).outgoingEdges(), QList<qsizetype>() << 3 );
+  QCOMPARE( graph->vertex( 2 ).incomingEdges(), QList<qsizetype>() << 2 );
+  QCOMPARE( graph->edge( 2 ).fromVertex(), 1 );
+  QCOMPARE( graph->edge( 2 ).toVertex(), 2 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
+  QCOMPARE( graph->edge( 2 ).geometry().asWkt( 1 ), u"CircularString (5 0, 7.5 -2.5, 10 0)"_s );
+#else
+  QCOMPARE( graph->edge( 2 ).geometry().asWkt( 1 ).left( 44 ), u"LineString (5 0, 5 0, 5 -0.1, 5 -0.1, 5 -0.2"_s );
+#endif
+  QCOMPARE( graph->edge( 3 ).fromVertex(), 2 );
+  QCOMPARE( graph->edge( 3 ).toVertex(), 1 );
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
+  QCOMPARE( graph->edge( 3 ).geometry().asWkt( 1 ), u"CircularString (10 0, 7.5 -2.5, 5 0)"_s );
+#else
+  QCOMPARE( graph->edge( 3 ).geometry().asWkt( 1 ).left( 49 ), u"LineString (10 0, 10 0, 10 -0.1, 10 -0.1, 10 -0.2"_s );
+#endif
 }
 
 void TestQgsNetworkAnalysis::testDjikstraShortcutEndPointVertices()
@@ -988,6 +1463,37 @@ void TestQgsNetworkAnalysis::testDjikstraShortcutEndPointVertices()
   QCOMPARE( resultCost.at( pointDidx ), 8.0 );
   QVERIFY( resultTree.at( pointEidx ) != -1 );
   QCOMPARE( resultCost.at( pointEidx ), 9.0 );
+}
+
+void TestQgsNetworkAnalysis::testVertexColoring()
+{
+  QgsGraph graph;
+  qsizetype v1 = graph.addVertex( QgsPointXY() );
+  qsizetype v2 = graph.addVertex( QgsPointXY() );
+  qsizetype v3 = graph.addVertex( QgsPointXY() );
+  qsizetype v4 = graph.addVertex( QgsPointXY() );
+
+  graph.addEdge( v1, v2, {} );
+  graph.addEdge( v1, v3, {} );
+  graph.addEdge( v1, v4, {} );
+  graph.addEdge( v2, v3, {} );
+  graph.addEdge( v3, v4, {} );
+
+  int colorCount = 0;
+  QVector<int> colors = QgsGraphAnalyzer::assignVertexColors( &graph, QgsGraphAnalyzer::BalanceMode::Count, 1, 0, &colorCount );
+  QCOMPARE( colorCount, 3 );
+  QCOMPARE( colors[v1], 0 );
+  QCOMPARE( colors[v2], 2 );
+  QCOMPARE( colors[v3], 1 );
+  QCOMPARE( colors[v4], 2 );
+
+  graph.addEdge( v2, v4, {} );
+  colors = QgsGraphAnalyzer::assignVertexColors( &graph, QgsGraphAnalyzer::BalanceMode::Count, 1, 0, &colorCount );
+  QCOMPARE( colorCount, 4 );
+  QCOMPARE( colors[v1], 0 );
+  QCOMPARE( colors[v2], 1 );
+  QCOMPARE( colors[v3], 2 );
+  QCOMPARE( colors[v4], 3 );
 }
 
 QGSTEST_MAIN( TestQgsNetworkAnalysis )

@@ -63,7 +63,7 @@ class CORE_EXPORT QgsTransaction : public QObject SIP_ABSTRACT
      * Create a transaction for the specified connection string \a connString
      * and provider with \a providerKey.
      */
-    static QgsTransaction *create( const QString &connString, const QString &providerKey ) SIP_FACTORY;
+    static std::unique_ptr<QgsTransaction> create( const QString &connString, const QString &providerKey );
 
     /**
      * Create a transaction which includes the \a layers.

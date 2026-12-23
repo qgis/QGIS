@@ -6268,6 +6268,9 @@ int QgisEvent = QEvent::User + 1;
       EditFieldDomain = 1 << 3,   //!< Can edit existing field domain \since QGIS 4.0
       DeleteFieldDomain = 1 << 4, //!< Can delete existing field domain \since QGIS 4.0
       StyleStorage = 1 << 5,      //!< Can save/load styles to/from the database \since QGIS 4.4
+      CreateIndex = 1 << 6,       //!< Can create an index on a column via createIndex() \since QGIS 4.6
+      ListIndexes = 1 << 7,       //!< Can list all indexes defined on a table via indexes() \since QGIS 4.6
+      DeleteIndex = 1 << 8,       //!< Can delete an index by name via deleteIndex() \since QGIS 4.6
     };
     Q_ENUM( DatabaseProviderConnectionCapability2 )
     Q_DECLARE_FLAGS( DatabaseProviderConnectionCapabilities2, DatabaseProviderConnectionCapability2 )
@@ -7213,6 +7216,25 @@ int QgisEvent = QEvent::User + 1;
     Q_ENUM( WmsDimensionDefaultDisplay )
 
     /**
+     * QGIS Server WMS time dimension resolution type
+     *
+     * \since QGIS 4.6
+     */
+    enum class WmsDimensionResolutionType : int
+    {
+      Disabled = 0,    //!< A resolution is not provided for the dataset
+      Yearly = 1,      //!< Data available every year
+      Monthly = 2,     //!< Data available every month
+      Weekly = 3,      //!< Data available every week
+      Daily = 4,       //!< Data available every day
+      Hourly = 5,      //!< Data available every hour
+      EveryMinute = 6, //!< Data available every minute
+      EverySecond = 7, //!< Data available every second
+      Custom = 8,      //!< A custom resolution needs to be provided, since the standard ones don't match
+    };
+    Q_ENUM( WmsDimensionResolutionType )
+
+    /**
      * Rubber band icon type.
      *
      * \since QGIS 4.4. Prior to QGIS 4.4 this was available as QgsRubberBand::IconType
@@ -7412,6 +7434,25 @@ int QgisEvent = QEvent::User + 1;
       Both,     //!< Two-way
     };
     Q_ENUM( NetworkEdgeDirection )
+
+    /**
+     * Graph director flags.
+     *
+     * \since QGIS 4.6
+     */
+    enum class GraphDirectorFlag : int SIP_ENUM_BASETYPE( IntFlag )
+    {
+      UseSegmentsAsEdges = 1 << 0, //!< Incoming geometries are split to separate two-vertex line segments before being added to the graph. \deprecated QGIS 4.6. Will be removed in QGIS 5.0, the caller should manually convert geometries to line segments if this behavior is desired.
+    };
+    Q_ENUM( GraphDirectorFlag )
+
+    /**
+     * Graph director flags.
+     *
+     * \since QGIS 4.6
+     */
+    Q_DECLARE_FLAGS( GraphDirectorFlags, GraphDirectorFlag )
+    Q_FLAG( GraphDirectorFlags )
 
     /**
      * Identify search radius in mm
@@ -7711,6 +7752,7 @@ Q_DECLARE_OPERATORS_FOR_FLAGS( Qgis::PdfRenderFlags )
 Q_DECLARE_OPERATORS_FOR_FLAGS( Qgis::RubberBandComponents )
 Q_DECLARE_OPERATORS_FOR_FLAGS( Qgis::ScaleBarUnitLabelPlacements )
 Q_DECLARE_OPERATORS_FOR_FLAGS( Qgis::SaveStyleFormats )
+Q_DECLARE_OPERATORS_FOR_FLAGS( Qgis::GraphDirectorFlags )
 Q_DECLARE_METATYPE( Qgis::LayoutRenderFlags )
 Q_DECLARE_METATYPE( QTimeZone )
 

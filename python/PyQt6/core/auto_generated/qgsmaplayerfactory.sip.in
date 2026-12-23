@@ -58,7 +58,7 @@ Constructor for LayerOptions with ``transformContext``.
         bool loadAllStoredStyles;
     };
 
-    static QgsMapLayer *createLayer( const QString &uri, const QString &name, Qgis::LayerType type, const LayerOptions &options, const QString &provider = QString() ) /Factory/;
+    static std::unique_ptr<QgsMapLayer> createLayer( const QString &uri, const QString &name, Qgis::LayerType type, const LayerOptions &options, const QString &provider = QString() );
 %Docstring
 Creates a map layer, given a ``uri``, ``name``, layer ``type`` and
 ``provider`` name.

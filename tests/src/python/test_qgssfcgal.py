@@ -237,6 +237,35 @@ class TestQgsSFCGAL(QgisTestCase):
         self.assertEqual(param, 5.0)
 
     @unittest.skipIf(
+        not Qgis.hasSfcgal() or Qgis.sfcgalVersionInt() < 30000, "SFCGAL 3.0 required"
+    )
+    def test_primitive_pyramid(self):
+        pyramid = QgsSfcgalGeometry.createPyramid(10, 20, 4)
+        self.assertEqual(pyramid.wkbType(), Qgis.WkbType.PolyhedralSurfaceZ)
+        self.assertEqual(pyramid.geometryType(), "pyramid")
+
+        params = pyramid.primitiveParameters()
+        self.assertEqual(len(params), 3)
+
+        self.assertEqual(params[0][0], "base_num_sides")
+        self.assertEqual(params[0][1], "int")
+
+        self.assertEqual(params[1][0], "height")
+        self.assertEqual(params[1][1], "double")
+
+        self.assertEqual(params[2][0], "base_side_length")
+        self.assertEqual(params[2][1], "double")
+
+        param = pyramid.primitiveParameter("base_side_length")
+        self.assertEqual(param, 10.0)
+
+        param = pyramid.primitiveParameter("height")
+        self.assertEqual(param, 20.0)
+
+        param = pyramid.primitiveParameter("base_num_sides")
+        self.assertEqual(param, 4)
+
+    @unittest.skipIf(
         not Qgis.hasSfcgal() or Qgis.sfcgalVersionInt() < 20300, "SFCGAL 2.3 required"
     )
     def test_primitive_transformation(self):

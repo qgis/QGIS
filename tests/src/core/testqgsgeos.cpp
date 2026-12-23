@@ -77,7 +77,7 @@ void TestQgsGeos::compareGeoms( const QgsAbstractGeometry *inputGeom, const QStr
   bool hasM = GEOSHasM_r( context, geos.get() );
   QCOMPARE( inputGeom->isMeasure(), hasM );
 
-  auto geom = QgsGeos::fromGeos( geos.release() );
+  auto geom = QgsGeos::fromGeos( geos.get() );
   QCOMPARE( inputGeom->is3D(), geom->is3D() );
   QCOMPARE( inputGeom->isMeasure(), geom->isMeasure() );
   QVERIFY( geom );
@@ -636,8 +636,16 @@ void TestQgsGeos::splitGeometry_data()
   QTest::newRow( "Split an invalid geometry" ) << u"Point (0, 0)"_s << u"LineString (0 0, 1 1)"_s << QStringList() << QgsGeometryEngine::InvalidBaseGeometry;
   QTest::newRow( "Split with invalid geometry" ) << u"LineString (0 0, 1 1)"_s << u"Point (0, 0)"_s << QStringList() << QgsGeometryEngine::InvalidInput;
 
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 1 )
+  // GEOS >= 3.15.1 returns the original geometry
+  // See: https://github.com/libgeos/geos/pull/1609
+  QStringList disjointWkts;
+  disjointWkts << u"Polygon ((295 -161, 437 -251, 218 -315, 295 -161))"_s;
+  QTest::newRow( "Split CurvePolygon with disjoint LineString" ) << u"CURVEPOLYGON ((295 -161, 218 -315, 437 -251, 295 -161))"_s << u"LineString (0 0, 1 1)"_s << disjointWkts << QgsGeometryEngine::Success;
+#else
   //Empty GEOMETRY COLLECTION result
   QTest::newRow( "Empty result: nothing happened" ) << u"CURVEPOLYGON ((295 -161, 218 -315, 437 -251, 295 -161))"_s << u"LineString (0 0, 1 1)"_s << QStringList() << QgsGeometryEngine::NothingHappened;
+#endif
 
   //Points
   QTest::newRow( "Split point" ) << u"Point (0 0)"_s << u"LineString (0 0, 1 1)"_s << QStringList() << QgsGeometryEngine::SplitCannotSplitPoint;

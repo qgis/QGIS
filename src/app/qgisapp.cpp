@@ -6302,16 +6302,15 @@ void QgisApp::newVectorLayer()
 
 void QgisApp::newMemoryLayer()
 {
-  QgsVectorLayer *newLayer = QgsNewMemoryLayerDialog::runAndCreateLayer( this, QgsProject::instance()->defaultCrsForNewLayers() );
+  std::unique_ptr<QgsVectorLayer> newLayer = QgsNewMemoryLayerDialog::runAndCreateLayer( this, QgsProject::instance()->defaultCrsForNewLayers() );
 
   if ( newLayer )
   {
-    //then add the layer to the view
-    QList<QgsMapLayer *> layers;
-    layers << newLayer;
+    QgsVectorLayer *pNewLayer = newLayer.release();
 
-    QgsProject::instance()->addMapLayers( layers );
-    newLayer->startEditing();
+    //then add the layer to the view
+    QgsProject::instance()->addMapLayer( pNewLayer );
+    pNewLayer->startEditing();
   }
 }
 
@@ -16848,7 +16847,7 @@ void QgisApp::showLayerProperties( QgsMapLayer *mapLayer, const QString &page )
         if ( layer )
         {
           std::unique_ptr<QgsVectorLayer> clone;
-          clone.reset( layer->toSpatialLayer() );
+          clone = layer->toSpatialLayer();
 
           saveAsFile( clone.get() );
         }
