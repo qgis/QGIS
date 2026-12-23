@@ -543,7 +543,7 @@ namespace QgsWms
     QgsMapSettings mapSettings;
     mapSettings.setFlag( Qgis::MapSettingsFlag::RenderBlocking );
     QList<QgsMapLayer *> layers = mContext.layersToRender();
-    configureLayers( layers, &mapSettings );
+    configureLayers( layers, &mapSettings, !mWmsParameters.highlightOverlay() );
 
     // configure map settings (background, DPI, ...)
     auto image = std::make_unique<QImage>();
@@ -901,9 +901,16 @@ namespace QgsWms
 
         // Handle highlight layers
         const QList<QgsMapLayer *> highlights = highlightLayers( cMapParams.mHighlightLayers );
-        for ( const auto &hl : std::as_const( highlights ) )
+        if ( mWmsParameters.highlightOverlay() )
         {
-          layerSet.prepend( hl );
+          map->setOverlayLayers( highlights );
+        }
+        else
+        {
+          for ( const auto &hl : std::as_const( highlights ) )
+          {
+            layerSet.prepend( hl );
+          }
         }
 
         map->setLayers( layerSet );
@@ -1090,7 +1097,7 @@ namespace QgsWms
 
     QgsMapSettings mapSettings;
     mapSettings.setFlag( Qgis::MapSettingsFlag::RenderBlocking );
-    configureLayers( layers, &mapSettings );
+    configureLayers( layers, &mapSettings, !mWmsParameters.highlightOverlay() );
 
     // create the output image and the painter
     std::unique_ptr<QPainter> painter;
@@ -1116,6 +1123,27 @@ namespace QgsWms
 
     // painting is terminated
     painter->end();
+
+    // Render highlight layers in a separate pass, after project layers
+    // This way, they don't affect label placement of the project layers
+    if ( mContext.testFlag( QgsWmsRenderContext::AddHighlightLayers ) && mWmsParameters.highlightOverlay() )
+    {
+      const QList<QgsMapLayer *> highlights = highlightLayers( mWmsParameters.highlightLayersParameters() );
+
+      if ( !highlights.isEmpty() )
+      {
+        QgsMapSettings highlightSettings = mapSettings;
+        highlightSettings.setLayers( highlights );
+        highlightSettings.setBackgroundColor( Qt::transparent );
+
+        QPainter *highlightPainter = layersRendering( highlightSettings, image.get() );
+        if ( !highlightPainter )
+        {
+          return nullptr;
+        }
+        highlightPainter->end();
+      }
+    }
 
     // scale output image if necessary (required by WMS spec)
     QImage *scaledImage = scaleImage( image.get() );
@@ -4261,7 +4289,7 @@ namespace QgsWms
     }
   }
 
-  void QgsRenderer::configureLayers( QList<QgsMapLayer *> &layers, QgsMapSettings *settings )
+  void QgsRenderer::configureLayers( QList<QgsMapLayer *> &layers, QgsMapSettings *settings, bool includeHighlights )
   {
     const bool useSld = !mContext.parameters().sldBody().isEmpty();
 
@@ -4318,7 +4346,7 @@ namespace QgsWms
       }
     }
 
-    if ( mContext.testFlag( QgsWmsRenderContext::AddHighlightLayers ) )
+    if ( includeHighlights && mContext.testFlag( QgsWmsRenderContext::AddHighlightLayers ) )
     {
       layers = highlightLayers( mWmsParameters.highlightLayersParameters() ) << layers;
     }
