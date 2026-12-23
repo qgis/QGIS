@@ -610,7 +610,7 @@ void QgsExtentWidget::setOutputExtentFromSelection()
   QgsFeature f;
   QgsFeatureIterator it = currentLayer->getFeatures( request );
   QgsRectangle boundingBox;
-  int counter;
+  int counter = 0;
   while ( it.nextFeature( f ) )
   {
     const QgsGeometry g = f.geometry();
