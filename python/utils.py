@@ -29,6 +29,7 @@ import functools
 import glob
 import os
 import os.path
+import re
 import sys
 import time
 import traceback
@@ -408,6 +409,8 @@ def _move_plugin(
 
 def get_plugin_deps(plugin_id: str) -> dict[str, Optional[str]]:
     result = {}
+    dependency_pattern = re.compile(r"(.*)\s*(==|>=|>)\s*(.*)")
+
     try:
         parser = plugins_metadata_parser[plugin_id]
         plugin_deps = parser.get("general", "plugin_dependencies")
@@ -417,8 +420,12 @@ def get_plugin_deps(plugin_id: str) -> dict[str, Optional[str]]:
     for dep in plugin_deps.split(","):
         if not dep:
             continue
-        if "==" in dep:
-            name, version_required = dep.split("==")
+
+        m = dependency_pattern.match(dep)
+        if m:
+            # don't care about operator here, we care while installing the plugin
+            name, _, version_required = m.groups()
+            print(f"---- deps name={name} version_required={version_required}")
         else:
             name, version_required = dep, None
         result[name.strip()] = version_required.strip() if version_required else None
