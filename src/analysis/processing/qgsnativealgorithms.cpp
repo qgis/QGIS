@@ -216,6 +216,7 @@ using namespace Qt::StringLiterals;
 #include "qgsalgorithmpointonsurface.h"
 #include "qgsalgorithmpointtolayer.h"
 #include "qgsalgorithmpointsalonggeometry.h"
+#include "qgsalgorithmpointsdisplacement.h"
 #include "qgsalgorithmpointslayerfromtable.h"
 #include "qgsalgorithmpointstopaths.h"
 #include "qgsalgorithmpoleofinaccessibility.h"
@@ -604,6 +605,7 @@ void QgsNativeAlgorithms::loadAlgorithms()
   addAlgorithm( new QgsPointOnSurfaceAlgorithm() );
   addAlgorithm( new QgsPointToLayerAlgorithm() );
   addAlgorithm( new QgsPointsAlongGeometryAlgorithm() );
+  addAlgorithm( new QgsPointsDisplacementAlgorithm() );
   addAlgorithm( new QgsPointsLayerFromTableAlgorithm() );
   addAlgorithm( new QgsPointsToPathsAlgorithm() );
   addAlgorithm( new QgsPoleOfInaccessibilityAlgorithm() );
