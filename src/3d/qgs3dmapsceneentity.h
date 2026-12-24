@@ -65,7 +65,7 @@ class Qgs3DMapSceneEntity : public Qt3DCore::QEntity
     {
         QVector3D cameraPos;             //!< Camera position
         float cameraFov;                 //!< Field of view (in degrees)
-        int screenSizePx;                //!< Size of the viewport in pixels
+        int screenHeightPx;              //!< Height of the viewport in pixels
         QMatrix4x4 viewProjectionMatrix; //!< For frustum culling
     };
 
