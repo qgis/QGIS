@@ -3110,6 +3110,9 @@ void TestQgsCompoundCurve::toFromWKB()
 
 void TestQgsCompoundCurve::toFromWKT()
 {
+  QgsCompoundCurve cc;
+  QVERIFY( cc.fromWkt( "COMPOUNDCURVE EMPTY" ) );
+
   QgsCircularString cs;
   cs.setPoints(
     QgsPointSequence()
@@ -3118,7 +3121,7 @@ void TestQgsCompoundCurve::toFromWKT()
     << QgsPoint( Qgis::WkbType::PointZM, 11, 22, 21, 24 )
     << QgsPoint( Qgis::WkbType::PointZM, 1, 22, 31, 34 )
   );
-  QgsCompoundCurve cc;
+
   cc.addCurve( cs.clone() );
 
   QString wkt = cc.asWkt();
@@ -3145,7 +3148,13 @@ void TestQgsCompoundCurve::toFromWKT()
   QVERIFY( !cc.isMeasure() );
   QCOMPARE( cc.wkbType(), Qgis::WkbType::CompoundCurve );
   QVERIFY( !cc.fromWkt( "CompoundCurve(LineString(0 0, 1 1),Point( 2 2 ))" ) );
+  QVERIFY( !cc.fromWkt( "COMPOUNDCURVE( LINESTRING(0 0, 1 1), LINESTRING EMPTY, LINESTRING(1 1, 3 3) )" ) ); // parts cannot be empty
+
+  // points need to be consecutive, start of the next curve has to be the end point of the previous
+  QVERIFY( cc.fromWkt( "COMPOUNDCURVE( LINESTRING(0 0, 1 1), LINESTRING(1 1, 3 3) )" ) );
+  QVERIFY( !cc.fromWkt( "COMPOUNDCURVE( LINESTRING(0 0, 1 1), LINESTRING(2 1, 3 3) )" ) );
 }
+
 
 void TestQgsCompoundCurve::exportImport()
 {

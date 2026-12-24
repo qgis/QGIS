@@ -205,6 +205,21 @@ bool QgsCompoundCurve::fromWkb( QgsConstWkbPtr &wkbPtr )
       return false;
     }
     currentCurve->fromWkb( wkbPtr ); // also updates wkbPtr
+    if ( currentCurve->isEmpty() )
+    {
+      clear();
+      return false;
+    }
+    // must be continuous
+    if ( mCurves.size() > 0 )
+    {
+      QgsCurve *previousCurve = mCurves.back();
+      if ( previousCurve->endPoint() != currentCurve->startPoint() )
+      {
+        clear();
+        return false;
+      }
+    }
     mCurves.append( currentCurve );
   }
   return true;
@@ -232,20 +247,31 @@ bool QgsCompoundCurve::fromWkt( const QString &wkt )
   {
     QPair<Qgis::WkbType, QString> childParts = QgsGeometryUtils::wktReadBlock( childWkt );
 
+    QgsCurve *currentCurve;
     if ( QgsWkbTypes::flatType( childParts.first ) == Qgis::WkbType::LineString )
-      mCurves.append( new QgsLineString() );
+      currentCurve = new QgsLineString();
     else if ( QgsWkbTypes::flatType( childParts.first ) == Qgis::WkbType::CircularString )
-      mCurves.append( new QgsCircularString() );
+      currentCurve = new QgsCircularString();
     else
     {
       clear();
       return false;
     }
-    if ( !mCurves.back()->fromWkt( childWkt ) )
+    if ( !currentCurve->fromWkt( childWkt ) || currentCurve->isEmpty() ) // parts of compoundcurve cannot be empty
     {
       clear();
       return false;
     }
+    if ( mCurves.size() > 0 )
+    {
+      QgsCurve *previousCurve = mCurves.back();
+      if ( previousCurve->endPoint() != currentCurve->startPoint() )
+      {
+        clear();
+        return false;
+      }
+    }
+    mCurves.append( currentCurve );
   }
 
   //scan through curves and check if dimensionality of curves is different to compound curve.
@@ -447,15 +473,33 @@ bool QgsCompoundCurve::isEmpty() const
 
 bool QgsCompoundCurve::isValid( QString &error, Qgis::GeometryValidityFlags flags ) const
 {
+  // #1 individual parts cannot be empty, compoundcurve itself can be empty (hold no parts)
+  // #2 each part itself has to be valid
+  // #3 last point of the curve has to be the starting point of the next curve
   if ( mCurves.isEmpty() )
     return true;
 
-  for ( int i = 0; i < mCurves.size(); ++i )
+  int noOfCurves = mCurves.size();
+  for ( int i = 0; i < noOfCurves; ++i )
   {
-    if ( !mCurves[i]->isValid( error, flags ) )
+    QgsCurve *curve = mCurves[i];
+    if ( curve->isEmpty() )
+    {
+      error = QObject::tr( "Curve[%1]: is empty" ).arg( i + 1 );
+      return false;
+    }
+    if ( !curve->isValid( error, flags ) )
     {
       error = QObject::tr( "Curve[%1]: %2" ).arg( i + 1 ).arg( error );
       return false;
+    }
+    if ( i > 0 )
+    {
+      QgsCurve *previousCurve = mCurves[i - 1];
+      if ( previousCurve->endPoint() != curve->startPoint() )
+      {
+        return false;
+      }
     }
   }
   return QgsCurve::isValid( error, flags );
@@ -598,9 +642,25 @@ void QgsCompoundCurve::addCurve( QgsCurve *c, const bool extendPrevious )
   if ( !c )
     return;
 
+  QString error;
+  if ( c->isEmpty() || !c->isValid( error ) )
+  {
+    delete c;
+    return;
+  }
+
   if ( mCurves.empty() )
   {
     setZMTypeFromSubGeometry( c, Qgis::WkbType::CompoundCurve );
+  }
+  else
+  {
+    QgsCurve *previousCurve = mCurves.back();
+    if ( !previousCurve->isEmpty() && ( previousCurve->endPoint() != c->startPoint() ) )
+    {
+      delete c;
+      return;
+    }
   }
 
   if ( QgsWkbTypes::hasZ( mWkbType ) && !QgsWkbTypes::hasZ( c->wkbType() ) )
