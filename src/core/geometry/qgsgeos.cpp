@@ -196,6 +196,13 @@ void geos::GeosDeleter::operator()( GEOSCoordSequence *sequence ) const
   GEOSCoordSeq_destroy_r( QgsGeosContext::get(), sequence );
 }
 
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 10, 0 )
+void geos::GeosDeleter::operator()( GEOSMakeValidParams *params ) const
+{
+  GEOSMakeValidParams_destroy_r( QgsGeosContext::get(), params );
+}
+#endif
+
 ///@endcond
 
 
@@ -246,26 +253,26 @@ std::unique_ptr<QgsAbstractGeometry> QgsGeos::makeValid( Qgis::MakeValidMethod m
   CATCH_GEOS_WITH_ERRMSG( nullptr )
 #else
 
-  GEOSMakeValidParams *params = GEOSMakeValidParams_create_r( context );
+  geos::make_valid_params_unique_ptr params( GEOSMakeValidParams_create_r( context ) );
+
   QgsScopedGeosContextRegisterFeedback interrupt( feedback );
-  switch ( method )
-  {
-    case Qgis::MakeValidMethod::Linework:
-      GEOSMakeValidParams_setMethod_r( context, params, GEOS_MAKE_VALID_LINEWORK );
-      break;
-
-    case Qgis::MakeValidMethod::Structure:
-      GEOSMakeValidParams_setMethod_r( context, params, GEOS_MAKE_VALID_STRUCTURE );
-      break;
-  }
-
-  GEOSMakeValidParams_setKeepCollapsed_r( context, params, keepCollapsed ? 1 : 0 );
 
   geos::unique_ptr geos;
   try
   {
-    geos.reset( GEOSMakeValidWithParams_r( context, mGeos.get(), params ) );
-    GEOSMakeValidParams_destroy_r( context, params );
+    switch ( method )
+    {
+      case Qgis::MakeValidMethod::Linework:
+        GEOSMakeValidParams_setMethod_r( context, params.get(), GEOS_MAKE_VALID_LINEWORK );
+        break;
+
+      case Qgis::MakeValidMethod::Structure:
+        GEOSMakeValidParams_setMethod_r( context, params.get(), GEOS_MAKE_VALID_STRUCTURE );
+        break;
+    }
+    GEOSMakeValidParams_setKeepCollapsed_r( context, params.get(), keepCollapsed ? 1 : 0 );
+
+    geos.reset( GEOSMakeValidWithParams_r( context, mGeos.get(), params.get() ) );
   }
   catch ( QgsGeosException &e )
   {
@@ -273,7 +280,6 @@ std::unique_ptr<QgsAbstractGeometry> QgsGeos::makeValid( Qgis::MakeValidMethod m
     {
       *errorMsg = e.what();
     }
-    GEOSMakeValidParams_destroy_r( context, params );
     return nullptr;
   }
 #endif
@@ -1397,10 +1403,14 @@ geos::unique_ptr QgsGeos::linePointDifference( GEOSGeometry *GEOSsplitPoint ) co
   for ( int geometryIndex = 0; geometryIndex < multiCurve->numGeometries(); ++geometryIndex )
   {
     const QgsLineString *line = qgsgeometry_cast<const QgsLineString *>( multiCurve->geometryN( geometryIndex ) );
+    std::unique_ptr< QgsLineString > segmentized;
     if ( !line )
     {
-      const QgsCurve *curve = qgsgeometry_cast<const QgsCurve *>( multiCurve->geometryN( geometryIndex ) );
-      line = curve->curveToLine();
+      if ( const QgsCurve *curve = qgsgeometry_cast<const QgsCurve *>( multiCurve->geometryN( geometryIndex ) ) )
+      {
+        segmentized.reset( curve->curveToLine() );
+        line = segmentized.get();
+      }
     }
     if ( !line )
     {
@@ -2870,6 +2880,7 @@ bool QgsGeos::isValid( QString *errorMsg, const bool allowSelfTouchingHoles, Qgs
     char *r = nullptr;
     char res = GEOSisValidDetail_r( context, mGeos.get(), allowSelfTouchingHoles ? GEOSVALID_ALLOW_SELFTOUCHING_RING_FORMING_HOLE : 0, &r, &g1 );
     const bool invalid = res != 1;
+    geos::unique_ptr geomErrorLocation( g1 );
 
     QString error;
     if ( r )
@@ -2902,13 +2913,9 @@ bool QgsGeos::isValid( QString *errorMsg, const bool allowSelfTouchingHoles, Qgs
       else
         *errorMsg = error;
 
-      if ( g1 && errorLoc )
+      if ( geomErrorLocation && errorLoc )
       {
-        *errorLoc = geometryFromGeos( g1 );
-      }
-      else if ( g1 )
-      {
-        GEOSGeom_destroy_r( context, g1 );
+        *errorLoc = geometryFromGeos( geomErrorLocation );
       }
     }
     return !invalid;
@@ -2987,7 +2994,7 @@ bool QgsGeos::isSimple( QString *errorMsg ) const
   CATCH_GEOS_WITH_ERRMSG( false )
 }
 
-GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, double precision, bool forceClose )
+geos::coord_sequence_unique_ptr QgsGeos::createCoordinateSequence( const QgsCurve *curve, double precision, bool forceClose )
 {
   GEOSContextHandle_t context = QgsGeosContext::get();
   const QgsSimpleCurve *simpleCurve;
@@ -3016,7 +3023,7 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
   {
     return nullptr;
   }
-  GEOSCoordSequence *coordSeq = nullptr;
+  geos::coord_sequence_unique_ptr coordSeq;
 
   const int numPoints = simpleCurve->numPoints();
 
@@ -3036,9 +3043,9 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
       try
       {
 #ifdef GEOS_SUPPORTS_ZM
-        coordSeq = GEOSCoordSeq_copyFromArrays_r( context, simpleCurve->xData(), simpleCurve->yData(), simpleCurve->zData(), simpleCurve->mData(), numPoints );
+        coordSeq.reset( GEOSCoordSeq_copyFromArrays_r( context, simpleCurve->xData(), simpleCurve->yData(), simpleCurve->zData(), simpleCurve->mData(), numPoints ) );
 #else
-        coordSeq = GEOSCoordSeq_copyFromArrays_r( context, simpleCurve->xData(), simpleCurve->yData(), simpleCurve->zData(), nullptr, numPoints );
+        coordSeq.reset( GEOSCoordSeq_copyFromArrays_r( context, simpleCurve->xData(), simpleCurve->yData(), simpleCurve->zData(), nullptr, numPoints ) );
 #endif
         if ( !coordSeq )
         {
@@ -3064,7 +3071,7 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
         m.append( m.at( 0 ) );
       try
       {
-        coordSeq = GEOSCoordSeq_copyFromArrays_r( context, x.constData(), y.constData(), !hasZ ? nullptr : z.constData(), !hasM ? nullptr : m.constData(), numPoints + 1 );
+        coordSeq.reset( GEOSCoordSeq_copyFromArrays_r( context, x.constData(), y.constData(), !hasZ ? nullptr : z.constData(), !hasM ? nullptr : m.constData(), numPoints + 1 ) );
         if ( !coordSeq )
         {
           QgsDebugError( u"GEOS Exception: Could not create closed coordinate sequence for %1 points"_s.arg( numPoints + 1 ) );
@@ -3096,7 +3103,7 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
 
   try
   {
-    coordSeq = GEOSCoordSeq_create_r( context, numOutPoints, coordDims );
+    coordSeq.reset( GEOSCoordSeq_create_r( context, numOutPoints, coordDims ) );
     if ( !coordSeq )
     {
       QgsDebugError( u"GEOS Exception: Could not create coordinate sequence for %1 points in %2 dimensions"_s.arg( numPoints ).arg( coordDims ) );
@@ -3122,15 +3129,15 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
         }
         if ( hasZ )
         {
-          GEOSCoordSeq_setXYZ_r( context, coordSeq, i, std::round( *xData++ / precision ) * precision, std::round( *yData++ / precision ) * precision, std::round( *zData++ / precision ) * precision );
+          GEOSCoordSeq_setXYZ_r( context, coordSeq.get(), i, std::round( *xData++ / precision ) * precision, std::round( *yData++ / precision ) * precision, std::round( *zData++ / precision ) * precision );
         }
         else
         {
-          GEOSCoordSeq_setXY_r( context, coordSeq, i, std::round( *xData++ / precision ) * precision, std::round( *yData++ / precision ) * precision );
+          GEOSCoordSeq_setXY_r( context, coordSeq.get(), i, std::round( *xData++ / precision ) * precision, std::round( *yData++ / precision ) * precision );
         }
         if ( hasM )
         {
-          GEOSCoordSeq_setOrdinate_r( context, coordSeq, i, 3, *mData++ );
+          GEOSCoordSeq_setOrdinate_r( context, coordSeq.get(), i, 3, *mData++ );
         }
       }
     }
@@ -3148,15 +3155,15 @@ GEOSCoordSequence *QgsGeos::createCoordinateSequence( const QgsCurve *curve, dou
         }
         if ( hasZ )
         {
-          GEOSCoordSeq_setXYZ_r( context, coordSeq, i, *xData++, *yData++, *zData++ );
+          GEOSCoordSeq_setXYZ_r( context, coordSeq.get(), i, *xData++, *yData++, *zData++ );
         }
         else
         {
-          GEOSCoordSeq_setXY_r( context, coordSeq, i, *xData++, *yData++ );
+          GEOSCoordSeq_setXY_r( context, coordSeq.get(), i, *xData++, *yData++ );
         }
         if ( hasM )
         {
-          GEOSCoordSeq_setOrdinate_r( context, coordSeq, i, 3, *mData++ );
+          GEOSCoordSeq_setOrdinate_r( context, coordSeq.get(), i, 3, *mData++ );
         }
       }
     }
@@ -3197,9 +3204,9 @@ geos::unique_ptr QgsGeos::createGeosPointXY( double x, double y, bool hasZ, doub
     }
 
 #ifdef GEOS_SUPPORTS_ZM
-    GEOSCoordSequence *coordSeq = GEOSCoordSeq_createWithDimensions_r( context, 1, hasZ ? 1 : 0, hasM ? 1 : 0 );
+    geos::coord_sequence_unique_ptr coordSeq( GEOSCoordSeq_createWithDimensions_r( context, 1, hasZ ? 1 : 0, hasM ? 1 : 0 ) );
 #else
-    GEOSCoordSequence *coordSeq = GEOSCoordSeq_create_r( context, 1, coordDims );
+    geos::coord_sequence_unique_ptr coordSeq( GEOSCoordSeq_create_r( context, 1, coordDims ) );
 #endif
     if ( !coordSeq )
     {
@@ -3208,37 +3215,37 @@ geos::unique_ptr QgsGeos::createGeosPointXY( double x, double y, bool hasZ, doub
     }
     if ( precision > 0. )
     {
-      GEOSCoordSeq_setX_r( context, coordSeq, 0, std::round( x / precision ) * precision );
-      GEOSCoordSeq_setY_r( context, coordSeq, 0, std::round( y / precision ) * precision );
+      GEOSCoordSeq_setX_r( context, coordSeq.get(), 0, std::round( x / precision ) * precision );
+      GEOSCoordSeq_setY_r( context, coordSeq.get(), 0, std::round( y / precision ) * precision );
       if ( hasZ )
       {
 #ifdef GEOS_SUPPORTS_ZM
-        GEOSCoordSeq_setZ_r( context, coordSeq, 0, z );
+        GEOSCoordSeq_setZ_r( context, coordSeq.get(), 0, z );
 #else
-        GEOSCoordSeq_setOrdinate_r( context, coordSeq, 0, 2, std::round( z / precision ) * precision );
+        GEOSCoordSeq_setOrdinate_r( context, coordSeq.get(), 0, 2, std::round( z / precision ) * precision );
 #endif
       }
     }
     else
     {
-      GEOSCoordSeq_setX_r( context, coordSeq, 0, x );
-      GEOSCoordSeq_setY_r( context, coordSeq, 0, y );
+      GEOSCoordSeq_setX_r( context, coordSeq.get(), 0, x );
+      GEOSCoordSeq_setY_r( context, coordSeq.get(), 0, y );
       if ( hasZ )
       {
 #ifdef GEOS_SUPPORTS_ZM
-        GEOSCoordSeq_setZ_r( context, coordSeq, 0, z );
+        GEOSCoordSeq_setZ_r( context, coordSeq.get(), 0, z );
 #else
-        GEOSCoordSeq_setOrdinate_r( context, coordSeq, 0, 2, z );
+        GEOSCoordSeq_setOrdinate_r( context, coordSeq.get(), 0, 2, z );
 #endif
       }
     }
 #ifdef GEOS_SUPPORTS_ZM
     if ( hasM )
     {
-      GEOSCoordSeq_setM_r( context, coordSeq, 0, m );
+      GEOSCoordSeq_setM_r( context, coordSeq.get(), 0, m );
     }
 #endif
-    geosPoint.reset( GEOSGeom_createPoint_r( context, coordSeq ) );
+    geosPoint.reset( GEOSGeom_createPoint_r( context, coordSeq.release() ) );
   }
   CATCH_GEOS( nullptr )
   return geosPoint;
@@ -3250,14 +3257,14 @@ geos::unique_ptr QgsGeos::createGeosLinestring( const QgsAbstractGeometry *curve
   if ( !c )
     return nullptr;
 
-  GEOSCoordSequence *coordSeq = createCoordinateSequence( c, precision );
+  geos::coord_sequence_unique_ptr coordSeq = createCoordinateSequence( c, precision );
   if ( !coordSeq )
     return nullptr;
 
   geos::unique_ptr geosGeom;
   try
   {
-    geosGeom.reset( GEOSGeom_createLineString_r( QgsGeosContext::get(), coordSeq ) );
+    geosGeom.reset( GEOSGeom_createLineString_r( QgsGeosContext::get(), coordSeq.release() ) );
   }
   CATCH_GEOS( nullptr )
   return geosGeom;
@@ -3273,7 +3280,7 @@ geos::unique_ptr QgsGeos::createGeosSimpleCurve( const QgsAbstractGeometry *curv
   if ( !c->isSimpleCurve() )
     return nullptr;
 
-  GEOSCoordSequence *coordSeq = createCoordinateSequence( c, precision );
+  geos::coord_sequence_unique_ptr coordSeq = createCoordinateSequence( c, precision );
   if ( !coordSeq )
     return nullptr;
 
@@ -3282,11 +3289,11 @@ geos::unique_ptr QgsGeos::createGeosSimpleCurve( const QgsAbstractGeometry *curv
   {
     if ( !c->hasCurvedSegments() )
     {
-      geosGeom.reset( GEOSGeom_createLineString_r( QgsGeosContext::get(), coordSeq ) );
+      geosGeom.reset( GEOSGeom_createLineString_r( QgsGeosContext::get(), coordSeq.release() ) );
     }
     else
     {
-      geosGeom.reset( GEOSGeom_createCircularString_r( QgsGeosContext::get(), coordSeq ) );
+      geosGeom.reset( GEOSGeom_createCircularString_r( QgsGeosContext::get(), coordSeq.release() ) );
     }
   }
   CATCH_GEOS( nullptr )
@@ -3305,17 +3312,16 @@ geos::unique_ptr QgsGeos::createGeosCompoundCurve( const QgsAbstractGeometry *cu
   try
   {
     const int nCurves = c->nCurves();
-    GEOSGeometry **curves = new GEOSGeometry *[nCurves];
+    std::vector<geos::unique_ptr> curves( nCurves );
 
     for ( int i = 0; i < nCurves; i++ )
     {
       if ( c->curveAt( i )->isSimpleCurve() )
       {
-        curves[i] = createGeosSimpleCurve( c->curveAt( i ), precision, flags ).release();
+        curves[i] = createGeosSimpleCurve( c->curveAt( i ), precision, flags );
       }
     }
-    geosCurve.reset( GEOSGeom_createCompoundCurve_r( context, curves, nCurves ) );
-    delete[] curves;
+    geosCurve.reset( GEOSGeom_createCompoundCurve_r( context, releaseGeometries( curves ).data(), nCurves ) );
   }
   CATCH_GEOS( nullptr )
   return geosCurve;
@@ -3359,25 +3365,20 @@ geos::unique_ptr QgsGeos::createGeosCurvePolygon( const QgsAbstractGeometry *pol
       }
     }
 
-    GEOSGeometry **holes = nullptr;
-    if ( !holesToExport.empty() )
+    std::vector<geos::unique_ptr> holes( holesToExport.size() );
+    for ( int i = 0; i < holesToExport.size(); ++i )
     {
-      holes = new GEOSGeometry *[holesToExport.size()];
-      for ( int i = 0; i < holesToExport.size(); ++i )
+      if ( holesToExport[i]->isSimpleCurve() )
       {
-        if ( holesToExport[i]->isSimpleCurve() )
-        {
-          holes[i] = createGeosSimpleCurve( holesToExport[i], precision, flags ).release();
-        }
-        else
-        {
-          holes[i] = createGeosCompoundCurve( holesToExport[i], precision, flags ).release();
-        }
+        holes[i] = createGeosSimpleCurve( holesToExport[i], precision, flags );
+      }
+      else
+      {
+        holes[i] = createGeosCompoundCurve( holesToExport[i], precision, flags );
       }
     }
 
-    geosCurvePolygon.reset( GEOSGeom_createCurvePolygon_r( context, exteriorRingGeos.release(), holes, holesToExport.size() ) );
-    delete[] holes;
+    geosCurvePolygon.reset( GEOSGeom_createCurvePolygon_r( context, exteriorRingGeos.release(), releaseGeometries( holes ).data(), holesToExport.size() ) );
   }
   CATCH_GEOS( nullptr )
 
@@ -3401,7 +3402,7 @@ geos::unique_ptr QgsGeos::createGeosPolygon( const QgsAbstractGeometry *poly, do
   geos::unique_ptr geosPolygon;
   try
   {
-    geos::unique_ptr exteriorRingGeos( GEOSGeom_createLinearRing_r( context, createCoordinateSequence( exteriorRing, precision, true ) ) );
+    geos::unique_ptr exteriorRingGeos( GEOSGeom_createLinearRing_r( context, createCoordinateSequence( exteriorRing, precision, true ).release() ) );
 
     const int nInteriorRings = polygon->numInteriorRings();
     QList< const QgsCurve * > holesToExport;
@@ -3415,18 +3416,13 @@ geos::unique_ptr QgsGeos::createGeosPolygon( const QgsAbstractGeometry *poly, do
       }
     }
 
-    GEOSGeometry **holes = nullptr;
-    if ( !holesToExport.empty() )
+    std::vector<geos::unique_ptr> holes( holesToExport.size() );
+    for ( int i = 0; i < holesToExport.size(); ++i )
     {
-      holes = new GEOSGeometry *[holesToExport.size()];
-      for ( int i = 0; i < holesToExport.size(); ++i )
-      {
-        holes[i] = GEOSGeom_createLinearRing_r( context, createCoordinateSequence( holesToExport[i], precision, true ) );
-      }
+      holes[i].reset( GEOSGeom_createLinearRing_r( context, createCoordinateSequence( holesToExport[i], precision, true ).release() ) );
     }
 
-    geosPolygon.reset( GEOSGeom_createPolygon_r( context, exteriorRingGeos.release(), holes, holesToExport.size() ) );
-    delete[] holes;
+    geosPolygon.reset( GEOSGeom_createPolygon_r( context, exteriorRingGeos.release(), releaseGeometries( holes ).data(), holes.size() ) );
   }
   CATCH_GEOS( nullptr )
 
@@ -3692,7 +3688,7 @@ std::unique_ptr<QgsAbstractGeometry> QgsGeos::reshapeGeometry( const QgsLineStri
       bool reshapeTookPlace = false;
 
       geos::unique_ptr currentReshapeGeometry;
-      GEOSGeometry **newGeoms = new GEOSGeometry *[numGeoms];
+      std::vector<geos::unique_ptr> newGeoms( numGeoms );
 
       for ( int i = 0; i < numGeoms; ++i )
       {
@@ -3703,26 +3699,25 @@ std::unique_ptr<QgsAbstractGeometry> QgsGeos::reshapeGeometry( const QgsLineStri
 
         if ( currentReshapeGeometry )
         {
-          newGeoms[i] = currentReshapeGeometry.release();
+          newGeoms[i] = std::move( currentReshapeGeometry );
           reshapeTookPlace = true;
         }
         else
         {
-          newGeoms[i] = GEOSGeom_clone_r( context, GEOSGetGeometryN_r( context, mGeos.get(), i ) );
+          newGeoms[i].reset( GEOSGeom_clone_r( context, GEOSGetGeometryN_r( context, mGeos.get(), i ) ) );
         }
       }
 
       geos::unique_ptr newMultiGeom;
       if ( isLine )
       {
-        newMultiGeom.reset( GEOSGeom_createCollection_r( context, GEOS_MULTILINESTRING, newGeoms, numGeoms ) );
+        newMultiGeom.reset( GEOSGeom_createCollection_r( context, GEOS_MULTILINESTRING, releaseGeometries( newGeoms ).data(), numGeoms ) );
       }
       else //multipolygon
       {
-        newMultiGeom.reset( GEOSGeom_createCollection_r( context, GEOS_MULTIPOLYGON, newGeoms, numGeoms ) );
+        newMultiGeom.reset( GEOSGeom_createCollection_r( context, GEOS_MULTIPOLYGON, releaseGeometries( newGeoms ).data(), numGeoms ) );
       }
 
-      delete[] newGeoms;
       if ( !newMultiGeom )
       {
         if ( errorCode )
@@ -3948,15 +3943,14 @@ double QgsGeos::lineLocatePoint( double x, double y, QString *errorMsg, QgsFeedb
 
 QgsGeometry QgsGeos::polygonize( const QVector<const QgsAbstractGeometry *> &geometries, QString *errorMsg, QgsFeedback *feedback )
 {
-  GEOSGeometry **const lineGeosGeometries = new GEOSGeometry *[geometries.size()];
-  int validLines = 0;
+  std::vector<geos::unique_ptr> lineGeosGeometries;
+  lineGeosGeometries.reserve( geometries.size() );
   for ( const QgsAbstractGeometry *g : geometries )
   {
     geos::unique_ptr l = asGeos( g );
     if ( l )
     {
-      lineGeosGeometries[validLines] = l.release();
-      validLines++;
+      lineGeosGeometries.emplace_back( std::move( l ) );
     }
   }
 
@@ -3964,12 +3958,14 @@ QgsGeometry QgsGeos::polygonize( const QVector<const QgsAbstractGeometry *> &geo
   try
   {
     QgsScopedGeosContextRegisterFeedback interrupt( feedback );
-    geos::unique_ptr result( GEOSPolygonize_r( context, lineGeosGeometries, validLines ) );
-    for ( int i = 0; i < validLines; ++i )
+    geos::unique_ptr collection = createGeosCollection( GEOS_GEOMETRYCOLLECTION, lineGeosGeometries );
+    if ( !collection )
     {
-      GEOSGeom_destroy_r( context, lineGeosGeometries[i] );
+      return QgsGeometry();
     }
-    delete[] lineGeosGeometries;
+
+    const GEOSGeometry *lines = collection.get();
+    geos::unique_ptr result( GEOSPolygonize_r( context, &lines, 1 ) );
     return QgsGeometry( fromGeos( result.get() ) );
   }
   catch ( QgsGeosException &e )
@@ -3978,11 +3974,6 @@ QgsGeometry QgsGeos::polygonize( const QVector<const QgsAbstractGeometry *> &geo
     {
       *errorMsg = e.what();
     }
-    for ( int i = 0; i < validLines; ++i )
-    {
-      GEOSGeom_destroy_r( context, lineGeosGeometries[i] );
-    }
-    delete[] lineGeosGeometries;
     return QgsGeometry();
   }
 }
@@ -4226,8 +4217,8 @@ geos::unique_ptr QgsGeos::reshapeLine( const GEOSGeometry *line, const GEOSGeome
       return nullptr;
   }
 
-  QVector<GEOSGeometry *> resultLineParts; //collection with the line segments that will be contained in result
-  QVector<GEOSGeometry *> probableParts;   //parts where we can decide on inclusion only after going through all the candidates
+  std::vector<geos::unique_ptr> resultLineParts; //collection with the line segments that will be contained in result
+  std::vector<geos::unique_ptr> probableParts;   //parts where we can decide on inclusion only after going through all the candidates
 
   for ( int i = 0; i < numMergedLines; ++i )
   {
@@ -4237,9 +4228,9 @@ geos::unique_ptr QgsGeos::reshapeLine( const GEOSGeometry *line, const GEOSGeome
     bool alreadyAdded = false;
     double distance = 0;
     double bufferDistance = std::pow( 10.0L, geomDigits( currentGeom ) - 11 );
-    for ( const GEOSGeometry *other : std::as_const( resultLineParts ) )
+    for ( const geos::unique_ptr &other : resultLineParts )
     {
-      GEOSHausdorffDistance_r( context, currentGeom, other, &distance );
+      GEOSHausdorffDistance_r( context, currentGeom, other.get(), &distance );
       if ( distance < bufferDistance )
       {
         alreadyAdded = true;
@@ -4292,49 +4283,44 @@ geos::unique_ptr QgsGeos::reshapeLine( const GEOSGeometry *line, const GEOSGeome
     //logic to decide if this part belongs to the result
     if ( !isRing && nEndpointsSameAsOriginalLine == 1 && nEndpointsOnOriginalLine == 2 && currentGeomOverlapsOriginalGeom )
     {
-      resultLineParts.push_back( GEOSGeom_clone_r( context, currentGeom ) );
+      resultLineParts.emplace_back( GEOSGeom_clone_r( context, currentGeom ) );
     }
     //for closed rings, we take one segment from the candidate list
     else if ( isRing && nEndpointsOnOriginalLine == 2 && currentGeomOverlapsOriginalGeom )
     {
-      probableParts.push_back( GEOSGeom_clone_r( context, currentGeom ) );
+      probableParts.emplace_back( GEOSGeom_clone_r( context, currentGeom ) );
     }
     else if ( nEndpointsOnOriginalLine == 2 && !currentGeomOverlapsOriginalGeom )
     {
-      resultLineParts.push_back( GEOSGeom_clone_r( context, currentGeom ) );
+      resultLineParts.emplace_back( GEOSGeom_clone_r( context, currentGeom ) );
     }
     else if ( nEndpointsSameAsOriginalLine == 2 && !currentGeomOverlapsOriginalGeom )
     {
-      resultLineParts.push_back( GEOSGeom_clone_r( context, currentGeom ) );
+      resultLineParts.emplace_back( GEOSGeom_clone_r( context, currentGeom ) );
     }
     else if ( currentGeomOverlapsOriginalGeom && currentGeomOverlapsReshapeLine )
     {
-      resultLineParts.push_back( GEOSGeom_clone_r( context, currentGeom ) );
+      resultLineParts.emplace_back( GEOSGeom_clone_r( context, currentGeom ) );
     }
   }
 
   //add the longest segment from the probable list for rings (only used for polygon rings)
-  if ( isRing && !probableParts.isEmpty() )
+  if ( isRing && !probableParts.empty() )
   {
     geos::unique_ptr maxGeom; //the longest geometry in the probabla list
-    GEOSGeometry *currentGeom = nullptr;
     double maxLength = -std::numeric_limits<double>::max();
     double currentLength = 0;
-    for ( int i = 0; i < probableParts.size(); ++i )
+    for ( size_t i = 0; i < probableParts.size(); ++i )
     {
-      currentGeom = probableParts.at( i );
-      GEOSLength_r( context, currentGeom, &currentLength );
+      geos::unique_ptr &currentGeom = probableParts.at( i );
+      GEOSLength_r( context, currentGeom.get(), &currentLength );
       if ( currentLength > maxLength )
       {
         maxLength = currentLength;
-        maxGeom.reset( currentGeom );
-      }
-      else
-      {
-        GEOSGeom_destroy_r( context, currentGeom );
+        maxGeom = std::move( currentGeom );
       }
     }
-    resultLineParts.push_back( maxGeom.release() );
+    resultLineParts.emplace_back( std::move( maxGeom ) );
   }
 
   geos::unique_ptr result;
@@ -4343,19 +4329,12 @@ geos::unique_ptr QgsGeos::reshapeLine( const GEOSGeometry *line, const GEOSGeome
 
   if ( resultLineParts.size() == 1 ) //the whole result was reshaped
   {
-    result.reset( resultLineParts[0] );
+    result = std::move( resultLineParts[0] );
   }
   else //>1
   {
-    GEOSGeometry **lineArray = new GEOSGeometry *[resultLineParts.size()];
-    for ( int i = 0; i < resultLineParts.size(); ++i )
-    {
-      lineArray[i] = resultLineParts[i];
-    }
-
     //create multiline from resultLineParts
-    geos::unique_ptr multiLineGeom( GEOSGeom_createCollection_r( context, GEOS_MULTILINESTRING, lineArray, resultLineParts.size() ) );
-    delete[] lineArray;
+    geos::unique_ptr multiLineGeom( GEOSGeom_createCollection_r( context, GEOS_MULTILINESTRING, releaseGeometries( resultLineParts ).data(), resultLineParts.size() ) );
 
     //then do a linemerge with the newly combined partstrings
     result.reset( GEOSLineMerge_r( context, multiLineGeom.get() ) );
@@ -4417,7 +4396,7 @@ geos::unique_ptr QgsGeos::reshapePolygon( const GEOSGeometry *polygon, const GEO
   }
 
   //do inner rings intersect?
-  const GEOSGeometry **innerRings = new const GEOSGeometry *[nRings];
+  std::vector<const GEOSGeometry *> innerRings( nRings );
 
   try
   {
@@ -4439,7 +4418,6 @@ geos::unique_ptr QgsGeos::reshapePolygon( const GEOSGeometry *polygon, const GEO
 
   if ( nIntersections != 1 ) //reshape line is only allowed to intersect one ring
   {
-    delete[] innerRings;
     return nullptr;
   }
 
@@ -4447,12 +4425,11 @@ geos::unique_ptr QgsGeos::reshapePolygon( const GEOSGeometry *polygon, const GEO
   geos::unique_ptr reshapeResult = reshapeLine( lastIntersectingGeom, reshapeLineGeos, precision );
   if ( !reshapeResult )
   {
-    delete[] innerRings;
     return nullptr;
   }
 
   //if reshaping took place, we need to reassemble the polygon and its rings
-  GEOSGeometry *newRing = nullptr;
+  geos::unique_ptr newRing;
   const GEOSCoordSequence *reshapeSequence = GEOSGeom_getCoordSeq_r( context, reshapeResult.get() );
   GEOSCoordSequence *newCoordSequence = GEOSCoordSeq_clone_r( context, reshapeSequence );
 
@@ -4460,7 +4437,7 @@ geos::unique_ptr QgsGeos::reshapePolygon( const GEOSGeometry *polygon, const GEO
 
   try
   {
-    newRing = GEOSGeom_createLinearRing_r( context, newCoordSequence );
+    newRing.reset( GEOSGeom_createLinearRing_r( context, newCoordSequence ) );
   }
   catch ( QgsGeosException & )
   {
@@ -4469,50 +4446,39 @@ geos::unique_ptr QgsGeos::reshapePolygon( const GEOSGeometry *polygon, const GEO
 
   if ( !newRing )
   {
-    delete[] innerRings;
     return nullptr;
   }
 
-  GEOSGeometry *newOuterRing = nullptr;
+  geos::unique_ptr newOuterRing;
   if ( lastIntersectingRing == -1 )
-    newOuterRing = newRing;
+    newOuterRing = std::move( newRing );
   else
-    newOuterRing = GEOSGeom_clone_r( context, outerRing );
+    newOuterRing.reset( GEOSGeom_clone_r( context, outerRing ) );
 
   //check if all the rings are still inside the outer boundary
-  QVector<GEOSGeometry *> ringList;
+  std::vector<geos::unique_ptr> ringList;
   if ( nRings > 0 )
   {
-    GEOSGeometry *outerRingPoly = GEOSGeom_createPolygon_r( context, GEOSGeom_clone_r( context, newOuterRing ), nullptr, 0 );
+    geos::unique_ptr outerRingPoly( GEOSGeom_createPolygon_r( context, GEOSGeom_clone_r( context, newOuterRing.get() ), nullptr, 0 ) );
     if ( outerRingPoly )
     {
       ringList.reserve( nRings );
-      GEOSGeometry *currentRing = nullptr;
+      geos::unique_ptr currentRing;
       for ( int i = 0; i < nRings; ++i )
       {
         if ( lastIntersectingRing == i )
-          currentRing = newRing;
+          currentRing = std::move( newRing );
         else
-          currentRing = GEOSGeom_clone_r( context, innerRings[i] );
+          currentRing.reset( GEOSGeom_clone_r( context, innerRings[i] ) );
 
         //possibly a ring is no longer contained in the result polygon after reshape
-        if ( GEOSContains_r( context, outerRingPoly, currentRing ) == 1 )
-          ringList.push_back( currentRing );
-        else
-          GEOSGeom_destroy_r( context, currentRing );
+        if ( GEOSContains_r( context, outerRingPoly.get(), currentRing.get() ) == 1 )
+          ringList.push_back( std::move( currentRing ) );
       }
     }
-    GEOSGeom_destroy_r( context, outerRingPoly );
   }
 
-  GEOSGeometry **newInnerRings = new GEOSGeometry *[ringList.size()];
-  for ( int i = 0; i < ringList.size(); ++i )
-    newInnerRings[i] = ringList.at( i );
-
-  delete[] innerRings;
-
-  geos::unique_ptr reshapedPolygon( GEOSGeom_createPolygon_r( context, newOuterRing, newInnerRings, ringList.size() ) );
-  delete[] newInnerRings;
+  geos::unique_ptr reshapedPolygon( GEOSGeom_createPolygon_r( context, newOuterRing.release(), releaseGeometries( ringList ).data(), ringList.size() ) );
 
   return reshapedPolygon;
 }
@@ -4604,6 +4570,18 @@ int QgsGeos::geomDigits( const GEOSGeometry *geom )
   }
 
   return maxDigits;
+}
+
+std::vector<GEOSGeometry *> QgsGeos::releaseGeometries( std::vector<geos::unique_ptr> &geoms )
+{
+  std::vector<GEOSGeometry *> rawGeometries;
+  rawGeometries.reserve( geoms.size() );
+  for ( geos::unique_ptr &geom : geoms )
+  {
+    rawGeometries.push_back( geom.release() );
+  }
+
+  return rawGeometries;
 }
 
 QgsScopedGeosContextRegisterFeedback::QgsScopedGeosContextRegisterFeedback( QgsFeedback *feedback )

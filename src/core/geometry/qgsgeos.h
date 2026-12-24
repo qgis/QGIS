@@ -157,6 +157,14 @@ namespace geos
      * geos context.
      */
       void CORE_EXPORT operator()( GEOSCoordSequence *sequence ) const;
+
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 10, 0 )
+      /**
+       * Destroys the GEOS valid parameters object \a params, using the static QGIS
+       * geos context.
+       */
+      void CORE_EXPORT operator()( GEOSMakeValidParams *params ) const;
+#endif
   };
 
   /**
@@ -178,6 +186,13 @@ namespace geos
    * Scoped GEOS coordinate sequence pointer.
    */
   using coord_sequence_unique_ptr = std::unique_ptr< GEOSCoordSequence, GeosDeleter>;
+
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 10, 0 )
+  /**
+   * Scoped GEOS make valid parameters pointer.
+   */
+  using make_valid_params_unique_ptr = std::unique_ptr< GEOSMakeValidParams, GeosDeleter >;
+#endif
 
 } //namespace geos
 #endif
@@ -1144,7 +1159,7 @@ class CORE_EXPORT QgsGeos : public QgsGeometryEngine
       const QgsAbstractGeometry *geom, Overlay op, QString *errorMsg = nullptr, const QgsGeometryParameters &parameters = QgsGeometryParameters(), QgsFeedback *feedback = nullptr
     ) const;
     bool relation( const QgsAbstractGeometry *geom, Relation r, QString *errorMsg = nullptr, QgsFeedback *feedback = nullptr ) const;
-    static GEOSCoordSequence *createCoordinateSequence( const QgsCurve *curve, double precision, bool forceClose = false );
+    static geos::coord_sequence_unique_ptr createCoordinateSequence( const QgsCurve *curve, double precision, bool forceClose = false );
     static std::unique_ptr< QgsSimpleCurve > sequenceToSimpleCurve( const GEOSGeometry *geos, bool hasZ, bool hasM );
 #if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
     static std::unique_ptr< QgsCircularString > sequenceToCircularString( const GEOSGeometry *geos, bool hasZ, bool hasM );
@@ -1188,6 +1203,11 @@ class CORE_EXPORT QgsGeos : public QgsGeometryEngine
     static int pointContainedInLine( const GEOSGeometry *point, const GEOSGeometry *line );
     static int geomDigits( const GEOSGeometry *geom );
     void subdivideRecursive( const GEOSGeometry *currentPart, int maxNodes, int depth, QgsGeometryCollection *parts, const QgsRectangle &clipRect, double gridSize = -1 ) const;
+
+    /**
+     * Releases the geometries owned by \a geoms into a raw array
+     */
+    static std::vector<GEOSGeometry *> releaseGeometries( std::vector<geos::unique_ptr> &geoms );
 };
 
 /// @cond PRIVATE
