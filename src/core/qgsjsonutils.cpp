@@ -1261,11 +1261,7 @@ QVariant QgsJsonUtils::parseJson( const std::string &jsonString, QString &error 
     const json j = json::parse( jsonString );
     return jsonToVariant( j );
   }
-  catch ( json::parse_error &ex )
-  {
-    error = QString::fromStdString( ex.what() );
-  }
-  catch ( json::type_error &ex )
+  catch ( json::exception &ex )
   {
     error = QString::fromStdString( ex.what() );
   }
