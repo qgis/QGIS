@@ -198,6 +198,9 @@ const QgsSettingsEntryString *QgsSettingsRegistryCore::settingsMeasureDisplayUni
 const QgsSettingsEntryString *QgsSettingsRegistryCore::settingsMeasureAreaUnits
   = new QgsSettingsEntryString( u"area-units"_s, QgsSettingsTree::sTreeMeasure, QString(), u"Area display units (encoded unit string)"_s );
 
+const QgsSettingsEntryString *QgsSettingsRegistryCore::settingsMeasureAngleUnits
+  = new QgsSettingsEntryString( u"angle-units"_s, QgsSettingsTree::sTreeMeasure, QString(), u"Angle units (encoded unit string)"_s );
+
 const QgsSettingsEntryEnumFlag<Qgis::UnknownLayerCrsBehavior> *QgsSettingsRegistryCore::settingsUnknownCrsBehavior = new QgsSettingsEntryEnumFlag<
   Qgis::UnknownLayerCrsBehavior>( u"unknown-crs-behavior"_s, QgsSettingsTree::sTreeCrs, Qgis::UnknownLayerCrsBehavior::NoAction, u"Behavior when encountering a layer with an unknown CRS"_s );
 
@@ -263,6 +266,8 @@ void QgsSettingsRegistryCore::migrateOldSettings()
   settingsMeasureDisplayUnits->copyValueFromKey( u"/qgis/measure/displayunits"_s, true );
   settingsMeasureAreaUnits->copyValueFromKey( u"qgis/measure/areaunits"_s, true );
   settingsMeasureAreaUnits->copyValueFromKey( u"/qgis/measure/areaunits"_s, true );
+  settingsMeasureAngleUnits->copyValueFromKey( u"qgis/measure/angleunits"_s, true );
+  settingsMeasureAngleUnits->copyValueFromKey( u"/qgis/measure/angleunits"_s, true );
   settingsLayerTreeInsertionMethod->copyValueFromKey( u"qgis/layerTreeInsertionMethod"_s, true );
   settingsLayerTreeInsertionMethod->copyValueFromKey( u"/qgis/layerTreeInsertionMethod"_s, true );
   settingsScanZipInBrowser->copyValueFromKey( u"qgis/scanZipInBrowser2"_s, true );

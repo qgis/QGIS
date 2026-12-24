@@ -741,6 +741,7 @@ Returns the formatted label for common angle snapping option.
   public slots:
 
 
+
   signals:
 
     void pushWarning( const QString &message );

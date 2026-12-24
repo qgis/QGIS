@@ -36,6 +36,7 @@
 #include "qgsreferencedgeometry.h"
 #include "qgssettings.h"
 #include "qgssettingsentryimpl.h"
+#include "qgssettingsregistrycore.h"
 #include "qgssettingstree.h"
 #include "qgssnappingutils.h"
 #include "qgsunittypes.h"
@@ -50,6 +51,8 @@
 #include "moc_qgsadvanceddigitizingdockwidget.cpp"
 
 using namespace Qt::StringLiterals;
+
+const QList<double> QgsAdvancedDigitizingDockWidget::baseCommonAngles = { 0.0, 0.1, 0.5, 1.0, 5.0, 10.0, 15.0, 18.0, 22.5, 30.0, 45.0, 90.0 };
 
 const QgsSettingsEntryBool *QgsAdvancedDigitizingDockWidget::settingsCadSnappingPriorityPrioritizeFeature
   = new QgsSettingsEntryBool( u"cad-snapping-prioritize-feature"_s, QgsSettingsTree::sTreeDigitizing, false, tr( "Determines if snapping to features has priority over snapping to common angles." ) );
@@ -169,8 +172,7 @@ QgsAdvancedDigitizingDockWidget::QgsAdvancedDigitizingDockWidget( QgsMapCanvas *
   QActionGroup *angleButtonGroup = new QActionGroup( mCommonAngleActionsMenu ); // actions are exclusive for common angles NOLINT
 #endif
   QList<QPair<double, QString>> commonAngles;
-  const QList<double> anglesDouble( { 0.0, 0.1, 0.5, 1.0, 5.0, 10.0, 15.0, 18.0, 22.5, 30.0, 45.0, 90.0 } );
-  for ( QList<double>::const_iterator it = anglesDouble.constBegin(); it != anglesDouble.constEnd(); ++it )
+  for ( QList<double>::const_iterator it = baseCommonAngles.constBegin(); it != baseCommonAngles.constEnd(); ++it )
   {
     commonAngles << QPair<double, QString>( *it, formatCommonAngleSnapping( *it ) );
   }
@@ -550,9 +552,19 @@ QgsAdvancedDigitizingDockWidget::~QgsAdvancedDigitizingDockWidget()
 QString QgsAdvancedDigitizingDockWidget::formatCommonAngleSnapping( double angle )
 {
   if ( angle == 0 )
+  {
     return tr( "Do Not Snap to Common Angles" );
+  }
   else
-    return QString( tr( "%1, %2, %3, %4°…" ) ).arg( angle, 0, 'f', 1 ).arg( angle * 2, 0, 'f', 1 ).arg( angle * 3, 0, 'f', 1 ).arg( angle * 4, 0, 'f', 1 );
+  {
+    bool ok = false;
+    Qgis::AngleUnit angleUnit = QgsUnitTypes::decodeAngleUnit( QgsSettingsRegistryCore::settingsMeasureAngleUnits->value(), &ok );
+    if ( !ok )
+      angleUnit = Qgis::AngleUnit::Degrees;
+
+    const double angleValue = angle * QgsUnitTypes::fromUnitToUnitFactor( Qgis::AngleUnit::Degrees, angleUnit );
+    return QString( tr( "%1, %2, %3, %4…" ) ).arg( angleValue, 0, 'f', 1 ).arg( angleValue * 2, 0, 'f', 1 ).arg( angleValue * 3, 0, 'f', 1 ).arg( QgsUnitTypes::formatAngle( angleValue * 4, 1, angleUnit ) );
+  }
 }
 
 void QgsAdvancedDigitizingDockWidget::updateTransientGeometryProperties( const QgsReferencedGeometry &geometry )
@@ -1132,6 +1144,17 @@ double QgsAdvancedDigitizingDockWidget::parseUserInput( const QString &inputValu
     // Convert to canvas units
     const Qgis::DistanceUnit canvasUnits { mMapCanvas->mapSettings().mapUnits() };
     value *= QgsUnitTypes::fromUnitToUnitFactor( displayUnits, canvasUnits );
+  }
+  else if ( ok && type == Qgis::CadConstraintType::Angle )
+  {
+    bool ok = false;
+    Qgis::AngleUnit angleUnit = QgsUnitTypes::decodeAngleUnit( QgsSettingsRegistryCore::settingsMeasureAngleUnits->value(), &ok );
+    if ( !ok )
+      angleUnit = Qgis::AngleUnit::Degrees;
+
+    // Convert the user input, which comes in the current angle units
+    // set in QGIS settings, to a standardized unit (degrees)
+    value *= QgsUnitTypes::fromUnitToUnitFactor( angleUnit, Qgis::AngleUnit::Degrees );
   }
 
   return value;
@@ -2460,7 +2483,14 @@ QString QgsAdvancedDigitizingDockWidget::CadConstraint::displayValue() const
   {
     case Qgis::CadConstraintType::Angle:
     {
-      return QgsUnitTypes::formatAngle( mValue, mPrecision, Qgis::AngleUnit::Degrees );
+      bool ok = false;
+      Qgis::AngleUnit angleUnit = QgsUnitTypes::decodeAngleUnit( QgsSettingsRegistryCore::settingsMeasureAngleUnits->value(), &ok );
+      if ( !ok )
+        angleUnit = Qgis::AngleUnit::Degrees;
+
+      // The value is stored in degrees, convert it to the current angle unit in QGIS settings
+      const double value = mValue * QgsUnitTypes::fromUnitToUnitFactor( Qgis::AngleUnit::Degrees, angleUnit );
+      return QgsUnitTypes::formatAngle( value, mPrecision, angleUnit );
     }
     case Qgis::CadConstraintType::XCoordinate:
     case Qgis::CadConstraintType::YCoordinate:
@@ -2535,7 +2565,12 @@ QString QgsAdvancedDigitizingDockWidget::CadConstraint::removeSuffix( const QStr
     }
     case Qgis::CadConstraintType::Angle:
     {
-      value = QgsUnitTypes::removeSuffix( text, Qgis::AngleUnit::Degrees );
+      bool ok = false;
+      Qgis::AngleUnit angleUnit = QgsUnitTypes::decodeAngleUnit( QgsSettingsRegistryCore::settingsMeasureAngleUnits->value(), &ok );
+      if ( !ok )
+        angleUnit = Qgis::AngleUnit::Degrees;
+
+      value = QgsUnitTypes::removeSuffix( text, angleUnit );
       break;
     }
     default:
@@ -2670,6 +2705,19 @@ void QgsAdvancedDigitizingDockWidget::resetConstructionGuides()
 
   const QgsVectorLayer::LayerOptions options( QgsProject::instance()->transformContext(), false, false );
   mConstructionGuidesLayer = std::make_unique<QgsVectorLayer>( u"LineString?crs=%1"_s.arg( mMapCanvas->mapSettings().destinationCrs().authid() ), u"constructionGuides"_s, u"memory"_s, options );
+}
+
+void QgsAdvancedDigitizingDockWidget::updateAngleWidgets()
+{
+  // Common angle values remain in degrees for internal operations,
+  // but their corresponding labels/texts are updated to current angle units
+  for ( QMap<double, QAction *>::Iterator it = mCommonAngleActions.begin(); it != mCommonAngleActions.end(); ++it )
+  {
+    it.value()->setText( formatCommonAngleSnapping( it.key() ) );
+  }
+
+  // Update common angle text in floater
+  valueCommonAngleSnappingChanged( mCommonAngleConstraint );
 }
 
 QgsAdvancedDigitizingFloater *QgsAdvancedDigitizingDockWidget::floater() const
