@@ -149,6 +149,25 @@ bool QgsProcessingOutputLayerDefinition::operator!=( const QgsProcessingOutputLa
   return !( *this == other );
 }
 
+//
+// QgsProcessingOutputFileDefinition
+//
+
+QVariant QgsProcessingOutputFileDefinition::toVariant() const
+{
+  QVariantMap map;
+  map.insert( u"sink"_s, sink.toVariant() );
+  map.insert( u"open_on_completion"_s, openOnCompletion );
+  return map;
+}
+
+bool QgsProcessingOutputFileDefinition::loadVariant( const QVariantMap &map )
+{
+  sink.loadVariant( map.value( u"sink"_s ) );
+  openOnCompletion = map.value( u"open_on_completion"_s, false ).toBool();
+  return true;
+}
+
 bool QgsProcessingParameters::isDynamic( const QVariantMap &parameters, const QString &name )
 {
   const QVariant val = parameters.value( name );
@@ -1126,7 +1145,14 @@ QString QgsProcessingParameters::parameterAsFileOutput( const QgsProcessingParam
 {
   QVariant val = value;
 
-  if ( val.userType() == qMetaTypeId<QgsProcessingOutputLayerDefinition>() )
+  bool openOnCompletion = false;
+  if ( val.userType() == qMetaTypeId<QgsProcessingOutputFileDefinition>() )
+  {
+    const QgsProcessingOutputFileDefinition fromVar = qvariant_cast<QgsProcessingOutputFileDefinition>( val );
+    openOnCompletion = fromVar.openOnCompletion;
+    val = fromVar.sink;
+  }
+  else if ( val.userType() == qMetaTypeId<QgsProcessingOutputLayerDefinition>() )
   {
     // input is a QgsProcessingOutputLayerDefinition - get extra properties from it
     const QgsProcessingOutputLayerDefinition fromVar = qvariant_cast<QgsProcessingOutputLayerDefinition>( val );
@@ -1152,6 +1178,13 @@ QString QgsProcessingParameters::parameterAsFileOutput( const QgsProcessingParam
     if ( const QgsProcessingDestinationParameter *destParam = dynamic_cast< const QgsProcessingDestinationParameter * >( definition ) )
       dest = destParam->generateTemporaryDestination( &context );
   }
+
+  const QgsProcessingParameterFileDestination *fileDefinition = dynamic_cast< const QgsProcessingParameterFileDestination * >( definition );
+  if ( openOnCompletion && fileDefinition && fileDefinition->supportsOpenOnCompletion() && !dest.isEmpty() )
+  {
+    context.addFileToOpenOnCompletion( dest );
+  }
+
   return dest;
 }
 
@@ -2849,6 +2882,11 @@ QVariant QgsProcessingParameterDefinition::valueAsJsonObjectPrivate( const QVari
       const QgsProcessingOutputLayerDefinition fromVar = qvariant_cast<QgsProcessingOutputLayerDefinition>( value );
       return valueAsJsonObject( fromVar.sink, context );
     }
+    else if ( value.userType() == qMetaTypeId<QgsProcessingOutputFileDefinition>() )
+    {
+      const QgsProcessingOutputFileDefinition fromVar = qvariant_cast<QgsProcessingOutputFileDefinition>( value );
+      return valueAsJsonObject( fromVar.sink, context );
+    }
     else if ( value.userType() == qMetaTypeId<QColor>() )
     {
       const QColor fromVar = value.value< QColor >();
@@ -3021,6 +3059,11 @@ QString QgsProcessingParameterDefinition::valueAsStringPrivate( const QVariant &
   else if ( value.userType() == qMetaTypeId<QgsProcessingOutputLayerDefinition>() )
   {
     const QgsProcessingOutputLayerDefinition fromVar = qvariant_cast<QgsProcessingOutputLayerDefinition>( value );
+    return valueAsString( fromVar.sink, context, ok );
+  }
+  else if ( value.userType() == qMetaTypeId<QgsProcessingOutputFileDefinition>() )
+  {
+    const QgsProcessingOutputFileDefinition fromVar = qvariant_cast<QgsProcessingOutputFileDefinition>( value );
     return valueAsString( fromVar.sink, context, ok );
   }
   else if ( value.userType() == qMetaTypeId<QColor>() )
@@ -7337,6 +7380,11 @@ bool QgsProcessingParameterFileDestination::checkValueIsAcceptable( const QVaria
     const QgsProcessingOutputLayerDefinition fromVar = qvariant_cast<QgsProcessingOutputLayerDefinition>( var );
     var = fromVar.sink;
   }
+  else if ( var.userType() == qMetaTypeId<QgsProcessingOutputFileDefinition>() )
+  {
+    const QgsProcessingOutputFileDefinition fromVar = qvariant_cast<QgsProcessingOutputFileDefinition>( var );
+    var = fromVar.sink;
+  }
 
   if ( var.userType() == qMetaTypeId<QgsProperty>() )
   {
@@ -7373,6 +7421,19 @@ QString QgsProcessingParameterFileDestination::valueAsPythonString( const QVaria
   if ( value.userType() == qMetaTypeId<QgsProcessingOutputLayerDefinition>() )
   {
     const QgsProcessingOutputLayerDefinition fromVar = qvariant_cast<QgsProcessingOutputLayerDefinition>( value );
+    if ( fromVar.sink.propertyType() == Qgis::PropertyType::Static )
+    {
+      return QgsProcessingUtils::stringToPythonLiteral( fromVar.sink.staticValue().toString() );
+    }
+    else
+    {
+      return u"QgsProperty.fromExpression('%1')"_s.arg( fromVar.sink.asExpression() );
+    }
+  }
+
+  if ( value.userType() == qMetaTypeId<QgsProcessingOutputFileDefinition>() )
+  {
+    const QgsProcessingOutputFileDefinition fromVar = qvariant_cast<QgsProcessingOutputFileDefinition>( value );
     if ( fromVar.sink.propertyType() == Qgis::PropertyType::Static )
     {
       return QgsProcessingUtils::stringToPythonLiteral( fromVar.sink.staticValue().toString() );
@@ -7449,10 +7510,21 @@ void QgsProcessingParameterFileDestination::setFileFilter( const QString &fileFi
   mFileFilter = fileFilter;
 }
 
+bool QgsProcessingParameterFileDestination::supportsOpenOnCompletion() const
+{
+  return mSupportsOpenOnCompletion;
+}
+
+void QgsProcessingParameterFileDestination::setSupportsOpenOnCompletion( bool supports )
+{
+  mSupportsOpenOnCompletion = supports;
+}
+
 QVariantMap QgsProcessingParameterFileDestination::toVariantMap() const
 {
   QVariantMap map = QgsProcessingDestinationParameter::toVariantMap();
   map.insert( u"file_filter"_s, mFileFilter );
+  map.insert( u"supports_open_on_completion"_s, mSupportsOpenOnCompletion );
   return map;
 }
 
@@ -7460,6 +7532,7 @@ bool QgsProcessingParameterFileDestination::fromVariantMap( const QVariantMap &m
 {
   QgsProcessingDestinationParameter::fromVariantMap( map );
   mFileFilter = map.value( u"file_filter"_s ).toString();
+  mSupportsOpenOnCompletion = map.value( u"supports_open_on_completion"_s, false ).toBool();
   return true;
 }
 

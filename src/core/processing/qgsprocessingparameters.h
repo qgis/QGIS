@@ -415,6 +415,73 @@ class CORE_EXPORT QgsProcessingOutputLayerDefinition
 
 Q_DECLARE_METATYPE( QgsProcessingOutputLayerDefinition )
 
+/**
+ * \class QgsProcessingOutputFileDefinition
+ * \ingroup core
+ *
+ * \brief Encapsulates settings relating to a file output of a processing algorithm.
+ *
+ * \see QgsProcessingParameterFileDestination
+ * \since QGIS 4.6
+ */
+class CORE_EXPORT QgsProcessingOutputFileDefinition
+{
+  public:
+    /**
+     * Constructor for QgsProcessingOutputFileDefinition, accepting a static file path \a sink.
+     * If \a openOnCompletion is TRUE, the file opens with its default application when the algorithm finishes.
+     */
+    QgsProcessingOutputFileDefinition( const QString &sink = QString(), bool openOnCompletion = false )
+      : sink( QgsProperty::fromValue( sink ) )
+      , openOnCompletion( openOnCompletion )
+    {}
+
+    /**
+     * Constructor for QgsProcessingOutputFileDefinition, accepting a QgsProperty \a sink.
+     * If \a openOnCompletion is TRUE, the file opens with its default application when the algorithm finishes.
+     */
+    QgsProcessingOutputFileDefinition( const QgsProperty &sink, bool openOnCompletion = false )
+      : sink( sink )
+      , openOnCompletion( openOnCompletion )
+    {}
+
+    /**
+     * File definition. Usually a static property set to the destination file path.
+     */
+    QgsProperty sink;
+
+    /**
+     * TRUE if the file is to open with its default application when the algorithm finishes.
+     * Only for a QgsProcessingParameterFileDestination that supports it.
+     * \see QgsProcessingParameterFileDestination::setSupportsOpenOnCompletion()
+     */
+    bool openOnCompletion = false;
+
+    /**
+     * Saves this output file definition to a QVariantMap, wrapped in a QVariant.
+     * You can use QgsXmlUtils::writeVariant to save it to an XML document.
+     * \see loadVariant()
+     */
+    QVariant toVariant() const;
+
+    /**
+     * Loads this output file definition from a QVariantMap, wrapped in a QVariant.
+     * You can use QgsXmlUtils::readVariant to load it from an XML document.
+     * \see toVariant()
+     */
+    bool loadVariant( const QVariantMap &map );
+
+    //! Allows direct construction of QVariants.
+    operator QVariant() const { return QVariant::fromValue( *this ); }
+
+    // TODO c++20 - replace with = default
+    bool operator==( const QgsProcessingOutputFileDefinition &other ) const { return sink == other.sink && openOnCompletion == other.openOnCompletion; }
+
+    bool operator!=( const QgsProcessingOutputFileDefinition &other ) const { return !( *this == other ); }
+};
+
+Q_DECLARE_METATYPE( QgsProcessingOutputFileDefinition )
+
 
 //
 // Parameter definitions
@@ -1500,6 +1567,9 @@ class CORE_EXPORT QgsProcessingParameters
 
     /**
      * Evaluates the parameter with matching \a definition and \a value to a file based output destination.
+     * For a file destination that supports opening on completion
+     * and which QgsProcessingOutputFileDefinition::openOnCompletion is set,
+     * the file is added to QgsProcessingContext::filesToOpenOnCompletion().
      * \since QGIS 3.4
      */
     static QString parameterAsFileOutput( const QgsProcessingParameterDefinition *definition, const QVariant &value, QgsProcessingContext &context );
@@ -3969,6 +4039,31 @@ class CORE_EXPORT QgsProcessingParameterFileDestination : public QgsProcessingDe
      */
     void setFileFilter( const QString &filter );
 
+    /**
+     * Returns TRUE if the file can be opened with the system default application when the algorithm finishes.
+     *
+     * \see setSupportsOpenOnCompletion()
+     * \see QgsProcessingContext::filesToOpenOnCompletion()
+     *
+     * \since QGIS 4.6
+     */
+    bool supportsOpenOnCompletion() const;
+
+    /**
+     * Sets whether the file can be opened with the system default application when the algorithm finishes.
+     * The algorithm dialog then offers it.
+     * This is FALSE by default.
+     *
+     * A file to open is passed as a QgsProcessingOutputFileDefinition. The algorithm must read it with
+     * QgsProcessingAlgorithm::parameterAsFileOutput(): QgsProcessingAlgorithm::parameterAsString() returns an empty string for it.
+     *
+     * \see supportsOpenOnCompletion()
+     * \see QgsProcessingContext::filesToOpenOnCompletion()
+     *
+     * \since QGIS 4.6
+     */
+    void setSupportsOpenOnCompletion( bool supports );
+
     QVariantMap toVariantMap() const override;
     bool fromVariantMap( const QVariantMap &map ) override;
 
@@ -3980,6 +4075,7 @@ class CORE_EXPORT QgsProcessingParameterFileDestination : public QgsProcessingDe
 
   private:
     QString mFileFilter;
+    bool mSupportsOpenOnCompletion = false; // TODO QGIS 5 make it true by default
 };
 
 /**
