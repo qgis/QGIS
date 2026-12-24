@@ -8190,6 +8190,7 @@ Qgis.SkyboxCubeMapping.baseClass = Qgis
 Qgis.NavigationMode.TerrainBased.__doc__ = "The default navigation based on the terrain"
 Qgis.NavigationMode.Walk.__doc__ = "Uses WASD keys or arrows to navigate in walking (first person) manner"
 Qgis.NavigationMode.GlobeTerrainBased.__doc__ = "Navigation similar to TerrainBased, but for use with globe  \n.. versionadded:: 3.44"
+Qgis.NavigationMode.Orbit.__doc__ = "Left button orbits around the pivot point, right button pans, double-click sets new pivot point. \n.. versionadded:: 4.6"
 Qgis.NavigationMode.__doc__ = """The navigation mode used by 3D cameras.
 
 .. versionadded:: 3.30
@@ -8199,6 +8200,10 @@ Qgis.NavigationMode.__doc__ = """The navigation mode used by 3D cameras.
 * ``GlobeTerrainBased``: Navigation similar to TerrainBased, but for use with globe
 
   .. versionadded:: 3.44
+
+* ``Orbit``: Left button orbits around the pivot point, right button pans, double-click sets new pivot point.
+
+  .. versionadded:: 4.6
 
 
 """

@@ -36,6 +36,7 @@
 #include <QQuaternion>
 #include <QString>
 #include <QStringLiteral>
+#include <QVariantAnimation>
 #include <Qt3DInput>
 #include <Qt3DRender/QCamera>
 
@@ -70,6 +71,7 @@ QgsCameraController::QgsCameraController( Qgs3DMapScene *scene )
   connect( mMouseHandler, &Qt3DInput::QMouseHandler::wheel, this, &QgsCameraController::onWheel );
   connect( mMouseHandler, &Qt3DInput::QMouseHandler::pressed, this, &QgsCameraController::onMousePressed );
   connect( mMouseHandler, &Qt3DInput::QMouseHandler::released, this, &QgsCameraController::onMouseReleased );
+  connect( mMouseHandler, &Qt3DInput::QMouseHandler::doubleClicked, this, &QgsCameraController::onMouseDoubleClicked );
   addComponent( mMouseHandler );
 
   // Disable the handlers when the entity is disabled
@@ -80,6 +82,13 @@ QgsCameraController::QgsCameraController( Qgs3DMapScene *scene )
   mFpsNavTimer->setInterval( 10 );
   connect( mFpsNavTimer, &QTimer::timeout, this, &QgsCameraController::applyFlyModeKeyMovements );
   mFpsNavTimer->start();
+
+  mCameraAnimation = new QVariantAnimation( this );
+  mCameraAnimation->setDuration( 350 );
+  mCameraAnimation->setEasingCurve( QEasingCurve::OutCubic );
+  mCameraAnimation->setStartValue( 0.0 );
+  mCameraAnimation->setEndValue( 1.0 );
+  connect( mCameraAnimation, &QVariantAnimation::valueChanged, this, [this]( const QVariant &value ) { animateCameraToPivotPoint( value.toFloat() ); } );
 
   if ( mScene->mapSettings()->sceneMode() == Qgis::SceneMode::Globe )
   {
@@ -497,6 +506,12 @@ void QgsCameraController::updateOrthographicProjectionPlane()
 
 void QgsCameraController::updateCameraFromPose()
 {
+  mCameraAnimation->stop();
+  applyCameraPose();
+}
+
+void QgsCameraController::applyCameraPose()
+{
   if ( mCamera )
   {
     if ( mScene->mapSettings()->sceneMode() == Qgis::SceneMode::Globe )
@@ -552,6 +567,10 @@ void QgsCameraController::onPositionChanged( Qt3DInput::QMouseEvent *mouse )
 
     case Qgis::NavigationMode::GlobeTerrainBased:
       onPositionChangedGlobeTerrainNavigation( mouse );
+      break;
+
+    case Qgis::NavigationMode::Orbit:
+      onPositionChangedOrbitNavigation( mouse );
       break;
   }
 }
@@ -745,39 +764,129 @@ void QgsCameraController::onPositionChangedTerrainNavigation( Qt3DInput::QMouseE
       }
     }
 
-    const double oldDist = ( QgsVector3D( mCameraBefore->position() ) - QgsVector3D( mDragPoint ) ).length();
-    double newDist = oldDist;
+    handleZoomAroundPivot();
+  }
+  mMousePos = QPoint( mouse->x(), mouse->y() );
+}
 
-    int yOffset = 0;
-    int screenHeight = mScene->engine()->size().height();
-    QWindow *win = window();
-    if ( win )
+void QgsCameraController::onPositionChangedOrbitNavigation( Qt3DInput::QMouseEvent *mouse )
+{
+  if ( mIgnoreNextMouseMove )
+  {
+    mIgnoreNextMouseMove = false;
+    mMousePos = QPoint( mouse->x(), mouse->y() );
+    return;
+  }
+
+  const bool hasLeftButton = ( mouse->buttons() & Qt::LeftButton );
+  const bool hasMiddleButton = ( mouse->buttons() & Qt::MiddleButton );
+  const bool hasRightButton = ( mouse->buttons() & Qt::RightButton );
+
+  if ( hasLeftButton )
+  {
+    setMouseParameters( MouseOperation::RotationCenter, mMousePos );
+
+    handleRotationAroundPivot( mouse );
+  }
+  else if ( hasRightButton )
+  {
+    setMouseParameters( MouseOperation::Translation, mMousePos );
+
+    // normalised device coordinates
+    const QVector3D pivotPointNdc = mCameraBefore->projectionMatrix() * mCameraBefore->viewMatrix() * mCameraBefore->viewCenter();
+    const double pivotDepth = ( pivotPointNdc.z() + 1 ) / 2;
+
+    const QVector3D dragPoint = Qgs3DUtils::screenPointToWorldPos( mClickPoint, pivotDepth, mScene->engine()->size(), mCameraBefore.get() );
+    const QVector3D moveToPosition = Qgs3DUtils::screenPointToWorldPos( QPoint( mouse->x(), mouse->y() ), pivotDepth, mScene->engine()->size(), mCameraBefore.get() );
+
+    mCameraPose.setCenterPoint( mCameraBefore->viewCenter() + dragPoint - moveToPosition );
+    updateCameraFromPose();
+  }
+  else if ( hasMiddleButton )
+  {
+    setMouseParameters( MouseOperation::Zoom, mMousePos );
+
+    if ( !mDragPointCalculated )
     {
-      yOffset = win->mapToGlobal( QPoint( 0, 0 ) ).y();
-      screenHeight = win->screen()->virtualSize().height();
+      QVector3D worldPosition = lookingAtPoint().toVector3D();
+      mDragPoint = worldPosition;
+      mDragPointCalculated = true;
     }
 
-    // Applies smoothing
-    if ( mMousePos.y() > mClickPoint.y() ) // zoom in
-    {
-      double f = ( double ) ( mMousePos.y() - mClickPoint.y() ) / ( double ) ( screenHeight - mClickPoint.y() - yOffset );
-      f = std::max( 0.0, std::min( 1.0, f ) );
-      f = 1 - ( std::expm1( -2 * f ) ) / ( std::expm1( -2 ) );
-      newDist = newDist * f;
-    }
-    else // zoom out
-    {
-      double f = 1 - ( double ) ( mMousePos.y() + yOffset ) / ( double ) ( mClickPoint.y() + yOffset );
-      f = std::max( 0.0, std::min( 1.0, f ) );
-      f = ( std::expm1( 2 * f ) ) / ( std::expm1( 2 ) );
-      newDist = newDist + 2 * newDist * f;
-    }
-
-    const double zoomFactor = newDist / oldDist;
-    zoomCameraAroundPivot( mCameraBefore->position(), mCameraBefore->viewCenter().distanceToPoint( mCameraBefore->position() ), zoomFactor, mDragPoint );
+    handleZoomAroundPivot();
   }
 
   mMousePos = QPoint( mouse->x(), mouse->y() );
+}
+
+void QgsCameraController::handleZoomAroundPivot()
+{
+  const double oldDist = ( QgsVector3D( mCameraBefore->position() ) - QgsVector3D( mDragPoint ) ).length();
+  double newDist = oldDist;
+
+  int yOffset = 0;
+  int screenHeight = mScene->engine()->size().height();
+  QWindow *win = window();
+  if ( win )
+  {
+    yOffset = win->mapToGlobal( QPoint( 0, 0 ) ).y();
+    screenHeight = win->screen()->virtualSize().height();
+  }
+
+  // Applies smoothing
+  if ( mMousePos.y() > mClickPoint.y() ) // zoom in
+  {
+    double f = ( double ) ( mMousePos.y() - mClickPoint.y() ) / ( double ) ( screenHeight - mClickPoint.y() - yOffset );
+    f = std::max( 0.0, std::min( 1.0, f ) );
+    f = 1 - ( std::expm1( -2 * f ) ) / ( std::expm1( -2 ) );
+    newDist = newDist * f;
+  }
+  else // zoom out
+  {
+    double f = 1 - ( double ) ( mMousePos.y() + yOffset ) / ( double ) ( mClickPoint.y() + yOffset );
+    f = std::max( 0.0, std::min( 1.0, f ) );
+    f = ( std::expm1( 2 * f ) ) / ( std::expm1( 2 ) );
+    newDist = newDist + 2 * newDist * f;
+  }
+
+  const double zoomFactor = newDist / oldDist;
+  zoomCameraAroundPivot( mCameraBefore->position(), mCameraBefore->viewCenter().distanceToPoint( mCameraBefore->position() ), zoomFactor, mDragPoint );
+}
+
+void QgsCameraController::moveCameraToScreenPoint( const QPoint &position )
+{
+  if ( sampleDepthBuffer( position.x(), position.y() ) == 1 )
+    return;
+
+  double depth;
+  QVector3D worldPosition;
+  if ( !screenPointToWorldPos( position, depth, worldPosition ) )
+    return;
+
+  mCameraAnimationStartCenter = mCameraPose.centerPoint();
+  mCameraAnimationEndCenter = worldPosition;
+  mCameraAnimation->start();
+  emit cameraRotationCenterChanged( worldPosition );
+}
+
+void QgsCameraController::animateCameraToPivotPoint( float progress )
+{
+  mCameraPose.setCenterPoint( mCameraAnimationStartCenter * ( 1 - progress ) + mCameraAnimationEndCenter * progress );
+  applyCameraPose();
+}
+
+void QgsCameraController::handleRotationAroundPivot( Qt3DInput::QMouseEvent *mouse )
+{
+  const float scale = static_cast<float>( std::max( mScene->engine()->size().width(), mScene->engine()->size().height() ) );
+  float pitchDiff = -180.0f * static_cast<float>( mouse->y() - mClickPoint.y() ) / scale;
+  const float yawDiff = -180.0f * static_cast<float>( mouse->x() - mClickPoint.x() ) / scale;
+
+  if ( mVerticalAxisInversion & Qgis::VerticalAxisInversion::WhenPivoting )
+    pitchDiff *= -1;
+
+  mCameraPose.setPitchAngle( mRotationPitch + pitchDiff );
+  mCameraPose.setHeadingAngle( mRotationYaw + yawDiff );
+  updateCameraFromPose();
 }
 
 void QgsCameraController::onPositionChangedGlobeTerrainNavigation( Qt3DInput::QMouseEvent *mouse )
@@ -791,16 +900,7 @@ void QgsCameraController::onPositionChangedGlobeTerrainNavigation( Qt3DInput::QM
   {
     setMouseParameters( MouseOperation::RotationCenter, mMousePos );
 
-    const float scale = static_cast<float>( std::max( mScene->engine()->size().width(), mScene->engine()->size().height() ) );
-    float pitchDiff = -180.0f * static_cast<float>( mouse->y() - mClickPoint.y() ) / scale;
-    const float yawDiff = -180.0f * static_cast<float>( mouse->x() - mClickPoint.x() ) / scale;
-
-    if ( mVerticalAxisInversion & Qgis::VerticalAxisInversion::WhenPivoting )
-      pitchDiff *= -1;
-
-    mCameraPose.setPitchAngle( mRotationPitch + pitchDiff );
-    mCameraPose.setHeadingAngle( mRotationYaw + yawDiff );
-    updateCameraFromPose();
+    handleRotationAroundPivot( mouse );
     return;
   }
 
@@ -950,7 +1050,7 @@ void QgsCameraController::onWheel( Qt3DInput::QWheelEvent *wheel )
       }
       break;
     }
-
+    case Qgis::NavigationMode::Orbit:
     case Qgis::NavigationMode::GlobeTerrainBased:
     {
       float wheelAmount = static_cast<float>( wheel->angleDelta().y() );
@@ -969,6 +1069,27 @@ void QgsCameraController::onMousePressed( Qt3DInput::QMouseEvent *mouse )
     return;
 
   mKeyboardHandler->setFocus( true );
+
+  mCameraAnimation->stop();
+
+  if ( mCameraNavigationMode == Qgis::NavigationMode::Orbit )
+  {
+    if ( mouse->button() == Qt3DInput::QMouseEvent::LeftButton || mouse->button() == Qt3DInput::QMouseEvent::RightButton || mouse->button() == Qt3DInput::QMouseEvent::MiddleButton )
+    {
+      mMousePos = QPoint( mouse->x(), mouse->y() );
+
+      if ( mCaptureFpsMouseMovements )
+        mIgnoreNextMouseMove = true;
+
+      MouseOperation operation = MouseOperation::Zoom;
+      if ( mouse->button() == Qt3DInput::QMouseEvent::LeftButton )
+        operation = ( mouse->modifiers() & Qt3DInput::QMouseEvent::Modifiers::ControlModifier ) != 0 ? MouseOperation::RotationCamera : MouseOperation::RotationCenter;
+      else if ( mouse->button() == Qt3DInput::QMouseEvent::RightButton )
+        operation = MouseOperation::Translation;
+      setMouseParameters( operation, mMousePos );
+    }
+    return;
+  }
 
   if ( mouse->button() == Qt3DInput::QMouseEvent::MiddleButton
        || ( ( mouse->modifiers() & Qt3DInput::QMouseEvent::Modifiers::ShiftModifier ) != 0 && mouse->button() == Qt3DInput::QMouseEvent::LeftButton )
@@ -996,6 +1117,22 @@ void QgsCameraController::onMousePressed( Qt3DInput::QMouseEvent *mouse )
     const MouseOperation operation = ( mouse->button() == Qt3DInput::QMouseEvent::LeftButton ) ? MouseOperation::Translation : MouseOperation::Zoom;
     setMouseParameters( operation, mMousePos );
   }
+}
+
+void QgsCameraController::onMouseDoubleClicked( Qt3DInput::QMouseEvent *mouse )
+{
+  // set new pivot point in orbit mode
+  if ( !mInputHandlersEnabled )
+    return;
+
+  if ( mCameraNavigationMode != Qgis::NavigationMode::Orbit || mouse->button() != Qt3DInput::QMouseEvent::LeftButton )
+    return;
+
+  setMouseParameters( MouseOperation::None );
+
+  mPivotClickPoint = QPoint( mouse->x(), mouse->y() );
+  mPivotClickPending = true;
+  emit requestDepthBufferCapture();
 }
 
 void QgsCameraController::onMouseReleased( Qt3DInput::QMouseEvent *mouse )
@@ -1417,6 +1554,7 @@ bool QgsCameraController::keyboardEventFilter( QKeyEvent *event )
               break;
             case Qgis::NavigationMode::TerrainBased:
             case Qgis::NavigationMode::GlobeTerrainBased:
+            case Qgis::NavigationMode::Orbit:
               setCameraNavigationMode( Qgis::NavigationMode::Walk );
               break;
           }
@@ -1458,6 +1596,7 @@ bool QgsCameraController::keyboardEventFilter( QKeyEvent *event )
         return onKeyPressedFlyNavigation( event );
 
       case Qgis::NavigationMode::TerrainBased:
+      case Qgis::NavigationMode::Orbit:
         return onKeyPressedTerrainNavigation( event );
 
       case Qgis::NavigationMode::GlobeTerrainBased:
@@ -1480,6 +1619,13 @@ void QgsCameraController::depthBufferCaptured( const QImage &depthImage )
   mDepthBufferCamera = Qgs3DUtils::copyCamera( mCamera );
 
   emit depthBufferReady();
+
+  if ( mPivotClickPending )
+  {
+    mPivotClickPending = false;
+    if ( mCurrentOperation == MouseOperation::None )
+      moveCameraToScreenPoint( mPivotClickPoint );
+  }
 
   if ( mCurrentOperation == MouseOperation::ZoomWheel )
   {
@@ -1541,10 +1687,12 @@ void QgsCameraController::setOrigin( const QgsVector3D &origin )
   mCameraBefore->setViewCenter( ( QgsVector3D( mCameraBefore->viewCenter() ) - diff ).toVector3D() );
   mDragPoint = ( QgsVector3D( mDragPoint ) - diff ).toVector3D();
   mRotationCenter = ( QgsVector3D( mRotationCenter ) - diff ).toVector3D();
+  mCameraAnimationStartCenter = mCameraAnimationStartCenter - diff;
+  mCameraAnimationEndCenter = mCameraAnimationEndCenter - diff;
 
   mOrigin = origin;
 
-  updateCameraFromPose();
+  applyCameraPose();
 }
 
 void QgsCameraController::rotateToRespectingTerrain( float pitch, float yaw )
