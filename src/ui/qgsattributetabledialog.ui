@@ -74,6 +74,9 @@
         <property name="focusPolicy">
          <enum>Qt::FocusPolicy::StrongFocus</enum>
         </property>
+        <property name="AllowForceNumeric">
+         <bool>true</bool>
+        </property>
        </widget>
       </item>
       <item>
