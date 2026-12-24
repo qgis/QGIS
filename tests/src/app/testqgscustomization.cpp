@@ -784,6 +784,11 @@ void TestQgsCustomization::testModel()
   // apply values
   model.apply();
 
+  // the action is no longer visible
+  QVERIFY( !findQAction( "ToolBars/mLayerToolBar/mActionAddRasterLayer" ) );
+  QVERIFY( findQWidget<QToolBar>( "ToolBars/mHelpToolBar" ) );
+  QVERIFY( !findQWidget<QToolBar>( "ToolBars/mHelpToolBar" )->isVisible() );
+
   {
     QModelIndex toolBarsIndex = model.index( 4, 0 );
     QCOMPARE( model.data( toolBarsIndex, Qt::ItemDataRole::DisplayRole ), u"ToolBars"_s );
@@ -800,9 +805,11 @@ void TestQgsCustomization::testModel()
     QCOMPARE( model.data( addRasterLayerIndex, Qt::ItemDataRole::CheckStateRole ), Qt::CheckState::Unchecked );
   }
 
-  // the action is no longer visible
-  QVERIFY( !findQAction( "ToolBars/mLayerToolBar/mActionAddRasterLayer" ) );
+  // apply values
+  model.apply();
 
+  // the action is visible again
+  QVERIFY( !findQAction( "ToolBars/mLayerToolBar/mActionAddRasterLayer" ) );
   QVERIFY( findQWidget<QToolBar>( "ToolBars/mHelpToolBar" ) );
   QVERIFY( !findQWidget<QToolBar>( "ToolBars/mHelpToolBar" )->isVisible() );
 
@@ -1237,6 +1244,7 @@ void TestQgsCustomization::testModelLoad()
   mCustomizationFile = std::make_unique<QTemporaryFile>();
   QVERIFY( mCustomizationFile->open() ); // fileName is not available until open
 
+  customization->setEnabled( true );
   customization->writeFile( mCustomizationFile->fileName() );
 
   QgsCustomizationDialog::QgsCustomizationModel model( mQgisApp.get(), QgsCustomizationDialog::QgsCustomizationModel::Mode::ItemVisibility );
@@ -1279,6 +1287,15 @@ void TestQgsCustomization::testModelLoad()
 
     QCOMPARE( model.data( exitActionIndex, Qt::ItemDataRole::CheckStateRole ), Qt::CheckState::Unchecked );
   }
+
+  model.apply();
+
+  QVERIFY( getItem<QgsCustomization::QgsActionItem>( "Menus/mProjectMenu/mActionExit" ) );
+  QVERIFY( !getItem<QgsCustomization::QgsActionItem>( "Menus/mProjectMenu/mActionExit" )->isVisible() );
+
+  QVERIFY( !findQAction( u"Menus/mProjectMenu/mActionExit"_s ) );
+  QVERIFY( findQWidget<QToolBar>( "ToolBars/mFileToolBar" ) );
+  QVERIFY( findQWidget<QToolBar>( "ToolBars/mFileToolBar" )->isVisible() );
 }
 
 QGSTEST_MAIN( TestQgsCustomization )
