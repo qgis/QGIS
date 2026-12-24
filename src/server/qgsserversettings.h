@@ -86,6 +86,7 @@ class SERVER_EXPORT QgsServerSettingsEnv : public QObject
       QGIS_SERVER_ALLOWED_EXTRA_SQL_TOKENS,     //!< Adds these tokens to the list of allowed tokens that the services accept when filtering features \since QGIS 3.28
       QGIS_SERVER_APPLICATION_NAME,             //!< Define the QGIS Server application name \since QGIS 3.30
       QGIS_SERVER_CAPABILITIES_CACHE_SIZE,      //!< Define the QGIS Server capabilities cache size \since QGIS 3.31
+      QGIS_SERVER_ALLOW_UNSAFE_EXPRESSIONS,     //!< Allow the evaluation and running of expression functions marked as unsafe, defaults to FALSE \since QGIS 4.6
     };
     Q_ENUM( EnvVar )
 };
@@ -397,6 +398,17 @@ class SERVER_EXPORT QgsServerSettings
      * \since QGIS 3.31
      */
     int capabilitiesCacheSize() const;
+
+    /**
+     * Returns TRUE if expression functions marked as unsafe can be evaluated and run.
+     *
+     * The default value is FALSE and the value can be changed by setting the environment
+     * variable QGIS_SERVER_ALLOW_UNSAFE_EXPRESSIONS.
+     *
+     * \see QgsExpression::setUnsafeExpressionsEnabled()
+     * \since QGIS 4.6
+     */
+    bool allowUnsafeExpressions() const;
 
   private:
     void initSettings();

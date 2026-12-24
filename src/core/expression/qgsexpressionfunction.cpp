@@ -97,6 +97,12 @@ const QString QgsExpressionFunction::helpText() const
 QVariant QgsExpressionFunction::run( QgsExpressionNode::NodeList *args, const QgsExpressionContext *context, QgsExpression *parent, const QgsExpressionNodeFunction *node )
 {
   Q_UNUSED( node )
+  if ( isUnsafe() && !QgsExpression::unsafeExpressionsEnabled() )
+  {
+    parent->setEvalErrorString( QgsExpression::blockedUnsafeFunctionError( mName ) );
+    return QVariant();
+  }
+
   // evaluate arguments
   QVariantList argValues;
   if ( args )
@@ -164,6 +170,11 @@ QSet<QString> QgsExpressionFunction::referencedColumns( const QgsExpressionNodeF
 bool QgsExpressionFunction::isDeprecated() const
 {
   return mGroups.isEmpty() ? false : mGroups.contains( u"deprecated"_s );
+}
+
+bool QgsExpressionFunction::isUnsafe() const
+{
+  return false;
 }
 
 bool QgsExpressionFunction::operator==( const QgsExpressionFunction &other ) const
@@ -250,6 +261,16 @@ void QgsStaticExpressionFunction::setIsStatic( bool isStatic )
 {
   mIsStaticFunc = nullptr;
   mIsStatic = isStatic;
+}
+
+bool QgsStaticExpressionFunction::isUnsafe() const
+{
+  return mIsUnsafe;
+}
+
+void QgsStaticExpressionFunction::setUnsafe( bool isUnsafe )
+{
+  mIsUnsafe = isUnsafe;
 }
 
 void QgsStaticExpressionFunction::setPrepareFunction( const std::function<bool( const QgsExpressionNodeFunction *, QgsExpression *, const QgsExpressionContext * )> &prepareFunc )
@@ -9871,16 +9892,8 @@ const QgsExpression::FunctionListSnapshot QgsExpression::getFunctionsSnapshot()
       // file info
       << std::make_shared< QgsStaticExpressionFunction >( u"base_file_name"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ), fcnBaseFileName, u"Files and Paths"_s )
       << std::make_shared< QgsStaticExpressionFunction >( u"file_suffix"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ), fcnFileSuffix, u"Files and Paths"_s )
-      << std::make_shared< QgsStaticExpressionFunction >( u"file_exists"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ), fcnFileExists, u"Files and Paths"_s )
       << std::make_shared< QgsStaticExpressionFunction >( u"file_name"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ), fcnFileName, u"Files and Paths"_s )
-      << std::make_shared< QgsStaticExpressionFunction >( u"is_file"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ), fcnPathIsFile, u"Files and Paths"_s )
-      << std::make_shared< QgsStaticExpressionFunction >( u"is_directory"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ), fcnPathIsDir, u"Files and Paths"_s )
       << std::make_shared< QgsStaticExpressionFunction >( u"file_path"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ), fcnFilePath, u"Files and Paths"_s )
-      << std::make_shared< QgsStaticExpressionFunction >( u"file_size"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ), fcnFileSize, u"Files and Paths"_s )
-
-      << std::make_shared<
-           QgsStaticExpressionFunction >( u"exif"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ) << QgsExpressionFunction::Parameter( u"tag"_s, true ), fcnExif, u"Files and Paths"_s )
-      << std::make_shared< QgsStaticExpressionFunction >( u"exif_geotag"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ), fcnExifGeoTag, u"GeometryGroup"_s )
 
       // hash
       << std::make_shared<
@@ -9892,58 +9905,100 @@ const QgsExpression::FunctionListSnapshot QgsExpression::getFunctionsSnapshot()
       << std::make_shared< QgsStaticExpressionFunction >( u"to_base64"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"value"_s ), fcnToBase64, u"Conversions"_s )
       << std::make_shared< QgsStaticExpressionFunction >( u"from_base64"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"string"_s ), fcnFromBase64, u"Conversions"_s )
 
-      // magnetic models
-      << std::make_shared< QgsStaticExpressionFunction >(
-           u"magnetic_declination"_s,
-           QgsExpressionFunction::ParameterList()
-             << QgsExpressionFunction::Parameter( u"model_name"_s )
-             << QgsExpressionFunction::Parameter( u"date"_s )
-             << QgsExpressionFunction::Parameter( u"latitude"_s )
-             << QgsExpressionFunction::Parameter( u"longitude"_s )
-             << QgsExpressionFunction::Parameter( u"height"_s )
-             << QgsExpressionFunction::Parameter( u"model_path"_s, true ),
-           fcnMagneticDeclination,
-           u"MagneticModels"_s
-         )
-      << std::make_shared< QgsStaticExpressionFunction >(
-           u"magnetic_inclination"_s,
-           QgsExpressionFunction::ParameterList()
-             << QgsExpressionFunction::Parameter( u"model_name"_s )
-             << QgsExpressionFunction::Parameter( u"date"_s )
-             << QgsExpressionFunction::Parameter( u"latitude"_s )
-             << QgsExpressionFunction::Parameter( u"longitude"_s )
-             << QgsExpressionFunction::Parameter( u"height"_s )
-             << QgsExpressionFunction::Parameter( u"model_path"_s, true ),
-           fcnMagneticInclination,
-           u"MagneticModels"_s
-         )
-      << std::make_shared< QgsStaticExpressionFunction >(
-           u"magnetic_declination_rate_of_change"_s,
-           QgsExpressionFunction::ParameterList()
-             << QgsExpressionFunction::Parameter( u"model_name"_s )
-             << QgsExpressionFunction::Parameter( u"date"_s )
-             << QgsExpressionFunction::Parameter( u"latitude"_s )
-             << QgsExpressionFunction::Parameter( u"longitude"_s )
-             << QgsExpressionFunction::Parameter( u"height"_s )
-             << QgsExpressionFunction::Parameter( u"model_path"_s, true ),
-           fcnMagneticDeclinationRateOfChange,
-           u"MagneticModels"_s
-         )
-      << std::make_shared< QgsStaticExpressionFunction >(
-           u"magnetic_inclination_rate_of_change"_s,
-           QgsExpressionFunction::ParameterList()
-             << QgsExpressionFunction::Parameter( u"model_name"_s )
-             << QgsExpressionFunction::Parameter( u"date"_s )
-             << QgsExpressionFunction::Parameter( u"latitude"_s )
-             << QgsExpressionFunction::Parameter( u"longitude"_s )
-             << QgsExpressionFunction::Parameter( u"height"_s )
-             << QgsExpressionFunction::Parameter( u"model_path"_s, true ),
-           fcnMagneticInclinationRateOfChange,
-           u"MagneticModels"_s
-         )
-
       // deprecated stuff - hidden from users
       << std::make_shared< QgsStaticExpressionFunction >( u"$scale"_s, QgsExpressionFunction::ParameterList(), fcnMapScale, u"deprecated"_s );
+
+    // file info
+    auto fileExistsFunc
+      = std::make_shared< QgsStaticExpressionFunction >( u"file_exists"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ), fcnFileExists, u"Files and Paths"_s );
+    fileExistsFunc->setUnsafe( true );
+    functions << fileExistsFunc;
+
+    auto isFileFunc
+      = std::make_shared< QgsStaticExpressionFunction >( u"is_file"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ), fcnPathIsFile, u"Files and Paths"_s );
+    isFileFunc->setUnsafe( true );
+    functions << isFileFunc;
+
+    auto isDirectoryFunc
+      = std::make_shared< QgsStaticExpressionFunction >( u"is_directory"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ), fcnPathIsDir, u"Files and Paths"_s );
+    isDirectoryFunc->setUnsafe( true );
+    functions << isDirectoryFunc;
+
+    auto fileSizeFunc
+      = std::make_shared< QgsStaticExpressionFunction >( u"file_size"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ), fcnFileSize, u"Files and Paths"_s );
+    fileSizeFunc->setUnsafe( true );
+    functions << fileSizeFunc;
+
+    auto exifFunc = std::make_shared<
+      QgsStaticExpressionFunction >( u"exif"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ) << QgsExpressionFunction::Parameter( u"tag"_s, true ), fcnExif, u"Files and Paths"_s );
+    exifFunc->setUnsafe( true );
+    functions << exifFunc;
+
+    auto exifGeoTagFunc
+      = std::make_shared< QgsStaticExpressionFunction >( u"exif_geotag"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"path"_s ), fcnExifGeoTag, u"GeometryGroup"_s );
+    exifGeoTagFunc->setUnsafe( true );
+    functions << exifGeoTagFunc;
+
+    // magnetic models
+    auto magneticDeclinationFunc = std::make_shared< QgsStaticExpressionFunction >(
+      u"magnetic_declination"_s,
+      QgsExpressionFunction::ParameterList()
+        << QgsExpressionFunction::Parameter( u"model_name"_s )
+        << QgsExpressionFunction::Parameter( u"date"_s )
+        << QgsExpressionFunction::Parameter( u"latitude"_s )
+        << QgsExpressionFunction::Parameter( u"longitude"_s )
+        << QgsExpressionFunction::Parameter( u"height"_s )
+        << QgsExpressionFunction::Parameter( u"model_path"_s, true ),
+      fcnMagneticDeclination,
+      u"MagneticModels"_s
+    );
+    magneticDeclinationFunc->setUnsafe( true );
+    functions << magneticDeclinationFunc;
+
+    auto magneticInclinationFunc = std::make_shared< QgsStaticExpressionFunction >(
+      u"magnetic_inclination"_s,
+      QgsExpressionFunction::ParameterList()
+        << QgsExpressionFunction::Parameter( u"model_name"_s )
+        << QgsExpressionFunction::Parameter( u"date"_s )
+        << QgsExpressionFunction::Parameter( u"latitude"_s )
+        << QgsExpressionFunction::Parameter( u"longitude"_s )
+        << QgsExpressionFunction::Parameter( u"height"_s )
+        << QgsExpressionFunction::Parameter( u"model_path"_s, true ),
+      fcnMagneticInclination,
+      u"MagneticModels"_s
+    );
+    magneticInclinationFunc->setUnsafe( true );
+    functions << magneticInclinationFunc;
+
+    auto magneticDeclinationRateOfChangeFunc = std::make_shared< QgsStaticExpressionFunction >(
+      u"magnetic_declination_rate_of_change"_s,
+      QgsExpressionFunction::ParameterList()
+        << QgsExpressionFunction::Parameter( u"model_name"_s )
+        << QgsExpressionFunction::Parameter( u"date"_s )
+        << QgsExpressionFunction::Parameter( u"latitude"_s )
+        << QgsExpressionFunction::Parameter( u"longitude"_s )
+        << QgsExpressionFunction::Parameter( u"height"_s )
+        << QgsExpressionFunction::Parameter( u"model_path"_s, true ),
+      fcnMagneticDeclinationRateOfChange,
+      u"MagneticModels"_s
+    );
+    magneticDeclinationRateOfChangeFunc->setUnsafe( true );
+    functions << magneticDeclinationRateOfChangeFunc;
+
+    auto magneticInclinationRateOfChangeFunc = std::make_shared< QgsStaticExpressionFunction >(
+      u"magnetic_inclination_rate_of_change"_s,
+      QgsExpressionFunction::ParameterList()
+        << QgsExpressionFunction::Parameter( u"model_name"_s )
+        << QgsExpressionFunction::Parameter( u"date"_s )
+        << QgsExpressionFunction::Parameter( u"latitude"_s )
+        << QgsExpressionFunction::Parameter( u"longitude"_s )
+        << QgsExpressionFunction::Parameter( u"height"_s )
+        << QgsExpressionFunction::Parameter( u"model_path"_s, true ),
+      fcnMagneticInclinationRateOfChange,
+      u"MagneticModels"_s
+    );
+    magneticInclinationRateOfChangeFunc->setUnsafe( true );
+    functions << magneticInclinationRateOfChangeFunc;
 
     auto geomFunc = std::make_shared< QgsStaticExpressionFunction >( u"$geometry"_s, 0, fcnGeometry, u"GeometryGroup"_s, QString(), true );
     geomFunc->setIsStatic( false );
@@ -10744,7 +10799,7 @@ const QgsExpression::FunctionListSnapshot QgsExpression::getFunctionsSnapshot()
 
     functions << std::make_shared< QgsStaticExpressionFunction >( u"num_selected"_s, -1, fcnNumSelected, u"Record and Attributes"_s, QString(), false, QSet<QString>() );
 
-    functions << std::make_shared< QgsStaticExpressionFunction >(
+    auto sqliteFetchAndIncrementFunc = std::make_shared< QgsStaticExpressionFunction >(
       u"sqlite_fetch_and_increment"_s,
       QgsExpressionFunction::ParameterList()
         << QgsExpressionFunction::Parameter( u"database"_s )
@@ -10756,6 +10811,8 @@ const QgsExpression::FunctionListSnapshot QgsExpression::getFunctionsSnapshot()
       fcnSqliteFetchAndIncrement,
       u"Record and Attributes"_s
     );
+    sqliteFetchAndIncrementFunc->setUnsafe( true );
+    functions << sqliteFetchAndIncrementFunc;
 
     // **CRS** functions
     functions
@@ -10920,8 +10977,11 @@ const QgsExpression::FunctionListSnapshot QgsExpression::getFunctionsSnapshot()
     } );
     functions << attributeFunc;
 
+    auto envFunc = std::make_shared< QgsStaticExpressionFunction >( u"env"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"name"_s ), fcnEnvVar, u"General"_s, QString() );
+    envFunc->setUnsafe( true );
+    functions << envFunc;
+
     functions
-      << std::make_shared< QgsStaticExpressionFunction >( u"env"_s, QgsExpressionFunction::ParameterList() << QgsExpressionFunction::Parameter( u"name"_s ), fcnEnvVar, u"General"_s, QString() )
       << std::make_shared< QgsWithVariableExpressionFunction >()
       << std::make_shared< QgsStaticExpressionFunction >(
            u"raster_value"_s,

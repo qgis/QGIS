@@ -191,6 +191,15 @@ Returns ``True`` if the function is deprecated and should not be
 presented as a valid option to users in expression builders.
 %End
 
+    virtual bool isUnsafe() const;
+%Docstring
+Returns ``True`` if the function is marked as unsafe.
+
+Unsafe functions are not evaluated and cannot be run.
+
+.. versionadded:: 4.6
+%End
+
     QString group() const;
 %Docstring
 Returns the first group which the function belongs to.
