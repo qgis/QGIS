@@ -206,6 +206,8 @@ class GUI_EXPORT QgsModelArrowItem : public QObject, public QGraphicsPathItem
      */
     void setShowBadge( bool visible );
 
+    bool isDataArrow() const { return mStartIndex != -1 && mEndIndex != -1; };
+
   public slots:
 
     /**

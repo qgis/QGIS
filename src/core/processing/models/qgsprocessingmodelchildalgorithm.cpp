@@ -126,6 +126,11 @@ bool QgsProcessingModelChildAlgorithm::removeModelOutput( const QString &name )
   return true;
 }
 
+bool QgsProcessingModelChildAlgorithm::hasConnection( QgsProcessingModelAlgorithm *model ) const
+{
+  return !( model->dependentChildAlgorithms( childId() ).empty() && model->dependsOnChildAlgorithms( childId() ).empty() );
+}
+
 QVariant QgsProcessingModelChildAlgorithm::toVariant() const
 {
   QVariantMap map;

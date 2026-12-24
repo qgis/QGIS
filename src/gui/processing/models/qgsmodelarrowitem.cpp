@@ -239,6 +239,35 @@ void QgsModelArrowItem::paint( QPainter *painter, const QStyleOptionGraphicsItem
   QColor endColor = mEndItem->linkColor( mEndEdge, mEndIndex );
   color.setAlpha( 255 );
 
+
+  // color.setAlpha(45);
+  // endColor.setAlpha(45);
+  if ( isDataArrow() )
+  {
+    QList<QGraphicsItem *> collidedItems = collidingItems( Qt::ItemSelectionMode::IntersectsItemShape );
+    for ( QGraphicsItem *item : std::as_const( collidedItems ) )
+    {
+      if ( QgsModelChildAlgorithmGraphicItem *childAlgorithmItem = dynamic_cast<QgsModelChildAlgorithmGraphicItem *>( item ) )
+      {
+        if ( childAlgorithmItem->onlyOneSelect() && !childAlgorithmItem->hasConnection() )
+        {
+          color.setAlpha( 45 );
+          endColor.setAlpha( 45 );
+          break;
+        }
+      }
+    }
+  }
+
+  // if ( !collidingItems(Qt::ItemSelectionMode::IntersectsItemShape).empty() )
+  // {
+  //   color.setAlpha(45);
+  //   endColor.setAlpha(45);
+  // //   color = color.lighter(105);
+  // //   endColor = endColor.lighter(105);
+  // //   // strokeColor = strokeColor.lighter( 105 );
+  // }
+
   QLinearGradient gradient;
   QPointF startPoint = path().pointAtPercent( 0.3 );
   QPointF endPoint = path().pointAtPercent( 0.7 );

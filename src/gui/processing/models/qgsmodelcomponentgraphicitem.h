@@ -221,6 +221,13 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject, public Q
      */
     void setHighlighted( bool highlighted );
 
+    bool hasConnection() const;
+
+
+    bool onlyOneSelect() const { return mIsOnlyOneSelect; }
+
+    void setOnlyOneSelect( bool onlyOneSelect );
+
     /**
      * Returns the number of link points associated with the component on the specified \a edge.
      */
@@ -484,6 +491,7 @@ class GUI_EXPORT QgsModelComponentGraphicItem : public QGraphicsObject, public Q
 
     bool mIsHovering = false;
     bool mIsHighlighted = false;
+    bool mIsOnlyOneSelect = false;
     QSizeF mTempSize;
 };
 Q_DECLARE_OPERATORS_FOR_FLAGS( QgsModelComponentGraphicItem::Flags )
@@ -571,6 +579,10 @@ class GUI_EXPORT QgsModelChildAlgorithmGraphicItem : public QgsModelComponentGra
     QgsModelChildAlgorithmGraphicItem( QgsProcessingModelChildAlgorithm *child, QgsProcessingModelAlgorithm *model, QGraphicsItem *parent );
     void contextMenuEvent( QGraphicsSceneContextMenuEvent *event ) override;
     bool canDeleteComponent() override;
+
+    void moveComponentBy( qreal dx, qreal dy, const QList<QGraphicsItem *> &selectedItems ) override;
+    void previewItemMove( qreal dx, qreal dy, const QList<QGraphicsItem *> &selectedItems ) override;
+
 
     /**
      * Sets the \a results obtained for this child algorithm for the last model execution through the dialog.
