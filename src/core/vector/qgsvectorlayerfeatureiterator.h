@@ -25,6 +25,7 @@
 #include "qgsfeatureiterator.h"
 #include "qgsfeaturesource.h"
 #include "qgsfields.h"
+#include "qobjectuniqueptr.h"
 
 #include <QPointer>
 #include <QSet>
@@ -94,7 +95,7 @@ class QgsVectorLayerFeatureIterator;
   protected:
     std::unique_ptr< QgsAbstractFeatureSource > mProviderFeatureSource;
 
-    std::unique_ptr< QgsVectorLayerJoinBuffer > mJoinBuffer;
+    QObjectUniquePtr< QgsVectorLayerJoinBuffer > mJoinBuffer;
 
 #ifndef SIP_RUN
 

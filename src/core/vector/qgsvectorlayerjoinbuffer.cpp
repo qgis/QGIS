@@ -31,7 +31,8 @@
 using namespace Qt::StringLiterals;
 
 QgsVectorLayerJoinBuffer::QgsVectorLayerJoinBuffer( QgsVectorLayer *layer )
-  : mLayer( layer )
+  : QObject( layer )
+  , mLayer( layer )
 {}
 
 static QList<QgsVectorLayer *> _outEdges( QgsVectorLayer *vl )
