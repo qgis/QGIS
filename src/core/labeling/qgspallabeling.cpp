@@ -4552,6 +4552,10 @@ bool QgsPalLabeling::geometryRequiresPreparation( const QgsGeometry &geometry, Q
   if ( geometry.type() == Qgis::GeometryType::Polygon && !geometry.isGeosValid() )
     return true;
 
+  //is curved type
+  if ( QgsWkbTypes::isCurvedType( geometry.wkbType() ) )
+    return true;
+
   return false;
 }
 
@@ -4672,6 +4676,12 @@ QgsGeometry QgsPalLabeling::prepareGeometry( const QgsGeometry &geometry, QgsRen
     // we've now clipped against the BOUNDING BOX of clipGeometry. But if clipGeometry is an axis parallel rectangle, then there's no
     // need to do an exact (potentially costly) intersection clip as well!
     mustClipExact = !clipGeometry.isAxisParallelRectangle( 0.001 );
+  }
+
+  // segmentize curved type geometries
+  if ( QgsWkbTypes::isCurvedType( geom.wkbType() ) )
+  {
+    geom = QgsGeometry( geom.constGet()->segmentize() );
   }
 
   // fix invalid polygons
