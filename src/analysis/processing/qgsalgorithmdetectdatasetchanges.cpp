@@ -767,6 +767,7 @@ bool QgsDetectVectorChangesAlgorithm::geometriesAreEqual( QgsGeometry original, 
     case Exact:
       return revised.isExactlyEqual( original );
   }
+  BUILTIN_UNREACHABLE
 }
 
 ///@endcond
