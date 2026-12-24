@@ -1219,6 +1219,16 @@ void QgsTextFormat::updateDataDefinedProperties( QgsRenderContext &context )
     }
   }
 
+  if ( d->mDataDefinedProperties.isActive( QgsPalLayerSettings::Property::MultiLineHeight ) )
+  {
+    context.expressionContext().setOriginalValueVariable( d->multilineHeight );
+    const QVariant val = d->mDataDefinedProperties.value( QgsPalLayerSettings::Property::MultiLineHeight, context.expressionContext(), d->multilineHeight );
+    if ( !QgsVariantUtils::isNull( val ) )
+    {
+      d->multilineHeight = val.toDouble();
+    }
+  }
+
   if ( d->mDataDefinedProperties.isActive( QgsPalLayerSettings::Property::TabStopDistance ) )
   {
     context.expressionContext().setOriginalValueVariable( d->tabStopDistance );
