@@ -274,6 +274,9 @@ void QgsO2::link()
 
   if ( grantFlow_ == GrantFlowAuthorizationCode || grantFlow_ == GrantFlowImplicit || grantFlow_ == GrantFlowPkce )
   {
+    // create state
+    setState( QString() );
+
     if ( useExternalWebInterceptor_ )
     {
       // Save redirect URI, as we have to reuse it when requesting the access token
@@ -300,6 +303,7 @@ void QgsO2::link()
 
         // Save redirect URI, as we have to reuse it when requesting the access token
         redirectUri_ = localhostPolicy_.arg( replyServer()->serverPort() );
+        replyServer()->setUniqueState( state_ );
       }
     }
     // Assemble initial authentication URL
@@ -320,8 +324,7 @@ void QgsO2::link()
 
     if ( !scope_.isEmpty() )
       parameters.append( qMakePair( QString( O2_OAUTH2_SCOPE ), scope_ ) );
-    if ( !state_.isEmpty() )
-      parameters.append( qMakePair( O2_OAUTH2_STATE, state_ ) );
+    parameters.append( qMakePair( QString( O2_OAUTH2_STATE ), state_ ) );
     if ( !apiKey_.isEmpty() )
       parameters.append( qMakePair( QString( O2_OAUTH2_API_KEY ), apiKey_ ) );
 
