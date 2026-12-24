@@ -174,7 +174,7 @@ void addParserLocation(YYLTYPE* yyloc, QgsExpressionNode *node)
 %destructor { delete $$; } <namednode>
 %destructor { delete $$; } <text>
 %destructor { delete $$; } <whenthen>
-%destructor { delete $$; } <whenthenlist>
+%destructor { qDeleteAll( *$$ ); delete $$; } <whenthenlist>
 
 %%
 
@@ -373,6 +373,7 @@ exp_list:
            parser_ctx->currentErrorType = errorType;
            exp_error(&yyloc, parser_ctx, QObject::tr( "All parameters following a named parameter must also be named." ).toUtf8().constData() );
            delete $1;
+           delete $3;
            YYERROR;
          }
          else
@@ -439,4 +440,3 @@ void exp_error(YYLTYPE* yyloc,expression_parser_context* parser_ctx, const char*
 
   parser_ctx->errorMsg = parser_ctx->errorMsg + "\n" + msg;
 }
-
