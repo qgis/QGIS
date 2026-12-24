@@ -6720,7 +6720,10 @@ bool QgisApp::addProject( const QString &projectFile )
     // Select the first layer
     if ( !mLayerTreeView->layerTreeModel()->rootGroup()->findLayers().isEmpty() )
     {
+      const bool autoScroll = mLayerTreeView->hasAutoScroll();
+      mLayerTreeView->setAutoScroll( false );
       mLayerTreeView->setCurrentLayer( mLayerTreeView->layerTreeModel()->rootGroup()->findLayers().at( 0 )->layer() );
+      mLayerTreeView->setAutoScroll( autoScroll );
     }
 
     QgsSettings settings;
