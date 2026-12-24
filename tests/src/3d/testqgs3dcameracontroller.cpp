@@ -1358,7 +1358,7 @@ void TestQgs3DCameraController::testOrthographic()
   mapSettings->setProjectionType( Qgis::Map3DProjectionType::Orthographic );
 
   // look from the top
-  scene->cameraController()->setLookingAtPoint( QgsVector3D( 0, 0, 0 ), 2500, 0, 0 );
+  scene->cameraController()->setLookingAtMapPoint( QgsVector3D( 0, 0, 0 ), 2500, 0, 0 );
   scene->cameraController()->setVerticalAxisInversion( Qgis::VerticalAxisInversion::Never );
 
   Qgs3DUtils::waitForEntitiesLoaded( scene );
@@ -1372,10 +1372,12 @@ void TestQgs3DCameraController::testOrthographic()
   QImage depthImage = Qgs3DUtils::captureSceneDepthBuffer( engine, scene );
   scene->cameraController()->depthBufferCaptured( depthImage );
 
-  QGSCOMPARENEARVECTOR3D( scene->cameraController()->mZoomPoint, QVector3D( -2500, 1875, 0.0 ), 15.0 );
-  QGSCOMPARENEARVECTOR3D( scene->cameraController()->cameraPose().centerPoint(), QVector3D( -776.5, 582.3, 0.0 ), 5.0 );
-  QGSCOMPARENEAR( scene->cameraController()->cameraPose().distanceFromCenterPoint(), 1723.55, 5.0 );
-  QGSCOMPARENEARVECTOR3D( scene->cameraController()->camera()->position(), QVector3D( -776, 582, 1723 ), 5 );
+  QGSCOMPARENEARVECTOR3D( mapSettings->origin(), QVector3D( 0, 0, 200 ), 5.0 );
+  QGSCOMPARENEARVECTOR3D( scene->cameraController()->mZoomPoint, QVector3D( -500, 375, -400 ), 15.0 );
+  QGSCOMPARENEARVECTOR3D( scene->cameraController()->cameraPose().centerPoint(), QVector3D( -155.29, 116.47, -200 ), 5.0 );
+  QGSCOMPARENEAR( scene->cameraController()->cameraPose().distanceFromCenterPoint(), 200, 5.0 );
+  QGSCOMPARENEAR( scene->cameraController()->cameraPose().orthographicWidth(), 690, 5.0 );
+  QGSCOMPARENEARVECTOR3D( scene->cameraController()->camera()->position(), QVector3D( -155.29, 116.468, 0 ), 5 );
 
   // Pan right
   QMouseEvent mousePressEvent1( QEvent::MouseButtonPress, midPos, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier );
@@ -1394,7 +1396,7 @@ void TestQgs3DCameraController::testOrthographic()
   Qt3DInput::QMouseEvent qt3dMouseReleaseEvent1( mouseReleaseEvent1 );
   scene->cameraController()->onMouseReleased( &qt3dMouseReleaseEvent1 );
 
-  QGSCOMPARENEARVECTOR3D( scene->cameraController()->cameraPose().centerPoint(), QgsVector3D( -1853, 582, 0 ), 5 );
+  QGSCOMPARENEARVECTOR3D( scene->cameraController()->cameraPose().centerPoint(), QgsVector3D( -371, 116, -200 ), 5 );
 
   // Rotate to look sideways
   QMouseEvent mousePressEvent2( QEvent::MouseButtonPress, midPos, Qt::LeftButton, Qt::LeftButton, Qt::ControlModifier );
@@ -1413,7 +1415,7 @@ void TestQgs3DCameraController::testOrthographic()
   Qt3DInput::QMouseEvent qt3dMouseReleaseEvent2( mouseReleaseEvent2 );
   scene->cameraController()->onMouseReleased( &qt3dMouseReleaseEvent2 );
 
-  QGSCOMPARENEARVECTOR3D( scene->cameraController()->cameraPose().centerPoint(), QgsVector3D( -1853, 1690, 403 ), 5 );
+  QGSCOMPARENEARVECTOR3D( scene->cameraController()->cameraPose().centerPoint(), QgsVector3D( -371, 245, -153 ), 5 );
   QGSCOMPARENEAR( scene->cameraController()->pitch(), 40, 1 );
   QGSCOMPARENEAR( scene->cameraController()->yaw(), 0, 1 );
 
@@ -1434,7 +1436,7 @@ void TestQgs3DCameraController::testOrthographic()
   Qt3DInput::QMouseEvent qt3dMouseReleaseEvent3( mouseReleaseEvent3 );
   scene->cameraController()->onMouseReleased( &qt3dMouseReleaseEvent3 );
 
-  QGSCOMPARENEARVECTOR3D( scene->cameraController()->cameraPose().centerPoint(), QgsVector3D( -1853, 502, 137 ), 5 );
+  QGSCOMPARENEARVECTOR3D( scene->cameraController()->cameraPose().centerPoint(), QgsVector3D( -371, 108012, -128920 ), 5 );
 
   delete scene;
   delete mapSettings;
