@@ -826,6 +826,35 @@ class CORE_EXPORT QgsRasterDataProvider : public QgsDataProvider, public QgsRast
     // Note: This method is not const because GDAL init on demand
     virtual QString bandDescription( int bandNumber );
 
+    /**
+     * Returns the date times associated with the raster bands (e.g. netCDF CF time dimension or GRIB valid time),
+     * as a map of band number to date time. Bands without an associated date time are not included.
+     *
+     * \see sortedUniqueBandDateTimes()
+     * \since QGIS 4.6
+     */
+    QMap<int, QDateTime> bandDateTimes() const;
+
+    /**
+     * Returns the sorted and unique date times associated with the raster bands.
+     *
+     * \see bandDateTimes()
+     * \since QGIS 4.6
+     */
+    QList<QDateTime> sortedUniqueBandDateTimes() const;
+
+    /**
+     * Returns temporal ranges for the raster bands, calculated from the band date times.
+     * Each band with an associated date time gets a range starting at its date time (inclusive)
+     * and ending at the next (later) band date time (exclusive).
+     * An empty map is returned if there are fewer than two distinct band date times
+     * or if several bands share the same date time. Meaning that that the temporal ranges cannot be determined unambiguously.
+     *
+     * \see bandDateTimes()
+     * \since QGIS 4.6
+     */
+    QMap<int, QgsDateTimeRange> bandTemporalRanges() const;
+
 
   signals:
 
@@ -916,6 +945,9 @@ class CORE_EXPORT QgsRasterDataProvider : public QgsDataProvider, public QgsRast
 
     //! Maximum boundary for oversampling (to avoid too much data traffic). Default: 2.0
     double mMaxOversampling = 2.0;
+
+    //! Store association between band numbers and their corresponding date times, where it makes sense
+    QMap<int, QDateTime> mBandDateTimes;
 
   private:
     /**

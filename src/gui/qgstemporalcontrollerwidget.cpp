@@ -26,6 +26,7 @@
 #include "qgsproject.h"
 #include "qgsprojecttimesettings.h"
 #include "qgsrasterlayer.h"
+#include "qgsrasterlayertemporalproperties.h"
 #include "qgstemporalmapsettingswidget.h"
 #include "qgstemporalutils.h"
 #include "qgsunittypes.h"
@@ -450,7 +451,24 @@ void QgsTemporalControllerWidget::firstTemporalLayerLoaded( QgsMapLayer *layer )
   }
   else if ( QgsRasterLayer *rasterLayer = qobject_cast<QgsRasterLayer *>( layer ) )
   {
-    if ( rasterLayer->dataProvider() && rasterLayer->dataProvider()->temporalCapabilities() )
+    const QgsRasterLayerTemporalProperties *rasterTemporalProperties = qobject_cast<const QgsRasterLayerTemporalProperties *>( rasterLayer->temporalProperties() );
+    if ( rasterTemporalProperties && rasterTemporalProperties->mode() == Qgis::RasterTemporalMode::FixedRangePerBand && !rasterTemporalProperties->fixedRangePerBand().isEmpty() )
+    {
+      QList<QDateTime> rangeBeginnings;
+      const QMap<int, QgsDateTimeRange> ranges = rasterTemporalProperties->fixedRangePerBand();
+      for ( const QgsDateTimeRange &range : ranges )
+      {
+        if ( range.begin().isValid() )
+          rangeBeginnings.append( range.begin() );
+      }
+
+      const QgsTimeDuration step = QgsNetCdfGribTimeParser::calculateRegularTimeStep( rangeBeginnings );
+      mBlockFrameDurationUpdates++;
+      setTimeStep( step.isNull() ? QgsInterval( 1, Qgis::TemporalUnit::IrregularStep ) : step.toInterval() );
+      mBlockFrameDurationUpdates--;
+      updateFrameDuration();
+    }
+    else if ( rasterLayer->dataProvider() && rasterLayer->dataProvider()->temporalCapabilities() )
     {
       mBlockFrameDurationUpdates++;
       setTimeStep( rasterLayer->dataProvider()->temporalCapabilities()->defaultInterval() );

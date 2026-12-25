@@ -29,11 +29,13 @@
 #include "qgsrastersinglecolorrenderer.h"
 #include "qgsrastertransparency.h"
 #include "qgsrastervectorfieldrenderer.h"
+#include "qgssettings.h"
 #include "qgssettingsentryimpl.h"
 #include "qgssettingstree.h"
 #include "qgssinglebandcolordatarenderer.h"
 #include "qgssinglebandgrayrenderer.h"
 #include "qgssinglebandpseudocolorrenderer.h"
+#include "qgsstyle.h"
 
 #include <QIcon>
 #include <QString>
@@ -246,7 +248,18 @@ std::unique_ptr<QgsRasterRenderer> QgsRasterRendererRegistry::defaultRendererFor
       // TODO: avoid calculating statistics if not necessary (default style loaded)
       minMaxValuesForBand( bandNo, provider, minValue, maxValue );
       QgsRasterShader *shader = new QgsRasterShader( minValue, maxValue );
-      renderer = std::make_unique< QgsSingleBandPseudoColorRenderer >( provider, bandNo, shader );
+      auto pseudoColorRenderer = std::make_unique< QgsSingleBandPseudoColorRenderer >( provider, bandNo, shader );
+
+      // set the default shader with default color
+      pseudoColorRenderer->setClassificationMin( minValue );
+      pseudoColorRenderer->setClassificationMax( maxValue );
+      const QString rampName = QgsSettings().value( u"/Raster/defaultPalette"_s, u"Spectral"_s ).toString();
+      std::unique_ptr<QgsColorRamp> ramp = QgsStyle::defaultStyle()->colorRamp( rampName.isEmpty() ? u"Spectral"_s : rampName );
+      if ( !ramp )
+        ramp = std::make_unique<QgsGradientColorRamp>();
+      pseudoColorRenderer->createShader( ramp.release() );
+
+      renderer = std::move( pseudoColorRenderer );
       break;
     }
     case Qgis::RasterDrawingStyle::MultiBandColor:

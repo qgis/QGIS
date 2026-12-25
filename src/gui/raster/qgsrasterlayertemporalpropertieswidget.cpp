@@ -17,6 +17,8 @@
 
 #include "qgsrasterlayertemporalpropertieswidget.h"
 
+#include <cmath>
+
 #include "qgsdatetimeedit.h"
 #include "qgsexpressionbuilderdialog.h"
 #include "qgsexpressioncontextutils.h"
@@ -25,6 +27,7 @@
 #include "qgsrasterlayer.h"
 #include "qgsrasterlayertemporalproperties.h"
 #include "qgsrasterrendererregistry.h"
+#include "qgstemporalutils.h"
 #include "qgsunittypes.h"
 
 #include <QAction>
@@ -89,6 +92,7 @@ QgsRasterLayerTemporalPropertiesWidget::QgsRasterLayerTemporalPropertiesWidget( 
   mBandRangesTable->setItemDelegateForColumn( 1, tableDelegate );
   mBandRangesTable->setItemDelegateForColumn( 2, tableDelegate );
 
+
   connect( mModeComboBox, qOverload<int>( &QComboBox::currentIndexChanged ), this, &QgsRasterLayerTemporalPropertiesWidget::modeChanged );
 
   connect( mTemporalGroupBox, &QGroupBox::toggled, this, &QgsRasterLayerTemporalPropertiesWidget::temporalGroupBoxChecked );
@@ -108,6 +112,7 @@ QgsRasterLayerTemporalPropertiesWidget::QgsRasterLayerTemporalPropertiesWidget( 
   calculateFixedRangePerBandMenu->addAction( calculateUpperAction );
   connect( calculateUpperAction, &QAction::triggered, this, [this] { calculateRangeByExpression( true ); } );
 
+  connect( mReloadFromDataProvider, &QPushButton::clicked, this, &QgsRasterLayerTemporalPropertiesWidget::prefillFixedRangePerBandFromProvider );
 
   syncToLayer();
 }
@@ -159,7 +164,9 @@ void QgsRasterLayerTemporalPropertiesWidget::saveTemporalProperties()
 void QgsRasterLayerTemporalPropertiesWidget::syncToLayer()
 {
   const QgsRasterLayerTemporalProperties *temporalProperties = qobject_cast<const QgsRasterLayerTemporalProperties *>( mLayer->temporalProperties() );
-  mModeComboBox->setCurrentIndex( mModeComboBox->findData( QVariant::fromValue( temporalProperties->mode() ) ) );
+  // block signals, modeChanged() should only react to mode changes made by the user
+  whileBlocking( mModeComboBox )->setCurrentIndex( mModeComboBox->findData( QVariant::fromValue( temporalProperties->mode() ) ) );
+
   switch ( temporalProperties->mode() )
   {
     case Qgis::RasterTemporalMode::TemporalRangeFromDataProvider:
@@ -190,6 +197,8 @@ void QgsRasterLayerTemporalPropertiesWidget::syncToLayer()
   mEndTemporalDateTimeEdit->setDateTime( temporalProperties->fixedTemporalRange().end() );
 
   mFixedRangePerBandModel->setLayerData( mLayer, temporalProperties->fixedRangePerBand() );
+
+  updateFixedRangePerBandSummary();
   mBandRangesTable->horizontalHeader()->setSectionResizeMode( 0, QHeaderView::Stretch );
   mBandRangesTable->horizontalHeader()->setSectionResizeMode( 1, QHeaderView::Stretch );
   mBandRangesTable->horizontalHeader()->setSectionResizeMode( 2, QHeaderView::Stretch );
@@ -258,6 +267,8 @@ void QgsRasterLayerTemporalPropertiesWidget::modeChanged()
         break;
       case Qgis::RasterTemporalMode::FixedRangePerBand:
         mStackedWidget->setCurrentWidget( mPageFixedRangePerBand );
+        if ( !mFixedRangePerBandModel->hasAnyStartOrEndValue() )
+          prefillFixedRangePerBandFromProvider();
         break;
       case Qgis::RasterTemporalMode::RepresentsTemporalValues:
         mStackedWidget->setCurrentWidget( mPageRepresentsTemporalValues );
@@ -307,6 +318,75 @@ void QgsRasterLayerTemporalPropertiesWidget::calculateRangeByExpression( bool is
       mFixedRangePerBandModel->setData( mFixedRangePerBandModel->index( band - 1, isUpper ? 2 : 1 ), res, Qt::EditRole );
     }
   }
+}
+
+void QgsRasterLayerTemporalPropertiesWidget::updateFixedRangePerBandSummary()
+{
+  const QgsRasterDataProvider *provider = mLayer ? mLayer->dataProvider() : nullptr;
+  const QList<QDateTime> dateTimes = provider ? provider->sortedUniqueBandDateTimes() : QList<QDateTime>();
+
+  // if no band has a date time, hide and skip
+  if ( dateTimes.isEmpty() )
+  {
+    mFixedRangePerBandSummaryLabel->clear();
+    mFixedRangePerBandSummaryLabel->hide();
+    return;
+  }
+
+  const QString dateTimeFormat = u"yyyy-MM-dd HH:mm"_s;
+  QStringList parts;
+  parts << u"<b>%1</b>"_s.arg( tr( "%n time step(s)", nullptr, static_cast<int>( dateTimes.size() ) ) );
+
+  if ( dateTimes.size() > 1 )
+  {
+    const QgsTimeDuration step = QgsNetCdfGribTimeParser::calculateRegularTimeStep( dateTimes );
+    if ( step.isNull() )
+    {
+      parts << tr( "irregular" );
+    }
+    else
+    {
+      QStringList stepParts;
+      if ( step.years )
+        stepParts << tr( "%n year(s)", nullptr, step.years );
+      if ( step.months )
+        stepParts << tr( "%n month(s)", nullptr, step.months );
+      if ( step.weeks )
+        stepParts << tr( "%n week(s)", nullptr, step.weeks );
+      if ( step.days )
+        stepParts << tr( "%n day(s)", nullptr, step.days );
+      if ( step.hours )
+        stepParts << tr( "%n hour(s)", nullptr, step.hours );
+      if ( step.minutes )
+        stepParts << tr( "%n minute(s)", nullptr, step.minutes );
+      if ( step.seconds != 0 )
+        stepParts << tr( "%1 second(s)", nullptr, static_cast<int>( std::ceil( step.seconds ) ) ).arg( step.seconds ); // seconds may be fractional, so %n cannot be used
+      parts << u"<b>%1</b>"_s.arg( tr( "every %1" ).arg( stepParts.join( ' '_L1 ) ) );
+    }
+  }
+
+  parts << tr( "from %1 to %2 (UTC, standard calendar)" ).arg( u"<b>%1</b>"_s.arg( dateTimes.constFirst().toString( dateTimeFormat ) ), u"<b>%1</b>"_s.arg( dateTimes.constLast().toString( dateTimeFormat ) ) );
+
+  QString dates = tr( "Dates read from file" );
+
+  mFixedRangePerBandSummaryLabel->setText( u"<html><head/><body><p>%1: %2</p></body></html>"_s.arg( dates, parts.join( ", "_L1 ) ) );
+  mFixedRangePerBandSummaryLabel->show();
+}
+
+void QgsRasterLayerTemporalPropertiesWidget::prefillFixedRangePerBandFromProvider()
+{
+  const QgsRasterDataProvider *provider = mLayer ? mLayer->dataProvider() : nullptr;
+  if ( !provider )
+    return;
+
+  const QMap<int, QgsDateTimeRange> bandRanges = provider->bandTemporalRanges();
+  if ( bandRanges.isEmpty() )
+    return;
+
+  QMap<int, QgsDateTimeRange> ranges = mFixedRangePerBandModel->rangeData();
+  ranges.insert( bandRanges );
+
+  mFixedRangePerBandModel->setLayerData( mLayer, ranges );
 }
 
 QgsExpressionContext QgsRasterLayerTemporalPropertiesWidget::createExpressionContextForBand( int band ) const
@@ -504,6 +584,16 @@ bool QgsRasterBandFixedTemporalRangeModel::setData( const QModelIndex &index, co
       break;
   }
 
+  return false;
+}
+
+bool QgsRasterBandFixedTemporalRangeModel::hasAnyStartOrEndValue() const
+{
+  for ( auto it = mRanges.constBegin(); it != mRanges.constEnd(); ++it )
+  {
+    if ( it.value().begin().isValid() || it.value().end().isValid() )
+      return true;
+  }
   return false;
 }
 
