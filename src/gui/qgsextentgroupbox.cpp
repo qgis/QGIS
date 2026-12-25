@@ -102,6 +102,9 @@ void QgsExtentGroupBox::updateTitle()
     case QgsExtentWidget::DrawOnCanvas:
       msg = tr( "drawn on canvas" );
       break;
+    case QgsExtentWidget::SelectionExtent:
+      msg = tr( "current selection" );
+      break;
   }
   if ( isCheckable() && !isChecked() )
     msg = tr( "none" );

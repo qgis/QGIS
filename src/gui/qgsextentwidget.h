@@ -60,6 +60,7 @@ class GUI_EXPORT QgsExtentWidget : public QWidget, private Ui::QgsExtentGroupBox
       UserExtent,         //!< Extent manually entered/modified by the user
       ProjectLayerExtent, //!< Extent taken from a layer within the project
       DrawOnCanvas,       //!< Extent taken from a rectangled drawn onto the map canvas
+      SelectionExtent     //!< Extent taken from the current selection
     };
 
     //! Widget styles
@@ -189,6 +190,26 @@ class GUI_EXPORT QgsExtentWidget : public QWidget, private Ui::QgsExtentGroupBox
      */
     void setOutputExtentFromCurrent();
 
+
+    /**
+     * Connects the layerSelectionChanged signal if layer is a vector layer.
+     * \since QGIS 4.6
+     */
+    void currentLayerChanged( QgsMapLayer *layer );
+
+    /**
+     * Sets actions enabled/disbled on change of the current layer selection.
+     * \since QGIS 4.6
+     */
+    void selectionChanged( const QgsFeatureIds &selected, const QgsFeatureIds &deselected, bool );
+
+    /**
+     * Sets the output extent to be the same as current selection in the active layer (may be transformed to output CRS).
+     *
+     * \since QGIS 4.6
+     */
+    void setOutputExtentFromSelection();
+
     /**
      * Sets the output extent to a custom extent (may be transformed to output CRS).
      */
@@ -284,6 +305,7 @@ class GUI_EXPORT QgsExtentWidget : public QWidget, private Ui::QgsExtentGroupBox
     QList<QAction *> mLayerMenuActions;
     QAction *mUseCanvasExtentAction = nullptr;
     QAction *mUseCurrentExtentAction = nullptr;
+    QAction *mUseCurrentSelectionAction = nullptr;
     QAction *mDrawOnCanvasAction = nullptr;
 
     QPointer<const QgsMapLayer> mExtentLayer;
@@ -292,6 +314,7 @@ class GUI_EXPORT QgsExtentWidget : public QWidget, private Ui::QgsExtentGroupBox
     std::unique_ptr<QgsMapToolExtent> mMapToolExtent;
     QPointer<QgsMapTool> mMapToolPrevious = nullptr;
     QgsMapCanvas *mCanvas = nullptr;
+    QgsVectorLayer *mCurrentVectorLayer = nullptr;
     QSize mRatio;
 
     bool mIsValid = false;

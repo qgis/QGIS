@@ -17,6 +17,7 @@
 
 #include <memory>
 
+#include "qgis.h"
 #include "qgsapplication.h"
 #include "qgsbookmarkmodel.h"
 #include "qgscoordinatetransform.h"
@@ -27,9 +28,11 @@
 #include "qgsmapcanvas.h"
 #include "qgsmaplayermodel.h"
 #include "qgsmaplayerproxymodel.h"
+#include "qgsmessagebar.h"
 #include "qgsprintlayout.h"
 #include "qgsproject.h"
 #include "qgsreferencedgeometry.h"
+#include "qgsvectorlayer.h"
 
 #include <QAction>
 #include <QMenu>
@@ -79,6 +82,10 @@ QgsExtentWidget::QgsExtentWidget( QWidget *parent, WidgetStyle style )
   mUseCurrentExtentAction->setVisible( false );
   connect( mUseCurrentExtentAction, &QAction::triggered, this, &QgsExtentWidget::setOutputExtentFromCurrent );
 
+  mUseCurrentSelectionAction = new QAction( tr( "Use Current Selection" ), this );
+  mUseCurrentSelectionAction->setVisible( false );
+  connect( mUseCurrentSelectionAction, &QAction::triggered, this, &QgsExtentWidget::setOutputExtentFromSelection );
+
   mDrawOnCanvasAction = new QAction( tr( "Draw on Map Canvas" ), this );
   mDrawOnCanvasAction->setVisible( false );
   connect( mDrawOnCanvasAction, &QAction::triggered, this, &QgsExtentWidget::setOutputExtentFromDrawOnCanvas );
@@ -88,6 +95,7 @@ QgsExtentWidget::QgsExtentWidget( QWidget *parent, WidgetStyle style )
   mMenu->addMenu( mBookmarkMenu );
   mMenu->addSeparator();
   mMenu->addAction( mUseCanvasExtentAction );
+  mMenu->addAction( mUseCurrentSelectionAction );
   mMenu->addAction( mDrawOnCanvasAction );
   mMenu->addAction( mUseCurrentExtentAction );
 
@@ -192,6 +200,11 @@ void QgsExtentWidget::setOutputCrs( const QgsCoordinateReferenceSystem &outputCr
           // can't reproject
           mOutputCrs = outputCrs;
         }
+        break;
+
+      case SelectionExtent:
+        mOutputCrs = outputCrs;
+        setOutputExtentFromLayer( mExtentLayer.data() );
         break;
     }
 
@@ -533,6 +546,37 @@ void QgsExtentWidget::setOutputExtentFromCurrent()
   }
 }
 
+void QgsExtentWidget::currentLayerChanged( QgsMapLayer *layer )
+{
+  if ( mCurrentVectorLayer )
+  {
+    disconnect( mCurrentVectorLayer, &QgsVectorLayer::selectionChanged, this, &QgsExtentWidget::selectionChanged );
+  }
+
+  mCurrentVectorLayer = qobject_cast<QgsVectorLayer *>( layer );
+
+  if ( mCurrentVectorLayer )
+  {
+    mUseCurrentSelectionAction->setEnabled( mCurrentVectorLayer->selectedFeatureCount() > 0 );
+    connect( mCurrentVectorLayer, &QgsVectorLayer::selectionChanged, this, &QgsExtentWidget::selectionChanged );
+  }
+  else
+  {
+    mUseCurrentSelectionAction->setEnabled( false );
+  }
+}
+
+void QgsExtentWidget::selectionChanged( const QgsFeatureIds &, const QgsFeatureIds &, bool )
+{
+  if ( mCurrentVectorLayer->selectedFeatureCount() == 0 )
+  {
+    mUseCurrentSelectionAction->setEnabled( false );
+  }
+  else
+  {
+    mUseCurrentSelectionAction->setEnabled( true );
+  }
+}
 
 void QgsExtentWidget::setOutputExtentFromOriginal()
 {
@@ -553,6 +597,36 @@ void QgsExtentWidget::setOutputExtentFromLayer( const QgsMapLayer *layer )
   mExtentLayerName = layer->name();
 
   setOutputExtent( layer->extent(), layer->crs(), ProjectLayerExtent );
+}
+
+void QgsExtentWidget::setOutputExtentFromSelection()
+{
+  QgsMessageBar *messageBar = mCanvas->messageBar();
+  QgsVectorLayer *currentLayer = qobject_cast<QgsVectorLayer *>( mCanvas->currentLayer() );
+  QgsFeatureRequest request;
+  request.setFilterFids( currentLayer->selectedFeatureIds() );
+  request.setNoAttributes();
+
+  QgsFeature f;
+  QgsFeatureIterator it = currentLayer->getFeatures( request );
+  QgsRectangle boundingBox;
+  int counter = 0;
+  while ( it.nextFeature( f ) )
+  {
+    const QgsGeometry g = f.geometry();
+    boundingBox.combineExtentWith( g.boundingBox() );
+    counter++;
+  }
+
+  if ( boundingBox.isValid() )
+  {
+    setOutputExtent( boundingBox, currentLayer->crs(), SelectionExtent );
+  }
+
+  if ( messageBar && currentLayer->geometryType() == Qgis::GeometryType::Point && counter == 1 )
+  {
+    messageBar->pushMessage( QObject::tr( "Feature is not a polygon or line" ), QObject::tr( "To set the extent based on a single selected feature, use a polygon or line feature." ), Qgis::MessageLevel::Warning );
+  }
 }
 
 void QgsExtentWidget::setOutputExtentFromDrawOnCanvas()
@@ -601,12 +675,15 @@ void QgsExtentWidget::setMapCanvas( QgsMapCanvas *canvas, bool drawOnCanvasOptio
     mCurrentExtentButton->setVisible( true );
 
     mUseCanvasExtentAction->setVisible( true );
+    mUseCurrentSelectionAction->setVisible( true );
     mDrawOnCanvasAction->setVisible( drawOnCanvasOption && !mBlockDrawOnCanvas );
 
     mCondensedToolButton->setToolTip( tr( "Set to current map canvas extent" ) );
     mCondensedToolButton->setIcon( QgsApplication::getThemeIcon( u"/mActionMapIdentification.svg"_s ) );
     connect( mCondensedToolButton, &QAbstractButton::clicked, this, &QgsExtentWidget::setOutputExtentFromCurrent );
     mCondensedToolButton->setPopupMode( QToolButton::MenuButtonPopup );
+    connect( mCanvas, &QgsMapCanvas::currentLayerChanged, this, &QgsExtentWidget::currentLayerChanged );
+    currentLayerChanged( mCanvas->currentLayer() );
   }
   else
   {

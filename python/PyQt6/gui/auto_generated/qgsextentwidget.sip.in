@@ -41,6 +41,7 @@ initialization.
       UserExtent,
       ProjectLayerExtent,
       DrawOnCanvas,
+      SelectionExtent
     };
 
     enum WidgetStyle /BaseType=IntEnum/
@@ -193,6 +194,29 @@ transformed to output CRS).
 %Docstring
 Sets the output extent to be the same as current extent (may be
 transformed to output CRS).
+%End
+
+
+    void currentLayerChanged( QgsMapLayer *layer );
+%Docstring
+Connects the layerSelectionChanged signal if layer is a vector layer.
+
+.. versionadded:: 4.6
+%End
+
+    void selectionChanged( const QgsFeatureIds &selected, const QgsFeatureIds &deselected, bool );
+%Docstring
+Sets actions enabled/disbled on change of the current layer selection.
+
+.. versionadded:: 4.6
+%End
+
+    void setOutputExtentFromSelection();
+%Docstring
+Sets the output extent to be the same as current selection in the active
+layer (may be transformed to output CRS).
+
+.. versionadded:: 4.6
 %End
 
     void setOutputExtentFromUser( const QgsRectangle &extent, const QgsCoordinateReferenceSystem &crs );
