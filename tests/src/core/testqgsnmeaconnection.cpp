@@ -90,6 +90,7 @@ class TestQgsNmeaConnection : public QgsTest
     void testComponent_data();
     void testComponent();
     void testIncompleteMessage();
+    void testEmptyLine();
     void testGgaRcmRTKDivergence();
 };
 
@@ -562,6 +563,22 @@ void TestQgsNmeaConnection::testIncompleteMessage()
   QCOMPARE( info.componentValue( Qgis::GpsInformationComponent::Altitude ).toDouble(), 35 );
   QCOMPARE( info.componentValue( Qgis::GpsInformationComponent::GroundSpeed ).toDouble(), 0 );
   QCOMPARE( info.componentValue( Qgis::GpsInformationComponent::Bearing ).toDouble(), 0 );
+}
+
+void TestQgsNmeaConnection::testEmptyLine()
+{
+  ReplayNmeaConnection connection;
+  QSignalSpy stateChangedSpy( &connection, &QgsNmeaConnection::stateChanged );
+
+  connection.pushString( u"$GPGGA,084112.185,6900.0,N,01800.0,E,1,04,1.4,35.0,M,29.4,M,,0000*63\r\n\r\n"_s );
+  QCOMPARE( stateChangedSpy.size(), 1 );
+  QgsGpsInformation info = stateChangedSpy.at( 0 ).at( 0 ).value<QgsGpsInformation>();
+  QCOMPARE( info.componentValue( Qgis::GpsInformationComponent::Location ).value<QgsPointXY>(), QgsPointXY( 18, 69 ) );
+
+  connection.pushString( u"$GPGGA,084112.185,6900.0,N,01900.0,E,1,04,1.4,35.0,M,29.4,M,,0000*63\r\n"_s );
+  QCOMPARE( stateChangedSpy.size(), 2 );
+  info = stateChangedSpy.at( 1 ).at( 0 ).value<QgsGpsInformation>();
+  QCOMPARE( info.componentValue( Qgis::GpsInformationComponent::Location ).value<QgsPointXY>(), QgsPointXY( 19, 69 ) );
 }
 
 void TestQgsNmeaConnection::testGgaRcmRTKDivergence()
