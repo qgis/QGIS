@@ -575,6 +575,8 @@ void QgsProcessingAlgorithmWidgetBase::algExecuted( bool successful, const QVari
 {
   mAlgorithmTask = nullptr;
 
+  scrollToBottomOfLog();
+
   if ( !successful )
   {
     // show widget to display errors
@@ -683,21 +685,18 @@ void QgsProcessingAlgorithmWidgetBase::pushFormattedMessage( const QString &html
 void QgsProcessingAlgorithmWidgetBase::pushCommandInfo( const QString &command )
 {
   txtLog->append( u"<code>%1<code>"_s.arg( formatStringForLog( command.toHtmlEscaped() ) ) );
-  scrollToBottomOfLog();
   processEvents();
 }
 
 void QgsProcessingAlgorithmWidgetBase::pushDebugInfo( const QString &message )
 {
   txtLog->append( u"<span style=\"color:#777\">%1</span>"_s.arg( formatStringForLog( message.toHtmlEscaped() ) ) );
-  scrollToBottomOfLog();
   processEvents();
 }
 
 void QgsProcessingAlgorithmWidgetBase::pushConsoleInfo( const QString &info )
 {
   txtLog->append( u"<code style=\"color:#777\">%1</code>"_s.arg( formatStringForLog( info.toHtmlEscaped() ) ) );
-  scrollToBottomOfLog();
   processEvents();
 }
 
@@ -799,7 +798,6 @@ void QgsProcessingAlgorithmWidgetBase::setProgressText( const QString &text )
 {
   lblProgress->setText( text );
   setInfo( text, false );
-  scrollToBottomOfLog();
   processEvents();
 }
 
@@ -1006,6 +1004,7 @@ bool QgsProcessingAlgorithmWidgetBase::isRunning()
 
 void QgsProcessingAlgorithmWidgetBase::cancel()
 {
+  scrollToBottomOfLog();
   emit cancelRequested();
 }
 
@@ -1044,7 +1043,6 @@ void QgsProcessingAlgorithmWidgetBase::setInfo( const QString &message, bool isE
     txtLog->append( u"<span>%1</span"_s.arg( formatStringForLog( message.toHtmlEscaped() ) ) );
   else
     txtLog->append( u"<span>%1</span>"_s.arg( formatStringForLog( message ) ) );
-  scrollToBottomOfLog();
   processEvents();
 }
 
