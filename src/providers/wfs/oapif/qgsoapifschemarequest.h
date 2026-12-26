@@ -41,6 +41,9 @@ class QgsOapifSchemaRequest : public QgsBaseNetworkRequest
 
         //! Geometry type;
         Qgis::WkbType mWKBType = Qgis::WkbType::NoGeometry;
+
+        //! Name of the property of x-ogc-role etag as suggested in https://github.com/opengeospatial/ogcapi-features/issues/1136
+        QString mETagPropertyName;
     };
 
     //! Issue the request synchronously and return fields

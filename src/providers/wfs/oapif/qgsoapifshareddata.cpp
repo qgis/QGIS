@@ -86,6 +86,7 @@ QgsOapifSharedData *QgsOapifSharedData::clone() const
   copy->mServerFilter = mServerFilter;
   copy->mFoundIdTopLevel = mFoundIdTopLevel;
   copy->mFoundIdInProperties = mFoundIdInProperties;
+  copy->mETagPropertyName = mETagPropertyName;
   copy->mSimpleQueryables = mSimpleQueryables;
   copy->mServerSupportsFilterCql2Text = mServerSupportsFilterCql2Text;
   copy->mServerSupportsLikeBetweenIn = mServerSupportsLikeBetweenIn;

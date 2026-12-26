@@ -28,6 +28,7 @@
 #include "qgsvectordataprovider.h"
 #include "qgswfsdatasourceuri.h"
 
+#include <QNetworkReply>
 #include <QString>
 
 using namespace Qt::StringLiterals;
@@ -141,6 +142,9 @@ class QgsOapifProvider final : public QgsVectorDataProvider
 
     //! Issue a GET /schema request and handle it
     void handleGetSchemaRequest( const QString &schemaUrl );
+
+    //! Returns the If-Match header with the ETag of the cached feature
+    QList<QNetworkReply::RawHeaderPair> ifMatchHeader( QgsFeatureId fid ) const;
 };
 
 class QgsOapifProviderMetadata final : public QgsProviderMetadata

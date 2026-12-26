@@ -33,7 +33,9 @@ QgsOapifPatchFeatureRequest::QgsOapifPatchFeatureRequest( const QgsDataSourceUri
   : QgsBaseNetworkRequest( QgsAuthorizationSettings( uri.username(), uri.password(), QgsHttpHeaders(), uri.authConfigId() ), tr( "OAPIF" ), uri.hasParam( QgsWFSConstants::URI_PARAM_DISABLE_DECOMPRESSED_SAFETY_CHECK_THRESHOLD ) )
 {}
 
-bool QgsOapifPatchFeatureRequest::patchFeature( const QgsOapifSharedData *sharedData, const QString &jsonId, const QgsGeometry &geom, const QString &contentCrs, bool hasAxisInverted )
+bool QgsOapifPatchFeatureRequest::patchFeature(
+  const QgsOapifSharedData *sharedData, const QString &jsonId, const QgsGeometry &geom, const QString &contentCrs, bool hasAxisInverted, const QList<QNetworkReply::RawHeaderPair> &requestHeaders
+)
 {
   QgsGeometry geomModified( geom );
   if ( hasAxisInverted && !geomModified.isNull() )
@@ -51,7 +53,7 @@ bool QgsOapifPatchFeatureRequest::patchFeature( const QgsOapifSharedData *shared
   {
     j["geometry"] = geomModified.asJsonObject();
   }
-  QList<QNetworkReply::RawHeaderPair> extraHeaders;
+  QList<QNetworkReply::RawHeaderPair> extraHeaders = requestHeaders;
   if ( !contentCrs.isEmpty() )
   {
     extraHeaders.append( QNetworkReply::RawHeaderPair( QByteArray( "Content-Crs" ), contentCrs.toUtf8() ) );
@@ -66,7 +68,7 @@ bool QgsOapifPatchFeatureRequest::patchFeature( const QgsOapifSharedData *shared
   return sendPATCH( url, QgsOapifUtils::MEDIA_TYPE_MERGE_PATCH_JSON, QString::fromStdString( j.dump() ).toUtf8(), extraHeaders );
 }
 
-bool QgsOapifPatchFeatureRequest::patchFeature( const QgsOapifSharedData *sharedData, const QString &jsonId, const QgsAttributeMap &attrMap )
+bool QgsOapifPatchFeatureRequest::patchFeature( const QgsOapifSharedData *sharedData, const QString &jsonId, const QgsAttributeMap &attrMap, const QList<QNetworkReply::RawHeaderPair> &requestHeaders )
 {
   json properties;
   QgsAttributeMap::const_iterator attMapIt = attrMap.constBegin();
@@ -80,7 +82,7 @@ bool QgsOapifPatchFeatureRequest::patchFeature( const QgsOapifSharedData *shared
   mEmptyResponseIsValid = true;
   mFakeURLIncludesContentType = true;
   QUrl url( sharedData->mItemsUrl + QString( u"/"_s + jsonId ) );
-  return sendPATCH( url, QgsOapifUtils::MEDIA_TYPE_MERGE_PATCH_JSON, QString::fromStdString( j.dump() ).toUtf8() );
+  return sendPATCH( url, QgsOapifUtils::MEDIA_TYPE_MERGE_PATCH_JSON, QString::fromStdString( j.dump() ).toUtf8(), requestHeaders );
 }
 
 QString QgsOapifPatchFeatureRequest::errorMessageWithReason( const QString &reason )
