@@ -99,11 +99,23 @@ class CORE_EXPORT QgsStacFetchMoreItem : public QgsDataItem
 {
     Q_OBJECT
   public:
-    QgsStacFetchMoreItem( QgsDataItem *parent, const QString &name );
+    /**
+   * Creates a new QgsStacFetchMoreItem for an associated catalog.
+   * \a parent The parent catalog
+   * \a name The name displayed for the fetch more item
+   * \a isCollection Set to TRUE to fetch more collections (since QGIS 4.4.2)
+   */
+    QgsStacFetchMoreItem( QgsDataItem *parent, const QString &name, bool isCollection = false );
 
     bool handleDoubleClick() override;
     QVariant sortKey() const override { return u"3"_s; }
+
+    bool isCollection() const { return mIsCollection; }
+
+  private:
+    bool mIsCollection = false;
 };
+
 
 /**
  * \brief Item for STAC Items within a catalog or collection.

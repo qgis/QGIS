@@ -176,8 +176,9 @@ void QgsStacAssetLayerItem::updateToolTip()
 // QgsStacFetchMoreItem
 //
 
-QgsStacFetchMoreItem::QgsStacFetchMoreItem( QgsDataItem *parent, const QString &name )
+QgsStacFetchMoreItem::QgsStacFetchMoreItem( QgsDataItem *parent, const QString &name, bool isCollection )
   : QgsDataItem( Qgis::BrowserItemType::Custom, parent, name, QString() )
+  , mIsCollection( isCollection )
 {
   mState = Qgis::BrowserItemState::Populated;
 }
@@ -476,6 +477,7 @@ QVector<QgsDataItem *> QgsStacCatalogItem::createChildren()
     }
   }
 
+  bool nextUrlIsCollection = false;
   for ( const QgsStacLink &link : links )
   {
     // skip hierarchical navigation links
@@ -496,6 +498,8 @@ QVector<QgsDataItem *> QgsStacCatalogItem::createChildren()
       if ( cols )
       {
         contents.append( createCollections( cols->takeCollections() ) );
+        mFetchMoreUrl = cols->nextUrl();
+        nextUrlIsCollection = true;
         itemsCount = cols->numberMatched();
       }
       else
@@ -523,6 +527,7 @@ QVector<QgsDataItem *> QgsStacCatalogItem::createChildren()
       {
         contents.append( createItems( ic->takeItems() ) );
         mFetchMoreUrl = ic->nextUrl();
+        nextUrlIsCollection = false;
         itemsCount = ic->numberMatched();
       }
       else
@@ -556,17 +561,42 @@ QVector<QgsDataItem *> QgsStacCatalogItem::createChildren()
     }
   }
 
-  QgsStacFetchMoreItem *moreItem = nullptr;
+  QgsDataItem *moreItem = nullptr;
   if ( !mFetchMoreUrl.isEmpty() )
   {
     if ( itemsCount >= 0 )
-      moreItem = new QgsStacFetchMoreItem( this, tr( "Double-click to fetch more (%L1 total items)..." ).arg( itemsCount ) );
+    {
+      if ( nextUrlIsCollection )
+      {
+        moreItem = new QgsStacFetchMoreItem( this, tr( "Double-click to fetch more (%L1 total collections)..." ).arg( itemsCount ), true );
+      }
+      else
+      {
+        moreItem = new QgsStacFetchMoreItem( this, tr( "Double-click to fetch more (%L1 total items)..." ).arg( itemsCount ) );
+      }
+    }
     else
-      moreItem = new QgsStacFetchMoreItem( this, tr( "Double-click to fetch more items..." ) );
+    {
+      if ( nextUrlIsCollection )
+      {
+        moreItem = new QgsStacFetchMoreItem( this, tr( "Double-click to fetch more collections..." ), true );
+      }
+      else
+      {
+        moreItem = new QgsStacFetchMoreItem( this, tr( "Double-click to fetch more items..." ) );
+      }
+    }
   }
   else if ( itemsCount > MAX_DISPLAYED_ITEMS )
   {
-    moreItem = new QgsStacFetchMoreItem( this, tr( "%1 more items" ).arg( itemsCount - MAX_DISPLAYED_ITEMS ) );
+    if ( nextUrlIsCollection )
+    {
+      moreItem = new QgsStacFetchMoreItem( this, tr( "%1 more collections" ).arg( itemsCount - MAX_DISPLAYED_ITEMS ), true );
+    }
+    else
+    {
+      moreItem = new QgsStacFetchMoreItem( this, tr( "%1 more items" ).arg( itemsCount - MAX_DISPLAYED_ITEMS ) );
+    }
   }
 
   if ( moreItem )
@@ -660,26 +690,54 @@ void QgsStacCatalogItem::fetchMoreChildren()
     return;
 
   QgsStacFetchMoreItem *moreItem = fetchMoreItem();
+  if ( !moreItem )
+    return;
 
   QgsStacController *c = stacController();
-  std::unique_ptr< QgsStacItemCollection > ic( c->fetchItemCollection( mFetchMoreUrl ) );
-  if ( ic )
-  {
-    populate( createItems( ic->takeItems() ) );
 
-    mFetchMoreUrl = ic->nextUrl();
-    if ( !ic->nextUrl().isEmpty() && moreItem )
+  if ( moreItem->isCollection() )
+  {
+    std::unique_ptr< QgsStacCollectionList > cols( c->fetchCollections( mFetchMoreUrl ) );
+    if ( cols )
     {
-      const int numberMatched = ic->numberMatched();
-      if ( numberMatched > -1 )
+      populate( createCollections( cols->takeCollections() ) );
+      mFetchMoreUrl = cols->nextUrl();
+      if ( !cols->nextUrl().isEmpty() && moreItem )
       {
-        moreItem->setName( tr( "Double-click to fetch more (%L1 total items)..." ).arg( numberMatched ) );
+        const int numberMatched = cols->numberMatched();
+        if ( numberMatched > -1 )
+        {
+          moreItem->setName( tr( "Double-click to fetch more (%L1 total items)..." ).arg( numberMatched ) );
+        }
+      }
+      else
+      {
+        // delete fetch more item
+        removeChildItem( moreItem );
       }
     }
-    else
+  }
+  else
+  {
+    std::unique_ptr< QgsStacItemCollection > ic( c->fetchItemCollection( mFetchMoreUrl ) );
+    if ( ic )
     {
-      // delete fetch more item
-      removeChildItem( moreItem );
+      populate( createItems( ic->takeItems() ) );
+
+      mFetchMoreUrl = ic->nextUrl();
+      if ( !ic->nextUrl().isEmpty() && moreItem )
+      {
+        const int numberMatched = ic->numberMatched();
+        if ( numberMatched > -1 )
+        {
+          moreItem->setName( tr( "Double-click to fetch more (%L1 total items)..." ).arg( numberMatched ) );
+        }
+      }
+      else
+      {
+        // delete fetch more item
+        removeChildItem( moreItem );
+      }
     }
   }
 }
