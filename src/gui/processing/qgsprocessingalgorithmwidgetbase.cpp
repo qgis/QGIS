@@ -915,7 +915,10 @@ void QgsProcessingAlgorithmWidgetBase::processEvents()
 void QgsProcessingAlgorithmWidgetBase::scrollToBottomOfLog()
 {
   QScrollBar *sb = txtLog->verticalScrollBar();
-  sb->setValue( sb->maximum() );
+  if ( sb->value() == sb->maximum() )
+  {
+    sb->setValue( sb->maximum() );
+  };
 }
 
 void QgsProcessingAlgorithmWidgetBase::resetGui()
