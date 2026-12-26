@@ -99,25 +99,21 @@ class CORE_EXPORT QgsStacFetchMoreItem : public QgsDataItem
 {
     Q_OBJECT
   public:
-    QgsStacFetchMoreItem( QgsDataItem *parent, const QString &name );
+    /**
+   * Creates a new QgsStacFetchMoreItem for an associated catalog.
+   * \a parent The parent catalog
+   * \a name The name displayed for the fetch more item
+   * \a isCollection Set to TRUE to fetch more collections (since QGIS 4.4.2)
+   */
+    QgsStacFetchMoreItem( QgsDataItem *parent, const QString &name, bool isCollection = false );
 
     bool handleDoubleClick() override;
     QVariant sortKey() const override { return u"3"_s; }
-};
 
+    bool isCollection() const { return mIsCollection; }
 
-/**
- * \brief Item to display that there are additional STAC collections which are not loaded.
- * \since QGIS 4.4.1
-*/
-class CORE_EXPORT QgsStacFetchMoreCollection : public QgsDataItem
-{
-    Q_OBJECT
-  public:
-    QgsStacFetchMoreCollection( QgsDataItem *parent, const QString &name );
-
-    bool handleDoubleClick() override;
-    QVariant sortKey() const override { return u"3"_s; }
+  private:
+    bool mIsCollection = false;
 };
 
 
@@ -177,14 +173,13 @@ class CORE_EXPORT QgsStacCatalogItem : public QgsDataCollectionItem
     //! does not transfer ownership
     QgsStacCatalog *stacCatalog() const;
 
-    void fetchMoreChildren( bool isCollection = false );
+    void fetchMoreChildren();
 
     bool isCatalog() const;
     bool isCollection() const;
     QgsStacController *stacController() const;
     QgsStacCatalog *rootCatalog() const;
     QgsStacFetchMoreItem *fetchMoreItem() const;
-    QgsStacFetchMoreCollection *fetchMoreCollection() const;
 
   public slots:
     void childrenCreated() override;
