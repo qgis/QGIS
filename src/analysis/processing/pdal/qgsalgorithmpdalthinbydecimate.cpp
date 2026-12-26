@@ -69,7 +69,10 @@ QgsPdalThinByDecimateAlgorithm *QgsPdalThinByDecimateAlgorithm::createInstance()
 void QgsPdalThinByDecimateAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterPointCloudLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterNumber( u"POINTS_NUMBER"_s, QObject::tr( "Number of points to skip" ), Qgis::ProcessingNumberParameterType::Integer, 1, false, 1 ) );
+
+  auto pointsNumberParam = std::make_unique<QgsProcessingParameterNumber>( u"POINTS_NUMBER"_s, QObject::tr( "Number of points to skip" ), Qgis::ProcessingNumberParameterType::Integer, 1, false, 1 );
+  pointsNumberParam->setHelp( QObject::tr( "Keep only every N-th point in the input layer" ) );
+  addParameter( pointsNumberParam.release() );
 
   createCommonParameters();
   createVpcOutputFormatParameter();

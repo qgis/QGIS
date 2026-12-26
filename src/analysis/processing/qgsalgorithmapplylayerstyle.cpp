@@ -68,7 +68,10 @@ QgsApplyLayerStyleAlgorithm *QgsApplyLayerStyleAlgorithm::createInstance() const
 void QgsApplyLayerStyleAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterMapLayer( u"INPUT"_s, QObject::tr( "Layer" ) ) );
-  addParameter( new QgsProcessingParameterFile( u"STYLE"_s, QObject::tr( "Style file" ), Qgis::ProcessingFileParameterBehavior::File, u"qml"_s ) );
+
+  auto styleParam = std::make_unique<QgsProcessingParameterFile>( u"STYLE"_s, QObject::tr( "Style file" ), Qgis::ProcessingFileParameterBehavior::File, u"qml"_s );
+  styleParam->setHelp( QObject::tr( "Path to the .qml file of the style" ) );
+  addParameter( styleParam.release() );
 
   auto saveDefaultParam = new QgsProcessingParameterBoolean( u"SAVE_AS_DEFAULT"_s, QObject::tr( "Save as default style for layer" ), false );
   saveDefaultParam->setHelp(

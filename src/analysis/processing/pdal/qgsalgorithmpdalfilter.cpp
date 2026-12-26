@@ -70,8 +70,15 @@ QgsPdalFilterAlgorithm *QgsPdalFilterAlgorithm::createInstance() const
 void QgsPdalFilterAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterPointCloudLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterExpression( u"FILTER_EXPRESSION"_s, QObject::tr( "Filter expression" ), QVariant(), u"INPUT"_s, false, Qgis::ExpressionType::PointCloud ) );
-  addParameter( new QgsProcessingParameterExtent( u"FILTER_EXTENT"_s, QObject::tr( "Cropping extent" ), QVariant(), true ) );
+
+  auto filterExpressionParam
+    = std::make_unique<QgsProcessingParameterExpression>( u"FILTER_EXPRESSION"_s, QObject::tr( "Filter expression" ), QVariant(), u"INPUT"_s, false, Qgis::ExpressionType::PointCloud );
+  filterExpressionParam->setHelp( QObject::tr( "An expression for selecting a subset of points from the point cloud data." ) );
+  addParameter( filterExpressionParam.release() );
+
+  auto filterExtentParam = std::make_unique<QgsProcessingParameterExtent>( u"FILTER_EXTENT"_s, QObject::tr( "Cropping extent" ), QVariant(), true );
+  filterExtentParam->setHelp( QObject::tr( "An optional map extent to use to filter points from the point cloud data." ) );
+  addParameter( filterExtentParam.release() );
 
   createVpcOutputFormatParameter();
 

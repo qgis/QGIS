@@ -70,7 +70,10 @@ QgsPdalClipAlgorithm *QgsPdalClipAlgorithm::createInstance() const
 void QgsPdalClipAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterPointCloudLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterVectorLayer( u"OVERLAY"_s, QObject::tr( "Clipping polygons" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) ) );
+
+  auto overlayParam = std::make_unique<QgsProcessingParameterVectorLayer>( u"OVERLAY"_s, QObject::tr( "Clipping polygons" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) );
+  overlayParam->setHelp( QObject::tr( "Polygon vector layer to use as coverage for clipping the points" ) );
+  addParameter( overlayParam.release() );
 
   createCommonParameters();
   createVpcOutputFormatParameter();

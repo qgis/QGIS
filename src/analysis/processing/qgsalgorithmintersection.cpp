@@ -78,22 +78,36 @@ QgsProcessingAlgorithm *QgsIntersectionAlgorithm::createInstance() const
 void QgsIntersectionAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterFeatureSource( u"OVERLAY"_s, QObject::tr( "Overlay layer" ) ) );
 
-  addParameter(
-    new QgsProcessingParameterField( u"INPUT_FIELDS"_s, QObject::tr( "Input fields to keep (leave empty to keep all fields)" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true )
+  auto overlayParam = std::make_unique<QgsProcessingParameterFeatureSource>( u"OVERLAY"_s, QObject::tr( "Overlay layer" ) );
+  overlayParam->setHelp(
+    QObject::tr(
+      "Layer containing the features to check for overlap. Its features’ geometry is expected to have at least as many dimensions (point: 0D, line: 1D, polygon: 2D, volume: 3D) as the input layer’s."
+    )
   );
-  addParameter(
-    new QgsProcessingParameterField( u"OVERLAY_FIELDS"_s, QObject::tr( "Overlay fields to keep (leave empty to keep all fields)" ), QVariant(), u"OVERLAY"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true )
+  addParameter( overlayParam.release() );
+
+  auto inputFieldsParam = std::make_unique<
+    QgsProcessingParameterField>( u"INPUT_FIELDS"_s, QObject::tr( "Input fields to keep (leave empty to keep all fields)" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true );
+  inputFieldsParam->setHelp( QObject::tr( "Field(s) of the input layer to keep in the output. If no fields are chosen all fields are taken." ) );
+  addParameter( inputFieldsParam.release() );
+
+  auto overlayFieldsParam = std::make_unique<
+    QgsProcessingParameterField>( u"OVERLAY_FIELDS"_s, QObject::tr( "Overlay fields to keep (leave empty to keep all fields)" ), QVariant(), u"OVERLAY"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true );
+  overlayFieldsParam->setHelp(
+    QObject::tr( "Field(s) of the overlay layer to keep in the output. If no fields are chosen all fields are taken. Duplicate field names will be appended a count suffix to avoid collision." )
   );
+  addParameter( overlayFieldsParam.release() );
 
   auto prefix = std::make_unique<QgsProcessingParameterString>( u"OVERLAY_FIELDS_PREFIX"_s, QObject::tr( "Overlay fields prefix" ), QString(), false, true );
+  prefix->setHelp( QObject::tr( "Add a prefix to identify fields of the overlay layer. Duplicate field names will be appended a count suffix to avoid collision." ) );
   prefix->setFlags( prefix->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( prefix.release() );
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Intersection" ) ) );
 
   auto gridSize = std::make_unique<QgsProcessingParameterNumber>( u"GRID_SIZE"_s, QObject::tr( "Grid size" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 0 );
+  gridSize->setHelp( QObject::tr( "If provided, the input geometries are snapped to a grid of the given size, and the result vertices are computed on that same grid." ) );
   gridSize->setFlags( gridSize->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( gridSize.release() );
 }

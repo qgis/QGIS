@@ -121,14 +121,29 @@ QString QgsExportToSpreadsheetAlgorithm::groupId() const
 
 void QgsExportToSpreadsheetAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterMultipleLayers( u"LAYERS"_s, QObject::tr( "Input layers" ), Qgis::ProcessingSourceType::Vector ) );
-  addParameter( new QgsProcessingParameterBoolean( u"USE_ALIAS"_s, QObject::tr( "Use field aliases as column headings" ), false ) );
-  addParameter( new QgsProcessingParameterBoolean( u"FORMATTED_VALUES"_s, QObject::tr( "Export formatted values instead of raw values" ), false ) );
+  auto layersParam = std::make_unique<QgsProcessingParameterMultipleLayers>( u"LAYERS"_s, QObject::tr( "Input layers" ), Qgis::ProcessingSourceType::Vector );
+  layersParam->setHelp( QObject::tr( "Input vector layers. The output spreadsheet will consist of a sheet, for each layer, that contains the attributes of this layer." ) );
+  addParameter( layersParam.release() );
+
+  auto useAliasParam = std::make_unique<QgsProcessingParameterBoolean>( u"USE_ALIAS"_s, QObject::tr( "Use field aliases as column headings" ), false );
+  useAliasParam->setHelp( QObject::tr( "Use the field aliases from the attribute table for the spreadsheet." ) );
+  addParameter( useAliasParam.release() );
+
+  auto formattedValuesParam = std::make_unique<QgsProcessingParameterBoolean>( u"FORMATTED_VALUES"_s, QObject::tr( "Export formatted values instead of raw values" ), false );
+  formattedValuesParam->setHelp( QObject::tr( "If True, exports the formatted, human readable values (e.g., from a value map or value relation) to the spreadsheet." ) );
+  addParameter( formattedValuesParam.release() );
   QgsProcessingParameterFileDestination *outputParameter
     = new QgsProcessingParameterFileDestination( u"OUTPUT"_s, QObject::tr( "Destination spreadsheet" ), QObject::tr( "Microsoft Excel (*.xlsx);;Open Document Spreadsheet (*.ods)" ) );
   outputParameter->setMetadata( QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"dontconfirmoverwrite"_s, true } } ) } } ) );
+  outputParameter->setHelp( QObject::tr( "Output spreadsheet with a sheet for every layer." ) );
   addParameter( outputParameter );
-  addParameter( new QgsProcessingParameterBoolean( u"OVERWRITE"_s, QObject::tr( "Overwrite existing spreadsheet" ), true ) );
+
+  auto overwriteParam = std::make_unique<QgsProcessingParameterBoolean>( u"OVERWRITE"_s, QObject::tr( "Overwrite existing spreadsheet" ), true );
+  overwriteParam->setHelp(
+    QObject::tr( "If the specified spreadsheet exists, setting this option to True will overwrite the existing spreadsheet. If this option is False and the spreadsheet exists, the layers will be appended as additional sheets." )
+  );
+  addParameter( overwriteParam.release() );
+
   addOutput( new QgsProcessingOutputMultipleLayers( u"OUTPUT_LAYERS"_s, QObject::tr( "Layers within spreadsheet" ) ) );
 }
 

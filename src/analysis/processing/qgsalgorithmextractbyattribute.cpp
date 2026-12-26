@@ -51,8 +51,12 @@ QString QgsExtractByAttributeAlgorithm::groupId() const
 void QgsExtractByAttributeAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Vector ) ) );
-  addParameter( new QgsProcessingParameterField( u"FIELD"_s, QObject::tr( "Selection attribute" ), QVariant(), u"INPUT"_s ) );
-  addParameter( new QgsProcessingParameterEnum(
+
+  auto fieldParam = std::make_unique<QgsProcessingParameterField>( u"FIELD"_s, QObject::tr( "Selection attribute" ), QVariant(), u"INPUT"_s );
+  fieldParam->setHelp( QObject::tr( "Filtering field of the layer" ) );
+  addParameter( fieldParam.release() );
+
+  auto operatorParam = std::make_unique<QgsProcessingParameterEnum>(
     u"OPERATOR"_s,
     QObject::tr( "Operator" ),
     QStringList()
@@ -69,14 +73,22 @@ void QgsExtractByAttributeAlgorithm::initAlgorithm( const QVariantMap & )
       << QObject::tr( "does not contain" ),
     false,
     0
-  ) );
-  addParameter( new QgsProcessingParameterString( u"VALUE"_s, QObject::tr( "Value" ), QVariant(), false, true ) );
+  );
+  operatorParam->setHelp( QObject::tr( "The operator that will be used to compare the field values." ) );
+  addParameter( operatorParam.release() );
 
-  addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Extracted (attribute)" ) ) );
-  QgsProcessingParameterFeatureSink *failOutput
-    = new QgsProcessingParameterFeatureSink( u"FAIL_OUTPUT"_s, QObject::tr( "Extracted (non-matching)" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true );
-  failOutput->setCreateByDefault( false );
-  addParameter( failOutput );
+  auto valueParam = std::make_unique<QgsProcessingParameterString>( u"VALUE"_s, QObject::tr( "Value" ), QVariant(), false, true );
+  valueParam->setHelp( QObject::tr( "Value to be evaluated" ) );
+  addParameter( valueParam.release() );
+
+  auto outputParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"OUTPUT"_s, QObject::tr( "Extracted (attribute)" ) );
+  outputParam->setHelp( QObject::tr( "Specify the output vector layer for matching features." ) );
+  addParameter( outputParam.release() );
+
+  auto failOutputParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"FAIL_OUTPUT"_s, QObject::tr( "Extracted (non-matching)" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true );
+  failOutputParam->setHelp( QObject::tr( "Specify the output vector layer for non-matching features." ) );
+  failOutputParam->setCreateByDefault( false );
+  addParameter( failOutputParam.release() );
 }
 
 QString QgsExtractByAttributeAlgorithm::shortHelpString() const

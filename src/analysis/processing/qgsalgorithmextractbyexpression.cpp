@@ -51,12 +51,19 @@ QString QgsExtractByExpressionAlgorithm::groupId() const
 void QgsExtractByExpressionAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Vector ) ) );
-  addParameter( new QgsProcessingParameterExpression( u"EXPRESSION"_s, QObject::tr( "Expression" ), QVariant(), u"INPUT"_s ) );
 
-  addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Matching features" ) ) );
-  QgsProcessingParameterFeatureSink *failOutput = new QgsProcessingParameterFeatureSink( u"FAIL_OUTPUT"_s, QObject::tr( "Non-matching" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true );
-  failOutput->setCreateByDefault( false );
-  addParameter( failOutput );
+  auto expressionParam = std::make_unique<QgsProcessingParameterExpression>( u"EXPRESSION"_s, QObject::tr( "Expression" ), QVariant(), u"INPUT"_s );
+  expressionParam->setHelp( QObject::tr( "Expression to filter the vector layer" ) );
+  addParameter( expressionParam.release() );
+
+  auto outputParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"OUTPUT"_s, QObject::tr( "Matching features" ) );
+  outputParam->setHelp( QObject::tr( "Specify the output vector layer for matching features." ) );
+  addParameter( outputParam.release() );
+
+  auto failOutputParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"FAIL_OUTPUT"_s, QObject::tr( "Non-matching" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true );
+  failOutputParam->setHelp( QObject::tr( "Specify the output vector layer for non-matching features." ) );
+  failOutputParam->setCreateByDefault( false );
+  addParameter( failOutputParam.release() );
 }
 
 QString QgsExtractByExpressionAlgorithm::shortHelpString() const

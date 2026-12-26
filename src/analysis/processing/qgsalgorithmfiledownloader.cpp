@@ -76,7 +76,9 @@ QgsFileDownloaderAlgorithm *QgsFileDownloaderAlgorithm::createInstance() const
 
 void QgsFileDownloaderAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterString( u"URL"_s, tr( "URL" ), QVariant(), false, false ) );
+  auto urlParam = std::make_unique<QgsProcessingParameterString>( u"URL"_s, tr( "URL" ), QVariant(), false, false );
+  urlParam->setHelp( QObject::tr( "The URL of the file to download." ) );
+  addParameter( urlParam.release() );
 
   auto methodParam = std::make_unique<QgsProcessingParameterEnum>( u"METHOD"_s, QObject::tr( "Method" ), QStringList() << QObject::tr( "GET" ) << QObject::tr( "POST" ), false, 0 );
   methodParam->setHelp( QObject::tr( "The HTTP method to use for the request" ) );

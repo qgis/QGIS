@@ -131,17 +131,28 @@ void QgsSumLineLengthAlgorithm::initParameters( const QVariantMap &configuration
 {
   mIsInPlace = configuration.value( u"IN_PLACE"_s ).toBool();
 
-  addParameter( new QgsProcessingParameterFeatureSource( u"LINES"_s, QObject::tr( "Lines" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) ) );
+  auto linesParam = std::make_unique<QgsProcessingParameterFeatureSource>( u"LINES"_s, QObject::tr( "Lines" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) );
+  linesParam->setHelp( QObject::tr( "Input vector line layer" ) );
+  addParameter( linesParam.release() );
+
+  std::unique_ptr<QgsProcessingParameterDefinition> lenFieldParam;
+  std::unique_ptr<QgsProcessingParameterDefinition> countFieldParam;
   if ( mIsInPlace )
   {
-    addParameter( new QgsProcessingParameterField( u"LEN_FIELD"_s, QObject::tr( "Lines length field name" ), u"LENGTH"_s, inputParameterName(), Qgis::ProcessingFieldParameterDataType::Any, false, true ) );
-    addParameter( new QgsProcessingParameterField( u"COUNT_FIELD"_s, QObject::tr( "Lines count field name" ), u"COUNT"_s, inputParameterName(), Qgis::ProcessingFieldParameterDataType::Any, false, true ) );
+    lenFieldParam
+      = std::make_unique<QgsProcessingParameterField>( u"LEN_FIELD"_s, QObject::tr( "Lines length field name" ), u"LENGTH"_s, inputParameterName(), Qgis::ProcessingFieldParameterDataType::Any, false, true );
+    countFieldParam
+      = std::make_unique<QgsProcessingParameterField>( u"COUNT_FIELD"_s, QObject::tr( "Lines count field name" ), u"COUNT"_s, inputParameterName(), Qgis::ProcessingFieldParameterDataType::Any, false, true );
   }
   else
   {
-    addParameter( new QgsProcessingParameterString( u"LEN_FIELD"_s, QObject::tr( "Lines length field name" ), u"LENGTH"_s ) );
-    addParameter( new QgsProcessingParameterString( u"COUNT_FIELD"_s, QObject::tr( "Lines count field name" ), u"COUNT"_s ) );
+    lenFieldParam = std::make_unique<QgsProcessingParameterString>( u"LEN_FIELD"_s, QObject::tr( "Lines length field name" ), u"LENGTH"_s );
+    countFieldParam = std::make_unique<QgsProcessingParameterString>( u"COUNT_FIELD"_s, QObject::tr( "Lines count field name" ), u"COUNT"_s );
   }
+  lenFieldParam->setHelp( QObject::tr( "Name of the field for the lines length" ) );
+  addParameter( lenFieldParam.release() );
+  countFieldParam->setHelp( QObject::tr( "Name of the field for the lines count" ) );
+  addParameter( countFieldParam.release() );
 }
 
 bool QgsSumLineLengthAlgorithm::prepareAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )

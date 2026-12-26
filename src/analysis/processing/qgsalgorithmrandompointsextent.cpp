@@ -68,7 +68,9 @@ void QgsRandomPointsExtentAlgorithm::initAlgorithm( const QVariantMap & )
   minDistanceParam->setHelp( QObject::tr( "The minimum distance between points." ) );
   addParameter( minDistanceParam.release() );
 
-  addParameter( new QgsProcessingParameterCrs( u"TARGET_CRS"_s, QObject::tr( "Target CRS" ), u"ProjectCrs"_s, false ) );
+  auto targetCrsParam = std::make_unique<QgsProcessingParameterCrs>( u"TARGET_CRS"_s, QObject::tr( "Target CRS" ), u"ProjectCrs"_s, false );
+  targetCrsParam->setHelp( QObject::tr( "Coordinate reference system of the random points layer" ) );
+  addParameter( targetCrsParam.release() );
 
   auto maxAttempts_param = std::make_unique<
     QgsProcessingParameterNumber>( u"MAX_ATTEMPTS"_s, QObject::tr( "Maximum number of search attempts given the minimum distance" ), Qgis::ProcessingNumberParameterType::Integer, 200, true, 1 );

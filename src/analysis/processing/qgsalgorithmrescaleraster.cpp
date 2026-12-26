@@ -85,10 +85,22 @@ QgsRescaleRasterAlgorithm *QgsRescaleRasterAlgorithm::createInstance() const
 void QgsRescaleRasterAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterRasterLayer( u"INPUT"_s, u"Input raster"_s ) );
-  addParameter( new QgsProcessingParameterBand( u"BAND"_s, QObject::tr( "Band number" ), 1, u"INPUT"_s ) );
-  addParameter( new QgsProcessingParameterNumber( u"MINIMUM"_s, QObject::tr( "New minimum value" ), Qgis::ProcessingNumberParameterType::Double, 0 ) );
-  addParameter( new QgsProcessingParameterNumber( u"MAXIMUM"_s, QObject::tr( "New maximum value" ), Qgis::ProcessingNumberParameterType::Double, 255 ) );
-  addParameter( new QgsProcessingParameterNumber( u"NODATA"_s, QObject::tr( "New NoData value" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true ) );
+
+  auto bandParam = std::make_unique<QgsProcessingParameterBand>( u"BAND"_s, QObject::tr( "Band number" ), 1, u"INPUT"_s );
+  bandParam->setHelp( QObject::tr( "If the raster is multiband, choose a band." ) );
+  addParameter( bandParam.release() );
+
+  auto minimumParam = std::make_unique<QgsProcessingParameterNumber>( u"MINIMUM"_s, QObject::tr( "New minimum value" ), Qgis::ProcessingNumberParameterType::Double, 0 );
+  minimumParam->setHelp( QObject::tr( "Minimum pixel value to use in the rescaled layer" ) );
+  addParameter( minimumParam.release() );
+
+  auto maximumParam = std::make_unique<QgsProcessingParameterNumber>( u"MAXIMUM"_s, QObject::tr( "New maximum value" ), Qgis::ProcessingNumberParameterType::Double, 255 );
+  maximumParam->setHelp( QObject::tr( "Maximum pixel value to use in the rescaled layer" ) );
+  addParameter( maximumParam.release() );
+
+  auto nodataParam = std::make_unique<QgsProcessingParameterNumber>( u"NODATA"_s, QObject::tr( "New NoData value" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true );
+  nodataParam->setHelp( QObject::tr( "Value to assign to the NoData pixels. If unset, original NoData values are preserved." ) );
+  addParameter( nodataParam.release() );
 
   // backwards compatibility parameter
   // TODO QGIS 5: remove parameter and related logic
@@ -98,6 +110,13 @@ void QgsRescaleRasterAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter( createOptsParam.release() );
 
   auto creationOptsParam = std::make_unique<QgsProcessingParameterString>( u"CREATION_OPTIONS"_s, QObject::tr( "Creation options" ), QVariant(), false, true );
+  creationOptsParam->setHelp(
+    QObject::tr( "For adding one or more creation options that control the raster to be created (colors, block size, file compression…)." )
+    + "\n"
+    + QObject::tr( "The options are GDAL driver specific and should be compatible with the output raster format." )
+    + "\n\n"
+    + QObject::tr( "In Batch Process and Model Designer multiple options should be separated with a pipe character (|)." )
+  );
   creationOptsParam->setMetadata( QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"widget_type"_s, u"rasteroptions"_s } } ) } } ) );
   creationOptsParam->setFlags( creationOptsParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( creationOptsParam.release() );

@@ -35,21 +35,38 @@ QgsCategorizeUsingStyleAlgorithm::~QgsCategorizeUsingStyleAlgorithm() = default;
 void QgsCategorizeUsingStyleAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterVectorLayer( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Vector ) ) );
-  addParameter( new QgsProcessingParameterExpression( u"FIELD"_s, QObject::tr( "Categorize using expression" ), QVariant(), u"INPUT"_s ) );
 
-  addParameter( new QgsProcessingParameterFile( u"STYLE"_s, QObject::tr( "Style database (leave blank to use saved symbols)" ), Qgis::ProcessingFileParameterBehavior::File, u"xml"_s, QVariant(), true ) );
-  addParameter( new QgsProcessingParameterBoolean( u"CASE_SENSITIVE"_s, QObject::tr( "Use case-sensitive match to symbol names" ), false ) );
-  addParameter( new QgsProcessingParameterBoolean( u"TOLERANT"_s, QObject::tr( "Ignore non-alphanumeric characters while matching" ), false ) );
+  auto fieldParam = std::make_unique<QgsProcessingParameterExpression>( u"FIELD"_s, QObject::tr( "Categorize using expression" ), QVariant(), u"INPUT"_s );
+  fieldParam->setHelp( QObject::tr( "Field or expression to categorize the features" ) );
+  addParameter( fieldParam.release() );
+
+
+  auto styleParam
+    = std::make_unique<QgsProcessingParameterFile>( u"STYLE"_s, QObject::tr( "Style database (leave blank to use saved symbols)" ), Qgis::ProcessingFileParameterBehavior::File, u"xml"_s, QVariant(), true );
+  styleParam->setHelp(
+    QObject::tr( "File (.XML) containing the symbols to apply to the input layer categories. The file can be obtained from the Style Manager Share symbols tool. If no file is specified, QGIS local symbols library is used." )
+  );
+  addParameter( styleParam.release() );
+
+  auto caseSensitiveParam = std::make_unique<QgsProcessingParameterBoolean>( u"CASE_SENSITIVE"_s, QObject::tr( "Use case-sensitive match to symbol names" ), false );
+  caseSensitiveParam->setHelp( QObject::tr( "If True (checked), applies a case sensitive comparison between the categories and symbols names" ) );
+  addParameter( caseSensitiveParam.release() );
+
+  auto tolerantParam = std::make_unique<QgsProcessingParameterBoolean>( u"TOLERANT"_s, QObject::tr( "Ignore non-alphanumeric characters while matching" ), false );
+  tolerantParam->setHelp( QObject::tr( "If True (checked), non-alphanumeric characters in the categories and symbols names will be ignored, allowing greater tolerance during the match." ) );
+  addParameter( tolerantParam.release() );
 
   addOutput( new QgsProcessingOutputVectorLayer( u"OUTPUT"_s, QObject::tr( "Categorized layer" ) ) );
 
   auto failCategories
     = std::make_unique<QgsProcessingParameterFeatureSink>( u"NON_MATCHING_CATEGORIES"_s, QObject::tr( "Non-matching categories" ), Qgis::ProcessingSourceType::Vector, QVariant(), true, false );
+  failCategories->setHelp( QObject::tr( "Lists categories which could not be matched to any symbol in the provided style database" ) );
   // not supported for outputs yet!
   //failCategories->setFlags( failCategories->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( failCategories.release() );
 
   auto failSymbols = std::make_unique<QgsProcessingParameterFeatureSink>( u"NON_MATCHING_SYMBOLS"_s, QObject::tr( "Non-matching symbol names" ), Qgis::ProcessingSourceType::Vector, QVariant(), true, false );
+  failSymbols->setHelp( QObject::tr( "Lists symbols from the provided style database which could not match any category" ) );
   //failSymbols->setFlags( failSymbols->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( failSymbols.release() );
 }

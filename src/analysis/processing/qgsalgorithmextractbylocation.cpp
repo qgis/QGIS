@@ -31,6 +31,7 @@ void QgsLocationBasedAlgorithm::addPredicateParameter()
 {
   auto predicateParam
     = std::make_unique<QgsProcessingParameterEnum>( u"PREDICATE"_s, QObject::tr( "Where the features (geometric predicate)" ), predicateOptionsList(), true, QVariant::fromValue( QList<int>() << 0 ) );
+  predicateParam->setHelp( QObject::tr( "Type of spatial relation the input feature should have with an intersect feature so that it could be selected." ) );
 
   QVariantMap predicateMetadata;
   QVariantMap widgetMetadata;
@@ -384,11 +385,15 @@ void QgsSelectByLocationAlgorithm::initAlgorithm( const QVariantMap & )
 
   addParameter( new QgsProcessingParameterVectorLayer( u"INPUT"_s, QObject::tr( "Select features from" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) ) );
   addPredicateParameter();
-  addParameter(
-    new QgsProcessingParameterFeatureSource( u"INTERSECT"_s, QObject::tr( "By comparing to the features from" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) )
-  );
 
-  addParameter( new QgsProcessingParameterEnum( u"METHOD"_s, QObject::tr( "Modify current selection by" ), methods, false, 0 ) );
+  auto intersectParam = std::make_unique<
+    QgsProcessingParameterFeatureSource>( u"INTERSECT"_s, QObject::tr( "By comparing to the features from" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) );
+  intersectParam->setHelp( QObject::tr( "Intersection vector layer" ) );
+  addParameter( intersectParam.release() );
+
+  auto methodParam = std::make_unique<QgsProcessingParameterEnum>( u"METHOD"_s, QObject::tr( "Modify current selection by" ), methods, false, 0 );
+  methodParam->setHelp( QObject::tr( "How the selection of the algorithm should be managed." ) );
+  addParameter( methodParam.release() );
 }
 
 QString QgsSelectByLocationAlgorithm::name() const
@@ -497,9 +502,11 @@ void QgsExtractByLocationAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Extract features from" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) ) );
   addPredicateParameter();
-  addParameter(
-    new QgsProcessingParameterFeatureSource( u"INTERSECT"_s, QObject::tr( "By comparing to the features from" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) )
-  );
+
+  auto intersectParam = std::make_unique<
+    QgsProcessingParameterFeatureSource>( u"INTERSECT"_s, QObject::tr( "By comparing to the features from" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) );
+  intersectParam->setHelp( QObject::tr( "Intersection vector layer" ) );
+  addParameter( intersectParam.release() );
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Extracted (location)" ) ) );
 }

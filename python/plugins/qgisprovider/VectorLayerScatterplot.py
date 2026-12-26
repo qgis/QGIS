@@ -62,63 +62,82 @@ class VectorLayerScatterplot(QgisAlgorithm):
         self.addParameter(
             QgsProcessingParameterFeatureSource(self.INPUT, self.tr("Input layer"))
         )
-        self.addParameter(
-            QgsProcessingParameterField(
-                self.XFIELD,
-                self.tr("X attribute"),
-                parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.DataType.Numeric,
-            )
+        x_field_param = QgsProcessingParameterField(
+            self.XFIELD,
+            self.tr("X attribute"),
+            parentLayerParameterName=self.INPUT,
+            type=QgsProcessingParameterField.DataType.Numeric,
         )
-        self.addParameter(
-            QgsProcessingParameterField(
-                self.YFIELD,
-                self.tr("Y attribute"),
-                parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.DataType.Numeric,
-            )
-        )
+        x_field_param.setHelp(self.tr("Field to use for the X axis"))
+        self.addParameter(x_field_param)
 
-        self.addParameter(
-            QgsProcessingParameterExpression(
-                self.HOVERTEXT,
-                self.tr("Hover text"),
-                parentLayerParameterName=self.INPUT,
-                optional=True,
+        y_field_param = QgsProcessingParameterField(
+            self.YFIELD,
+            self.tr("Y attribute"),
+            parentLayerParameterName=self.INPUT,
+            type=QgsProcessingParameterField.DataType.Numeric,
+        )
+        y_field_param.setHelp(self.tr("Field to use for the Y axis"))
+        self.addParameter(y_field_param)
+
+        hovertext_param = QgsProcessingParameterExpression(
+            self.HOVERTEXT,
+            self.tr("Hover text"),
+            parentLayerParameterName=self.INPUT,
+            optional=True,
+        )
+        hovertext_param.setHelp(
+            self.tr(
+                "Text to be shown when hovering with the mouse over data points. It can be picked from a field or based on an expression."
             )
         )
+        self.addParameter(hovertext_param)
 
-        self.addParameter(
-            QgsProcessingParameterString(self.TITLE, self.tr("Title"), optional=True)
+        title_param = QgsProcessingParameterString(
+            self.TITLE, self.tr("Title"), optional=True
         )
+        title_param.setHelp(self.tr("Title of the plot"))
+        self.addParameter(title_param)
 
-        self.addParameter(
-            QgsProcessingParameterString(
-                self.XAXIS_TITLE, self.tr("X-axis title"), optional=True
+        x_axis_title_param = QgsProcessingParameterString(
+            self.XAXIS_TITLE, self.tr("X-axis title"), optional=True
+        )
+        x_axis_title_param.setHelp(
+            self.tr(
+                "If empty, the field name of the x attribute is used. With a single space, the axis title is not shown."
             )
         )
+        self.addParameter(x_axis_title_param)
 
-        self.addParameter(
-            QgsProcessingParameterString(
-                self.YAXIS_TITLE, self.tr("Y-axis title"), optional=True
+        y_axis_title_param = QgsProcessingParameterString(
+            self.YAXIS_TITLE, self.tr("Y-axis title"), optional=True
+        )
+        y_axis_title_param.setHelp(
+            self.tr(
+                "If empty, the field name of the y attribute is used. With a single space, the axis title is not shown."
             )
         )
+        self.addParameter(y_axis_title_param)
 
-        self.addParameter(
-            QgsProcessingParameterBoolean(
-                self.XAXIS_LOG,
-                self.tr("Use logarithmic scale for x-axis"),
-                defaultValue=False,
-            )
+        x_axis_log_param = QgsProcessingParameterBoolean(
+            self.XAXIS_LOG,
+            self.tr("Use logarithmic scale for x-axis"),
+            defaultValue=False,
         )
+        x_axis_log_param.setHelp(
+            self.tr("When enabled, uses logarithmic scale for the x-axis")
+        )
+        self.addParameter(x_axis_log_param)
 
-        self.addParameter(
-            QgsProcessingParameterBoolean(
-                self.YAXIS_LOG,
-                self.tr("Use logarithmic scale for y-axis"),
-                defaultValue=False,
-            )
+        y_axis_log_param = QgsProcessingParameterBoolean(
+            self.YAXIS_LOG,
+            self.tr("Use logarithmic scale for y-axis"),
+            defaultValue=False,
         )
+        y_axis_log_param.setHelp(
+            self.tr("When enabled, uses logarithmic scale for the y-axis")
+        )
+        self.addParameter(y_axis_log_param)
 
         self.addParameter(
             QgsProcessingParameterFileDestination(

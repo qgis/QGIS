@@ -54,23 +54,42 @@ QString QgsJoinWithLinesAlgorithm::groupId() const
 
 void QgsJoinWithLinesAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterFeatureSource( u"HUBS"_s, QObject::tr( "Hub layer" ) ) );
-  addParameter( new QgsProcessingParameterField( u"HUB_FIELD"_s, QObject::tr( "Hub ID field" ), QVariant(), u"HUBS"_s ) );
+  auto hubsParam = std::make_unique<QgsProcessingParameterFeatureSource>( u"HUBS"_s, QObject::tr( "Hub layer" ) );
+  hubsParam->setHelp( QObject::tr( "Input layer" ) );
+  addParameter( hubsParam.release() );
 
-  addParameter(
-    new QgsProcessingParameterField( u"HUB_FIELDS"_s, QObject::tr( "Hub layer fields to copy (leave empty to copy all fields)" ), QVariant(), u"HUBS"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true )
-  );
+  auto hubFieldParam = std::make_unique<QgsProcessingParameterField>( u"HUB_FIELD"_s, QObject::tr( "Hub ID field" ), QVariant(), u"HUBS"_s );
+  hubFieldParam->setHelp( QObject::tr( "Field of the hub layer with ID to join" ) );
+  addParameter( hubFieldParam.release() );
 
-  addParameter( new QgsProcessingParameterFeatureSource( u"SPOKES"_s, QObject::tr( "Spoke layer" ) ) );
-  addParameter( new QgsProcessingParameterField( u"SPOKE_FIELD"_s, QObject::tr( "Spoke ID field" ), QVariant(), u"SPOKES"_s ) );
 
-  addParameter(
-    new QgsProcessingParameterField( u"SPOKE_FIELDS"_s, QObject::tr( "Spoke layer fields to copy (leave empty to copy all fields)" ), QVariant(), u"SPOKES"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true )
-  );
+  auto hubFieldsParam = std::make_unique<
+    QgsProcessingParameterField>( u"HUB_FIELDS"_s, QObject::tr( "Hub layer fields to copy (leave empty to copy all fields)" ), QVariant(), u"HUBS"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true );
+  hubFieldsParam->setHelp( QObject::tr( "The field(s) of the hub layer to be copied. If no field(s) are chosen all fields are taken." ) );
+  addParameter( hubFieldsParam.release() );
 
-  addParameter( new QgsProcessingParameterBoolean( u"GEODESIC"_s, QObject::tr( "Create geodesic lines" ), false ) );
+
+  auto spokesParam = std::make_unique<QgsProcessingParameterFeatureSource>( u"SPOKES"_s, QObject::tr( "Spoke layer" ) );
+  spokesParam->setHelp( QObject::tr( "Additional spoke point layer" ) );
+  addParameter( spokesParam.release() );
+
+  auto spokeFieldParam = std::make_unique<QgsProcessingParameterField>( u"SPOKE_FIELD"_s, QObject::tr( "Spoke ID field" ), QVariant(), u"SPOKES"_s );
+  spokeFieldParam->setHelp( QObject::tr( "Field of the spoke layer with ID to join" ) );
+  addParameter( spokeFieldParam.release() );
+
+
+  auto spokeFieldsParam = std::make_unique<
+    QgsProcessingParameterField>( u"SPOKE_FIELDS"_s, QObject::tr( "Spoke layer fields to copy (leave empty to copy all fields)" ), QVariant(), u"SPOKES"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true );
+  spokeFieldsParam->setHelp( QObject::tr( "Field(s) of the spoke layer to be copied. If no fields are chosen all fields are taken." ) );
+  addParameter( spokeFieldsParam.release() );
+
+
+  auto geodesicParam = std::make_unique<QgsProcessingParameterBoolean>( u"GEODESIC"_s, QObject::tr( "Create geodesic lines" ), false );
+  geodesicParam->setHelp( QObject::tr( "Create geodesic lines (the shortest path on the surface of an ellipsoid)" ) );
+  addParameter( geodesicParam.release() );
 
   auto distanceParam = std::make_unique<QgsProcessingParameterDistance>( u"GEODESIC_DISTANCE"_s, QObject::tr( "Distance between vertices (geodesic lines only)" ), 1000 );
+  distanceParam->setHelp( QObject::tr( "Distance between consecutive vertices (in kilometers). A smaller distance results in a denser, more accurate line" ) );
   distanceParam->setFlags( distanceParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   distanceParam->setDefaultUnit( Qgis::DistanceUnit::Kilometers );
   distanceParam->setIsDynamic( true );
@@ -79,6 +98,7 @@ void QgsJoinWithLinesAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter( distanceParam.release() );
 
   auto breakParam = std::make_unique<QgsProcessingParameterBoolean>( u"ANTIMERIDIAN_SPLIT"_s, QObject::tr( "Split lines at antimeridian (±180 degrees longitude)" ), false );
+  breakParam->setHelp( QObject::tr( "Split lines at ±180 degrees longitude (to improve rendering of the lines)" ) );
   breakParam->setFlags( breakParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( breakParam.release() );
 

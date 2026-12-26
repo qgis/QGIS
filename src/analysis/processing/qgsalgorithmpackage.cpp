@@ -56,15 +56,43 @@ QString QgsPackageAlgorithm::groupId() const
 
 void QgsPackageAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterMultipleLayers( u"LAYERS"_s, QObject::tr( "Input layers" ), Qgis::ProcessingSourceType::Vector ) );
+  auto layersParam = std::make_unique<QgsProcessingParameterMultipleLayers>( u"LAYERS"_s, QObject::tr( "Input layers" ), Qgis::ProcessingSourceType::Vector );
+  layersParam->setHelp( QObject::tr( "The (vector) layers to import into the GeoPackage. Raster layers are not supported." ) );
+  addParameter( layersParam.release() );
+
   QgsProcessingParameterFileDestination *outputParameter = new QgsProcessingParameterFileDestination( u"OUTPUT"_s, QObject::tr( "Destination GeoPackage" ), QObject::tr( "GeoPackage files (*.gpkg)" ) );
   outputParameter->setMetadata( QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"dontconfirmoverwrite"_s, true } } ) } } ) );
   addParameter( outputParameter );
-  addParameter( new QgsProcessingParameterBoolean( u"OVERWRITE"_s, QObject::tr( "Overwrite existing GeoPackage" ), false ) );
-  addParameter( new QgsProcessingParameterBoolean( u"SAVE_STYLES"_s, QObject::tr( "Save layer styles into GeoPackage" ), true ) );
-  addParameter( new QgsProcessingParameterBoolean( u"SAVE_METADATA"_s, QObject::tr( "Save layer metadata into GeoPackage" ), true ) );
-  addParameter( new QgsProcessingParameterBoolean( u"SELECTED_FEATURES_ONLY"_s, QObject::tr( "Save only selected features" ), false ) );
-  addParameter( new QgsProcessingParameterBoolean( u"EXPORT_RELATED_LAYERS"_s, QObject::tr( "Export related layers following relations defined in the project" ), false ) );
+
+  auto overwriteParam = std::make_unique<QgsProcessingParameterBoolean>( u"OVERWRITE"_s, QObject::tr( "Overwrite existing GeoPackage" ), false );
+  overwriteParam->setHelp(
+    QObject::tr( "If the specified GeoPackage exists, setting this option to True will make sure that it is deleted and a new one will be created before the layers are added. If set to False, layers will be appended." )
+  );
+  addParameter( overwriteParam.release() );
+
+  auto saveStylesParam = std::make_unique<QgsProcessingParameterBoolean>( u"SAVE_STYLES"_s, QObject::tr( "Save layer styles into GeoPackage" ), true );
+  saveStylesParam->setHelp( QObject::tr( "If checked, stores the layer styles into the GeoPackage." ) );
+  addParameter( saveStylesParam.release() );
+
+  auto saveMetadataParam = std::make_unique<QgsProcessingParameterBoolean>( u"SAVE_METADATA"_s, QObject::tr( "Save layer metadata into GeoPackage" ), true );
+  saveMetadataParam->setHelp( QObject::tr( "If checked, copies the source layer metadata into the GeoPackage so it becomes the default metadata for the layer." ) );
+  addParameter( saveMetadataParam.release() );
+
+  auto selectedFeaturesOnlyParam = std::make_unique<QgsProcessingParameterBoolean>( u"SELECTED_FEATURES_ONLY"_s, QObject::tr( "Save only selected features" ), false );
+  selectedFeaturesOnlyParam->setHelp(
+    QObject::tr( "If a layer has a selection, setting this option to True will result in only selected features being saved. For layers without a selection all features will be saved." )
+  );
+  addParameter( selectedFeaturesOnlyParam.release() );
+
+  auto exportRelatedLayersParam = std::make_unique<QgsProcessingParameterBoolean>( u"EXPORT_RELATED_LAYERS"_s, QObject::tr( "Export related layers following relations defined in the project" ), false );
+  exportRelatedLayersParam->setHelp(
+    QObject::tr(
+      "If an input layer has relations set in the project, setting this option to True will result in exporting also its related layer(s). If the layer has features selected, then only their related "
+      "features will be exported unless the related layer was also an input layer."
+    )
+  );
+  addParameter( exportRelatedLayersParam.release() );
+
   auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Extent" ), QVariant(), true );
   extentParam->setHelp( QObject::tr( "Limit exported features to those with geometries intersecting the provided extent" ) );
   addParameter( extentParam.release() );

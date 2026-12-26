@@ -77,7 +77,10 @@ void QgsSaveLogToFileAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter(
     new QgsProcessingParameterFileDestination( u"OUTPUT"_s, QObject::tr( "Log file" ), QgsFileFilterGenerator::filterString( { QgsFileFilterGenerator::StandardFileFormat::TXT, QgsFileFilterGenerator::StandardFileFormat::HTML } ) )
   );
-  addParameter( new QgsProcessingParameterBoolean( u"USE_HTML"_s, QObject::tr( "Use HTML formatting" ), false ) );
+
+  auto useHtmlParam = std::make_unique<QgsProcessingParameterBoolean>( u"USE_HTML"_s, QObject::tr( "Use HTML formatting" ), false );
+  useHtmlParam->setHelp( QObject::tr( "Use HTML formatting" ) );
+  addParameter( useHtmlParam.release() );
 }
 
 QVariantMap QgsSaveLogToFileAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )

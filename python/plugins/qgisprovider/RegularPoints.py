@@ -121,11 +121,11 @@ class RegularPoints(QgisAlgorithm):
         )
         self.addParameter(param)
 
-        self.addParameter(
-            QgsProcessingParameterCrs(
-                self.CRS, self.tr("Output layer CRS"), "ProjectCrs"
-            )
+        param = QgsProcessingParameterCrs(
+            self.CRS, self.tr("Output layer CRS"), "ProjectCrs"
         )
+        param.setHelp(self.tr("Coordinate reference system of the random points layer"))
+        self.addParameter(param)
 
         self.addParameter(
             QgsProcessingParameterFeatureSink(

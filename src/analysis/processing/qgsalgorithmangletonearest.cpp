@@ -109,16 +109,27 @@ void QgsAngleToNearestAlgorithm::initAlgorithm( const QVariantMap &configuration
   mIsInPlace = configuration.value( u"IN_PLACE"_s ).toBool();
 
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPoint ) ) );
-  addParameter( new QgsProcessingParameterFeatureSource( u"REFERENCE_LAYER"_s, QObject::tr( "Reference layer" ) ) );
 
-  addParameter( new QgsProcessingParameterDistance( u"MAX_DISTANCE"_s, QObject::tr( "Maximum distance to consider" ), QVariant(), u"INPUT"_s, true, 0 ) );
+  auto referenceLayerParam = std::make_unique<QgsProcessingParameterFeatureSource>( u"REFERENCE_LAYER"_s, QObject::tr( "Reference layer" ) );
+  referenceLayerParam->setHelp( QObject::tr( "Layer to find the closest feature from for rotation calculation" ) );
+  addParameter( referenceLayerParam.release() );
 
+  auto maxDistanceParam = std::make_unique<QgsProcessingParameterDistance>( u"MAX_DISTANCE"_s, QObject::tr( "Maximum distance to consider" ), QVariant(), u"INPUT"_s, true, 0 );
+  maxDistanceParam->setHelp( QObject::tr( "If no reference feature is found within this distance, no rotation is assigned to the point feature." ) );
+  addParameter( maxDistanceParam.release() );
+
+  std::unique_ptr<QgsProcessingParameterDefinition> fieldNameParam;
   if ( !mIsInPlace )
-    addParameter( new QgsProcessingParameterString( u"FIELD_NAME"_s, QObject::tr( "Angle field name" ), u"rotation"_s ) );
+    fieldNameParam = std::make_unique<QgsProcessingParameterString>( u"FIELD_NAME"_s, QObject::tr( "Angle field name" ), u"rotation"_s );
   else
-    addParameter( new QgsProcessingParameterField( u"FIELD_NAME"_s, QObject::tr( "Angle field name" ), u"rotation"_s, u"INPUT"_s ) );
+    fieldNameParam = std::make_unique<QgsProcessingParameterField>( u"FIELD_NAME"_s, QObject::tr( "Angle field name" ), u"rotation"_s, u"INPUT"_s );
 
-  addParameter( new QgsProcessingParameterBoolean( u"APPLY_SYMBOLOGY"_s, QObject::tr( "Automatically apply symbology" ), true ) );
+  fieldNameParam->setHelp( QObject::tr( "Field in which to store the rotation value." ) );
+  addParameter( fieldNameParam.release() );
+
+  auto applySymbologyParam = std::make_unique<QgsProcessingParameterBoolean>( u"APPLY_SYMBOLOGY"_s, QObject::tr( "Automatically apply symbology" ), true );
+  applySymbologyParam->setHelp( QObject::tr( "Rotates the symbol marker of the features using the angle field value" ) );
+  addParameter( applySymbologyParam.release() );
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Aligned layer" ), Qgis::ProcessingSourceType::VectorPoint ) );
 }

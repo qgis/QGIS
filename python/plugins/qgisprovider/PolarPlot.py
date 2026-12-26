@@ -51,14 +51,15 @@ class PolarPlot(QgisAlgorithm):
         self.addParameter(
             QgsProcessingParameterFeatureSource(self.INPUT, self.tr("Input layer"))
         )
-        self.addParameter(
-            QgsProcessingParameterField(
-                self.VALUE_FIELD,
-                self.tr("Value field"),
-                parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.DataType.Numeric,
-            )
+
+        value_param = QgsProcessingParameterField(
+            self.VALUE_FIELD,
+            self.tr("Value field"),
+            parentLayerParameterName=self.INPUT,
+            type=QgsProcessingParameterField.DataType.Numeric,
         )
+        value_param.setHelp(self.tr("Value to use for the plot (Y axis)."))
+        self.addParameter(value_param)
 
         self.addParameter(
             QgsProcessingParameterFileDestination(

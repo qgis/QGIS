@@ -69,7 +69,11 @@ QgsPdalThinByRadiusAlgorithm *QgsPdalThinByRadiusAlgorithm::createInstance() con
 void QgsPdalThinByRadiusAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterPointCloudLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterNumber( u"SAMPLING_RADIUS"_s, QObject::tr( "Sampling radius (in map units)" ), Qgis::ProcessingNumberParameterType::Double, 1.0, false, 1e-9 ) );
+
+  auto samplingRadiusParam
+    = std::make_unique<QgsProcessingParameterNumber>( u"SAMPLING_RADIUS"_s, QObject::tr( "Sampling radius (in map units)" ), Qgis::ProcessingNumberParameterType::Double, 1.0, false, 1e-9 );
+  samplingRadiusParam->setHelp( QObject::tr( "Distance within which points are sampled to a unique point" ) );
+  addParameter( samplingRadiusParam.release() );
 
   createCommonParameters();
   createVpcOutputFormatParameter();

@@ -53,19 +53,23 @@ class VectorLayerHistogram(QgisAlgorithm):
         self.addParameter(
             QgsProcessingParameterFeatureSource(self.INPUT, self.tr("Input layer"))
         )
-        self.addParameter(
-            QgsProcessingParameterField(
-                self.FIELD,
-                self.tr("Attribute"),
-                parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.DataType.Numeric,
-            )
+
+        field_param = QgsProcessingParameterField(
+            self.FIELD,
+            self.tr("Attribute"),
+            parentLayerParameterName=self.INPUT,
+            type=QgsProcessingParameterField.DataType.Numeric,
         )
-        self.addParameter(
-            QgsProcessingParameterNumber(
-                self.BINS, self.tr("number of bins"), minValue=2, defaultValue=10
-            )
+        field_param.setHelp(self.tr("Value to use for the plot (Y axis)."))
+        self.addParameter(field_param)
+
+        bins_param = QgsProcessingParameterNumber(
+            self.BINS, self.tr("number of bins"), minValue=2, defaultValue=10
         )
+        bins_param.setHelp(
+            self.tr("The number of bins to use in the histogram (X axis).")
+        )
+        self.addParameter(bins_param)
 
         self.addParameter(
             QgsProcessingParameterFileDestination(

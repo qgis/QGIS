@@ -55,7 +55,11 @@ QString QgsRasterLayerUniqueValuesReportAlgorithm::groupId() const
 void QgsRasterLayerUniqueValuesReportAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterRasterLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterBand( u"BAND"_s, QObject::tr( "Band number" ), 1, u"INPUT"_s ) );
+
+  auto bandParam = std::make_unique<QgsProcessingParameterBand>( u"BAND"_s, QObject::tr( "Band number" ), 1, u"INPUT"_s );
+  bandParam->setHelp( QObject::tr( "If the raster is multiband, choose the band you want to get statistics for." ) );
+  addParameter( bandParam.release() );
+
   addParameter(
     new QgsProcessingParameterFileDestination( u"OUTPUT_HTML_FILE"_s, QObject::tr( "Unique values report" ), QgsFileFilterGenerator::fileFilter( QgsFileFilterGenerator::StandardFileFormat::HTML ), QVariant(), true )
   );

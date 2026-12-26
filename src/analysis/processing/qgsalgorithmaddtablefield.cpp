@@ -86,7 +86,9 @@ QgsAddTableFieldAlgorithm *QgsAddTableFieldAlgorithm::createInstance() const
 
 void QgsAddTableFieldAlgorithm::initParameters( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterString( u"FIELD_NAME"_s, QObject::tr( "Field name" ) ) );
+  auto fieldNameParam = std::make_unique<QgsProcessingParameterString>( u"FIELD_NAME"_s, QObject::tr( "Field name" ) );
+  fieldNameParam->setHelp( QObject::tr( "Name of the new field" ) );
+  addParameter( fieldNameParam.release() );
 
   QStringList typeStrings;
   QVariantList icons;
@@ -111,13 +113,26 @@ void QgsAddTableFieldAlgorithm::initParameters( const QVariantMap & )
   }
 
   auto fieldTypes = std::make_unique<QgsProcessingParameterEnum>( u"FIELD_TYPE"_s, QObject::tr( "Field type" ), typeStrings, false, 0 );
+  fieldTypes->setHelp( QObject::tr( "Data type of the new field." ) );
   fieldTypes->setMetadata( { QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"icons"_s, icons } } ) } } ) } );
   addParameter( fieldTypes.release() );
-  addParameter( new QgsProcessingParameterNumber( u"FIELD_LENGTH"_s, QObject::tr( "Field length" ), Qgis::ProcessingNumberParameterType::Integer, 10, false, 1, 255 ) );
-  addParameter( new QgsProcessingParameterNumber( u"FIELD_PRECISION"_s, QObject::tr( "Field precision" ), Qgis::ProcessingNumberParameterType::Integer, 0, false, 0, 10 ) );
 
-  addParameter( new QgsProcessingParameterString( u"FIELD_ALIAS"_s, QObject::tr( "Field alias" ), QVariant(), false, true ) );
-  addParameter( new QgsProcessingParameterString( u"FIELD_COMMENT"_s, QObject::tr( "Field comment" ), QVariant(), false, true ) );
+  auto fieldLengthParam = std::make_unique<QgsProcessingParameterNumber>( u"FIELD_LENGTH"_s, QObject::tr( "Field length" ), Qgis::ProcessingNumberParameterType::Integer, 10, false, 1, 255 );
+  fieldLengthParam->setHelp( QObject::tr( "Length of the field" ) );
+  addParameter( fieldLengthParam.release() );
+
+  auto fieldPrecisionParam = std::make_unique<QgsProcessingParameterNumber>( u"FIELD_PRECISION"_s, QObject::tr( "Field precision" ), Qgis::ProcessingNumberParameterType::Integer, 0, false, 0, 10 );
+  fieldPrecisionParam->setHelp( QObject::tr( "Precision of the field. Useful with Float field type." ) );
+  addParameter( fieldPrecisionParam.release() );
+
+
+  auto fieldAliasParam = std::make_unique<QgsProcessingParameterString>( u"FIELD_ALIAS"_s, QObject::tr( "Field alias" ), QVariant(), false, true );
+  fieldAliasParam->setHelp( QObject::tr( "Set a name to use as alias for the field. Not supported by all format types." ) );
+  addParameter( fieldAliasParam.release() );
+
+  auto fieldCommentParam = std::make_unique<QgsProcessingParameterString>( u"FIELD_COMMENT"_s, QObject::tr( "Field comment" ), QVariant(), false, true );
+  fieldCommentParam->setHelp( QObject::tr( "Store a comment describing the field. Not supported by all format types." ) );
+  addParameter( fieldCommentParam.release() );
 }
 
 QgsFields QgsAddTableFieldAlgorithm::outputFields( const QgsFields &inputFields ) const

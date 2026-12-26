@@ -87,17 +87,40 @@ void QgsGeometryCheckGapAlgorithm::initAlgorithm( const QVariantMap &configurati
   Q_UNUSED( configuration )
 
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) ) );
-  addParameter( new QgsProcessingParameterField( u"UNIQUE_ID"_s, QObject::tr( "Unique feature identifier" ), QString(), u"INPUT"_s ) );
-  addParameter( new QgsProcessingParameterNumber( u"GAP_THRESHOLD"_s, QObject::tr( "Gap threshold" ), Qgis::ProcessingNumberParameterType::Double, 0, false, 0.0 ) );
+
+  auto uniqueIdParam = std::make_unique<QgsProcessingParameterField>( u"UNIQUE_ID"_s, QObject::tr( "Unique feature identifier" ), QString(), u"INPUT"_s );
+  uniqueIdParam->setHelp( QObject::tr( "Field storing unique values for feature identification." ) );
+  addParameter( uniqueIdParam.release() );
+
+  auto gapThresholdParam = std::make_unique<QgsProcessingParameterNumber>( u"GAP_THRESHOLD"_s, QObject::tr( "Gap threshold" ), Qgis::ProcessingNumberParameterType::Double, 0, false, 0.0 );
+  gapThresholdParam->setHelp( QObject::tr( "Maximum area of gaps to be reported as errors, in map units. If set to 0, all the gaps are reported." ) );
+  addParameter( gapThresholdParam.release() );
 
   // Optional allowed gaps layer and buffer value
-  addParameter(
-    new QgsProcessingParameterVectorLayer( u"ALLOWED_GAPS_LAYER"_s, QObject::tr( "Allowed gaps layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ), QVariant(), true )
+  auto allowedGapsLayerParam = std::make_unique<
+    QgsProcessingParameterVectorLayer>( u"ALLOWED_GAPS_LAYER"_s, QObject::tr( "Allowed gaps layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ), QVariant(), true );
+  allowedGapsLayerParam->setHelp(
+    QObject::tr( "Optional layer specifying polygons whose areas should be ignored during the gap check. Gaps that fall entirely within these polygons will not be reported as errors." )
   );
-  addParameter( new QgsProcessingParameterDistance( u"ALLOWED_GAPS_BUFFER"_s, QObject::tr( "Allowed gaps buffer" ), QVariant(), u"ALLOWED_GAPS_LAYER"_s, true, 0.0 ) );
+  addParameter( allowedGapsLayerParam.release() );
 
-  addParameter( new QgsProcessingParameterFeatureSink( u"NEIGHBORS"_s, QObject::tr( "Neighbors layer" ), Qgis::ProcessingSourceType::Vector ) );
-  addParameter( new QgsProcessingParameterFeatureSink( u"ERRORS"_s, QObject::tr( "Gap errors" ), Qgis::ProcessingSourceType::VectorPoint, QVariant(), true, false ) );
+  auto allowedGapsBufferParam = std::make_unique<QgsProcessingParameterDistance>( u"ALLOWED_GAPS_BUFFER"_s, QObject::tr( "Allowed gaps buffer" ), QVariant(), u"ALLOWED_GAPS_LAYER"_s, true, 0.0 );
+  allowedGapsBufferParam->setHelp(
+    QObject::tr(
+      "Buffer distance to apply to the allowed gaps layer, in selected units. Gaps located within this buffered area are ignored. Allows adding a spatial tolerance around allowed gaps to avoid "
+      "reporting near-boundary gaps as errors."
+    )
+  );
+  addParameter( allowedGapsBufferParam.release() );
+
+  auto neighborsParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"NEIGHBORS"_s, QObject::tr( "Neighbors layer" ), Qgis::ProcessingSourceType::Vector );
+  neighborsParam->setHelp( QObject::tr( "Specification of the output table representing the gap ID and the unique ID of its neighbor features." ) );
+  addParameter( neighborsParam.release() );
+
+  auto errorsParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"ERRORS"_s, QObject::tr( "Gap errors" ), Qgis::ProcessingSourceType::VectorPoint, QVariant(), true, false );
+  errorsParam->setHelp( QObject::tr( "Specification of the output layer containing the centroid points of the gaps." ) );
+  addParameter( errorsParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Gap features" ), Qgis::ProcessingSourceType::VectorPolygon ) );
 
   auto tolerance = std::make_unique<QgsProcessingParameterNumber>( u"TOLERANCE"_s, QObject::tr( "Tolerance" ), Qgis::ProcessingNumberParameterType::Integer, 8, false, 1, 13 );

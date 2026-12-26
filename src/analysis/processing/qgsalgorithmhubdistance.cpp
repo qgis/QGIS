@@ -81,13 +81,29 @@ QgsHubDistanceAlgorithm *QgsHubDistanceAlgorithm::createInstance() const
 void QgsHubDistanceAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Source layer (spokes)" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) ) );
-  addParameter( new QgsProcessingParameterFeatureSource( u"HUBS"_s, QObject::tr( "Destination layer (hubs)" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) ) );
-  addParameter( new QgsProcessingParameterField( u"FIELD"_s, QObject::tr( "Hub layer name attribute" ), QVariant(), u"HUBS"_s ) );
+
+  auto hubsParam
+    = std::make_unique<QgsProcessingParameterFeatureSource>( u"HUBS"_s, QObject::tr( "Destination layer (hubs)" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) );
+  hubsParam->setHelp( QObject::tr( "Vector layer containing the features to search for" ) );
+  addParameter( hubsParam.release() );
+
+  auto fieldParam = std::make_unique<QgsProcessingParameterField>( u"FIELD"_s, QObject::tr( "Hub layer name attribute" ), QVariant(), u"HUBS"_s );
+  fieldParam->setHelp( QObject::tr( "Field to use to uniquely identify features of the destination layer. Used in the output attribute table" ) );
+  addParameter( fieldParam.release() );
 
   const QStringList options = QStringList() << QObject::tr( "Meters" ) << QObject::tr( "Feet" ) << QObject::tr( "Miles" ) << QObject::tr( "Kilometers" ) << QObject::tr( "Layer Units" );
-  addParameter( new QgsProcessingParameterEnum( u"UNIT"_s, QObject::tr( "Measurement unit" ), options, false, 0 ) );
-  addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT_LINES"_s, QObject::tr( "Hub lines" ), Qgis::ProcessingSourceType::VectorLine, QVariant(), true, true ) );
-  addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT_POINTS"_s, QObject::tr( "Hub points" ), Qgis::ProcessingSourceType::VectorPoint, QVariant(), true, false ) );
+
+  auto unitParam = std::make_unique<QgsProcessingParameterEnum>( u"UNIT"_s, QObject::tr( "Measurement unit" ), options, false, 0 );
+  unitParam->setHelp( QObject::tr( "Units in which to report the distance to the closest feature" ) );
+  addParameter( unitParam.release() );
+
+  auto outputLinesParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"OUTPUT_LINES"_s, QObject::tr( "Hub lines" ), Qgis::ProcessingSourceType::VectorLine, QVariant(), true, true );
+  outputLinesParam->setHelp( QObject::tr( "Specify the output line vector layer connecting the matching points." ) );
+  addParameter( outputLinesParam.release() );
+
+  auto outputPointsParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"OUTPUT_POINTS"_s, QObject::tr( "Hub points" ), Qgis::ProcessingSourceType::VectorPoint, QVariant(), true, false );
+  outputPointsParam->setHelp( QObject::tr( "Specify the output point vector layer with the nearest hub." ) );
+  addParameter( outputPointsParam.release() );
 }
 
 QVariantMap QgsHubDistanceAlgorithm::processAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback *feedback )

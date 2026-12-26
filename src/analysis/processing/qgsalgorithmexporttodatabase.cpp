@@ -57,13 +57,41 @@ QString QgsExportToDatabaseAlgorithm::groupId() const
 void QgsExportToDatabaseAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Layer to export" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Vector ) ) );
-  addParameter( new QgsProcessingParameterProviderConnectionType( u"CONNECTION_TYPE"_s, QObject::tr( "Connection type" ) ) );
-  addParameter( new QgsProcessingParameterProviderConnection( u"DATABASE"_s, QObject::tr( "Database (connection name)" ), QString(), QVariant(), false, u"CONNECTION_TYPE"_s ) );
-  addParameter( new QgsProcessingParameterDatabaseSchema( u"SCHEMA"_s, QObject::tr( "Schema (schema name)" ), u"DATABASE"_s, QString(), true ) );
-  addParameter( new QgsProcessingParameterDatabaseTable( u"TABLENAME"_s, QObject::tr( "Table to export to (leave blank to use layer name)" ), u"DATABASE"_s, u"SCHEMA"_s, QVariant(), true, true ) );
-  addParameter( new QgsProcessingParameterField( u"PRIMARY_KEY"_s, QObject::tr( "Primary key field" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, false, true ) );
-  addParameter( new QgsProcessingParameterString( u"GEOMETRY_COLUMN"_s, QObject::tr( "Geometry column" ), u"geom"_s ) );
-  addParameter( new QgsProcessingParameterBoolean( u"OVERWRITE"_s, QObject::tr( "Overwrite" ), true ) );
+
+  auto connectionTypeParam = std::make_unique<QgsProcessingParameterProviderConnectionType>( u"CONNECTION_TYPE"_s, QObject::tr( "Connection type" ) );
+  connectionTypeParam->setHelp( QObject::tr( "The provider used to connect to the database." ) );
+  addParameter( connectionTypeParam.release() );
+
+  auto databaseParam = std::make_unique<QgsProcessingParameterProviderConnection>( u"DATABASE"_s, QObject::tr( "Database (connection name)" ), QString(), QVariant(), false, u"CONNECTION_TYPE"_s );
+  databaseParam->setHelp( QObject::tr( "The database connection (not the database name)." ) );
+  addParameter( databaseParam.release() );
+
+  auto schemaParam = std::make_unique<QgsProcessingParameterDatabaseSchema>( u"SCHEMA"_s, QObject::tr( "Schema (schema name)" ), u"DATABASE"_s, QString(), true );
+  schemaParam->setHelp( QObject::tr( "Name of the schema to store the data. It can be a new one or already exist." ) );
+  addParameter( schemaParam.release() );
+
+  auto tablenameParam
+    = std::make_unique<QgsProcessingParameterDatabaseTable>( u"TABLENAME"_s, QObject::tr( "Table to export to (leave blank to use layer name)" ), u"DATABASE"_s, u"SCHEMA"_s, QVariant(), true, true );
+  tablenameParam->setHelp( QObject::tr( "Defines a table name for the imported vector file. If nothing is added, the layer name will be used." ) );
+  addParameter( tablenameParam.release() );
+
+  auto primaryKeyParam
+    = std::make_unique<QgsProcessingParameterField>( u"PRIMARY_KEY"_s, QObject::tr( "Primary key field" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, false, true );
+  primaryKeyParam->setHelp( QObject::tr( "Sets the primary key field from an existing field in the vector layer. A column with unique values can be used as Primary key for the database." ) );
+  addParameter( primaryKeyParam.release() );
+
+  auto geometryColumnParam = std::make_unique<QgsProcessingParameterString>( u"GEOMETRY_COLUMN"_s, QObject::tr( "Geometry column" ), u"geom"_s );
+  geometryColumnParam->setHelp( QObject::tr( "Defines the name of the geometry column in the new PostgreSQL table. Geometry information for the features is stored in this column." ) );
+  addParameter( geometryColumnParam.release() );
+
+  auto overwriteParam = std::make_unique<QgsProcessingParameterBoolean>( u"OVERWRITE"_s, QObject::tr( "Overwrite" ), true );
+  overwriteParam->setHelp(
+    QObject::tr(
+      "If the specified table exists, setting this option to True will make sure that it is deleted and a new table will be created before the features are added. If this option is False and the "
+      "table exists, the algorithm will throw an exception (“relation already exists”)."
+    )
+  );
+  addParameter( overwriteParam.release() );
 
   addOutput( new QgsProcessingOutputVectorLayer( u"OUTPUT"_s, QObject::tr( "Output layer" ) ) );
 }

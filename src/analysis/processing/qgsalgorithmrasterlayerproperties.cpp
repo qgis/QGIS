@@ -53,7 +53,10 @@ QString QgsRasterLayerPropertiesAlgorithm::groupId() const
 void QgsRasterLayerPropertiesAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterRasterLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterBand( u"BAND"_s, QObject::tr( "Band number" ), QVariant(), u"INPUT"_s, true ) );
+
+  auto bandParam = std::make_unique<QgsProcessingParameterBand>( u"BAND"_s, QObject::tr( "Band number" ), QVariant(), u"INPUT"_s, true );
+  bandParam->setHelp( QObject::tr( "Whether to also return properties of a specific band. If a band is specified, the noData value for the selected band is also returned." ) );
+  addParameter( bandParam.release() );
 
   addOutput( new QgsProcessingOutputNumber( u"X_MIN"_s, QObject::tr( "Minimum x-coordinate" ) ) );
   addOutput( new QgsProcessingOutputNumber( u"X_MAX"_s, QObject::tr( "Maximum x-coordinate" ) ) );

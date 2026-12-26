@@ -95,19 +95,36 @@ Qgis::ProcessingFeatureSourceFlags QgsAddIncrementalFieldAlgorithm::sourceFlags(
 
 void QgsAddIncrementalFieldAlgorithm::initParameters( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterString( u"FIELD_NAME"_s, QObject::tr( "Field name" ), u"AUTO"_s ) );
-  addParameter( new QgsProcessingParameterNumber( u"START"_s, QObject::tr( "Start values at" ), Qgis::ProcessingNumberParameterType::Integer, 0, true ) );
-  addParameter( new QgsProcessingParameterNumber( u"MODULUS"_s, QObject::tr( "Modulus value" ), Qgis::ProcessingNumberParameterType::Integer, QVariant( 0 ), true ) );
-  addParameter( new QgsProcessingParameterField( u"GROUP_FIELDS"_s, QObject::tr( "Group values by" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true ) );
+  auto fieldNameParam = std::make_unique<QgsProcessingParameterString>( u"FIELD_NAME"_s, QObject::tr( "Field name" ), u"AUTO"_s );
+  fieldNameParam->setHelp( QObject::tr( "Name of the field with autoincremental values" ) );
+  addParameter( fieldNameParam.release() );
+
+  auto startParam = std::make_unique<QgsProcessingParameterNumber>( u"START"_s, QObject::tr( "Start values at" ), Qgis::ProcessingNumberParameterType::Integer, 0, true );
+  startParam->setHelp( QObject::tr( "Choose the initial number of the incremental count" ) );
+  addParameter( startParam.release() );
+
+  auto modulusParam = std::make_unique<QgsProcessingParameterNumber>( u"MODULUS"_s, QObject::tr( "Modulus value" ), Qgis::ProcessingNumberParameterType::Integer, QVariant( 0 ), true );
+  modulusParam->setHelp( QObject::tr( "Specifying an optional modulus value will restart the count to START whenever the field value reaches the modulus value. 0 means no restart." ) );
+  addParameter( modulusParam.release() );
+
+  auto groupFieldsParam
+    = std::make_unique<QgsProcessingParameterField>( u"GROUP_FIELDS"_s, QObject::tr( "Group values by" ), QVariant(), u"INPUT"_s, Qgis::ProcessingFieldParameterDataType::Any, true, true );
+  groupFieldsParam->setHelp(
+    QObject::tr( "Select grouping field(s): instead of a single count run for the whole layer, a separate count is processed for each value returned by the combination of these fields." )
+  );
+  addParameter( groupFieldsParam.release() );
 
   // sort params
   auto sortExp = std::make_unique<QgsProcessingParameterExpression>( u"SORT_EXPRESSION"_s, QObject::tr( "Sort expression" ), QVariant(), u"INPUT"_s, true );
+  sortExp->setHelp( QObject::tr( "Use an expression to sort the features in the layer either globally or if set, based on group fields." ) );
   sortExp->setFlags( sortExp->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( sortExp.release() );
   auto sortAscending = std::make_unique<QgsProcessingParameterBoolean>( u"SORT_ASCENDING"_s, QObject::tr( "Sort ascending" ), true );
+  sortAscending->setHelp( QObject::tr( "When a sort expression is set, use this option to control the order in which features are assigned values." ) );
   sortAscending->setFlags( sortAscending->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( sortAscending.release() );
   auto sortNullsFirst = std::make_unique<QgsProcessingParameterBoolean>( u"SORT_NULLS_FIRST"_s, QObject::tr( "Sort nulls first" ), false );
+  sortNullsFirst->setHelp( QObject::tr( "When a sort expression is set, use this option to set whether Null values are counted first or last." ) );
   sortNullsFirst->setFlags( sortNullsFirst->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( sortNullsFirst.release() );
 }

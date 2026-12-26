@@ -33,7 +33,9 @@ QStringList QgsStrahlerOrderAlgorithmBase::tags() const
 
 void QgsStrahlerOrderAlgorithmBase::addCommonParameters()
 {
-  addParameter( new QgsProcessingParameterNumber( u"THRESHOLD"_s, QObject::tr( "Minimum stream order threshold" ), Qgis::ProcessingNumberParameterType::Integer, 1, false, 1 ) );
+  auto thresholdParam = std::make_unique<QgsProcessingParameterNumber>( u"THRESHOLD"_s, QObject::tr( "Minimum stream order threshold" ), Qgis::ProcessingNumberParameterType::Integer, 1, false, 1 );
+  thresholdParam->setHelp( QObject::tr( "Minimum stream order threshold" ) );
+  addParameter( thresholdParam.release() );
 
   auto outputNodataParam = std::make_unique<QgsProcessingParameterNumber>( u"NODATA"_s, QObject::tr( "Output NoData value" ), Qgis::ProcessingNumberParameterType::Integer, -9999 );
   outputNodataParam->setHelp( QObject::tr( "The NODATA value to use in the output raster." ) );
@@ -41,7 +43,13 @@ void QgsStrahlerOrderAlgorithmBase::addCommonParameters()
   addParameter( outputNodataParam.release() );
 
   auto creationOptsParam = std::make_unique<QgsProcessingParameterString>( u"CREATION_OPTIONS"_s, QObject::tr( "Creation options" ), QVariant(), false, true );
-  creationOptsParam->setHelp( QObject::tr( "The raster creation options for the output raster. These options control things like colorimetry, compression, etc." ) );
+  creationOptsParam->setHelp(
+    QObject::tr( "For adding one or more creation options that control the raster to be created (colors, block size, file compression…)." )
+    + "\n"
+    + QObject::tr( "The options are GDAL driver specific and should be compatible with the output raster format." )
+    + "\n\n"
+    + QObject::tr( "In Batch Process and Model Designer multiple options should be separated with a pipe character (|)." )
+  );
   creationOptsParam->setMetadata( QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"widget_type"_s, u"rasteroptions"_s } } ) } } ) );
   creationOptsParam->setFlags( creationOptsParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( creationOptsParam.release() );

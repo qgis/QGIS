@@ -92,11 +92,18 @@ void QgsZonalStatisticsFeatureBasedAlgorithm::initParameters( const QVariantMap 
   }
 
   addParameter( new QgsProcessingParameterRasterLayer( u"INPUT_RASTER"_s, QObject::tr( "Raster layer" ) ) );
-  addParameter( new QgsProcessingParameterBand( u"RASTER_BAND"_s, QObject::tr( "Raster band" ), 1, u"INPUT_RASTER"_s ) );
 
-  addParameter( new QgsProcessingParameterString( u"COLUMN_PREFIX"_s, QObject::tr( "Output column prefix" ), u"_"_s ) );
+  auto rasterBandParam = std::make_unique<QgsProcessingParameterBand>( u"RASTER_BAND"_s, QObject::tr( "Raster band" ), 1, u"INPUT_RASTER"_s );
+  rasterBandParam->setHelp( QObject::tr( "If the raster is multiband, choose a band for the statistics." ) );
+  addParameter( rasterBandParam.release() );
 
-  addParameter( new QgsProcessingParameterEnum( u"STATISTICS"_s, QObject::tr( "Statistics to calculate" ), statChoices, true, QVariantList() << 0 << 1 << 2 ) );
+  auto columnPrefixParam = std::make_unique<QgsProcessingParameterString>( u"COLUMN_PREFIX"_s, QObject::tr( "Output column prefix" ), u"_"_s );
+  columnPrefixParam->setHelp( QObject::tr( "Prefix for the output columns names." ) );
+  addParameter( columnPrefixParam.release() );
+
+  auto statisticsParam = std::make_unique<QgsProcessingParameterEnum>( u"STATISTICS"_s, QObject::tr( "Statistics to calculate" ), statChoices, true, QVariantList() << 0 << 1 << 2 );
+  statisticsParam->setHelp( QObject::tr( "List of statistical operator for the output." ) );
+  addParameter( statisticsParam.release() );
 }
 
 QString QgsZonalStatisticsFeatureBasedAlgorithm::outputName() const

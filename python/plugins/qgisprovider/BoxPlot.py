@@ -59,51 +59,67 @@ class BoxPlot(QgisAlgorithm):
         self.addParameter(
             QgsProcessingParameterFeatureSource(self.INPUT, self.tr("Input layer"))
         )
-        self.addParameter(
-            QgsProcessingParameterField(
-                self.NAME_FIELD,
-                self.tr("Category name field"),
-                parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.DataType.Any,
-            )
+        name_param = QgsProcessingParameterField(
+            self.NAME_FIELD,
+            self.tr("Category name field"),
+            parentLayerParameterName=self.INPUT,
+            type=QgsProcessingParameterField.DataType.Any,
         )
-        self.addParameter(
-            QgsProcessingParameterField(
-                self.VALUE_FIELD,
-                self.tr("Value field"),
-                parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.DataType.Numeric,
-            )
+        name_param.setHelp(
+            self.tr("Categorical field to use for grouping the boxes (X axis)")
         )
+        self.addParameter(name_param)
+
+        value_param = QgsProcessingParameterField(
+            self.VALUE_FIELD,
+            self.tr("Value field"),
+            parentLayerParameterName=self.INPUT,
+            type=QgsProcessingParameterField.DataType.Numeric,
+        )
+        value_param.setHelp(self.tr("Value to use for the plot (Y axis)."))
+        self.addParameter(value_param)
+
         msd = [
             self.tr("Show Mean"),
             self.tr("Show Standard Deviation"),
             self.tr("Don't show Mean and Standard Deviation"),
         ]
-        self.addParameter(
-            QgsProcessingParameterEnum(
-                self.MSD,
-                self.tr("Additional Statistic Lines"),
-                options=msd,
-                defaultValue=0,
+        msd_param = QgsProcessingParameterEnum(
+            self.MSD,
+            self.tr("Additional Statistic Lines"),
+            options=msd,
+            defaultValue=0,
+        )
+        msd_param.setHelp(
+            self.tr("Additional statistics information to add to the plot.")
+        )
+        self.addParameter(msd_param)
+
+        title_param = QgsProcessingParameterString(
+            self.TITLE, self.tr("Title"), optional=True
+        )
+        title_param.setHelp(self.tr("Title of the plot"))
+        self.addParameter(title_param)
+
+        x_axis_param = QgsProcessingParameterString(
+            self.XAXIS_TITLE, self.tr("X-axis title"), optional=True
+        )
+        x_axis_param.setHelp(
+            self.tr(
+                "If empty, the name of the category field is used. With a single space, the axis title is not shown."
             )
         )
+        self.addParameter(x_axis_param)
 
-        self.addParameter(
-            QgsProcessingParameterString(self.TITLE, self.tr("Title"), optional=True)
+        y_axis_param = QgsProcessingParameterString(
+            self.YAXIS_TITLE, self.tr("Y-axis title"), optional=True
         )
-
-        self.addParameter(
-            QgsProcessingParameterString(
-                self.XAXIS_TITLE, self.tr("X-axis title"), optional=True
+        y_axis_param.setHelp(
+            self.tr(
+                "If empty, the name of the value field is used. With a single space, the axis title is not shown."
             )
         )
-
-        self.addParameter(
-            QgsProcessingParameterString(
-                self.YAXIS_TITLE, self.tr("Y-axis title"), optional=True
-            )
-        )
+        self.addParameter(y_axis_param)
 
         self.addParameter(
             QgsProcessingParameterFileDestination(

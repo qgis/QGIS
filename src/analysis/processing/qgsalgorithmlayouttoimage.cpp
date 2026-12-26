@@ -67,27 +67,34 @@ QString QgsLayoutToImageAlgorithm::shortHelpString() const
 
 void QgsLayoutToImageAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterLayout( u"LAYOUT"_s, QObject::tr( "Print layout" ) ) );
+  auto layoutParam = std::make_unique<QgsProcessingParameterLayout>( u"LAYOUT"_s, QObject::tr( "Print layout" ) );
+  layoutParam->setHelp( QObject::tr( "Layout to export" ) );
+  addParameter( layoutParam.release() );
 
   auto layersParam
     = std::make_unique<QgsProcessingParameterMultipleLayers>( u"LAYERS"_s, QObject::tr( "Map layers to assign to unlocked map item(s)" ), Qgis::ProcessingSourceType::MapLayer, QVariant(), true );
   layersParam->setFlags( layersParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  layersParam->setHelp( QObject::tr( "Layers to display in the map item(s) whose contents are not locked" ) );
   addParameter( layersParam.release() );
 
   auto dpiParam = std::make_unique<QgsProcessingParameterNumber>( u"DPI"_s, QObject::tr( "DPI (leave blank for default layout DPI)" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 0 );
   dpiParam->setFlags( dpiParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  dpiParam->setHelp( QObject::tr( "DPI of the output file(s). If not set, the value in the print layout settings will be used." ) );
   addParameter( dpiParam.release() );
 
   auto appendGeorefParam = std::make_unique<QgsProcessingParameterBoolean>( u"GEOREFERENCE"_s, QObject::tr( "Generate world file" ), true );
   appendGeorefParam->setFlags( appendGeorefParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  appendGeorefParam->setHelp( QObject::tr( "Determines if a world file should be generated" ) );
   addParameter( appendGeorefParam.release() );
 
   auto exportRDFParam = std::make_unique<QgsProcessingParameterBoolean>( u"INCLUDE_METADATA"_s, QObject::tr( "Export RDF metadata (title, author, etc.)" ), true );
   exportRDFParam->setFlags( exportRDFParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  exportRDFParam->setHelp( QObject::tr( "Determines if RDF metadata (title, author, …) should be generated" ) );
   addParameter( exportRDFParam.release() );
 
   auto antialias = std::make_unique<QgsProcessingParameterBoolean>( u"ANTIALIAS"_s, QObject::tr( "Enable antialiasing" ), true );
   antialias->setFlags( antialias->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  antialias->setHelp( QObject::tr( "Determines if antialiasing should be enabled" ) );
   addParameter( antialias.release() );
 
   addParameter( new QgsProcessingParameterFileDestination( u"OUTPUT"_s, QObject::tr( "Image file" ), QgsProcessingUtils::supportedImageFileFilters() ) );

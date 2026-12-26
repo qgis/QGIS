@@ -68,7 +68,10 @@ QgsPdalMergeAlgorithm *QgsPdalMergeAlgorithm::createInstance() const
 
 void QgsPdalMergeAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterMultipleLayers( u"LAYERS"_s, QObject::tr( "Input layers" ), Qgis::ProcessingSourceType::PointCloud ) );
+  auto layersParam = std::make_unique<QgsProcessingParameterMultipleLayers>( u"LAYERS"_s, QObject::tr( "Input layers" ), Qgis::ProcessingSourceType::PointCloud );
+  layersParam->setHelp( QObject::tr( "Input point cloud layers to merge into a single one" ) );
+  addParameter( layersParam.release() );
+
   createCommonParameters();
   addParameter( new QgsProcessingParameterPointCloudDestination( u"OUTPUT"_s, QObject::tr( "Merged" ) ) );
 }

@@ -80,8 +80,13 @@ QgsRenameTableFieldAlgorithm *QgsRenameTableFieldAlgorithm::createInstance() con
 
 void QgsRenameTableFieldAlgorithm::initParameters( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterField( u"FIELD"_s, QObject::tr( "Field to rename" ), QVariant(), u"INPUT"_s ) );
-  addParameter( new QgsProcessingParameterString( u"NEW_NAME"_s, QObject::tr( "New field name" ) ) );
+  auto fieldParam = std::make_unique<QgsProcessingParameterField>( u"FIELD"_s, QObject::tr( "Field to rename" ), QVariant(), u"INPUT"_s );
+  fieldParam->setHelp( QObject::tr( "The field to be altered" ) );
+  addParameter( fieldParam.release() );
+
+  auto newNameParam = std::make_unique<QgsProcessingParameterString>( u"NEW_NAME"_s, QObject::tr( "New field name" ) );
+  newNameParam->setHelp( QObject::tr( "The new field name" ) );
+  addParameter( newNameParam.release() );
 }
 
 QgsFields QgsRenameTableFieldAlgorithm::outputFields( const QgsFields &inputFields ) const

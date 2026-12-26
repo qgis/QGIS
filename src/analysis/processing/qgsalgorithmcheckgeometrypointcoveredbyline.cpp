@@ -83,9 +83,18 @@ void QgsGeometryCheckPointCoveredByLineAlgorithm::initAlgorithm( const QVariantM
   Q_UNUSED( configuration )
 
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPoint ) ) );
-  addParameter( new QgsProcessingParameterField( u"UNIQUE_ID"_s, QObject::tr( "Unique feature identifier" ), QString(), u"INPUT"_s ) );
-  addParameter( new QgsProcessingParameterMultipleLayers( u"LINES"_s, QObject::tr( "Line layers" ), Qgis::ProcessingSourceType::VectorLine ) );
-  addParameter( new QgsProcessingParameterFeatureSink( u"ERRORS"_s, QObject::tr( "Points not covered by a line" ), Qgis::ProcessingSourceType::VectorPoint ) );
+
+  auto uniqueIdParam = std::make_unique<QgsProcessingParameterField>( u"UNIQUE_ID"_s, QObject::tr( "Unique feature identifier" ), QString(), u"INPUT"_s );
+  uniqueIdParam->setHelp( QObject::tr( "Field storing unique values for feature identification." ) );
+  addParameter( uniqueIdParam.release() );
+
+  auto linesParam = std::make_unique<QgsProcessingParameterMultipleLayers>( u"LINES"_s, QObject::tr( "Line layers" ), Qgis::ProcessingSourceType::VectorLine );
+  linesParam->setHelp( QObject::tr( "Layer(s) with the lines to check against." ) );
+  addParameter( linesParam.release() );
+
+  auto errorsParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"ERRORS"_s, QObject::tr( "Points not covered by a line" ), Qgis::ProcessingSourceType::VectorPoint );
+  errorsParam->setHelp( QObject::tr( "Specification of the output layer containing points not covered by a line." ) );
+  addParameter( errorsParam.release() );
 
   auto tolerance = std::make_unique<QgsProcessingParameterNumber>( u"TOLERANCE"_s, QObject::tr( "Tolerance" ), Qgis::ProcessingNumberParameterType::Integer, 8, false, 1, 13 );
   tolerance->setFlags( tolerance->flags() | Qgis::ProcessingParameterFlag::Advanced );

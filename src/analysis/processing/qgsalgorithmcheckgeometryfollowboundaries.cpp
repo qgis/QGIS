@@ -83,11 +83,21 @@ void QgsGeometryCheckFollowBoundariesAlgorithm::initAlgorithm( const QVariantMap
   Q_UNUSED( configuration )
 
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) ) );
-  addParameter( new QgsProcessingParameterField( u"UNIQUE_ID"_s, QObject::tr( "Unique feature identifier" ), QString(), u"INPUT"_s ) );
-  addParameter( new QgsProcessingParameterFeatureSink( u"ERRORS"_s, QObject::tr( "Errors exceeding boundaries" ), Qgis::ProcessingSourceType::VectorPoint ) );
+
+  auto uniqueIdParam = std::make_unique<QgsProcessingParameterField>( u"UNIQUE_ID"_s, QObject::tr( "Unique feature identifier" ), QString(), u"INPUT"_s );
+  uniqueIdParam->setHelp( QObject::tr( "Field storing unique values for feature identification." ) );
+  addParameter( uniqueIdParam.release() );
+
+  auto errorsParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"ERRORS"_s, QObject::tr( "Errors exceeding boundaries" ), Qgis::ProcessingSourceType::VectorPoint );
+  errorsParam->setHelp( QObject::tr( "Specification of the output layer containing the errors location." ) );
+  addParameter( errorsParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Features exceeding boundaries" ), Qgis::ProcessingSourceType::VectorPolygon, QVariant(), true, false ) );
 
-  addParameter( new QgsProcessingParameterFeatureSource( u"REF_LAYER"_s, QObject::tr( "Reference layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) ) );
+  auto refLayerParam
+    = std::make_unique<QgsProcessingParameterFeatureSource>( u"REF_LAYER"_s, QObject::tr( "Reference layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) );
+  refLayerParam->setHelp( QObject::tr( "The reference layer containing the boundaries that the input layer will be checked against." ) );
+  addParameter( refLayerParam.release() );
 
   auto tolerance = std::make_unique<QgsProcessingParameterNumber>( u"TOLERANCE"_s, QObject::tr( "Tolerance" ), Qgis::ProcessingNumberParameterType::Integer, 8, false, 1, 13 );
   tolerance->setFlags( tolerance->flags() | Qgis::ProcessingParameterFlag::Advanced );

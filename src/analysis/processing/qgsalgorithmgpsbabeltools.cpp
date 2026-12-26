@@ -67,9 +67,15 @@ void QgsConvertGpxFeatureTypeAlgorithm::initAlgorithm( const QVariantMap & )
     new QgsProcessingParameterFile( u"INPUT"_s, QObject::tr( "Input file" ), Qgis::ProcessingFileParameterBehavior::File, QString(), QVariant(), false, QObject::tr( "GPX files" ) + u" (*.gpx *.GPX)"_s )
   );
 
-  addParameter(
-    new QgsProcessingParameterEnum( u"CONVERSION"_s, QObject::tr( "Conversion" ), { QObject::tr( "Waypoints from a Route" ), QObject::tr( "Waypoints from a Track" ), QObject::tr( "Route from Waypoints" ), QObject::tr( "Track from Waypoints" ) }, false, 0 )
+  auto conversionParam = std::make_unique<QgsProcessingParameterEnum>(
+    u"CONVERSION"_s,
+    QObject::tr( "Conversion" ),
+    QStringList() << QObject::tr( "Waypoints from a Route" ) << QObject::tr( "Waypoints from a Track" ) << QObject::tr( "Route from Waypoints" ) << QObject::tr( "Track from Waypoints" ),
+    false,
+    0
   );
+  conversionParam->setHelp( QObject::tr( "The type of conversion to apply" ) );
+  addParameter( conversionParam.release() );
 
   addParameter( new QgsProcessingParameterFileDestination( u"OUTPUT"_s, QObject::tr( "Output" ), QObject::tr( "GPX files" ) + u" (*.gpx *.GPX)"_s ) );
 
@@ -267,6 +273,7 @@ void QgsConvertGpsDataAlgorithm::initAlgorithm( const QVariantMap & )
   ) );
 
   auto formatParam = std::make_unique<QgsProcessingParameterString>( u"FORMAT"_s, QObject::tr( "Format" ) );
+  formatParam->setHelp( QObject::tr( "Format of the file to convert" ) );
 
   QStringList formats;
   const QStringList formatNames = QgsApplication::gpsBabelFormatRegistry()->importFormatNames();
@@ -278,7 +285,10 @@ void QgsConvertGpsDataAlgorithm::initAlgorithm( const QVariantMap & )
   formatParam->setMetadata( { { u"widget_wrapper"_s, QVariantMap( { { u"value_hints"_s, formats } } ) } } );
   addParameter( formatParam.release() );
 
-  addParameter( new QgsProcessingParameterEnum( u"FEATURE_TYPE"_s, QObject::tr( "Feature type" ), { QObject::tr( "Waypoints" ), QObject::tr( "Routes" ), QObject::tr( "Tracks" ) }, false, 0 ) );
+  auto featureTypeParam = std::make_unique<
+    QgsProcessingParameterEnum>( u"FEATURE_TYPE"_s, QObject::tr( "Feature type" ), QStringList() << QObject::tr( "Waypoints" ) << QObject::tr( "Routes" ) << QObject::tr( "Tracks" ), false, 0 );
+  featureTypeParam->setHelp( QObject::tr( "The type of data to convert" ) );
+  addParameter( featureTypeParam.release() );
 
   addParameter( new QgsProcessingParameterFileDestination( u"OUTPUT"_s, QObject::tr( "Output" ), QObject::tr( "GPX files" ) + u" (*.gpx *.GPX)"_s ) );
 
@@ -455,6 +465,7 @@ QString QgsDownloadGpsDataAlgorithm::groupId() const
 void QgsDownloadGpsDataAlgorithm::initAlgorithm( const QVariantMap & )
 {
   auto deviceParam = std::make_unique<QgsProcessingParameterString>( u"DEVICE"_s, QObject::tr( "Device" ) );
+  deviceParam->setHelp( QObject::tr( "The GPS device used to create the data. Must be declared in GPS Settings dialog." ) );
 
   QStringList deviceNames = QgsApplication::gpsBabelFormatRegistry()->deviceNames();
   std::sort( deviceNames.begin(), deviceNames.end(), []( const QString &a, const QString &b ) { return a.compare( b, Qt::CaseInsensitive ) < 0; } );
@@ -465,6 +476,7 @@ void QgsDownloadGpsDataAlgorithm::initAlgorithm( const QVariantMap & )
 
   const QList<QPair<QString, QString>> devices = QgsGpsDetector::availablePorts() << QPair<QString, QString>( u"usb:"_s, u"usb:"_s );
   auto portParam = std::make_unique<QgsProcessingParameterString>( u"PORT"_s, QObject::tr( "Port" ) );
+  portParam->setHelp( QObject::tr( "The port the device is connected to. Available ports depend on the OS." ) );
 
   QStringList ports;
   for ( auto it = devices.constBegin(); it != devices.constEnd(); ++it )
@@ -474,7 +486,10 @@ void QgsDownloadGpsDataAlgorithm::initAlgorithm( const QVariantMap & )
   portParam->setMetadata( { { u"widget_wrapper"_s, QVariantMap( { { u"value_hints"_s, ports } } ) } } );
   addParameter( portParam.release() );
 
-  addParameter( new QgsProcessingParameterEnum( u"FEATURE_TYPE"_s, QObject::tr( "Feature type" ), { QObject::tr( "Waypoints" ), QObject::tr( "Routes" ), QObject::tr( "Tracks" ) }, false, 0 ) );
+  auto featureTypeParam = std::make_unique<
+    QgsProcessingParameterEnum>( u"FEATURE_TYPE"_s, QObject::tr( "Feature type" ), QStringList() << QObject::tr( "Waypoints" ) << QObject::tr( "Routes" ) << QObject::tr( "Tracks" ), false, 0 );
+  featureTypeParam->setHelp( QObject::tr( "The type of data to convert" ) );
+  addParameter( featureTypeParam.release() );
 
   addParameter( new QgsProcessingParameterFileDestination( u"OUTPUT"_s, QObject::tr( "Output" ), QObject::tr( "GPX files" ) + u" (*.gpx *.GPX)"_s ) );
 
@@ -668,6 +683,7 @@ void QgsUploadGpsDataAlgorithm::initAlgorithm( const QVariantMap & )
   );
 
   auto deviceParam = std::make_unique<QgsProcessingParameterString>( u"DEVICE"_s, QObject::tr( "Device" ) );
+  deviceParam->setHelp( QObject::tr( "The GPS device you would like to upload the data to. Must be declared in GPS Settings dialog." ) );
 
   QStringList deviceNames = QgsApplication::gpsBabelFormatRegistry()->deviceNames();
   std::sort( deviceNames.begin(), deviceNames.end(), []( const QString &a, const QString &b ) { return a.compare( b, Qt::CaseInsensitive ) < 0; } );
@@ -677,6 +693,7 @@ void QgsUploadGpsDataAlgorithm::initAlgorithm( const QVariantMap & )
 
   const QList<QPair<QString, QString>> devices = QgsGpsDetector::availablePorts() << QPair<QString, QString>( u"usb:"_s, u"usb:"_s );
   auto portParam = std::make_unique<QgsProcessingParameterString>( u"PORT"_s, QObject::tr( "Port" ) );
+  portParam->setHelp( QObject::tr( "The port the device is connected to. Available ports depend on the OS." ) );
 
   QStringList ports;
   for ( auto it = devices.constBegin(); it != devices.constEnd(); ++it )
@@ -686,7 +703,10 @@ void QgsUploadGpsDataAlgorithm::initAlgorithm( const QVariantMap & )
   portParam->setMetadata( { { u"widget_wrapper"_s, QVariantMap( { { u"value_hints"_s, ports } } ) } } );
   addParameter( portParam.release() );
 
-  addParameter( new QgsProcessingParameterEnum( u"FEATURE_TYPE"_s, QObject::tr( "Feature type" ), { QObject::tr( "Waypoints" ), QObject::tr( "Routes" ), QObject::tr( "Tracks" ) }, false, 0 ) );
+  auto featureTypeParam = std::make_unique<
+    QgsProcessingParameterEnum>( u"FEATURE_TYPE"_s, QObject::tr( "Feature type" ), QStringList() << QObject::tr( "Waypoints" ) << QObject::tr( "Routes" ) << QObject::tr( "Tracks" ), false, 0 );
+  featureTypeParam->setHelp( QObject::tr( "The type of data to upload" ) );
+  addParameter( featureTypeParam.release() );
 }
 
 QIcon QgsUploadGpsDataAlgorithm::icon() const

@@ -53,8 +53,13 @@ QString QgsMergeVectorAlgorithm::groupId() const
 
 void QgsMergeVectorAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterMultipleLayers( u"LAYERS"_s, QObject::tr( "Input layers" ), Qgis::ProcessingSourceType::Vector ) );
-  addParameter( new QgsProcessingParameterCrs( u"CRS"_s, QObject::tr( "Destination CRS" ), QVariant(), true ) );
+  auto layersParam = std::make_unique<QgsProcessingParameterMultipleLayers>( u"LAYERS"_s, QObject::tr( "Input layers" ), Qgis::ProcessingSourceType::Vector );
+  layersParam->setHelp( QObject::tr( "The layers that are to be merged into a single layer. Layers should be of the same geometry type." ) );
+  addParameter( layersParam.release() );
+
+  auto crsParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS"_s, QObject::tr( "Destination CRS" ), QVariant(), true );
+  crsParam->setHelp( QObject::tr( "Choose the CRS for the output layer. If not specified, the CRS of the first input layer is used." ) );
+  addParameter( crsParam.release() );
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Merged" ) ) );
 
   // new boolean parameter to add source layer information

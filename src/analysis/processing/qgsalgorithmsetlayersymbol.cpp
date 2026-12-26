@@ -72,9 +72,18 @@ QgsSetLayerSymbolAlgorithm *QgsSetLayerSymbolAlgorithm::createInstance() const
 void QgsSetLayerSymbolAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterVectorLayer( u"INPUT"_s, QObject::tr( "Layer" ), QList<int> { static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) } ) );
-  addParameter( new QgsProcessingParameterSymbol( u"MARKER_SYMBOL"_s, QObject::tr( "Marker symbol" ), Qgis::SymbolType::Marker ) );
-  addParameter( new QgsProcessingParameterSymbol( u"LINE_SYMBOL"_s, QObject::tr( "Line symbol" ), Qgis::SymbolType::Line ) );
-  addParameter( new QgsProcessingParameterSymbol( u"FILL_SYMBOL"_s, QObject::tr( "Fill symbol" ), Qgis::SymbolType::Fill ) );
+
+  auto markerSymbolParam = std::make_unique<QgsProcessingParameterSymbol>( u"MARKER_SYMBOL"_s, QObject::tr( "Marker symbol" ), Qgis::SymbolType::Marker );
+  markerSymbolParam->setHelp( QObject::tr( "Symbol to be used with Point layers." ) );
+  addParameter( markerSymbolParam.release() );
+
+  auto lineSymbolParam = std::make_unique<QgsProcessingParameterSymbol>( u"LINE_SYMBOL"_s, QObject::tr( "Line symbol" ), Qgis::SymbolType::Line );
+  lineSymbolParam->setHelp( QObject::tr( "Symbol to be used with Line layers." ) );
+  addParameter( lineSymbolParam.release() );
+
+  auto fillSymbolParam = std::make_unique<QgsProcessingParameterSymbol>( u"FILL_SYMBOL"_s, QObject::tr( "Fill symbol" ), Qgis::SymbolType::Fill );
+  fillSymbolParam->setHelp( QObject::tr( "Symbol to be used with Polygon layers." ) );
+  addParameter( fillSymbolParam.release() );
 
   auto saveDefaultParam = new QgsProcessingParameterBoolean( u"SAVE_AS_DEFAULT"_s, QObject::tr( "Save as default style for layer" ), false );
   saveDefaultParam->setHelp(

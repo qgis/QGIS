@@ -58,52 +58,62 @@ class VectorLayerScatterplot3D(QgisAlgorithm):
         self.addParameter(
             QgsProcessingParameterFeatureSource(self.INPUT, self.tr("Input layer"))
         )
-        self.addParameter(
-            QgsProcessingParameterField(
-                self.XFIELD,
-                self.tr("X attribute"),
-                parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.DataType.Numeric,
-            )
+        x_field_param = QgsProcessingParameterField(
+            self.XFIELD,
+            self.tr("X attribute"),
+            parentLayerParameterName=self.INPUT,
+            type=QgsProcessingParameterField.DataType.Numeric,
         )
-        self.addParameter(
-            QgsProcessingParameterField(
-                self.YFIELD,
-                self.tr("Y attribute"),
-                parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.DataType.Numeric,
-            )
-        )
-        self.addParameter(
-            QgsProcessingParameterField(
-                self.ZFIELD,
-                self.tr("Z attribute"),
-                parentLayerParameterName=self.INPUT,
-                type=QgsProcessingParameterField.DataType.Numeric,
-            )
-        )
+        x_field_param.setHelp(self.tr("Field to use for the X axis"))
+        self.addParameter(x_field_param)
 
-        self.addParameter(
-            QgsProcessingParameterString(self.TITLE, self.tr("Title"), optional=True)
+        y_field_param = QgsProcessingParameterField(
+            self.YFIELD,
+            self.tr("Y attribute"),
+            parentLayerParameterName=self.INPUT,
+            type=QgsProcessingParameterField.DataType.Numeric,
         )
+        y_field_param.setHelp(self.tr("Field to use for the Y axis"))
+        self.addParameter(y_field_param)
 
-        self.addParameter(
-            QgsProcessingParameterString(
-                self.XAXIS_TITLE, self.tr("X-axis title"), optional=True
-            )
+        z_field_param = QgsProcessingParameterField(
+            self.ZFIELD,
+            self.tr("Z attribute"),
+            parentLayerParameterName=self.INPUT,
+            type=QgsProcessingParameterField.DataType.Numeric,
         )
+        z_field_param.setHelp(self.tr("Field to use for the Z axis"))
+        self.addParameter(z_field_param)
 
-        self.addParameter(
-            QgsProcessingParameterString(
-                self.YAXIS_TITLE, self.tr("Y-axis title"), optional=True
-            )
+        title_param = QgsProcessingParameterString(
+            self.TITLE, self.tr("Title"), optional=True
         )
+        title_param.setHelp(self.tr("Title of the plot"))
+        self.addParameter(title_param)
 
-        self.addParameter(
-            QgsProcessingParameterString(
-                self.ZAXIS_TITLE, self.tr("Z-axis title"), optional=True
-            )
+        x_axis_param = QgsProcessingParameterString(
+            self.XAXIS_TITLE, self.tr("X-axis title"), optional=True
         )
+        x_axis_param.setHelp(
+            self.tr("If empty, the field name of the X attribute is used.")
+        )
+        self.addParameter(x_axis_param)
+
+        y_axis_param = QgsProcessingParameterString(
+            self.YAXIS_TITLE, self.tr("Y-axis title"), optional=True
+        )
+        y_axis_param.setHelp(
+            self.tr("If empty, the field name of the Y attribute is used.")
+        )
+        self.addParameter(y_axis_param)
+
+        z_axis_param = QgsProcessingParameterString(
+            self.ZAXIS_TITLE, self.tr("Z-axis title"), optional=True
+        )
+        z_axis_param.setHelp(
+            self.tr("If empty, the field name of the Z attribute is used.")
+        )
+        self.addParameter(z_axis_param)
 
         self.addParameter(
             QgsProcessingParameterFileDestination(

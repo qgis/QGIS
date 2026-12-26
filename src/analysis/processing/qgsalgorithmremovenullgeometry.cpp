@@ -56,9 +56,11 @@ void QgsRemoveNullGeometryAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter( removeEmptyParam.release() );
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Non null geometries" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true ) );
-  QgsProcessingParameterFeatureSink *nullOutput = new QgsProcessingParameterFeatureSink( u"NULL_OUTPUT"_s, QObject::tr( "Null geometries" ), Qgis::ProcessingSourceType::Vector, QVariant(), true );
-  nullOutput->setCreateByDefault( false );
-  addParameter( nullOutput );
+
+  auto nullOutputParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"NULL_OUTPUT"_s, QObject::tr( "Null geometries" ), Qgis::ProcessingSourceType::Vector, QVariant(), true );
+  nullOutputParam->setHelp( QObject::tr( "Specify the output vector layer for the NULL (and empty) geometries." ) );
+  nullOutputParam->setCreateByDefault( false );
+  addParameter( nullOutputParam.release() );
 }
 
 QString QgsRemoveNullGeometryAlgorithm::shortHelpString() const

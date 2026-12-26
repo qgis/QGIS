@@ -81,7 +81,10 @@ void QgsZonalMinimumMaximumPointAlgorithm::initParameters( const QVariantMap &co
 {
   Q_UNUSED( configuration )
   addParameter( new QgsProcessingParameterRasterLayer( u"INPUT_RASTER"_s, QObject::tr( "Raster layer" ) ) );
-  addParameter( new QgsProcessingParameterBand( u"RASTER_BAND"_s, QObject::tr( "Raster band" ), 1, u"INPUT_RASTER"_s ) );
+
+  auto rasterBandParam = std::make_unique<QgsProcessingParameterBand>( u"RASTER_BAND"_s, QObject::tr( "Raster band" ), 1, u"INPUT_RASTER"_s );
+  rasterBandParam->setHelp( QObject::tr( "If the raster has multiple bands, select the band to process." ) );
+  addParameter( rasterBandParam.release() );
 }
 
 QString QgsZonalMinimumMaximumPointAlgorithm::outputName() const

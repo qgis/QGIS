@@ -32,17 +32,36 @@ void QgsPointsInPolygonAlgorithm::initParameters( const QVariantMap &configurati
 {
   mIsInPlace = configuration.value( u"IN_PLACE"_s ).toBool();
 
-  addParameter( new QgsProcessingParameterFeatureSource( u"POINTS"_s, QObject::tr( "Points" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPoint ) ) );
-  addParameter( new QgsProcessingParameterField( u"WEIGHT"_s, QObject::tr( "Weight field" ), QVariant(), u"POINTS"_s, Qgis::ProcessingFieldParameterDataType::Any, false, true ) );
-  addParameter( new QgsProcessingParameterField( u"CLASSFIELD"_s, QObject::tr( "Class field" ), QVariant(), u"POINTS"_s, Qgis::ProcessingFieldParameterDataType::Any, false, true ) );
+  auto pointsParam = std::make_unique<QgsProcessingParameterFeatureSource>( u"POINTS"_s, QObject::tr( "Points" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPoint ) );
+  pointsParam->setHelp( QObject::tr( "Point layer with features to count" ) );
+  addParameter( pointsParam.release() );
+
+  auto weightParam = std::make_unique<QgsProcessingParameterField>( u"WEIGHT"_s, QObject::tr( "Weight field" ), QVariant(), u"POINTS"_s, Qgis::ProcessingFieldParameterDataType::Any, false, true );
+  weightParam->setHelp(
+    QObject::tr( "A field from the point layer. The count generated will be the sum of the weight field of the points contained by the polygon. If the weight field is not numeric, the count will be 0." )
+  );
+  addParameter( weightParam.release() );
+
+  auto classfieldParam = std::make_unique<QgsProcessingParameterField>( u"CLASSFIELD"_s, QObject::tr( "Class field" ), QVariant(), u"POINTS"_s, Qgis::ProcessingFieldParameterDataType::Any, false, true );
+  classfieldParam->setHelp(
+    QObject::tr(
+      "Points are classified based on the selected attribute and if several points with the same attribute value are within the polygon, only one of them is counted. The final count of the points in "
+      "a polygon is, therefore, the count of different classes that are found in it."
+    )
+  );
+  addParameter( classfieldParam.release() );
+
+  std::unique_ptr<QgsProcessingParameterDefinition> fieldParam;
   if ( mIsInPlace )
   {
-    addParameter( new QgsProcessingParameterField( u"FIELD"_s, QObject::tr( "Count field" ), u"NUMPOINTS"_s, inputParameterName() ) );
+    fieldParam = std::make_unique<QgsProcessingParameterField>( u"FIELD"_s, QObject::tr( "Count field" ), u"NUMPOINTS"_s, inputParameterName() );
   }
   else
   {
-    addParameter( new QgsProcessingParameterString( u"FIELD"_s, QObject::tr( "Count field name" ), u"NUMPOINTS"_s ) );
+    fieldParam = std::make_unique<QgsProcessingParameterString>( u"FIELD"_s, QObject::tr( "Count field name" ), u"NUMPOINTS"_s );
   }
+  fieldParam->setHelp( QObject::tr( "The name of the field to store the count of points" ) );
+  addParameter( fieldParam.release() );
 }
 
 QString QgsPointsInPolygonAlgorithm::name() const

@@ -84,8 +84,14 @@ void QgsSelectByExpressionAlgorithm::initAlgorithm( const QVariantMap & )
                         << QObject::tr( "removing from current selection" );
 
   addParameter( new QgsProcessingParameterVectorLayer( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Vector ) ) );
-  addParameter( new QgsProcessingParameterExpression( u"EXPRESSION"_s, QObject::tr( "Expression" ), QVariant(), u"INPUT"_s ) );
-  addParameter( new QgsProcessingParameterEnum( u"SELECTION_METHOD"_s, QObject::tr( "Modify current selection by" ), methods, false, 0 ) );
+
+  auto expressionParam = std::make_unique<QgsProcessingParameterExpression>( u"EXPRESSION"_s, QObject::tr( "Expression" ), QVariant(), u"INPUT"_s );
+  expressionParam->setHelp( QObject::tr( "Expression to filter the input layer" ) );
+  addParameter( expressionParam.release() );
+
+  auto selectionMethodParam = std::make_unique<QgsProcessingParameterEnum>( u"SELECTION_METHOD"_s, QObject::tr( "Modify current selection by" ), methods, false, 0 );
+  selectionMethodParam->setHelp( QObject::tr( "How the selection of the algorithm should be managed." ) );
+  addParameter( selectionMethodParam.release() );
 
   // backwards compatibility parameters
   // TODO QGIS 5: remove compatibility parameters and their logic

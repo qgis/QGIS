@@ -87,7 +87,9 @@ void QgsGridAlgorithm::initAlgorithm( const QVariantMap & )
   vOverlayParam->setHelp( QObject::tr( "Overlay distance between two consecutive grid cells on the Y axis." ) );
   addParameter( vOverlayParam.release() );
 
-  addParameter( new QgsProcessingParameterCrs( u"CRS"_s, QObject::tr( "Grid CRS" ), u"ProjectCrs"_s ) );
+  auto crsParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS"_s, QObject::tr( "Grid CRS" ), u"ProjectCrs"_s );
+  crsParam->setHelp( QObject::tr( "Coordinate reference system to apply to the grid" ) );
+  addParameter( crsParam.release() );
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Grid" ), Qgis::ProcessingSourceType::VectorAnyGeometry ) );
 }

@@ -121,7 +121,11 @@ void QgsStyleFromProjectAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter( new QgsProcessingParameterFileDestination( u"OUTPUT"_s, QObject::tr( "Output style database" ), QObject::tr( "Style files (*.xml)" ) ) );
 
   const QStringList options = QStringList() << QObject::tr( "Symbols" ) << QObject::tr( "Color ramps" ) << QObject::tr( "Text formats" ) << QObject::tr( "Label settings" );
-  addParameter( new QgsProcessingParameterEnum( u"OBJECTS"_s, QObject::tr( "Objects to extract" ), options, true, QVariantList() << 0 << 1 << 2 << 3 ) );
+
+  auto objectsParam = std::make_unique<QgsProcessingParameterEnum>( u"OBJECTS"_s, QObject::tr( "Objects to extract" ), options, true, QVariantList() << 0 << 1 << 2 << 3 );
+  objectsParam->setHelp( QObject::tr( "Types of style items in the input databases you would like to put in the new database." ) );
+  addParameter( objectsParam.release() );
+
   addOutput( new QgsProcessingOutputNumber( u"SYMBOLS"_s, QObject::tr( "Symbol count" ) ) );
   addOutput( new QgsProcessingOutputNumber( u"COLORRAMPS"_s, QObject::tr( "Color ramp count" ) ) );
   addOutput( new QgsProcessingOutputNumber( u"TEXTFORMATS"_s, QObject::tr( "Text format count" ) ) );

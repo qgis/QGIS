@@ -49,11 +49,15 @@ QString QgsReclassifyAlgorithmBase::groupId() const
 void QgsReclassifyAlgorithmBase::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterRasterLayer( u"INPUT_RASTER"_s, QObject::tr( "Raster layer" ) ) );
-  addParameter( new QgsProcessingParameterBand( u"RASTER_BAND"_s, QObject::tr( "Band number" ), 1, u"INPUT_RASTER"_s ) );
+
+  auto rasterBandParam = std::make_unique<QgsProcessingParameterBand>( u"RASTER_BAND"_s, QObject::tr( "Band number" ), 1, u"INPUT_RASTER"_s );
+  rasterBandParam->setHelp( QObject::tr( "If the raster is multiband, choose the band you want to reclassify." ) );
+  addParameter( rasterBandParam.release() );
 
   addAlgorithmParams();
 
   auto noDataValueParam = std::make_unique<QgsProcessingParameterNumber>( u"NO_DATA"_s, QObject::tr( "Output NoData value" ), Qgis::ProcessingNumberParameterType::Double, -9999 );
+  noDataValueParam->setHelp( QObject::tr( "Value to apply to NoData values." ) );
   noDataValueParam->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( noDataValueParam.release() );
 
@@ -64,14 +68,17 @@ void QgsReclassifyAlgorithmBase::initAlgorithm( const QVariantMap & )
     false,
     0
   );
+  boundsHandling->setHelp( QObject::tr( "Defines comparison rules for the classification." ) );
   boundsHandling->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( boundsHandling.release() );
 
   auto missingValuesParam = std::make_unique<QgsProcessingParameterBoolean>( u"NODATA_FOR_MISSING"_s, QObject::tr( "Use NoData when no range matches value" ), false, false );
+  missingValuesParam->setHelp( QObject::tr( "Applies the NoData value to band values that do not fall in any class. If False, the original value is kept." ) );
   missingValuesParam->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( missingValuesParam.release() );
 
   std::unique_ptr<QgsProcessingParameterDefinition> typeChoice = QgsRasterAnalysisUtils::createRasterTypeParameter( u"DATA_TYPE"_s, QObject::tr( "Output data type" ), Qgis::DataType::Float32 );
+  typeChoice->setHelp( QObject::tr( "Defines the format of the output raster file." ) );
   typeChoice->setFlags( Qgis::ProcessingParameterFlag::Advanced );
   addParameter( typeChoice.release() );
 
@@ -83,6 +90,13 @@ void QgsReclassifyAlgorithmBase::initAlgorithm( const QVariantMap & )
   addParameter( createOptsParam.release() );
 
   auto creationOptsParam = std::make_unique<QgsProcessingParameterString>( u"CREATION_OPTIONS"_s, QObject::tr( "Creation options" ), QVariant(), false, true );
+  creationOptsParam->setHelp(
+    QObject::tr( "For adding one or more creation options that control the raster to be created (colors, block size, file compression…)." )
+    + "\n"
+    + QObject::tr( "The options are GDAL driver specific and should be compatible with the output raster format." )
+    + "\n\n"
+    + QObject::tr( "In Batch Process and Model Designer multiple options should be separated with a pipe character (|)." )
+  );
   creationOptsParam->setMetadata( QVariantMap( { { u"widget_wrapper"_s, QVariantMap( { { u"widget_type"_s, u"rasteroptions"_s } } ) } } ) );
   creationOptsParam->setFlags( creationOptsParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( creationOptsParam.release() );
@@ -215,10 +229,26 @@ QgsReclassifyByLayerAlgorithm *QgsReclassifyByLayerAlgorithm::createInstance() c
 
 void QgsReclassifyByLayerAlgorithm::addAlgorithmParams()
 {
-  addParameter( new QgsProcessingParameterFeatureSource( u"INPUT_TABLE"_s, QObject::tr( "Layer containing class breaks" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Vector ) ) );
-  addParameter( new QgsProcessingParameterField( u"MIN_FIELD"_s, QObject::tr( "Minimum class value field" ), QVariant(), u"INPUT_TABLE"_s, Qgis::ProcessingFieldParameterDataType::Numeric ) );
-  addParameter( new QgsProcessingParameterField( u"MAX_FIELD"_s, QObject::tr( "Maximum class value field" ), QVariant(), u"INPUT_TABLE"_s, Qgis::ProcessingFieldParameterDataType::Numeric ) );
-  addParameter( new QgsProcessingParameterField( u"VALUE_FIELD"_s, QObject::tr( "Output value field" ), QVariant(), u"INPUT_TABLE"_s, Qgis::ProcessingFieldParameterDataType::Numeric ) );
+  auto inputTableParam
+    = std::make_unique<QgsProcessingParameterFeatureSource>( u"INPUT_TABLE"_s, QObject::tr( "Layer containing class breaks" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::Vector ) );
+  inputTableParam->setHelp( QObject::tr( "Vector layer containing the values to use for classification." ) );
+  addParameter( inputTableParam.release() );
+
+  auto minFieldParam
+    = std::make_unique<QgsProcessingParameterField>( u"MIN_FIELD"_s, QObject::tr( "Minimum class value field" ), QVariant(), u"INPUT_TABLE"_s, Qgis::ProcessingFieldParameterDataType::Numeric );
+  minFieldParam->setHelp( QObject::tr( "Field with the minimum value of the range for the class. Use -inf to capture the lowest possible value." ) );
+  addParameter( minFieldParam.release() );
+
+  auto maxFieldParam
+    = std::make_unique<QgsProcessingParameterField>( u"MAX_FIELD"_s, QObject::tr( "Maximum class value field" ), QVariant(), u"INPUT_TABLE"_s, Qgis::ProcessingFieldParameterDataType::Numeric );
+  maxFieldParam->setHelp( QObject::tr( "Field with the maximum value of the range for the class. Use inf to capture the highest possible value." ) );
+  addParameter( maxFieldParam.release() );
+
+  auto valueFieldParam = std::make_unique<QgsProcessingParameterField>( u"VALUE_FIELD"_s, QObject::tr( "Output value field" ), QVariant(), u"INPUT_TABLE"_s, Qgis::ProcessingFieldParameterDataType::Numeric );
+  valueFieldParam->setHelp(
+    QObject::tr( "Field with the value that will be assigned to the pixels that fall in the class (between the corresponding min and max values). Use nan to set the value of the range to NoData." )
+  );
+  addParameter( valueFieldParam.release() );
 }
 
 bool QgsReclassifyByLayerAlgorithm::_prepareAlgorithm( const QVariantMap &parameters, QgsProcessingContext &context, QgsProcessingFeedback * )
@@ -331,9 +361,15 @@ QgsReclassifyByTableAlgorithm *QgsReclassifyByTableAlgorithm::createInstance() c
 
 void QgsReclassifyByTableAlgorithm::addAlgorithmParams()
 {
-  addParameter(
-    new QgsProcessingParameterMatrix( u"TABLE"_s, QObject::tr( "Reclassification table" ), 1, false, QStringList() << QObject::tr( "Minimum" ) << QObject::tr( "Maximum" ) << QObject::tr( "Value" ) )
+  auto tableParam = std::make_unique<
+    QgsProcessingParameterMatrix>( u"TABLE"_s, QObject::tr( "Reclassification table" ), 1, false, QStringList() << QObject::tr( "Minimum" ) << QObject::tr( "Maximum" ) << QObject::tr( "Value" ) );
+  tableParam->setHelp(
+    QObject::tr(
+      "A 3-columns table to fill with the values to set the boundaries of each class (Minimum and Maximum) and the new Value to assign to the band values that fall in the class. The value -inf can "
+      "be used as minimum, inf as maximum, and nan can be used to set the output value to NoData."
+    )
   );
+  addParameter( tableParam.release() );
 }
 
 bool QgsReclassifyByTableAlgorithm::_prepareAlgorithm( const QVariantMap &, QgsProcessingContext &, QgsProcessingFeedback * )

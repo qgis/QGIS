@@ -56,10 +56,15 @@ QString QgsCalculateVectorOverlapsAlgorithm::groupId() const
 void QgsCalculateVectorOverlapsAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) ) );
-  addParameter( new QgsProcessingParameterMultipleLayers( u"LAYERS"_s, QObject::tr( "Overlay layers" ), Qgis::ProcessingSourceType::VectorPolygon ) );
+
+  auto layersParam = std::make_unique<QgsProcessingParameterMultipleLayers>( u"LAYERS"_s, QObject::tr( "Overlay layers" ), Qgis::ProcessingSourceType::VectorPolygon );
+  layersParam->setHelp( QObject::tr( "The overlay layers." ) );
+  addParameter( layersParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Overlap" ) ) );
 
   auto gridSize = std::make_unique<QgsProcessingParameterNumber>( u"GRID_SIZE"_s, QObject::tr( "Grid size" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 0 );
+  gridSize->setHelp( QObject::tr( "If provided, the input geometries are snapped to a grid of the given size, and the result vertices are computed on that same grid." ) );
   gridSize->setFlags( gridSize->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( gridSize.release() );
 }

@@ -83,11 +83,20 @@ void QgsGeometryCheckLineLayerIntersectionAlgorithm::initAlgorithm( const QVaria
   Q_UNUSED( configuration )
 
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Input layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) ) );
-  addParameter( new QgsProcessingParameterField( u"UNIQUE_ID"_s, QObject::tr( "Unique feature identifier" ), QString(), u"INPUT"_s ) );
-  addParameter(
-    new QgsProcessingParameterFeatureSource( u"CHECK_LAYER"_s, QObject::tr( "Check layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) )
-  );
-  addParameter( new QgsProcessingParameterFeatureSink( u"ERRORS"_s, QObject::tr( "Line intersecting other layer errors" ), Qgis::ProcessingSourceType::VectorPoint ) );
+
+  auto uniqueIdParam = std::make_unique<QgsProcessingParameterField>( u"UNIQUE_ID"_s, QObject::tr( "Unique feature identifier" ), QString(), u"INPUT"_s );
+  uniqueIdParam->setHelp( QObject::tr( "Field storing unique values for feature identification." ) );
+  addParameter( uniqueIdParam.release() );
+
+  auto checkLayerParam = std::make_unique<
+    QgsProcessingParameterFeatureSource>( u"CHECK_LAYER"_s, QObject::tr( "Check layer" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorLine ) << static_cast<int>( Qgis::ProcessingSourceType::VectorPolygon ) );
+  checkLayerParam->setHelp( QObject::tr( "Layer with the geometries to check against." ) );
+  addParameter( checkLayerParam.release() );
+
+  auto errorsParam = std::make_unique<QgsProcessingParameterFeatureSink>( u"ERRORS"_s, QObject::tr( "Line intersecting other layer errors" ), Qgis::ProcessingSourceType::VectorPoint );
+  errorsParam->setHelp( QObject::tr( "Specification of the output point layer containing the locations of intersection errors." ) );
+  addParameter( errorsParam.release() );
+
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Line intersecting other layer features" ), Qgis::ProcessingSourceType::VectorAnyGeometry, QVariant(), true, false ) );
 
   auto tolerance = std::make_unique<QgsProcessingParameterNumber>( u"TOLERANCE"_s, QObject::tr( "Tolerance" ), Qgis::ProcessingNumberParameterType::Integer, 8, false, 1, 13 );

@@ -29,6 +29,7 @@ using namespace Qt::StringLiterals;
 void QgsDistanceWithinAlgorithm::addDistanceParameter()
 {
   auto distanceParam = std::make_unique<QgsProcessingParameterDistance>( u"DISTANCE"_s, QObject::tr( "Where the features are within" ), 100, u"INPUT"_s, false, 0 );
+  distanceParam->setHelp( QObject::tr( "The maximum distance around reference features to select input features within" ) );
   distanceParam->setIsDynamic( true );
   distanceParam->setDynamicPropertyDefinition( QgsPropertyDefinition( u"Distance"_s, QObject::tr( "Distance within" ), QgsPropertyDefinition::DoublePositive ) );
   distanceParam->setDynamicLayerParameterName( u"INPUT"_s );
@@ -230,12 +231,16 @@ void QgsSelectWithinDistanceAlgorithm::initAlgorithm( const QVariantMap & )
 
   addParameter( new QgsProcessingParameterVectorLayer( u"INPUT"_s, QObject::tr( "Select features from" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) ) );
 
-  addParameter(
-    new QgsProcessingParameterFeatureSource( u"REFERENCE"_s, QObject::tr( "By comparing to the features from" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) )
-  );
+  auto referenceParam = std::make_unique<
+    QgsProcessingParameterFeatureSource>( u"REFERENCE"_s, QObject::tr( "By comparing to the features from" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) );
+  referenceParam->setHelp( QObject::tr( "Vector layer whose features closeness is used" ) );
+  addParameter( referenceParam.release() );
+
   addDistanceParameter();
 
-  addParameter( new QgsProcessingParameterEnum( u"METHOD"_s, QObject::tr( "Modify current selection by" ), methods, false, 0 ) );
+  auto methodParam = std::make_unique<QgsProcessingParameterEnum>( u"METHOD"_s, QObject::tr( "Modify current selection by" ), methods, false, 0 );
+  methodParam->setHelp( QObject::tr( "How the selection of the algorithm should be managed." ) );
+  addParameter( methodParam.release() );
 }
 
 QString QgsSelectWithinDistanceAlgorithm::name() const
@@ -325,9 +330,12 @@ QVariantMap QgsSelectWithinDistanceAlgorithm::processAlgorithm( const QVariantMa
 void QgsExtractWithinDistanceAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterFeatureSource( u"INPUT"_s, QObject::tr( "Extract features from" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) ) );
-  addParameter(
-    new QgsProcessingParameterFeatureSource( u"REFERENCE"_s, QObject::tr( "By comparing to the features from" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) )
-  );
+
+  auto referenceParam = std::make_unique<
+    QgsProcessingParameterFeatureSource>( u"REFERENCE"_s, QObject::tr( "By comparing to the features from" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorAnyGeometry ) );
+  referenceParam->setHelp( QObject::tr( "Vector layer whose features closeness is used" ) );
+  addParameter( referenceParam.release() );
+
   addDistanceParameter();
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Extracted (location)" ) ) );

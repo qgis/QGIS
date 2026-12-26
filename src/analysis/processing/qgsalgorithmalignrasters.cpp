@@ -95,15 +95,41 @@ bool QgsAlignRastersAlgorithm::checkParameterValues( const QVariantMap &paramete
 
 void QgsAlignRastersAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterAlignRasterLayers( u"LAYERS"_s, QObject::tr( "Input layers" ) ) );
-  addParameter( new QgsProcessingParameterRasterLayer( u"REFERENCE_LAYER"_s, QObject::tr( "Reference layer" ) ) );
+  auto layersParam = std::make_unique<QgsProcessingParameterAlignRasterLayers>( u"LAYERS"_s, QObject::tr( "Input layers" ) );
+  layersParam->setHelp( QObject::tr( "List of input raster layers. The associated resampling options for each layer can be set using the Configure Raster… button." ) );
+  addParameter( layersParam.release() );
 
-  addParameter( new QgsProcessingParameterCrs( u"CRS"_s, QObject::tr( "Override reference CRS" ), QVariant(), true ) );
-  addParameter( new QgsProcessingParameterNumber( u"CELL_SIZE_X"_s, QObject::tr( "Override reference cell size X" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 ) );
-  addParameter( new QgsProcessingParameterNumber( u"CELL_SIZE_Y"_s, QObject::tr( "Override reference cell size Y" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 ) );
-  addParameter( new QgsProcessingParameterNumber( u"GRID_OFFSET_X"_s, QObject::tr( "Override reference grid offset X" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 ) );
-  addParameter( new QgsProcessingParameterNumber( u"GRID_OFFSET_Y"_s, QObject::tr( "Override reference grid offset Y" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 ) );
-  addParameter( new QgsProcessingParameterExtent( u"EXTENT"_s, QObject::tr( "Clip to extent" ), QVariant(), true ) );
+  auto referenceLayerParam = std::make_unique<QgsProcessingParameterRasterLayer>( u"REFERENCE_LAYER"_s, QObject::tr( "Reference layer" ) );
+  referenceLayerParam->setHelp( QObject::tr( "A raster layer that will be used to fetch extent, cell size and CRS that will be applied to input layers." ) );
+  addParameter( referenceLayerParam.release() );
+
+  auto crsParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS"_s, QObject::tr( "Override reference CRS" ), QVariant(), true );
+  crsParam->setHelp( QObject::tr( "CRS to be used instead of the reference layer’s" ) );
+  addParameter( crsParam.release() );
+
+  auto cellSizeXParam
+    = std::make_unique<QgsProcessingParameterNumber>( u"CELL_SIZE_X"_s, QObject::tr( "Override reference cell size X" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 );
+  cellSizeXParam->setHelp( QObject::tr( "Cell size in X direction to be used instead of the reference layer’s" ) );
+  addParameter( cellSizeXParam.release() );
+
+  auto cellSizeYParam
+    = std::make_unique<QgsProcessingParameterNumber>( u"CELL_SIZE_Y"_s, QObject::tr( "Override reference cell size Y" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 );
+  cellSizeYParam->setHelp( QObject::tr( "Cell size in Y direction to be used instead of the reference layer’s" ) );
+  addParameter( cellSizeYParam.release() );
+
+  auto gridOffsetXParam
+    = std::make_unique<QgsProcessingParameterNumber>( u"GRID_OFFSET_X"_s, QObject::tr( "Override reference grid offset X" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 );
+  gridOffsetXParam->setHelp( QObject::tr( "Offset in X direction to apply to cells grid" ) );
+  addParameter( gridOffsetXParam.release() );
+
+  auto gridOffsetYParam
+    = std::make_unique<QgsProcessingParameterNumber>( u"GRID_OFFSET_Y"_s, QObject::tr( "Override reference grid offset Y" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 );
+  gridOffsetYParam->setHelp( QObject::tr( "Offset in Y direction to apply to cells grid" ) );
+  addParameter( gridOffsetYParam.release() );
+
+  auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Clip to extent" ), QVariant(), true );
+  extentParam->setHelp( QObject::tr( "Specify the extent of the output raster layer. It will internally be extended to a multiple of the tile size." ) );
+  addParameter( extentParam.release() );
 
   addOutput( new QgsProcessingOutputMultipleLayers( u"OUTPUT_LAYERS"_s, QObject::tr( "Aligned rasters" ) ) );
 }

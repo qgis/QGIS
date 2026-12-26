@@ -56,11 +56,21 @@ QString QgsRasterLayerZonalStatsAlgorithm::groupId() const
 void QgsRasterLayerZonalStatsAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterRasterLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterBand( u"BAND"_s, QObject::tr( "Band number" ), 1, u"INPUT"_s ) );
-  addParameter( new QgsProcessingParameterRasterLayer( u"ZONES"_s, QObject::tr( "Zones layer" ) ) );
-  addParameter( new QgsProcessingParameterBand( u"ZONES_BAND"_s, QObject::tr( "Zones band number" ), 1, u"ZONES"_s ) );
+
+  auto bandParam = std::make_unique<QgsProcessingParameterBand>( u"BAND"_s, QObject::tr( "Band number" ), 1, u"INPUT"_s );
+  bandParam->setHelp( QObject::tr( "If the raster is multiband choose the band for which you want to calculate the statistics." ) );
+  addParameter( bandParam.release() );
+
+  auto zonesParam = std::make_unique<QgsProcessingParameterRasterLayer>( u"ZONES"_s, QObject::tr( "Zones layer" ) );
+  zonesParam->setHelp( QObject::tr( "Raster layer defining zones. Zones are given by contiguous pixels having the same pixel value." ) );
+  addParameter( zonesParam.release() );
+
+  auto zonesBandParam = std::make_unique<QgsProcessingParameterBand>( u"ZONES_BAND"_s, QObject::tr( "Zones band number" ), 1, u"ZONES"_s );
+  zonesBandParam->setHelp( QObject::tr( "If the raster is multiband, choose the band that defines the zones" ) );
+  addParameter( zonesBandParam.release() );
 
   auto refParam = std::make_unique<QgsProcessingParameterEnum>( u"REF_LAYER"_s, QObject::tr( "Reference layer" ), QStringList() << QObject::tr( "Input layer" ) << QObject::tr( "Zones layer" ), false, 0 );
+  refParam->setHelp( QObject::tr( "Raster layer used to calculate the centroids that will be used as reference when determining the zones in the output layer. " ) );
   refParam->setFlags( refParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( refParam.release() );
 

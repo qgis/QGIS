@@ -69,7 +69,11 @@ QgsServiceAreaFromLayerAlgorithm *QgsServiceAreaFromLayerAlgorithm::createInstan
 void QgsServiceAreaFromLayerAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addCommonParams();
-  addParameter( new QgsProcessingParameterFeatureSource( u"START_POINTS"_s, QObject::tr( "Vector layer with start points" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPoint ) ) );
+
+  auto startPointsParam
+    = std::make_unique<QgsProcessingParameterFeatureSource>( u"START_POINTS"_s, QObject::tr( "Vector layer with start points" ), QList<int>() << static_cast<int>( Qgis::ProcessingSourceType::VectorPoint ) );
+  startPointsParam->setHelp( QObject::tr( "Point vector layer whose features are used as start points to generate the service areas" ) );
+  addParameter( startPointsParam.release() );
 
   auto travelCost
     = std::make_unique<QgsProcessingParameterNumber>( u"TRAVEL_COST"_s, QObject::tr( "Travel cost (distance for 'Shortest', time for 'Fastest')" ), Qgis::ProcessingNumberParameterType::Double, 0, true, 0 );
@@ -78,12 +82,14 @@ void QgsServiceAreaFromLayerAlgorithm::initAlgorithm( const QVariantMap & )
 
   auto travelCost2 = std::make_unique<
     QgsProcessingParameterNumber>( u"TRAVEL_COST2"_s, QObject::tr( "Travel cost (distance for 'Shortest', time for 'Fastest')" ), Qgis::ProcessingNumberParameterType::Double, 0, false, 0 );
+  travelCost2->setHelp( QObject::tr( "The value is estimated as a distance (in the network layer units) when looking for the Shortest path and as time (in hours) for the Fastest path." ) );
   travelCost2->setIsDynamic( true );
   travelCost2->setDynamicPropertyDefinition( QgsPropertyDefinition( u"Travel Cost"_s, QObject::tr( "Travel cost (distance for 'Shortest', time for 'Fastest')" ), QgsPropertyDefinition::DoublePositive ) );
   travelCost2->setDynamicLayerParameterName( u"START_POINTS"_s );
   addParameter( std::move( travelCost2 ) );
 
   auto includeBounds = std::make_unique<QgsProcessingParameterBoolean>( u"INCLUDE_BOUNDS"_s, QObject::tr( "Include upper/lower bound points" ), false, true );
+  includeBounds->setHelp( QObject::tr( "Creates a point layer output with two points for each edge at the boundaries of the service area. One point is the start of that edge, the other is the end." ) );
   includeBounds->setFlags( includeBounds->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( includeBounds.release() );
 

@@ -72,7 +72,9 @@ QgsTransferAnnotationsFromMainAlgorithm *QgsTransferAnnotationsFromMainAlgorithm
 
 void QgsTransferAnnotationsFromMainAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterString( u"LAYER_NAME"_s, QObject::tr( "New layer name" ), QObject::tr( "Annotations" ) ) );
+  auto layerNameParam = std::make_unique<QgsProcessingParameterString>( u"LAYER_NAME"_s, QObject::tr( "New layer name" ), QObject::tr( "Annotations" ) );
+  layerNameParam->setHelp( QObject::tr( "Name of the annotations layer to create" ) );
+  addParameter( layerNameParam.release() );
 
   addOutput( new QgsProcessingOutputMapLayer( u"OUTPUT"_s, QObject::tr( "New annotation layer" ) ) );
 }

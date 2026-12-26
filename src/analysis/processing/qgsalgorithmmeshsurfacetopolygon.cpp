@@ -79,7 +79,9 @@ void QgsMeshSurfaceToPolygonAlgorithm::initAlgorithm( const QVariantMap &configu
 
   addParameter( new QgsProcessingParameterMeshLayer( u"INPUT"_s, QObject::tr( "Input mesh layer" ) ) );
 
-  addParameter( new QgsProcessingParameterCrs( u"CRS_OUTPUT"_s, QObject::tr( "Output coordinate system" ), QVariant(), true ) );
+  auto crsOutputParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS_OUTPUT"_s, QObject::tr( "Output coordinate system" ), QVariant(), true );
+  crsOutputParam->setHelp( QObject::tr( "The coordinate reference system (CRS) for the output polygon layer. If not specified, the CRS of the input mesh layer will be used." ) );
+  addParameter( crsOutputParam.release() );
 
   addParameter( new QgsProcessingParameterFeatureSink( u"OUTPUT"_s, QObject::tr( "Output vector layer" ), Qgis::ProcessingSourceType::VectorPolygon ) );
 }

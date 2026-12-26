@@ -80,10 +80,14 @@ QgsFileUploaderAlgorithm *QgsFileUploaderAlgorithm::createInstance() const
 
 void QgsFileUploaderAlgorithm::initAlgorithm( const QVariantMap & )
 {
-  addParameter(
-    new QgsProcessingParameterFile( u"FILE"_s, QObject::tr( "File to upload" ), Qgis::ProcessingFileParameterBehavior::File, QString(), QVariant(), false, QObject::tr( "All files (%1)" ).arg( "*.*"_L1 ) )
-  );
-  addParameter( new QgsProcessingParameterString( u"URL"_s, tr( "Destination URL" ), QVariant(), false, false ) );
+  auto fileParam = std::make_unique<
+    QgsProcessingParameterFile>( u"FILE"_s, QObject::tr( "File to upload" ), Qgis::ProcessingFileParameterBehavior::File, QString(), QVariant(), false, QObject::tr( "All files (%1)" ).arg( "*.*"_L1 ) );
+  fileParam->setHelp( QObject::tr( "The local file to be uploaded." ) );
+  addParameter( fileParam.release() );
+
+  auto urlParam = std::make_unique<QgsProcessingParameterString>( u"URL"_s, tr( "Destination URL" ), QVariant(), false, false );
+  urlParam->setHelp( QObject::tr( "The URL used to perform the POST request." ) );
+  addParameter( urlParam.release() );
 
   auto formNameParam = std::make_unique<QgsProcessingParameterString>( u"FORM_NAME"_s, tr( "Form name field" ), QString(), false, true );
   formNameParam->setHelp(

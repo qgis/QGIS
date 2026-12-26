@@ -55,44 +55,65 @@ Qgis::ProcessingAlgorithmFlags QgsLayoutAtlasToPdfAlgorithmBase::flags() const
 
 void QgsLayoutAtlasToPdfAlgorithmBase::initAlgorithm( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterLayout( u"LAYOUT"_s, QObject::tr( "Atlas layout" ) ) );
+  auto layoutParam = std::make_unique<QgsProcessingParameterLayout>( u"LAYOUT"_s, QObject::tr( "Atlas layout" ) );
+  layoutParam->setHelp( QObject::tr( "Layout to export" ) );
+  addParameter( layoutParam.release() );
 
-  addParameter( new QgsProcessingParameterVectorLayer( u"COVERAGE_LAYER"_s, QObject::tr( "Coverage layer" ), QList<int>(), QVariant(), true ) );
-  addParameter( new QgsProcessingParameterExpression( u"FILTER_EXPRESSION"_s, QObject::tr( "Filter expression" ), QString(), u"COVERAGE_LAYER"_s, true ) );
-  addParameter( new QgsProcessingParameterExpression( u"SORTBY_EXPRESSION"_s, QObject::tr( "Sort expression" ), QString(), u"COVERAGE_LAYER"_s, true ) );
-  addParameter( new QgsProcessingParameterBoolean( u"SORTBY_REVERSE"_s, QObject::tr( "Reverse sort order (used when a sort expression is provided)" ), false ) );
+  auto coverageLayerParam = std::make_unique<QgsProcessingParameterVectorLayer>( u"COVERAGE_LAYER"_s, QObject::tr( "Coverage layer" ), QList<int>(), QVariant(), true );
+  coverageLayerParam->setHelp( QObject::tr( "Layer to use to generate the atlas" ) );
+  addParameter( coverageLayerParam.release() );
+
+  auto filterExpressionParam = std::make_unique<QgsProcessingParameterExpression>( u"FILTER_EXPRESSION"_s, QObject::tr( "Filter expression" ), QString(), u"COVERAGE_LAYER"_s, true );
+  filterExpressionParam->setHelp( QObject::tr( "Expression to use to filter out atlas features" ) );
+  addParameter( filterExpressionParam.release() );
+
+  auto sortbyExpressionParam = std::make_unique<QgsProcessingParameterExpression>( u"SORTBY_EXPRESSION"_s, QObject::tr( "Sort expression" ), QString(), u"COVERAGE_LAYER"_s, true );
+  sortbyExpressionParam->setHelp( QObject::tr( "Expression to use to sort the atlas features" ) );
+  addParameter( sortbyExpressionParam.release() );
+
+  auto sortbyReverseParam = std::make_unique<QgsProcessingParameterBoolean>( u"SORTBY_REVERSE"_s, QObject::tr( "Reverse sort order" ), false );
+  sortbyReverseParam->setHelp( QObject::tr( "Determines if sorting should be inverted. Used when a sort expression is provided." ) );
+  addParameter( sortbyReverseParam.release() );
 
   auto layersParam
     = std::make_unique<QgsProcessingParameterMultipleLayers>( u"LAYERS"_s, QObject::tr( "Map layers to assign to unlocked map item(s)" ), Qgis::ProcessingSourceType::MapLayer, QVariant(), true );
   layersParam->setFlags( layersParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  layersParam->setHelp( QObject::tr( "Layers to display in the map item(s) whose contents are not locked" ) );
   addParameter( layersParam.release() );
 
   auto dpiParam = std::make_unique<QgsProcessingParameterNumber>( u"DPI"_s, QObject::tr( "DPI (leave blank for default layout DPI)" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 0 );
   dpiParam->setFlags( dpiParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  dpiParam->setHelp( QObject::tr( "DPI of the output file(s). If not set, the value in the print layout settings will be used." ) );
   addParameter( dpiParam.release() );
 
   auto forceVectorParam = std::make_unique<QgsProcessingParameterBoolean>( u"FORCE_VECTOR"_s, QObject::tr( "Always export as vectors" ), false );
   forceVectorParam->setFlags( forceVectorParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  forceVectorParam->setHelp( QObject::tr( "Determines if vectorial data should be left as vectors" ) );
   addParameter( forceVectorParam.release() );
 
   auto forceRasterParam = std::make_unique<QgsProcessingParameterBoolean>( u"FORCE_RASTER"_s, QObject::tr( "Always export as raster" ), false );
   forceRasterParam->setFlags( forceRasterParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  forceRasterParam->setHelp( QObject::tr( "Forces all the items in the map to be rasterized. This parameter takes precedence over the FORCE_VECTOR parameter." ) );
   addParameter( forceRasterParam.release() );
 
   auto appendGeorefParam = std::make_unique<QgsProcessingParameterBoolean>( u"GEOREFERENCE"_s, QObject::tr( "Append georeference information" ), true );
   appendGeorefParam->setFlags( appendGeorefParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  appendGeorefParam->setHelp( QObject::tr( "Determines if a world file should be generated" ) );
   addParameter( appendGeorefParam.release() );
 
   auto exportRDFParam = std::make_unique<QgsProcessingParameterBoolean>( u"INCLUDE_METADATA"_s, QObject::tr( "Export RDF metadata (title, author, etc.)" ), true );
   exportRDFParam->setFlags( exportRDFParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  exportRDFParam->setHelp( QObject::tr( "Determines if RDF metadata (title, author, …) should be generated" ) );
   addParameter( exportRDFParam.release() );
 
   auto disableTiled = std::make_unique<QgsProcessingParameterBoolean>( u"DISABLE_TILED"_s, QObject::tr( "Disable tiled raster layer exports" ), false );
   disableTiled->setFlags( disableTiled->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  disableTiled->setHelp( QObject::tr( "Determines if raster should be tiled" ) );
   addParameter( disableTiled.release() );
 
   auto simplify = std::make_unique<QgsProcessingParameterBoolean>( u"SIMPLIFY"_s, QObject::tr( "Simplify geometries to reduce output file size" ), true );
   simplify->setFlags( simplify->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  simplify->setHelp( QObject::tr( "Determines if geometries should be simplified to reduce output file size" ) );
   addParameter( simplify.release() );
 
   const QStringList textExportOptions {
@@ -103,12 +124,14 @@ void QgsLayoutAtlasToPdfAlgorithmBase::initAlgorithm( const QVariantMap & )
 
   auto textFormat = std::make_unique<QgsProcessingParameterEnum>( u"TEXT_FORMAT"_s, QObject::tr( "Text export" ), textExportOptions, false, 0 );
   textFormat->setFlags( textFormat->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  textFormat->setHelp( QObject::tr( "Determines if text should be exported as path or text objects." ) );
   addParameter( textFormat.release() );
 
   const QStringList imageCompressionOptions { QObject::tr( "Lossy (JPEG)" ), QObject::tr( "Lossless" ) };
 
   auto imageCompression = std::make_unique<QgsProcessingParameterEnum>( u"IMAGE_COMPRESSION"_s, QObject::tr( "Image compression" ), imageCompressionOptions, false, 0 );
   imageCompression->setFlags( imageCompression->flags() | Qgis::ProcessingParameterFlag::Advanced );
+  imageCompression->setHelp( QObject::tr( "Determines compression level of the image and how suitable the file could be for printing outputs or post-production in external applications." ) );
   addParameter( imageCompression.release() );
 }
 

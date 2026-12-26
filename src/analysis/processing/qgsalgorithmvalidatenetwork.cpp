@@ -155,6 +155,7 @@ void QgsValidateNetworkAlgorithm::initAlgorithm( const QVariantMap & )
   addParameter( bothValue.release() );
 
   std::unique_ptr<QgsProcessingParameterNumber> tolerance = std::make_unique<QgsProcessingParameterDistance>( u"TOLERANCE"_s, QObject::tr( "Topology tolerance" ), 0, u"INPUT"_s, false, 0 );
+  tolerance->setHelp( QObject::tr( "Two lines with nodes closer than the specified tolerance are considered connected" ) );
   tolerance->setFlags( tolerance->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( tolerance.release() );
 

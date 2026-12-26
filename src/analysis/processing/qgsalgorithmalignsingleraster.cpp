@@ -91,15 +91,47 @@ void QgsAlignSingleRasterAlgorithm::initAlgorithm( const QVariantMap & )
     << QObject::tr( "Median" )
     << QObject::tr( "First Quartile (Q1)" )
     << QObject::tr( "Third Quartile (Q3)" );
-  addParameter( new QgsProcessingParameterEnum( u"RESAMPLING_METHOD"_s, QObject::tr( "Resampling method" ), resamplingMethods, false, 0, false ) );
-  addParameter( new QgsProcessingParameterBoolean( u"RESCALE"_s, QObject::tr( "Rescale values according to the cell size" ), false ) );
-  addParameter( new QgsProcessingParameterRasterLayer( u"REFERENCE_LAYER"_s, QObject::tr( "Reference layer" ) ) );
-  addParameter( new QgsProcessingParameterCrs( u"CRS"_s, QObject::tr( "Override reference CRS" ), QVariant(), true ) );
-  addParameter( new QgsProcessingParameterNumber( u"CELL_SIZE_X"_s, QObject::tr( "Override reference cell size X" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 ) );
-  addParameter( new QgsProcessingParameterNumber( u"CELL_SIZE_Y"_s, QObject::tr( "Override reference cell size Y" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 ) );
-  addParameter( new QgsProcessingParameterNumber( u"GRID_OFFSET_X"_s, QObject::tr( "Override reference grid offset X" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 ) );
-  addParameter( new QgsProcessingParameterNumber( u"GRID_OFFSET_Y"_s, QObject::tr( "Override reference grid offset Y" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 ) );
-  addParameter( new QgsProcessingParameterExtent( u"EXTENT"_s, QObject::tr( "Clip to extent" ), QVariant(), true ) );
+
+  auto resamplingMethodParam = std::make_unique<QgsProcessingParameterEnum>( u"RESAMPLING_METHOD"_s, QObject::tr( "Resampling method" ), resamplingMethods, false, 0, false );
+  resamplingMethodParam->setHelp( QObject::tr( "Method to use for input layer resampling." ) );
+  addParameter( resamplingMethodParam.release() );
+
+  auto rescaleParam = std::make_unique<QgsProcessingParameterBoolean>( u"RESCALE"_s, QObject::tr( "Rescale values according to the cell size" ), false );
+  rescaleParam->setHelp( QObject::tr( "Rescale values according to the cell size" ) );
+  addParameter( rescaleParam.release() );
+
+  auto referenceLayerParam = std::make_unique<QgsProcessingParameterRasterLayer>( u"REFERENCE_LAYER"_s, QObject::tr( "Reference layer" ) );
+  referenceLayerParam->setHelp( QObject::tr( "A raster layer that will be used to fetch extent, cell size and CRS that will be applied to input layers." ) );
+  addParameter( referenceLayerParam.release() );
+
+  auto crsParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS"_s, QObject::tr( "Override reference CRS" ), QVariant(), true );
+  crsParam->setHelp( QObject::tr( "CRS to be used instead of the reference layer’s" ) );
+  addParameter( crsParam.release() );
+
+  auto cellSizeXParam
+    = std::make_unique<QgsProcessingParameterNumber>( u"CELL_SIZE_X"_s, QObject::tr( "Override reference cell size X" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 );
+  cellSizeXParam->setHelp( QObject::tr( "Cell size in X direction to be used instead of the reference layer’s" ) );
+  addParameter( cellSizeXParam.release() );
+
+  auto cellSizeYParam
+    = std::make_unique<QgsProcessingParameterNumber>( u"CELL_SIZE_Y"_s, QObject::tr( "Override reference cell size Y" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 );
+  cellSizeYParam->setHelp( QObject::tr( "Cell size in Y direction to be used instead of the reference layer’s" ) );
+  addParameter( cellSizeYParam.release() );
+
+  auto gridOffsetXParam
+    = std::make_unique<QgsProcessingParameterNumber>( u"GRID_OFFSET_X"_s, QObject::tr( "Override reference grid offset X" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 );
+  gridOffsetXParam->setHelp( QObject::tr( "Offset in X direction to apply to cells grid" ) );
+  addParameter( gridOffsetXParam.release() );
+
+  auto gridOffsetYParam
+    = std::make_unique<QgsProcessingParameterNumber>( u"GRID_OFFSET_Y"_s, QObject::tr( "Override reference grid offset Y" ), Qgis::ProcessingNumberParameterType::Double, QVariant(), true, 1e-9 );
+  gridOffsetYParam->setHelp( QObject::tr( "Offset in Y direction to apply to cells grid" ) );
+  addParameter( gridOffsetYParam.release() );
+
+  auto extentParam = std::make_unique<QgsProcessingParameterExtent>( u"EXTENT"_s, QObject::tr( "Clip to extent" ), QVariant(), true );
+  extentParam->setHelp( QObject::tr( "Specify the extent of the output raster layer. It will internally be extended to a multiple of the tile size." ) );
+  addParameter( extentParam.release() );
+
   addParameter( new QgsProcessingParameterRasterDestination( u"OUTPUT"_s, QObject::tr( "Aligned raster" ) ) );
 }
 

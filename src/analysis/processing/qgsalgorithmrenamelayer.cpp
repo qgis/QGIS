@@ -71,7 +71,11 @@ QgsRenameLayerAlgorithm *QgsRenameLayerAlgorithm::createInstance() const
 void QgsRenameLayerAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterMapLayer( u"INPUT"_s, QObject::tr( "Layer" ) ) );
-  addParameter( new QgsProcessingParameterString( u"NAME"_s, QObject::tr( "New name" ) ) );
+
+  auto nameParam = std::make_unique<QgsProcessingParameterString>( u"NAME"_s, QObject::tr( "New name" ) );
+  nameParam->setHelp( QObject::tr( "The new name of the layer" ) );
+  addParameter( nameParam.release() );
+
   addOutput( new QgsProcessingOutputMapLayer( u"OUTPUT"_s, QObject::tr( "Layer" ) ) );
 }
 

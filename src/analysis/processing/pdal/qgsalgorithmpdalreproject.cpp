@@ -69,9 +69,13 @@ QgsPdalReprojectAlgorithm *QgsPdalReprojectAlgorithm::createInstance() const
 void QgsPdalReprojectAlgorithm::initAlgorithm( const QVariantMap & )
 {
   addParameter( new QgsProcessingParameterPointCloudLayer( u"INPUT"_s, QObject::tr( "Input layer" ) ) );
-  addParameter( new QgsProcessingParameterCrs( u"CRS"_s, QObject::tr( "Target CRS" ), u"EPSG:4326"_s ) );
+
+  auto crsParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS"_s, QObject::tr( "Target CRS" ), u"EPSG:4326"_s );
+  crsParam->setHelp( QObject::tr( "The Coordinate Reference System to apply to the layer" ) );
+  addParameter( crsParam.release() );
 
   auto crsOpParam = std::make_unique<QgsProcessingParameterCoordinateOperation>( u"OPERATION"_s, QObject::tr( "Coordinate operation" ), QVariant(), u"INPUT"_s, u"CRS"_s, QVariant(), QVariant(), true );
+  crsOpParam->setHelp( QObject::tr( "The datum transformation to use to reproject the data between the origin and target systems." ) );
   crsOpParam->setFlags( crsOpParam->flags() | Qgis::ProcessingParameterFlag::Advanced );
   addParameter( crsOpParam.release() );
 

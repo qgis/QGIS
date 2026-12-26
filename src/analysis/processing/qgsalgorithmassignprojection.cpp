@@ -81,7 +81,9 @@ bool QgsAssignProjectionAlgorithm::supportInPlaceEdit( const QgsMapLayer *layer 
 
 void QgsAssignProjectionAlgorithm::initParameters( const QVariantMap & )
 {
-  addParameter( new QgsProcessingParameterCrs( u"CRS"_s, QObject::tr( "Assigned CRS" ), u"EPSG:4326"_s ) );
+  auto crsParam = std::make_unique<QgsProcessingParameterCrs>( u"CRS"_s, QObject::tr( "Assigned CRS" ), u"EPSG:4326"_s );
+  crsParam->setHelp( QObject::tr( "Select the new coordinate reference system to assign to the vector layer" ) );
+  addParameter( crsParam.release() );
 }
 
 Qgis::ProcessingFeatureSourceFlags QgsAssignProjectionAlgorithm::sourceFlags() const
