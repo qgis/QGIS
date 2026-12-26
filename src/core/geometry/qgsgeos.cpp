@@ -310,6 +310,7 @@ void QgsGeos::geometryChanged()
 {
   mGeos.reset();
   mGeosPrepared.reset();
+  mGeosSegmentized.reset();
   cacheGeos( Qgis::GeosCreationFlag::RejectOnInvalidSubGeometry );
 }
 
@@ -2487,14 +2488,36 @@ QgsAbstractGeometry *QgsGeos::simplify( double tolerance, QString *errorMsg, Qgs
   {
     return nullptr;
   }
-  geos::unique_ptr geos;
+
+  geos::unique_ptr simplifiedGeos;
   try
   {
+#if GEOS_VERSION_NUM >= GEOS_COMPUTE_VERSION( 3, 15, 0 )
+    GEOSGeometry *usedGeos = nullptr;
+    geos::unique_ptr geosSegmentized;
+    if ( QgsWkbTypes::isCurvedType( mGeometry->wkbType() ) )
+    {
+      if ( !mGeosSegmentized )
+      {
+        // Segmentize the input since GEOSTopologyPreserveSimplify_r does not accept curves
+        std::unique_ptr< QgsAbstractGeometry > segmentized( mGeometry->segmentize() );
+        geosSegmentized = asGeos( segmentized.get() );
+      }
+      usedGeos = geosSegmentized.get();
+    }
+    else
+    {
+      usedGeos = mGeos.get();
+    }
+#else
+    GEOSGeometry *usedGeos = mGeos.get();
+#endif
+
     QgsScopedGeosContextRegisterFeedback interrupt( feedback );
-    geos.reset( GEOSTopologyPreserveSimplify_r( QgsGeosContext::get(), mGeos.get(), tolerance ) );
+    simplifiedGeos.reset( GEOSTopologyPreserveSimplify_r( QgsGeosContext::get(), usedGeos, tolerance ) );
   }
   CATCH_GEOS_WITH_ERRMSG( nullptr )
-  return fromGeos( geos.get() ).release();
+  return fromGeos( simplifiedGeos.get() ).release();
 }
 
 QgsAbstractGeometry *QgsGeos::interpolate( double distance, QString *errorMsg, QgsFeedback *feedback ) const
