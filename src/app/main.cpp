@@ -1051,7 +1051,6 @@ int main( int argc, char *argv[] )
   QCoreApplication::setOrganizationName( QgsApplication::QGIS_ORGANIZATION_NAME );
   QCoreApplication::setOrganizationDomain( QgsApplication::QGIS_ORGANIZATION_DOMAIN );
   QCoreApplication::setApplicationName( QgsApplication::QGIS_APPLICATION_NAME );
-  QCoreApplication::setAttribute( Qt::AA_DontShowIconsInMenus, false );
 
   // Initialize the default surface format for all
   // QWindow and QWindow derived components
@@ -1158,6 +1157,11 @@ int main( int argc, char *argv[] )
   // But we need the Qt Application to be created to be able to display the
   // profile selection dialog if needed
   QgsApplication myApp( argc, argv, myUseGuiFlag, QString(), u"desktop"_s );
+
+  // Menus need icons (e.g. for colormap selection). Icons in menus are disabled by default
+  // on some platforms (i.e. OSX). This setting reenables icons (dontshow = false => enable).
+  // It needs to be called after initializing the application (issue 64829).
+  QCoreApplication::setAttribute( Qt::AA_DontShowIconsInMenus, false );
 
   // Preload the translation. The GUI is not yet initilaized, so only
   // the profile selection dialog will be translated with the system locale, or
