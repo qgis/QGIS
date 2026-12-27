@@ -29,7 +29,7 @@ jobs:
             host-triplet: x64-windows-release
             triplet: arm64-windows-release
             arch: amd64_arm64
-    name: build (${{ matrix.os }})
+    name: build (${{ matrix.triplet }})
     runs-on: ${{ matrix.os }}
 
     steps:
