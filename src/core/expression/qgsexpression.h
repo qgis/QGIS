@@ -705,6 +705,15 @@ class CORE_EXPORT QgsExpression
     //! tells whether the identifier is a name of existing function
     static bool isFunctionName( const QString &name );
 
+    //! Sets whether functions marked as unsafe can be evaluated and run.
+    static void setUnsafeExpressionsEnabled( bool enabled ) SIP_SKIP;
+
+    //! Returns TRUE if functions marked as unsafe can be evaluated and run.
+    static bool unsafeExpressionsEnabled() SIP_SKIP;
+
+    //! Returns the evaluation error for the unsafe function \a name when unsafe functions are disabled.
+    static QString blockedUnsafeFunctionError( const QString &name ) SIP_SKIP;
+
     // NOTE tagged as deprecated as we don't want this used from c++ code
     /**
      * Returns index of the function in Functions array.
@@ -940,6 +949,8 @@ class CORE_EXPORT QgsExpression
     static QMutex sFunctionWriteMutex;
 
     static QStringList sBuiltinFunctionNames;
+
+    static inline std::atomic<bool> sUnsafeExpressionsEnabled { true };
 
     friend class QgsOgcUtils;
 };

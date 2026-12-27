@@ -68,6 +68,7 @@ configuration.
       QGIS_SERVER_ALLOWED_EXTRA_SQL_TOKENS,
       QGIS_SERVER_APPLICATION_NAME,
       QGIS_SERVER_CAPABILITIES_CACHE_SIZE,
+      QGIS_SERVER_ALLOW_UNSAFE_EXPRESSIONS,
     };
 };
 
@@ -420,6 +421,19 @@ value is 40 and the value can be changed by setting the environment
 variable QGIS_SERVER_CAPABILITIES_CACHE_SIZE.
 
 .. versionadded:: 3.31
+%End
+
+    bool allowUnsafeExpressions() const;
+%Docstring
+Returns ``True`` if expression functions marked as unsafe can be
+evaluated and run.
+
+The default value is ``False`` and the value can be changed by setting
+the environment variable QGIS_SERVER_ALLOW_UNSAFE_EXPRESSIONS.
+
+.. seealso:: :py:func:`QgsExpression.setUnsafeExpressionsEnabled`
+
+.. versionadded:: 4.6
 %End
 
 };

@@ -584,6 +584,16 @@ int main( int argc, char *argv[] )
   );
   parser.addOption( projectOption );
 
+  const QCommandLineOption allowUnsafeExpressionsOption(
+    "allow-unsafe-expressions",
+    QObject::tr(
+      "Allow the evaluation of expression functions marked as unsafe,\n"
+      "this can also be enabled with the environment variable\n"
+      "QGIS_SERVER_ALLOW_UNSAFE_EXPRESSIONS."
+    )
+  );
+  parser.addOption( allowUnsafeExpressionsOption );
+
   parser.process( app );
 
   if ( parser.isSet( versionOption ) )
@@ -609,6 +619,11 @@ int main( int argc, char *argv[] )
   qunsetenv( "QGIS_SERVER_LOG_FILE" );
   qputenv( "QGIS_SERVER_LOG_LEVEL", logLevel.toUtf8() );
   qputenv( "QGIS_SERVER_LOG_STDERR", "1" );
+
+  if ( parser.isSet( allowUnsafeExpressionsOption ) )
+  {
+    qputenv( "QGIS_SERVER_ALLOW_UNSAFE_EXPRESSIONS", "1" );
+  }
 
   QgsServer server;
 

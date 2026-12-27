@@ -149,6 +149,22 @@ bool QgsExpression::isFunctionName( const QString &name )
   return fnIndex != -1;
 }
 
+void QgsExpression::setUnsafeExpressionsEnabled( bool enabled )
+{
+  sUnsafeExpressionsEnabled = enabled;
+}
+
+bool QgsExpression::unsafeExpressionsEnabled()
+{
+  return sUnsafeExpressionsEnabled;
+}
+
+QString QgsExpression::blockedUnsafeFunctionError( const QString &name )
+{
+  const QString error = tr( "Function `%1` is marked as unsafe and has been disabled by the system administrator" ).arg( name );
+  return error;
+}
+
 int QgsExpression::functionIndex( const QString &name )
 {
   const QgsExpression::FunctionListSnapshot functions = QgsExpression::getFunctionsSnapshot();
@@ -617,6 +633,17 @@ QString QgsExpression::helpText( QString name )
   name = name.toHtmlEscaped();
 
   QString helpContents( u"<h3>%1</h3>\n<div class=\"description\"><p>%2</p></div>"_s.arg( tr( "%1 %2" ).arg( f.mType, name ), f.mDescription ) );
+
+  if ( f.mType == tr( "function" ) )
+  {
+    const QgsExpression::FunctionListSnapshot functions = QgsExpression::getFunctionsSnapshot();
+    const int fnIndex = functions->functionIndex( f.mName );
+    if ( fnIndex != -1 && functions->getFunction( fnIndex )->isUnsafe() )
+    {
+      helpContents
+        += u"<h4>%1</h4>\n<div class=\"notes\"><p>%2</p></div>\n"_s.arg( tr( "Unsafe function" ), tr( "This function is marked as unsafe and can be made unavailable by the system administrator." ) );
+    }
+  }
 
   for ( const HelpVariant &v : std::as_const( f.mVariants ) )
   {

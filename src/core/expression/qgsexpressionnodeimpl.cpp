@@ -1615,16 +1615,14 @@ QVariant QgsExpressionNodeFunction::evalNode( QgsExpression *parent, const QgsEx
   QgsExpression::SharedFunctionPtr func = function();
   const QString name = func->name();
 
-  QVariant res;
-  if ( context && context->hasFunction( name ) )
+  QgsExpressionFunction *fd = context && context->hasFunction( name ) ? context->function( name ) : func.get();
+  if ( fd->isUnsafe() && !QgsExpression::unsafeExpressionsEnabled() )
   {
-    QgsExpressionFunction *fd = context->function( name );
-    res = fd->run( mArgs.get(), context, parent, this );
+    parent->setEvalErrorString( QgsExpression::blockedUnsafeFunctionError( fd->name() ) );
+    return QVariant();
   }
-  else
-  {
-    res = func->run( mArgs.get(), context, parent, this );
-  }
+
+  const QVariant res = fd->run( mArgs.get(), context, parent, this );
   ENSURE_NO_EVAL_ERROR
 
   // everything went fine
