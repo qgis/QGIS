@@ -150,8 +150,14 @@ def _processing_output_layer_repr(self):
     return "<QgsProcessingOutputLayerDefinition {{'sink':{}, 'createOptions': {}}}>".format(self.sink.staticValue(),
                                                                                             self.createOptions)
 
+
+def _processing_output_file_repr(self):
+    return "<QgsProcessingOutputFileDefinition {{'sink':{}, 'openOnCompletion': {}}}>".format(self.sink.staticValue(),
+                                                                                             self.openOnCompletion)
+
 QgsProcessingFeatureSourceDefinition.__repr__ = _processing_source_repr
 QgsProcessingOutputLayerDefinition.__repr__ = _processing_output_layer_repr
+QgsProcessingOutputFileDefinition.__repr__ = _processing_output_file_repr
 
 
 # Wrap QgsArrowIterator.setSchema to accept objects with __arrow_c_schema__

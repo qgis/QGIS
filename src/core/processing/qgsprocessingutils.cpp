@@ -1232,6 +1232,13 @@ QVariant QgsProcessingUtils::generateIteratingDestination( const QVariant &input
     fromVar.sink = QgsProperty::fromValue( newSink );
     return fromVar;
   }
+  else if ( input.userType() == qMetaTypeId<QgsProcessingOutputFileDefinition>() )
+  {
+    QgsProcessingOutputFileDefinition fromVar = qvariant_cast<QgsProcessingOutputFileDefinition>( input );
+    QVariant newSink = generateIteratingDestination( fromVar.sink, id, context );
+    fromVar.sink = QgsProperty::fromValue( newSink );
+    return fromVar;
+  }
   else if ( input.userType() == qMetaTypeId<QgsProperty>() )
   {
     QString res = input.value< QgsProperty>().valueAsString( context.expressionContext() );
