@@ -130,6 +130,7 @@ QgsProcessingAlgorithmWidgetBase::QgsProcessingAlgorithmWidgetBase(
     = new QgsDockableWidgetHelper( tr( "Processing" ), this, parentWindow, dockId, QStringList(), initialState, defaultIsDocked, Qt::DockWidgetArea::RightDockWidgetArea, QgsDockableWidgetHelper::Option::RaiseTab );
   connect( mDockableWidgetHelper, &QgsDockableWidgetHelper::closed, this, &QgsProcessingAlgorithmWidgetBase::closeClicked );
   mDockableWidgetHelper->setDefaultDialogSize( defaultDialogSize );
+  mDockableWidgetHelper->setDockObjectName( u"QgsProcessingDialogBase"_s );
 
   switch ( mMode )
   {
