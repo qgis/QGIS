@@ -701,8 +701,10 @@ QgsOptions::QgsOptions( QWidget *parent, Qt::WindowFlags fl, const QList<QgsOpti
   mAngleUnitsComboBox->addItem( tr( "Milliradians (SI Definition)" ), static_cast<int>( Qgis::AngleUnit::MilliradiansSI ) );
   mAngleUnitsComboBox->addItem( tr( "Mil (NATO/military Definition)" ), static_cast<int>( Qgis::AngleUnit::MilNATO ) );
 
-  Qgis::AngleUnit unit = QgsUnitTypes::decodeAngleUnit( mSettings->value( u"/qgis/measure/angleunits"_s, QgsUnitTypes::encodeUnit( Qgis::AngleUnit::Degrees ) ).toString() );
-  mAngleUnitsComboBox->setCurrentIndex( mAngleUnitsComboBox->findData( static_cast<int>( unit ) ) );
+  Qgis::AngleUnit angleUnits = QgsUnitTypes::decodeAngleUnit( QgsSettingsRegistryCore::settingsMeasureAngleUnits->value(), &ok );
+  if ( !ok )
+    angleUnits = Qgis::AngleUnit::Degrees;
+  mAngleUnitsComboBox->setCurrentIndex( mAngleUnitsComboBox->findData( static_cast<int>( angleUnits ) ) );
 
   // set decimal places of the measure tool
   int decimalPlaces = QgsSettingsRegistryCore::settingsMeasureDecimalPlaces->value();
@@ -1793,7 +1795,7 @@ void QgsOptions::saveOptions()
   QgsSettingsRegistryCore::settingsMeasureAreaUnits->setValue( QgsUnitTypes::encodeUnit( areaUnit ) );
 
   Qgis::AngleUnit angleUnit = static_cast<Qgis::AngleUnit>( mAngleUnitsComboBox->currentData().toInt() );
-  mSettings->setValue( u"/qgis/measure/angleunits"_s, QgsUnitTypes::encodeUnit( angleUnit ) );
+  QgsSettingsRegistryCore::settingsMeasureAngleUnits->setValue( QgsUnitTypes::encodeUnit( angleUnit ) );
 
   int decimalPlaces = mDecimalPlacesSpinBox->value();
   QgsSettingsRegistryCore::settingsMeasureDecimalPlaces->setValue( decimalPlaces );

@@ -23,7 +23,6 @@
 #include "qgsmaptool.h"
 #include "qgsproject.h"
 #include "qgsprojectdisplaysettings.h"
-#include "qgssettings.h"
 #include "qgssettingsentryimpl.h"
 #include "qgssettingsregistrycore.h"
 #include "qgsunittypes.h"
@@ -45,8 +44,11 @@ void QgsDisplayAngle::setAngleInRadians( double value )
 {
   mValue = value;
 
-  const QgsSettings settings;
-  const Qgis::AngleUnit unit = QgsUnitTypes::decodeAngleUnit( settings.value( u"qgis/measure/angleunits"_s, QgsUnitTypes::encodeUnit( Qgis::AngleUnit::Degrees ) ).toString() );
+  bool ok = false;
+  Qgis::AngleUnit unit = QgsUnitTypes::decodeAngleUnit( QgsSettingsRegistryCore::settingsMeasureAngleUnits->value(), &ok );
+  if ( !ok )
+    unit = Qgis::AngleUnit::Degrees;
+
   const int decimals = QgsSettingsRegistryCore::settingsMeasureDecimalPlaces->value();
   mAngleLineEdit->setText( QgsUnitTypes::formatAngle( mValue * QgsUnitTypes::fromUnitToUnitFactor( Qgis::AngleUnit::Radians, unit ), decimals, unit ) );
 }

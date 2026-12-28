@@ -19,6 +19,7 @@
 #include "qgsfocuswatcher.h"
 #include "qgsmapcanvas.h"
 #include "qgssettings.h"
+#include "qgssettingsregistrycore.h"
 #include "qgssettingsregistrygui.h"
 #include "qgsunittypes.h"
 
@@ -433,7 +434,13 @@ void QgsAdvancedDigitizingFloater::changeM( const QString &text )
 
 void QgsAdvancedDigitizingFloater::changeCommonAngleSnapping( double angle )
 {
-  mCommonAngleSnappingLineEdit->setText( qgsDoubleNear( angle, 0.0 ) ? tr( "disabled" ) : QLocale().toString( angle ).append( tr( " °" ) ) );
+  bool ok = false;
+  Qgis::AngleUnit angleUnit = QgsUnitTypes::decodeAngleUnit( QgsSettingsRegistryCore::settingsMeasureAngleUnits->value(), &ok );
+  if ( !ok )
+    angleUnit = Qgis::AngleUnit::Degrees;
+
+  const double angleValue = angle * QgsUnitTypes::fromUnitToUnitFactor( Qgis::AngleUnit::Degrees, angleUnit );
+  mCommonAngleSnappingLineEdit->setText( qgsDoubleNear( angleValue, 0.0 ) ? tr( "disabled" ) : QgsUnitTypes::formatAngle( angleValue, 1, angleUnit ) );
 }
 
 void QgsAdvancedDigitizingFloater::changeDistance( const QString &text )

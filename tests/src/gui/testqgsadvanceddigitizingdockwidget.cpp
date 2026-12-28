@@ -17,6 +17,7 @@
 #include "qgsbearingnumericformat.h"
 #include "qgsmapcanvas.h"
 #include "qgsnumericformat.h"
+#include "qgssettingsregistrycore.h"
 #include "qgstest.h"
 
 #include <QCoreApplication>
@@ -42,6 +43,7 @@ class TestQgsAdvancedDigitizingDockWidget : public QObject
     void parseUserInput();
     void angleAzimuthVisibility();
     void displayConstraintAngleValue();
+    void displayConstraintAngleValueInGon();
 };
 
 void TestQgsAdvancedDigitizingDockWidget::initTestCase()
@@ -142,6 +144,25 @@ void TestQgsAdvancedDigitizingDockWidget::parseUserInput()
   result = widget.parseUserInput( u"100"_s, Qgis::CadConstraintType::Distance, ok );
   QCOMPARE( result, 100.0 * QgsUnitTypes::fromUnitToUnitFactor( Qgis::DistanceUnit::Meters, Qgis::DistanceUnit::FeetUSSurvey ) );
   QVERIFY( ok );
+
+  // Change angle unit in QGIS settings and verify that we parse user input in those units
+  // but convert the value so that it is ready to be saved in standardized units (degrees)
+  QgsSettingsRegistryCore::settingsMeasureAngleUnits->setValue( QgsUnitTypes::encodeUnit( Qgis::AngleUnit::Gon ) );
+
+  result = widget.parseUserInput( u"200"_s, Qgis::CadConstraintType::Angle, ok );
+  QCOMPARE( result, 180 ); // Degrees
+  QVERIFY( ok );
+
+  result = widget.parseUserInput( u"200 gon"_s, Qgis::CadConstraintType::Angle, ok );
+  QCOMPARE( result, 180 ); // Degrees
+  QVERIFY( ok );
+
+  result = widget.parseUserInput( u"200gon"_s, Qgis::CadConstraintType::Angle, ok );
+  QCOMPARE( result, 180 ); // Degrees
+  QVERIFY( ok );
+
+  // Restore default angle unit
+  QgsSettingsRegistryCore::settingsMeasureAngleUnits->setValue( QgsUnitTypes::encodeUnit( Qgis::AngleUnit::Degrees ) );
 }
 
 void TestQgsAdvancedDigitizingDockWidget::angleAzimuthVisibility()
@@ -188,6 +209,50 @@ void TestQgsAdvancedDigitizingDockWidget::displayConstraintAngleValue()
 
   widget.setAngle( u"289.34"_s, QgsAdvancedDigitizingDockWidget::WidgetSetMode::ReturnPressed );
   QCOMPARE( angleConstraint->displayValue(), QgsUnitTypes::formatAngle( 289.34, precision, Qgis::AngleUnit::Degrees ) );
+}
+
+void TestQgsAdvancedDigitizingDockWidget::displayConstraintAngleValueInGon()
+{
+  // Choose a non-default angle unit
+  QgsSettingsRegistryCore::settingsMeasureAngleUnits->setValue( QgsUnitTypes::encodeUnit( Qgis::AngleUnit::Gon ) );
+
+  QgsProject::instance()->clear();
+  QgsMapCanvas canvas;
+  QgsAdvancedDigitizingDockWidget widget { &canvas };
+
+  QLocale::setDefault( QLocale::English );
+
+  QgsAdvancedDigitizingDockWidget::CadConstraint *angleConstraint = widget.mAngleConstraint.get();
+  angleConstraint->setLockMode( QgsAdvancedDigitizingDockWidget::CadConstraint::LockMode::SoftLock );
+  const int precision = angleConstraint->precision();
+
+  // Save '12 gon' (the user input) as the angle constraint
+  widget.updateConstraintValue( angleConstraint, u"12 gon"_s, true );
+
+  // The stored value is standardized and saved in degrees
+  QCOMPARE( angleConstraint->value(), QgsUnitTypes::fromUnitToUnitFactor( Qgis::AngleUnit::Gon, Qgis::AngleUnit::Degrees ) * 12 );
+
+  // The display value is in the current angle unit chosen in settings
+  QCOMPARE( angleConstraint->displayValue(), QgsUnitTypes::formatAngle( 12, precision, Qgis::AngleUnit::Gon ) );
+
+  // Repeat checks with another value
+  widget.updateConstraintValue( angleConstraint, u"289.34 gon"_s, true );
+  const double currentConstraintInDegrees = QgsUnitTypes::fromUnitToUnitFactor( Qgis::AngleUnit::Gon, Qgis::AngleUnit::Degrees ) * 289.34;
+  QCOMPARE( angleConstraint->value(), currentConstraintInDegrees );
+  QCOMPARE( angleConstraint->displayValue(), QgsUnitTypes::formatAngle( 289.34, precision, Qgis::AngleUnit::Gon ) );
+
+  // Restore default angle unit
+  QgsSettingsRegistryCore::settingsMeasureAngleUnits->setValue( QgsUnitTypes::encodeUnit( Qgis::AngleUnit::Degrees ) );
+
+  // Check that the current stored value remains, and the display value is adjusted accordingly
+  QCOMPARE( angleConstraint->value(), currentConstraintInDegrees );
+  QCOMPARE( angleConstraint->displayValue(), QgsUnitTypes::formatAngle( currentConstraintInDegrees, precision, Qgis::AngleUnit::Degrees ) );
+
+  // Set a constraint angle in degrees (current unit now)
+  widget.updateConstraintValue( angleConstraint, u"37°"_s, true );
+
+  // Check that the display value corresponds to that value and those units
+  QCOMPARE( angleConstraint->displayValue(), QgsUnitTypes::formatAngle( 37, precision, Qgis::AngleUnit::Degrees ) );
 }
 
 QGSTEST_MAIN( TestQgsAdvancedDigitizingDockWidget )
