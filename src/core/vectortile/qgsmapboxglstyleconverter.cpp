@@ -2058,6 +2058,72 @@ void QgsMapBoxGlStyleConverter::parseSymbolLayer(
         }
       }
 
+      QgsTextBackgroundSettings::SizeType sizeType = QgsTextBackgroundSettings::SizeFixed;
+      if ( jsonLayout.contains( u"icon-text-fit"_s ) )
+      {
+        const QVariant jsonIconTextFit = jsonLayout.value( u"icon-text-fit"_s );
+        switch ( jsonIconTextFit.userType() )
+        {
+          case QMetaType::Type::QString:
+          {
+            const QString iconTextFit = jsonIconTextFit.toString();
+            if ( iconTextFit != u"none" )
+            {
+              sizeType = QgsTextBackgroundSettings::SizeBuffer;
+            }
+            break;
+          }
+
+          case QMetaType::Type::Int:
+          case QMetaType::Type::LongLong:
+          case QMetaType::Type::Double:
+          case QMetaType::Type::QVariantMap:
+          case QMetaType::Type::QVariantList:
+          case QMetaType::Type::QStringList:
+          default:
+            context.pushWarning( QObject::tr( "%1: Skipping non-implemented icon-text-fit type (%2)" ).arg( context.layerId(), jsonIconTextFit.metaType().name() ) );
+            break;
+        }
+      }
+
+      double bufferSize = 0.0;
+      if ( jsonLayout.contains( u"icon-text-fit-padding"_s ) )
+      {
+        const QVariant jsonIconTextFitPadding = jsonLayout.value( u"icon-text-fit-padding"_s );
+        switch ( jsonIconTextFitPadding.userType() )
+        {
+          case QMetaType::Type::QVariantList:
+          {
+            const QVariantList listIconTextFitPadding = jsonIconTextFitPadding.toList();
+            if ( listIconTextFitPadding.size() == 4 )
+            {
+              for ( const QVariant &iconTextFitPadding : listIconTextFitPadding )
+              {
+                if ( iconTextFitPadding.canConvert<double>() )
+                {
+                  bufferSize = std::max( bufferSize, iconTextFitPadding.toDouble() * context.pixelSizeConversionFactor() );
+                }
+              }
+            }
+            else
+            {
+              context.pushWarning( QObject::tr( "%1: Skipping non-implemented icon-text-fit-padding type (%2)" ).arg( context.layerId(), jsonIconTextFitPadding.metaType().name() ) );
+            }
+            break;
+          }
+
+          case QMetaType::Type::QString:
+          case QMetaType::Type::Int:
+          case QMetaType::Type::LongLong:
+          case QMetaType::Type::Double:
+          case QMetaType::Type::QVariantMap:
+          case QMetaType::Type::QStringList:
+          default:
+            context.pushWarning( QObject::tr( "%1: Skipping non-implemented icon-text-fit-padding type (%2)" ).arg( context.layerId(), jsonIconTextFitPadding.metaType().name() ) );
+            break;
+        }
+      }
+
       QgsRasterMarkerSymbolLayer *markerLayer = new QgsRasterMarkerSymbolLayer();
       markerLayer->setPath( sprite );
       markerLayer->setSize( spriteSize.width() );
@@ -2073,9 +2139,16 @@ void QgsMapBoxGlStyleConverter::parseSymbolLayer(
       QgsTextBackgroundSettings backgroundSettings;
       backgroundSettings.setEnabled( true );
       backgroundSettings.setType( QgsTextBackgroundSettings::ShapeMarkerSymbol );
-      backgroundSettings.setSize( spriteSize * size );
+      backgroundSettings.setSizeType( sizeType );
+      if ( sizeType == QgsTextBackgroundSettings::SizeBuffer )
+      {
+        backgroundSettings.setSize( QSizeF( bufferSize, bufferSize ) );
+      }
+      else
+      {
+        backgroundSettings.setSize( spriteSize * size );
+      }
       backgroundSettings.setSizeUnit( context.targetUnit() );
-      backgroundSettings.setSizeType( QgsTextBackgroundSettings::SizeFixed );
       backgroundSettings.setMarkerSymbol( new QgsMarkerSymbol( QgsSymbolLayerList() << markerLayer ) );
       format.setBackground( backgroundSettings );
     }
