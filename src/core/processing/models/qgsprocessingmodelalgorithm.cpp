@@ -48,6 +48,7 @@ QgsProcessingModelAlgorithm::QgsProcessingModelAlgorithm( const QString &name, c
   : mModelName( name.isEmpty() ? QObject::tr( "model" ) : name )
   , mModelGroup( group )
   , mModelGroupId( groupId )
+  , mModelQgisVersion( Qgis::version() )
 {}
 
 void QgsProcessingModelAlgorithm::initAlgorithm( const QVariantMap & )
