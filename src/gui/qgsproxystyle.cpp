@@ -117,6 +117,18 @@ void QgsAppStyle::polish( QWidget *widget )
 #endif
 }
 
+int QgsAppStyle::styleHint( QStyle::StyleHint hint, const QStyleOption *option, const QWidget *widget, QStyleHintReturn *returnData ) const
+{
+#if defined( Q_OS_MACOS )
+  if ( hint == QStyle::SH_UnderlineShortcut )
+  {
+    // macOS doesn't support keyboard mnemonics, so we shouldn't underline the shortcut letters (e.g. the "x" in "E&xport")
+    return 0;
+  }
+#endif
+  return QProxyStyle::styleHint( hint, option, widget, returnData );
+}
+
 QProxyStyle *QgsAppStyle::clone()
 {
   return new QgsAppStyle( mBaseStyle );
