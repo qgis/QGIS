@@ -612,7 +612,7 @@ bool QgsExpressionContext::hasFunction( const QString &name ) const
 
   for ( const QgsExpressionContextScope *scope : mStack )
   {
-    if ( scope->hasFunction( name ) )
+    if ( scope && scope->hasFunction( name ) )
       return true;
   }
   return false;
@@ -718,7 +718,7 @@ bool QgsExpressionContext::hasFeature() const
 {
   for ( const QgsExpressionContextScope *scope : mStack )
   {
-    if ( scope->hasFeature() )
+    if ( scope && scope->hasFeature() )
       return true;
   }
   return false;

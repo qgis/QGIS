@@ -665,7 +665,8 @@ class CORE_EXPORT QgsProcessingModelAlgorithm : public QgsProcessingAlgorithm
       const QVariantMap &results,
       const QgsExpressionContext &expressionContext,
       QString &error,
-      const QgsProcessingContext *context = nullptr
+      QStringList &intermediateOutputParameters,
+      QgsProcessingContext *context
     ) const;
 
     /**

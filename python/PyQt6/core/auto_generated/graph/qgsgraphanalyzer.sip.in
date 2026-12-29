@@ -1,0 +1,149 @@
+/************************************************************************
+ * This file has been generated automatically from                      *
+ *                                                                      *
+ * src/core/graph/qgsgraphanalyzer.h                                    *
+ *                                                                      *
+ * Do not edit manually ! Edit header and run scripts/sipify.py again   *
+ ************************************************************************/
+
+
+
+
+
+class QgsGraphAnalyzer
+{
+%Docstring(signature="appended")
+Performs graph analysis, e.g. calculates shortest path between two
+points using different strategies with Dijkstra's algorithm.
+
+.. versionadded:: 4.6.
+%End
+
+%TypeHeaderCode
+#include "qgsgraphanalyzer.h"
+%End
+  public:
+
+    static SIP_PYOBJECT dijkstra(
+      const QgsGraph *source,
+      qsizetype startVertexIdx,
+      int criterionNum,
+      const QVector<qsizetype> &endVertexIndexes = QVector<qsizetype>(),
+      QVector<qsizetype> *resultTree  = 0,
+      QVector<double> *resultCost  = 0
+    ) /TypeHint="Tuple[List[qsizetype], List[float]]"/;
+%Docstring
+Solve shortest path problem using Dijkstra algorithm
+
+:param source: source graph
+:param startVertexIdx: index of the start vertex
+:param criterionNum: index of the optimization strategy
+:param endVertexIndexes: optional set of desired end vertex indices. If
+                         specified the algorithm will be terminated as
+                         soon as the shortest path to all these vertices
+                         are found, potentially saving a lot of unwanted
+                         computation. Added in QGIS 4.6.
+
+:return: a tuple of (resultTree, resultCost) where resultTree is a list
+         of vertex indices representing the shortest path tree and
+         resultCost is a list of path costs
+
+.. warning::
+
+   Currently, vertex costs are not considered by this method
+%End
+%MethodCode
+    QVector<qsizetype> treeResult;
+    QVector<double> costResult;
+    QgsGraphAnalyzer::dijkstra( a0, a1, a2, &treeResult, &costResult, *a3 );
+
+    PyObject *l1 = PyList_New( treeResult.size() );
+    if ( l1 == NULL )
+    {
+      return NULL;
+    }
+    PyObject *l2 = PyList_New( costResult.size() );
+    if ( l2 == NULL )
+    {
+      return NULL;
+    }
+    qsizetype i;
+    for ( i = 0; i < costResult.size(); ++i )
+    {
+      PyObject *Int = PyLong_FromLong( treeResult[i] );
+      PyList_SET_ITEM( l1, i, Int );
+      PyObject *Float = PyFloat_FromDouble( costResult[i] );
+      PyList_SET_ITEM( l2, i, Float );
+    }
+
+    sipRes = PyTuple_New( 2 );
+    PyTuple_SET_ITEM( sipRes, 0, l1 );
+    PyTuple_SET_ITEM( sipRes, 1, l2 );
+%End
+
+    static std::unique_ptr< QgsAbstractGeometry > constructPathGeometry(
+      const QgsGraph &graph, const QVector<qsizetype> &tree, qsizetype startVertexIdx, qsizetype endVertexIdx, bool preserveCurves = false
+    );
+%Docstring
+Reconstructs the path geometry from a start to end vertex, using a
+shortest path tree.
+
+If ``preserveCurves`` is ``True``, circular components are retained in a
+:py:class:`QgsCompoundCurve` when present, otherwise a
+:py:class:`QgsLineString` is returned.
+
+Returns ``None`` if no path exists between ``startVertexIdx`` and
+``endVertexIdx``.
+
+.. versionadded:: 4.6
+%End
+
+    static std::unique_ptr< QgsGraph > shortestTree( const QgsGraph *source, qsizetype startVertexIdx, int criterionNum );
+%Docstring
+Returns shortest path tree with root-node in startVertexIdx
+
+:param source: source graph
+:param startVertexIdx: index of the start vertex
+:param criterionNum: index of the optimization strategy
+
+.. warning::
+
+   Currently, vertex costs are not considered by this method
+%End
+
+    enum class BalanceMode
+    {
+      Count,
+      Cost,
+      Distance,
+    };
+
+    static QVector<int> assignVertexColors( const QgsGraph *graph, BalanceMode mode, int minColors = 4, int vertexCostIndex = 0, int *colorCount /Out/ = 0, QgsFeedback *feedback = 0 );
+%Docstring
+Assigns colors to vertices in the graph.
+
+This method uses the DSATUR method for color assignment.
+
+:param graph: source graph
+:param mode: color balancing mode
+:param minColors: minimum number of colors to assign
+:param vertexCostIndex: cost index to source vertex cost from, when Cost
+                        balance mode is used
+:param feedback: optional feedback for cancellation and progress reports
+
+:return: - vector of assigned colors (from 0 to colorCount - 1),
+           retrieved by vertex indices, with -1 for invalid vertex ID
+           elements
+         - colorCount: the total number of colors assigned
+
+.. versionadded:: 4.6
+%End
+};
+
+/************************************************************************
+ * This file has been generated automatically from                      *
+ *                                                                      *
+ * src/core/graph/qgsgraphanalyzer.h                                    *
+ *                                                                      *
+ * Do not edit manually ! Edit header and run scripts/sipify.py again   *
+ ************************************************************************/

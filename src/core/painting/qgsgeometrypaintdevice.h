@@ -36,7 +36,7 @@ class QgsLineString;
  * \brief A paint engine which converts everything renderer to a QgsGeometry representation of the rendered shapes.
  * \since QGIS 3.38
  */
-class QgsGeometryPaintEngine : public QPaintEngine
+class CORE_EXPORT QgsGeometryPaintEngine : public QPaintEngine
 {
   public:
     /**

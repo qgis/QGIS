@@ -31,14 +31,8 @@ start_app()
 TEST_DATA_DIR = unitTestDataPath()
 
 
-def _make_tmp_eslpk_dataset(
-    temp_dir, layer_json_str, nodepage_json_str, i3s_version="1.8"
-):
+def _make_tmp_eslpk_dataset(temp_dir, layer_json_str, nodepage_json_str):
     """Creates files needed for a basic "Extracted SLPK" dataset"""
-
-    metadata_file = os.path.join(temp_dir, "metadata.json")
-    with open(metadata_file, "w", encoding="utf-8") as f:
-        f.write('{ "I3SVersion": "' + i3s_version + '" }')
 
     layer_file = os.path.join(temp_dir, "3dSceneLayer.json.gz")
     with gzip.open(layer_file, "wt", encoding="utf-8") as f:
@@ -67,14 +61,29 @@ class TestQgsEsriI3sLayer(unittest.TestCase):
 
             layer = QgsTiledSceneLayer(temp_dir, "my layer", "esrii3s")
             self.assertFalse(layer.dataProvider().isValid())
-            self.assertEqual(
-                layer.error().summary(),
-                "Invalid I3S source: missing layer type.",
-            )
+            self.assertTrue(layer.error().summary().startswith("Invalid I3S source"))
 
     def test_old_i3s_version(self):
         with tempfile.TemporaryDirectory() as temp_dir:
-            _make_tmp_eslpk_dataset(temp_dir, "", "", "1.6")
+            layer_json = """
+            {
+              "id": 0,
+              "layerType": "IntegratedMesh",
+              "version": "1111-2222-3333",
+              "capabilities": ["View", "Query"],
+              "store": {
+                "id": "0",
+                "version": "1.6"
+              },
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326,
+                "vcsWkid": 3855,
+                "latestVcsWkid": 3855
+              }
+            }
+            """
+            _make_tmp_eslpk_dataset(temp_dir, layer_json, "")
 
             layer = QgsTiledSceneLayer(temp_dir, "my layer", "esrii3s")
             self.assertFalse(layer.dataProvider().isValid())
@@ -93,6 +102,10 @@ class TestQgsEsriI3sLayer(unittest.TestCase):
               "layerType": "IntegratedMesh",
               "version": "1111-2222-3333",
               "capabilities": ["View", "Query"],
+              "store": {
+                "id": "0",
+                "version": "1.8"
+              },
               "spatialReference": {
                 "wkid": 4326,
                 "latestWkid": 4326,
@@ -163,6 +176,10 @@ class TestQgsEsriI3sLayer(unittest.TestCase):
               "layerType": "3DObject",
               "version": "9FC7A46A-C550-4E1D-9001-DDCF825B5501",
               "capabilities": ["View", "Query"],
+              "store": {
+                "id": "0",
+                "version": "1.8"
+              },
               "spatialReference": {
                 "wkid": 102067,
                 "latestWkid": 5514
@@ -290,6 +307,10 @@ class TestQgsEsriI3sLayer(unittest.TestCase):
               "layerType": "IntegratedMesh",
               "version": "1111-2222-3333",
               "capabilities": ["View", "Query"],
+              "store": {
+                "id": "0",
+                "version": "1.8"
+              },
               "spatialReference": {
                 "wkid": 4326,
                 "latestWkid": 4326,

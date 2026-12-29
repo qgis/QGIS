@@ -842,6 +842,24 @@ Create a cylinder primitive
 .. versionadded:: 4.2
 %End
 
+    static std::unique_ptr<QgsSfcgalGeometry> createPyramid( double base_side_length, double height, unsigned int base_num_sides );
+%Docstring
+Create a pyramid primitive
+
+:param base_side_length: The length of one side of the regular polygon
+                         base
+:param height: The height of the pyramid
+:param base_num_sides: The number of sides in the regular polygon base
+:param errorMsg: Error message returned by SFGCAL
+
+:raises QgsSfcgalException: if an error was encountered during the
+                            operation
+
+:raises QgsNotSupportedException: on QGIS builds based on SFCGAL < 3.0
+
+.. versionadded:: 4.6
+%End
+
     static std::unique_ptr<QgsSfcgalGeometry> createSphere( double radius, unsigned int subdivisions );
 %Docstring
 Create a sphere primitive

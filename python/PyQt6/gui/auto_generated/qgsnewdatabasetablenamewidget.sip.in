@@ -92,6 +92,13 @@ valid
 Scroll to last selected index and expand it's children
 %End
 
+    void setAllowExistingNames( bool allow );
+%Docstring
+Sets whether the widget allows the user to enter an existing table name.
+
+.. versionadded:: 4.6
+%End
+
   signals:
 
     void validationChanged( bool isValid );

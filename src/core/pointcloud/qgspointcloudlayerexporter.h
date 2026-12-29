@@ -242,7 +242,7 @@ class CORE_EXPORT QgsPointCloudLayerExporter SIP_NODEFAULTCTORS
      * Gets a pointer to the exported layer.
      * Caller takes ownership of the returned object.
      */
-    QgsMapLayer *takeExportedLayer() SIP_FACTORY;
+    std::unique_ptr<QgsMapLayer> takeExportedLayer();
 
     /**
      * Gets the last error that occurred during the exporting operation.

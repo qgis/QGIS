@@ -720,6 +720,17 @@ run a model algorithm.
 .. versionadded:: 3.42
 %End
 
+    bool sourceIsIntermediateModelOutput( const QVariant& source ) const;
+%Docstring
+Returns ``True`` if a ``source`` was created as an intermediate output
+between model steps.
+
+This excludes outputs which are final outputs from the model, or outputs
+which are explicitly set in the model to store.
+
+.. versionadded:: 4.6
+%End
+
   private:
     QgsProcessingContext( const QgsProcessingContext &other );
 };

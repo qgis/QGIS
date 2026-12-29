@@ -376,7 +376,7 @@ class RTree
     bool Overlap(Rect* a_rectA, Rect* a_rectB) const;
     ELEMTYPE SquareDistance(Rect const& a_rectA, Rect const& a_rectB) const;
     void ReInsert(Node* a_node, ListNode** a_listNode);
-    bool Search(Node* a_node, Rect* a_rect, int& a_foundCount, std::function<bool (const DATATYPE&)> callback) const;
+    bool Search(Node* a_node, Rect* a_rect, int& a_foundCount, const std::function<bool (const DATATYPE&)> &callback) const;
     void RemoveAllRec(Node* a_node);
     void Reset();
     void CountRec(Node* a_node, int& a_count);
@@ -1737,7 +1737,7 @@ RTREE_TEMPLATE
 
 // Search in an index tree or subtree for all data retangles that overlap the argument rectangle.
 RTREE_TEMPLATE
-  bool RTREE_QUAL::Search(Node* a_node, Rect* a_rect, int& a_foundCount, std::function<bool (const DATATYPE&)> callback) const
+  bool RTREE_QUAL::Search(Node* a_node, Rect* a_rect, int& a_foundCount, const std::function<bool (const DATATYPE&)> &callback) const
 {
   RTREE_ASSERT(a_node);
   RTREE_ASSERT(a_node->m_level >= 0);

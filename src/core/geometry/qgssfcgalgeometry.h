@@ -742,6 +742,21 @@ class CORE_EXPORT QgsSfcgalGeometry
     static std::unique_ptr<QgsSfcgalGeometry> createCylinder( double radius, double height, unsigned int radial ) SIP_THROW( QgsNotSupportedException, QgsSfcgalException );
 
     /**
+     * Create a pyramid primitive
+     *
+     * \param base_side_length The length of one side of the regular polygon base
+     * \param height The height of the pyramid
+     * \param base_num_sides The number of sides in the regular polygon base
+     * \param errorMsg Error message returned by SFGCAL
+     *
+     * \throws QgsSfcgalException if an error was encountered during the operation
+     * \throws QgsNotSupportedException on QGIS builds based on SFCGAL < 3.0
+     *
+     * \since QGIS 4.6
+     */
+    static std::unique_ptr<QgsSfcgalGeometry> createPyramid( double base_side_length, double height, unsigned int base_num_sides ) SIP_THROW( QgsNotSupportedException, QgsSfcgalException );
+
+    /**
      * Create a sphere primitive
      *
      * \param radius The radius of the sphere

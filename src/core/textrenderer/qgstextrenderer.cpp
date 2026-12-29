@@ -356,7 +356,7 @@ void QgsTextRenderer::drawDocumentOnLine(
   std::unique_ptr< QgsTextRendererUtils::CurvePlacementProperties > placement
     = QgsTextRendererUtils::generateCurvedTextPlacement( metrics, labelBaselineCurve, offsetAlongLine, QgsTextRendererUtils::RespectPainterOrientation, -1, -1, flags, textAnchor );
 
-  if ( placement->graphemePlacement.empty() )
+  if ( !placement || placement->graphemePlacement.empty() )
     return;
 
   // We may have deliberately skipped over some graphemes during curved text placement (such as zero-width graphemes).

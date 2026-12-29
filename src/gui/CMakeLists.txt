@@ -1,4 +1,5 @@
 set(QGIS_GUI_SRCS
+  3d/qgs3dmapcanvastoolbarfactory.cpp
   3d/qgsmaterialwidget.cpp
 
   actions/qgsactionmenu.cpp
@@ -678,6 +679,7 @@ set(QGIS_GUI_SRCS
   qgsfieldvalueslineedit.cpp
   qgsfilecontentsourcelineedit.cpp
   qgsfilewidget.cpp
+  qgsfilterablecombobox.cpp
   qgsexternalstoragefilewidget.cpp
   qgsfilterlineedit.cpp
   qgsfindfilesbypatternwidget.cpp
@@ -957,6 +959,7 @@ set(QGIS_GUI_HDRS
   qgsfilecontentsourcelineedit.h
   qgsfiledownloaderdialog.h
   qgsfilewidget.h
+  qgsfilterablecombobox.h
   qgsexternalstoragefilewidget.h
   qgsfilterlineedit.h
   qgsfindfilesbypatternwidget.h
@@ -1135,6 +1138,7 @@ set(QGIS_GUI_HDRS
   qgsvscrollarea.h
   qgswindowmanagerinterface.h
 
+  3d/qgs3dmapcanvastoolbarfactory.h
   3d/qgsmaterialwidget.h
 
   actions/qgsactionmenu.h

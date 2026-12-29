@@ -163,7 +163,7 @@ namespace QgsWms
       /**
        * Configures \a layers for rendering optionally considering the map \a settings
        */
-      void configureLayers( QList<QgsMapLayer *> &layers, QgsMapSettings *settings = nullptr );
+      void configureLayers( QList<QgsMapLayer *> &layers, QgsMapSettings *settings = nullptr, bool includeHighlights = true );
 
     private:
       QgsLegendSettings legendSettings();

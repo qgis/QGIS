@@ -476,7 +476,7 @@ QgsGeometry QgsDelimitedTextFeatureIterator::loadGeometryXY( const QStringList &
   }
 
   isNull = false;
-  QgsPoint *pt = new QgsPoint();
+  auto pt = std::make_unique<QgsPoint>();
   const bool ok = QgsDelimitedTextProvider::pointFromXY( sX, sY, *pt, mSource->mDecimalPoint, mSource->mXyDms );
 
   QString sZ, sM;
@@ -492,7 +492,7 @@ QgsGeometry QgsDelimitedTextFeatureIterator::loadGeometryXY( const QStringList &
 
   if ( ok && testSpatialFilter( *pt ) )
   {
-    return QgsGeometry( pt );
+    return QgsGeometry( std::move( pt ) );
   }
   return QgsGeometry();
 }

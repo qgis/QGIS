@@ -106,7 +106,7 @@ void QgsLayerTreeLayer::setName( const QString &n )
   }
 }
 
-QgsLayerTreeLayer *QgsLayerTreeLayer::readXml( QDomElement &element, const QgsReadWriteContext &context ) // cppcheck-suppress duplInheritedMember
+std::unique_ptr<QgsLayerTreeLayer> QgsLayerTreeLayer::readXml( QDomElement &element, const QgsReadWriteContext &context ) // cppcheck-suppress duplInheritedMember
 {
   if ( element.tagName() != "layer-tree-layer"_L1 )
     return nullptr;
@@ -123,7 +123,7 @@ QgsLayerTreeLayer *QgsLayerTreeLayer::readXml( QDomElement &element, const QgsRe
   const QString labelExpression = element.attribute( u"legend_exp"_s );
 
   // needs to have the layer reference resolved later
-  QgsLayerTreeLayer *nodeLayer = new QgsLayerTreeLayer( layerID, layerName, source, providerKey );
+  auto nodeLayer = std::make_unique<QgsLayerTreeLayer>( layerID, layerName, source, providerKey );
 
   nodeLayer->readCommonXml( element );
 
@@ -146,9 +146,9 @@ QgsLayerTreeLayer *QgsLayerTreeLayer::readXml( QDomElement &element, const QgsRe
   return nodeLayer;
 }
 
-QgsLayerTreeLayer *QgsLayerTreeLayer::readXml( QDomElement &element, const QgsProject *project, const QgsReadWriteContext &context )
+std::unique_ptr<QgsLayerTreeLayer> QgsLayerTreeLayer::readXml( QDomElement &element, const QgsProject *project, const QgsReadWriteContext &context )
 {
-  QgsLayerTreeLayer *node = readXml( element, context );
+  std::unique_ptr<QgsLayerTreeLayer> node = readXml( element, context );
   if ( node )
     node->resolveReferences( project );
   return node;

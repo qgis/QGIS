@@ -37,7 +37,7 @@ SIP_NO_FILE
  * This is a helper widget for QgsValueRelationWidgetWrapper
  * This widget is a QTableWidget showing checkable items, with an optional QgsFilterLineEdit on top that allows filtering the table's items
  */
-class QgsFilteredTableWidget : public QWidget
+class GUI_EXPORT QgsFilteredTableWidget : public QWidget
 {
     Q_OBJECT
 

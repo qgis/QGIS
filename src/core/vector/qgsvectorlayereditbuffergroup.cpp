@@ -159,7 +159,7 @@ bool QgsVectorLayerEditBufferGroup::commitChanges( QStringList &commitErrors, bo
     const QString providerKey = ( *connectionStringsLayers.value( connectionString ).begin() )->providerType();
 
     std::shared_ptr<QgsTransaction> transaction;
-    transaction.reset( QgsTransaction::create( connectionString, providerKey ) );
+    transaction = QgsTransaction::create( connectionString, providerKey );
     if ( !transaction )
     {
       commitErrors << tr( "ERROR: data source '%1', is not available for transactions." ).arg( connectionString );

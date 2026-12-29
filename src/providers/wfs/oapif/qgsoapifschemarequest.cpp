@@ -125,7 +125,28 @@ void QgsOapifSchemaRequest::processReply()
               }
               else if ( type == "array"_L1 )
               {
-                field.setType( QMetaType::Type::QVariantList );
+                QString itemsType;
+                if ( val.contains( "items" ) && val["items"].is_object() && val["items"].contains( "type" ) && val["items"]["type"].is_string() )
+                {
+                  itemsType = QString::fromStdString( val["items"]["type"].get<std::string>() );
+                }
+                if ( itemsType == "string"_L1 )
+                {
+                  field.setType( QMetaType::Type::QStringList );
+                  field.setSubType( QMetaType::Type::QString );
+                }
+                else
+                {
+                  field.setType( QMetaType::Type::QVariantList );
+                  if ( itemsType == "integer"_L1 )
+                  {
+                    field.setSubType( QMetaType::Type::LongLong );
+                  }
+                  else if ( itemsType == "number"_L1 )
+                  {
+                    field.setSubType( QMetaType::Type::Double );
+                  }
+                }
               }
               else if ( type == "string"_L1 )
               {

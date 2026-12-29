@@ -810,6 +810,16 @@ class CORE_EXPORT QgsProcessingContext
      */
     void clearModelResult();
 
+    /**
+     * Returns TRUE if a \a source was created as an intermediate output between model steps.
+     *
+     * This excludes outputs which are final outputs from the model, or outputs which are explicitly
+     * set in the model to store.
+     *
+     * \since QGIS 4.6
+     */
+    bool sourceIsIntermediateModelOutput( const QVariant& source ) const;
+
   private:
 
     QgsProcessingContext::Flags mFlags = QgsProcessingContext::Flags();

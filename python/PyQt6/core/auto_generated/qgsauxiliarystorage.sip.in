@@ -68,7 +68,7 @@ auxiliary layer should be saved to have a proper duplicated table.
 :param layer: The layer for which the clone is made
 %End
 
-    QgsVectorLayer *toSpatialLayer() const;
+    std::unique_ptr<QgsVectorLayer> toSpatialLayer() const;
 %Docstring
 An auxiliary layer is not spatial. This method returns a spatial
 representation of auxiliary data.
