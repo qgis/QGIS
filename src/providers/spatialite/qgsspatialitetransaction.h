@@ -31,6 +31,8 @@ class QgsSpatiaLiteTransaction : public QgsTransaction
   public:
     explicit QgsSpatiaLiteTransaction( const QString &connString, QgsSqliteHandle *sharedHandle );
 
+    ~QgsSpatiaLiteTransaction() override;
+
     /**
      * Executes the SQL query in database.
      *
