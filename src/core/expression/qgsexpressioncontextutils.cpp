@@ -1404,7 +1404,7 @@ bool LoadLayerFunction::isStatic( const QgsExpressionNodeFunction *node, QgsExpr
       layerOptions.loadAllStoredStyles = false;
       layerOptions.loadDefaultStyle = false;
 
-      QgsMapLayer *layer = QgsMapLayerFactory::createLayer( uri, uri, metadata->supportedLayerTypes().value( 0 ), layerOptions, providerKey );
+      std::unique_ptr<QgsMapLayer> layer = QgsMapLayerFactory::createLayer( uri, uri, metadata->supportedLayerTypes().value( 0 ), layerOptions, providerKey );
       if ( !layer )
       {
         parent->setEvalErrorString( QObject::tr( "Could not load_layer with uri: %1" ).arg( uri ) );
@@ -1412,14 +1412,14 @@ bool LoadLayerFunction::isStatic( const QgsExpressionNodeFunction *node, QgsExpr
       }
       if ( !layer->isValid() )
       {
-        delete layer;
         parent->setEvalErrorString( QObject::tr( "Could not load_layer with uri: %1" ).arg( uri ) );
         return;
       }
 
-      store->addMapLayer( layer );
+      QgsMapLayer *player = layer.release();
+      store->addMapLayer( player );
 
-      node->setCachedStaticValue( QVariant::fromValue( QgsWeakMapLayerPointer( layer ) ) );
+      node->setCachedStaticValue( QVariant::fromValue( QgsWeakMapLayerPointer( player ) ) );
       res = true;
     };
 

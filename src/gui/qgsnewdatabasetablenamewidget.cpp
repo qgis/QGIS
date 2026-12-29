@@ -251,47 +251,49 @@ QString QgsNewDatabaseTableNameWidget::dataProviderKey() const
 void QgsNewDatabaseTableNameWidget::validate()
 {
   const bool wasValid { mIsValid };
-  // Check table uniqueness
-  mIsValid = !mDataProviderKey.isEmpty() && mShownProviders.contains( mDataProviderKey ) && !mSchemaName.isEmpty() && !mTableName.isEmpty() && !tableNames().contains( mTableName );
-
   mValidationError.clear();
 
   // Whether to show it red
-  bool isError { false };
+  bool isWarning { false };
 
-  if ( !mIsValid )
+  mIsValid = !mDataProviderKey.isEmpty() && mShownProviders.contains( mDataProviderKey );
+  if ( mTableName.isEmpty() && mSchemaName.isEmpty() )
   {
-    if ( mTableName.isEmpty() && mSchemaName.isEmpty() )
+    mValidationError = tr( "Select a database schema and enter a unique name for the new table" );
+    mIsValid = false;
+  }
+  else if ( !mTableName.isEmpty() && !mSchemaName.isEmpty() && tableNames().contains( mTableName ) )
+  {
+    isWarning = true;
+    if ( !mAllowExisting )
     {
-      mValidationError = tr( "Select a database schema and enter a unique name for the new table" );
-    }
-    else if ( !mTableName.isEmpty() && !mSchemaName.isEmpty() && tableNames().contains( mTableName ) )
-    {
-      isError = true;
-      mValidationError = tr( "A table named '%1' already exists" ).arg( mTableName );
-    }
-    else if ( mSchemaName.isEmpty() )
-    {
-      mValidationError = tr( "Select a database schema" );
-    }
-    else if ( mTableName.isEmpty() )
-    {
-      mValidationError = tr( "Enter a unique name for the new table" );
-    }
-    else if ( tableNames().contains( mTableName ) )
-    {
+      mIsValid = false;
       mValidationError = tr( "A table named '%1' already exists" ).arg( mTableName );
     }
     else
     {
-      mValidationError = tr( "Select a database schema and enter a unique name for the new table" );
+      mValidationError = tr( "A table named '%1' already exists and will be overwritten" ).arg( mTableName );
     }
   }
+  else if ( mSchemaName.isEmpty() )
+  {
+    mValidationError = tr( "Select a database schema" );
+    mIsValid = false;
+  }
+  else if ( mTableName.isEmpty() )
+  {
+    mValidationError = tr( "Enter a unique name for the new table" );
+    mIsValid = false;
+  }
+  else
+  {
+    mValidationError = tr( "Select a database schema and enter a unique name for the new table" );
+  }
 
-  mValidationResults->setStyleSheet( isError ? u"* { color: red; }"_s : QString() );
+  mValidationResults->setStyleSheet( isWarning ? u"* { color: red; }"_s : QString() );
 
   mValidationResults->setText( mValidationError );
-  mValidationResults->setVisible( !mIsValid );
+  mValidationResults->setVisible( true );
   if ( wasValid != mIsValid )
   {
     emit validationChanged( mIsValid );
@@ -370,6 +372,12 @@ void QgsNewDatabaseTableNameWidget::showEvent( QShowEvent *e )
       }
     }
   }
+}
+
+void QgsNewDatabaseTableNameWidget::setAllowExistingNames( bool allow )
+{
+  mAllowExisting = allow;
+  validate();
 }
 
 //

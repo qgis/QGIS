@@ -2886,6 +2886,11 @@ QgsProviderMetadata::ProviderMetadataCapabilities QgsMssqlProviderMetadata::capa
   return QgsProviderMetadata::ProviderMetadataCapability::UrisReferToSame;
 }
 
+QgsProviderMetadata::ProviderCapabilities QgsMssqlProviderMetadata::providerCapabilities() const
+{
+  return DatabaseConnections;
+}
+
 QIcon QgsMssqlProviderMetadata::icon() const
 {
   return QgsApplication::getThemeIcon( u"mIconMssql.svg"_s );

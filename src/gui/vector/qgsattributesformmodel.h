@@ -846,6 +846,15 @@ class GUI_EXPORT QgsAttributesFormLayoutModel : public QgsAttributesFormModel
     void addContainer( QModelIndex &parent, const QString &name, int columnCount, Qgis::AttributeEditorContainerType type );
 
     /**
+     * Updates the action name for all matching action items in the model.
+     *
+     * \param actions a list of updated actions
+     *
+     * \since QGIS 4.4.1
+     */
+    void updateLayerActions( const QList<QgsAction> &actions );
+
+    /**
      * Updates the field config of all matching fields in the model.
      *
      * \param fieldName Name of the field to search.
@@ -882,6 +891,8 @@ class GUI_EXPORT QgsAttributesFormLayoutModel : public QgsAttributesFormModel
     void internalItemsDropped( const QModelIndexList &indexes );
 
   private:
+    //! Update layer actions for all relevant items in the model.
+    void updateLayerActionsRecursive( QgsAttributesFormItem *parent, const QList<QgsAction> &actions );
     //! Update the field config for all items in the model.
     void updateFieldConfigForFieldItemsRecursive( QgsAttributesFormItem *parent, const QString &fieldName, const QgsAttributesFormData::FieldConfig &config );
     //! Update the field alias for all items in the model.

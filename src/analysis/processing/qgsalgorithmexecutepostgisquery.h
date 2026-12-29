@@ -33,6 +33,7 @@ class QgsExecutePostgisQueryAlgorithm : public QgsProcessingAlgorithm
 {
   public:
     QgsExecutePostgisQueryAlgorithm() = default;
+    Qgis::ProcessingAlgorithmFlags flags() const override;
     void initAlgorithm( const QVariantMap &configuration = QVariantMap() ) override;
     QString name() const override;
     QString displayName() const override;

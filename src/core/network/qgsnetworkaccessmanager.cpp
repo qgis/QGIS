@@ -25,6 +25,7 @@
 #include "qgsapplication.h"
 #include "qgsauthmanager.h"
 #include "qgsblockingnetworkrequest.h"
+#include "qgsgdalutils.h"
 #include "qgslogger.h"
 #include "qgsmessagelog.h"
 #include "qgsnetworkdiskcache.h"
@@ -243,6 +244,15 @@ QgsNetworkAccessManager::QgsNetworkAccessManager( QObject *parent )
   setStrictTransportSecurityEnabled( true );
 }
 
+QString QgsNetworkAccessManager::userAgent()
+{
+  QString userAgent = settingsUserAgent->value();
+  if ( !userAgent.isEmpty() )
+    userAgent += ' ';
+  userAgent += u"QGIS/%1/%2"_s.arg( Qgis::versionInt() ).arg( QSysInfo::prettyProductName() );
+  return userAgent;
+}
+
 void QgsNetworkAccessManager::setSslErrorHandler( std::unique_ptr<QgsSslErrorHandler> handler )
 {
   Q_ASSERT( sMainNAM == this );
@@ -337,11 +347,7 @@ QNetworkReply *QgsNetworkAccessManager::createRequest( QNetworkAccessManager::Op
   constexpr QNetworkRequest::Attribute attrSuffix = static_cast< QNetworkRequest::Attribute >( QgsNetworkRequestParameters::AttributeUserAgentSuffix );
   const QVariant userAgentCustomSuffix = modifiedRequest.attribute( attrSuffix );
 
-  QString userAgent = settingsUserAgent->value();
-  if ( !userAgent.isEmpty() )
-    userAgent += ' ';
-  userAgent += u"QGIS/%1/%2"_s.arg( Qgis::versionInt() ).arg( QSysInfo::prettyProductName() );
-
+  QString userAgent = QgsNetworkAccessManager::userAgent();
   if ( !userAgentCustomSuffix.toString().isEmpty() )
   {
     userAgent.append( ' ' + userAgentCustomSuffix.toString() );
@@ -803,7 +809,7 @@ void QgsNetworkAccessManager::setupDefaultProxyAndCache( Qt::ConnectionType conn
     {
       mUseSystemProxy = true;
       QNetworkProxyFactory::setUseSystemConfiguration( true );
-      QList<QNetworkProxy> proxies = QNetworkProxyFactory::systemProxyForQuery();
+      QList<QNetworkProxy> proxies = QNetworkProxyFactory::systemProxyForQuery( QNetworkProxyQuery( QUrl( "http://qgis.org" ) ) );
       if ( !proxies.isEmpty() )
       {
         proxy = proxies.first();
@@ -870,6 +876,11 @@ void QgsNetworkAccessManager::setupDefaultProxyAndCache( Qt::ConnectionType conn
   {
     static_cast<QgsNetworkCookieJar *>( cookieJar() )->setAllCookies( static_cast<QgsNetworkCookieJar *>( sMainNAM->cookieJar() )->allCookies() );
   }
+
+#ifndef QT_NO_NETWORKPROXY
+  // set up the gdal proxy environment variables
+  QgsGdalUtils::setupProxy();
+#endif
 }
 
 void QgsNetworkAccessManager::syncCookies( const QList<QNetworkCookie> &cookies )

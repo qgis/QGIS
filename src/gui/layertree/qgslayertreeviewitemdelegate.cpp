@@ -15,6 +15,7 @@
 
 #include "qgslayertreeviewitemdelegate.h"
 
+#include "qgslayertreegroup.h"
 #include "qgslayertreemodel.h"
 #include "qgslayertreeview.h"
 #include "qgslayertreeviewindicator.h"
@@ -34,6 +35,32 @@ QgsLayerTreeViewProxyStyle::QgsLayerTreeViewProxyStyle( QgsLayerTreeView *treeVi
   , mLayerTreeView( treeView )
 {}
 
+QModelIndex QgsLayerTreeViewProxyStyle::lastVisibleItem( const QModelIndex &index ) const
+{
+  // https://stackoverflow.com/questions/19712609/how-to-get-last-visible-item-in-qtreeview
+  QTreeView *treeView = mLayerTreeView;
+  QAbstractItemModel *model = treeView->model();
+  int rowCount = model->rowCount( index );
+  if ( rowCount > 0 )
+  {
+    // Find the last item in this level of hierarchy.
+    QModelIndex lastIndex = model->index( rowCount - 1, 0, index );
+    if ( model->hasChildren( lastIndex ) && treeView->isExpanded( lastIndex ) )
+    {
+      // There is even deeper hierarchy. Drill down with recursion.
+      return lastVisibleItem( lastIndex );
+    }
+    else
+    {
+      // Test the last item in the tree.
+      return lastIndex;
+    }
+  }
+  else
+  {
+    return index;
+  }
+}
 
 QRect QgsLayerTreeViewProxyStyle::subElementRect( QStyle::SubElement element, const QStyleOption *option, const QWidget *widget ) const
 {
@@ -57,6 +84,61 @@ QRect QgsLayerTreeViewProxyStyle::subElementRect( QStyle::SubElement element, co
     }
   }
   return QProxyStyle::subElementRect( element, option, widget );
+}
+
+void QgsLayerTreeViewProxyStyle::drawPrimitive( QStyle::PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget ) const
+{
+  if ( element == QStyle::PE_IndicatorItemViewItemDrop && option->rect.height() > 0 )
+  {
+    QColor highlightColor = option->palette.highlight().color();
+    highlightColor.setAlpha( 50 );
+
+    painter->setBrush( highlightColor );
+
+    QModelIndex hoveredIndex = mLayerTreeView->indexAt( option->rect.center() );
+    QRect modifiedRect = mLayerTreeView->visualRect( hoveredIndex );
+    QModelIndex siblingIndex;
+
+    siblingIndex = hoveredIndex.siblingAtRow( hoveredIndex.row() + 1 );
+
+    painter->drawLine( option->rect.bottomLeft(), option->rect.bottomRight() );
+    painter->setPen( Qt::NoPen );
+
+    if ( siblingIndex.isValid() )
+    {
+      modifiedRect.setBottom( mLayerTreeView->visualRect( siblingIndex ).top() );
+    }
+    else if ( hoveredIndex.isValid() )
+    {
+      siblingIndex = lastVisibleItem( hoveredIndex );
+      modifiedRect.setBottom( mLayerTreeView->visualRect( siblingIndex ).bottom() );
+    }
+
+    QStyleOption modifiedOption( *option );
+    modifiedOption.rect = modifiedRect;
+    QProxyStyle::drawPrimitive( element, &modifiedOption, painter, widget );
+    return;
+  }
+
+  if ( element == QStyle::PE_IndicatorItemViewItemCheck )
+  {
+    const QStyleOptionViewItem *vopt = qstyleoption_cast<const QStyleOptionViewItem *>( option );
+    if ( vopt )
+    {
+      QgsLayerTreeNode *node = mLayerTreeView->index2node( vopt->index );
+      if ( node )
+      {
+        QgsLayerTreeGroup *group = qobject_cast<QgsLayerTreeGroup *>( node->parent() );
+        if ( group && group->isMutuallyExclusive() )
+        {
+          // Draw a radio button instead of a checkbox if we're drawing an item inside a mutually exclusive group
+          QgsProxyStyle::drawPrimitive( QStyle::PE_IndicatorRadioButton, option, painter, widget );
+          return;
+        }
+      }
+    }
+  }
+  QgsProxyStyle::drawPrimitive( element, option, painter, widget );
 }
 
 

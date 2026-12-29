@@ -105,7 +105,7 @@ QgsLayout::~QgsLayout()
   mItemsModel.reset(); // manually delete, so we can control order of destruction
 }
 
-QgsLayout *QgsLayout::clone() const
+std::unique_ptr<QgsLayout> QgsLayout::clone() const
 {
   QDomDocument currentDoc;
 
@@ -121,7 +121,7 @@ QgsLayout *QgsLayout::clone() const
     return nullptr;
   }
 
-  return newLayout.release();
+  return newLayout;
 }
 
 void QgsLayout::initializeDefaults()

@@ -547,6 +547,14 @@ class CORE_EXPORT QgsLayoutItemMap : public QgsLayoutItem, public QgsTemporalRan
     void setLayers( const QList<QgsMapLayer *> &layers );
 
     /**
+     * Sets overlay layers. These are rendered above the normal layers, and also cover the labeling of the normal layers.
+     * Used for WMS GetPrint with HIGHLIGHT params
+     *
+     * \since QGIS 4.6
+     */
+    void setOverlayLayers( const QList<QgsMapLayer *> &layers );
+
+    /**
      * Returns whether current styles of layers should be overridden by previously stored styles.
      * \see setKeepLayerStyles()
      */
@@ -1107,6 +1115,9 @@ class CORE_EXPORT QgsLayoutItemMap : public QgsLayoutItem, public QgsTemporalRan
 
     //! Stored layer list (used if layer live-link mKeepLayerSet is disabled)
     QList< QgsMapLayerRef > mLayers;
+
+    //! Overlay layers, rendered above mLayers in a second pass
+    QList< QgsMapLayer * > mOverlayLayers;
 
     bool mKeepLayerStyles = false;
     //! Stored style names (value) to be used with particular layer IDs (key) instead of default style

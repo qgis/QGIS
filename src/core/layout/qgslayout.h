@@ -87,7 +87,7 @@ class CORE_EXPORT QgsLayout : public QGraphicsScene, public QgsExpressionContext
      * Creates a clone of the layout. Ownership of the return layout
      * is transferred to the caller.
      */
-    QgsLayout *clone() const SIP_FACTORY;
+    std::unique_ptr<QgsLayout> clone() const;
 
     /**
      * Initializes an empty layout, e.g. by adding a default page to the layout. This should be called after creating

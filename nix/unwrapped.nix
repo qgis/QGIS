@@ -30,6 +30,7 @@
   ninja,
   openssl,
   pdal,
+  pkg-config,
   libpq,
   proj,
   protobuf,
@@ -179,6 +180,7 @@ stdenv.mkDerivation {
     netcdf
     openssl
     pdal
+    pkg-config
     proj
     protobuf
     qca

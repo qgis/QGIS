@@ -47,7 +47,7 @@ Returns the file path for the source SVG file.
 .. seealso:: :py:func:`setFilePath`
 %End
 
-    static QgsSvgAnnotation *create() /Factory/;
+    static std::unique_ptr<QgsSvgAnnotation> create();
 %Docstring
 Returns a new QgsSvgAnnotation object.
 %End

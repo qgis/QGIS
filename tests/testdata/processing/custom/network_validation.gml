@@ -329,8 +329,8 @@
   </ogr:featureMember>
   <ogr:featureMember>
     <ogr:network_validation gml:id="network_validation.40">
-      <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1001446.00944971 6219890.54669478</gml:lowerCorner><gml:upperCorner>1002622.66996036 6221162.46807726</gml:upperCorner></gml:Envelope></gml:boundedBy>
-      <ogr:geometryProperty><gml:LineString srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_validation.geom.40"><gml:posList>1002622.66996036 6221162.46807726 1002518.75791724 6221133.53444839 1002257.84768038 6220937.82878925 1001859.8438323 6220539.82106708 1001690.15771473 6220308.37238282 1001446.00944971 6219890.54669478</gml:posList></gml:LineString></ogr:geometryProperty>
+      <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1001446.00944971 6219890.54669478</gml:lowerCorner><gml:upperCorner>1002257.84768038 6220937.82878925</gml:upperCorner></gml:Envelope></gml:boundedBy>
+      <ogr:geometryProperty><gml:LineString srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_validation.geom.40"><gml:posList>1002257.84768038 6220937.82878925 1001859.8438323 6220539.82106708 1001690.15771473 6220308.37238282 1001446.00944971 6219890.54669478</gml:posList></gml:LineString></ogr:geometryProperty>
       <ogr:SPEED>120</ogr:SPEED>
       <ogr:DIRECTION>B</ogr:DIRECTION>
     </ogr:network_validation>
@@ -844,6 +844,14 @@
       <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1003301.11150351 6222730.08836253</gml:lowerCorner><gml:upperCorner>1003350.40451899 6222971.91730526</gml:upperCorner></gml:Envelope></gml:boundedBy>
       <ogr:geometryProperty><gml:LineString srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_validation.geom.104"><gml:posList>1003307.4740849 6222730.08836253 1003350.40451899 6222832.21938272 1003333.31719234 6222873.02851713 1003301.11150351 6222971.91730526</gml:posList></gml:LineString></ogr:geometryProperty>
       <ogr:SPEED>60</ogr:SPEED>
+      <ogr:DIRECTION>B</ogr:DIRECTION>
+    </ogr:network_validation>
+  </ogr:featureMember>
+  <ogr:featureMember>
+    <ogr:network_validation gml:id="network_validation.105">
+      <gml:boundedBy><gml:Envelope srsName="urn:ogc:def:crs:EPSG::32733"><gml:lowerCorner>1002257.84768038 6220937.82878925</gml:lowerCorner><gml:upperCorner>1002622.66996036 6221162.46807726</gml:upperCorner></gml:Envelope></gml:boundedBy>
+      <ogr:geometryProperty><gml:LineString srsName="urn:ogc:def:crs:EPSG::32733" gml:id="network_validation.geom.105"><gml:posList>1002622.66996036 6221162.46807726 1002518.75791724 6221133.53444839 1002257.84768038 6220937.82878925</gml:posList></gml:LineString></ogr:geometryProperty>
+      <ogr:SPEED>120</ogr:SPEED>
       <ogr:DIRECTION>B</ogr:DIRECTION>
     </ogr:network_validation>
   </ogr:featureMember>

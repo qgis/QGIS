@@ -98,14 +98,14 @@ Returns whether the layer's name is used, or the name manually set.
 .. versionadded:: 3.8
 %End
 
-    static QgsLayerTreeLayer *readXml( QDomElement &element, const QgsReadWriteContext &context ) /Factory/;
+    static std::unique_ptr<QgsLayerTreeLayer> readXml( QDomElement &element, const QgsReadWriteContext &context );
 %Docstring
 Read layer node from XML. Returns new instance. Does not resolve textual
 references to layers. Call
 :py:func:`~QgsLayerTreeLayer.resolveReferences` afterwards to do it.
 %End
 
-    static QgsLayerTreeLayer *readXml( QDomElement &element, const QgsProject *project, const QgsReadWriteContext &context ) /Factory/;
+    static std::unique_ptr<QgsLayerTreeLayer> readXml( QDomElement &element, const QgsProject *project, const QgsReadWriteContext &context );
 %Docstring
 Read layer node from XML. Returns new instance. Also resolves textual
 references to layers from the project (calls

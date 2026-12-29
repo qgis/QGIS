@@ -1941,7 +1941,7 @@ void TestQgsMeshLayer::testMdalProviderQuerySublayers()
 
   // make sure result is valid to load layer from
   const QgsProviderSublayerDetails::LayerOptions options { QgsCoordinateTransformContext() };
-  std::unique_ptr<QgsMeshLayer> ml( qgis::down_cast<QgsMeshLayer *>( res.at( 0 ).toLayer( options ) ) );
+  std::unique_ptr<QgsMeshLayer> ml = qgis::unique_ptr_static_cast<QgsMeshLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( ml->isValid() );
 
   // directly query MDAL uri
@@ -1953,7 +1953,7 @@ void TestQgsMeshLayer::testMdalProviderQuerySublayers()
   QCOMPARE( res.at( 0 ).providerKey(), u"mdal"_s );
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Mesh );
   QCOMPARE( res.at( 0 ).driverName(), "2DM" );
-  ml.reset( qgis::down_cast<QgsMeshLayer *>( res.at( 0 ).toLayer( options ) ) );
+  ml = qgis::unique_ptr_static_cast<QgsMeshLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( ml->isValid() );
 
   // mesh with two layers
@@ -1965,7 +1965,7 @@ void TestQgsMeshLayer::testMdalProviderQuerySublayers()
   QCOMPARE( res.at( 0 ).providerKey(), u"mdal"_s );
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Mesh );
   QCOMPARE( res.at( 0 ).driverName(), u"Ugrid"_s );
-  ml.reset( qgis::down_cast<QgsMeshLayer *>( res.at( 0 ).toLayer( options ) ) );
+  ml = qgis::unique_ptr_static_cast<QgsMeshLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( ml->isValid() );
   QCOMPARE( res.at( 1 ).layerNumber(), 1 );
   QCOMPARE( res.at( 1 ).name(), u"mesh2d"_s );
@@ -1973,7 +1973,7 @@ void TestQgsMeshLayer::testMdalProviderQuerySublayers()
   QCOMPARE( res.at( 1 ).providerKey(), u"mdal"_s );
   QCOMPARE( res.at( 1 ).type(), Qgis::LayerType::Mesh );
   QCOMPARE( res.at( 1 ).driverName(), u"Ugrid"_s );
-  ml.reset( qgis::down_cast<QgsMeshLayer *>( res.at( 1 ).toLayer( options ) ) );
+  ml = qgis::unique_ptr_static_cast<QgsMeshLayer>( res.at( 1 ).toLayer( options ) );
   QVERIFY( ml->isValid() );
 
   // mesh with two layers, but uri is for one of these layers only
@@ -1985,7 +1985,7 @@ void TestQgsMeshLayer::testMdalProviderQuerySublayers()
   QCOMPARE( res.at( 0 ).providerKey(), u"mdal"_s );
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Mesh );
   QCOMPARE( res.at( 0 ).driverName(), u"Ugrid"_s );
-  ml.reset( qgis::down_cast<QgsMeshLayer *>( res.at( 0 ).toLayer( options ) ) );
+  ml = qgis::unique_ptr_static_cast<QgsMeshLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( ml->isValid() );
   res = mdalMetadata->querySublayers( u"Ugrid:\"%1/manzese_1d2d_small_map.nc\":mesh2d"_s.arg( mDataDir ) );
   QCOMPARE( res.count(), 1 );
@@ -1995,7 +1995,7 @@ void TestQgsMeshLayer::testMdalProviderQuerySublayers()
   QCOMPARE( res.at( 0 ).providerKey(), u"mdal"_s );
   QCOMPARE( res.at( 0 ).type(), Qgis::LayerType::Mesh );
   QCOMPARE( res.at( 0 ).driverName(), u"Ugrid"_s );
-  ml.reset( qgis::down_cast<QgsMeshLayer *>( res.at( 0 ).toLayer( options ) ) );
+  ml = qgis::unique_ptr_static_cast<QgsMeshLayer>( res.at( 0 ).toLayer( options ) );
   QVERIFY( ml->isValid() );
 }
 

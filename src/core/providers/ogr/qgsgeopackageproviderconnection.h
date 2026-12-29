@@ -24,7 +24,7 @@
 
 ///@cond PRIVATE
 
-class QgsGeoPackageProviderConnection : public QgsOgrProviderConnection
+class CORE_EXPORT QgsGeoPackageProviderConnection : public QgsOgrProviderConnection
 {
   public:
     QgsGeoPackageProviderConnection( const QString &name );
@@ -48,6 +48,9 @@ class QgsGeoPackageProviderConnection : public QgsOgrProviderConnection
     ) const override;
     bool spatialIndexExists( const QString &schema, const QString &name, const QString &geometryColumn ) const override;
     void deleteSpatialIndex( const QString &schema, const QString &name, const QString &geometryColumn ) const override;
+    void createIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const override;
+    QList<QgsAbstractDatabaseProviderConnection::Index> indexes( const QString &schema, const QString &table ) const override;
+    void deleteIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const override;
     QList<QgsAbstractDatabaseProviderConnection::TableProperty> tables( const QString &schema = QString(), const TableFlags &flags = TableFlags(), QgsFeedback *feedback = nullptr ) const override;
     QIcon icon() const override;
     QgsFields fields( const QString &schema, const QString &table, QgsFeedback *feedback = nullptr ) const override;

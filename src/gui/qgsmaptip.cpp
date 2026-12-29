@@ -161,7 +161,7 @@ void QgsMapTip::showMapTip( QgsMapLayer *pLayer, QgsPointXY &mapPosition, const 
     // The following calculations are taken
     // from QgsApplication::getThemeCursor, and are used to calculate the correct cursor size
     // for both hi-dpi and non-hi-dpi screens.
-    double scale = Qgis::UI_SCALE_FACTOR * QgsApplication::instance()->fontMetrics().height() / 32.0;
+    const double scale = Qgis::UI_SCALE_FACTOR * QFontMetricsF( QgsApplication::instance()->font() ).height() / 32.0;
     cursorOffset = static_cast<int>( std::ceil( scale * 32 ) );
   }
 
@@ -194,7 +194,7 @@ void QgsMapTip::resizeAndMoveToolTip()
     // The following calculations are taken
     // from QgsApplication::getThemeCursor, and are used to calculate the correct cursor size
     // for both hi-dpi and non-hi-dpi screens.
-    double scale = Qgis::UI_SCALE_FACTOR * QgsApplication::instance()->fontMetrics().height() / 32.0;
+    const double scale = Qgis::UI_SCALE_FACTOR * QFontMetricsF( QgsApplication::instance()->font() ).height() / 32.0;
     cursorOffset = static_cast<int>( std::ceil( scale * 32 ) );
   }
 

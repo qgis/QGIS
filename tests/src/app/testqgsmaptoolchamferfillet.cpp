@@ -23,6 +23,7 @@
 #include "qgsvectorlayer.h"
 #include "testqgsmaptoolutils.h"
 
+#include <QSignalSpy>
 #include <QString>
 
 using namespace Qt::StringLiterals;
@@ -207,13 +208,13 @@ void TestQgsMapToolChamferFillet::testInvalidGeom()
 {
   TestQgsMapToolUtils utils( mChamferFilletTool );
 
-  QString message;
-  connect( mChamferFilletTool, &QgsMapTool::messageEmitted, this, [&message]( const QString &msg, Qgis::MessageLevel ) { message = msg; } );
+  QSignalSpy spy( mChamferFilletTool, &QgsMapTool::messageEmitted );
 
   QgsMapToolChamferFillet::settingsOperation->setValue( QgsGeometry::ChamferFilletOperationType::Chamfer );
 
   utils.mouseClick( 2, 0, Qt::LeftButton, Qt::KeyboardModifiers(), true );
-  QCOMPARE( message, "Chamfer/fillet: input geometry is invalid!" );
+  QCOMPARE( spy.count(), 1 );
+  QCOMPARE( spy.at( 0 ).at( 0 ).toString(), u"Chamfer/fillet: input geometry is invalid!"_s );
 }
 
 void TestQgsMapToolChamferFillet::testChamfer()
@@ -314,7 +315,7 @@ void TestQgsMapToolChamferFillet::testFix67344CurvePolygon()
   utils.mouseMove( 0.25, 0.75 );
   utils.mouseClick( 0.25, 0.75, Qt::LeftButton, Qt::KeyboardModifiers(), true );
 
-  const QString wkt1 = "CurvePolygon (CompoundCurve ((0 0, 1 0, 1 0.5),CircularString (1 0.5, 0.84 0.84, 0.5 1),(0.5 1, 0.5 1),(0.5 1, 0 0.5),(0 0.5, 0 0)))";
+  const QString wkt1 = "CurvePolygon (CompoundCurve ((0 0, 1 0, 1 0.5),CircularString (1 0.5, 0.84 0.84, 0.5 1),(0.5 1, 0 0.5),(0 0.5, 0 0)))";
   QVERIFY( compareGeom( mLayerBaseCurvePolygon->getFeature( 1 ).geometry(), wkt1, 0.05 ) );
 
   mLayerBaseCurvePolygon->undoStack()->undo();
@@ -331,8 +332,7 @@ void TestQgsMapToolChamferFillet::testFix67344MultiSurface()
   utils.mouseMove( 0.25, 0.75 );
   utils.mouseClick( 0.25, 0.75, Qt::LeftButton, Qt::KeyboardModifiers(), true );
 
-  const QString wkt1
-    = "MultiSurface (Polygon ((3 0, 3 1, 4 1, 4 0, 3 0)),CurvePolygon (CompoundCurve ((0 0, 1 0, 1 0.5),CircularString (1 0.5, 0.84 0.84, 0.5 1),(0.5 1, 0.5 1),(0.5 1, 0 0.5),(0 0.5, 0 0))))";
+  const QString wkt1 = "MultiSurface (Polygon ((3 0, 3 1, 4 1, 4 0, 3 0)),CurvePolygon (CompoundCurve ((0 0, 1 0, 1 0.5),CircularString (1 0.5, 0.84 0.84, 0.5 1),(0.5 1, 0 0.5),(0 0.5, 0 0))))";
   QVERIFY( compareGeom( mLayerBaseMultiSurface->getFeature( 1 ).geometry(), wkt1, 0.05 ) );
 
   mLayerBaseMultiSurface->undoStack()->undo();

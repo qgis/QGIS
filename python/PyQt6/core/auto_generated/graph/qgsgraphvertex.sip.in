@@ -1,0 +1,103 @@
+/************************************************************************
+ * This file has been generated automatically from                      *
+ *                                                                      *
+ * src/core/graph/qgsgraphvertex.h                                      *
+ *                                                                      *
+ * Do not edit manually ! Edit header and run scripts/sipify.py again   *
+ ************************************************************************/
+
+
+
+
+
+class QgsGraphVertex
+{
+%Docstring(signature="appended")
+Represents vertex in a graph.
+
+.. versionadded:: 4.6.
+%End
+
+%TypeHeaderCode
+#include "qgsgraphvertex.h"
+%End
+  public:
+    explicit QgsGraphVertex( qsizetype id = 0 ) /HoldGIL/;
+%Docstring
+Constructor for QgsGraphVertex.
+
+The ``id`` argument was added in QGIS 4.6
+%End
+
+    QgsGraphVertex( const QgsPointXY &point, qsizetype id = 0, const QVector<double>& costs = QVector<double>(), const QVariantMap& metadata = QVariantMap() ) /HoldGIL/;
+%Docstring
+This constructor initializes QgsGraphVertex object and associates a
+vertex with a point.
+
+The ``id``, ``costs`` and ``metadata`` arguments were added in QGIS 4.6
+%End
+
+    SIP_PYOBJECT __repr__() /HoldGIL/;
+%MethodCode
+        QString str;
+    if ( !sipCpp->point().isEmpty() )
+    {
+      str = QStringLiteral( "<QgsGraphVertex: %1 (%2, %3)>" ).arg( sipCpp->id() ).arg( qgsDoubleToString( sipCpp->point().x() ), qgsDoubleToString( sipCpp->point().y() ) );
+    }
+    else
+    {
+      str = QStringLiteral( "<QgsGraphVertex: %1>" ).arg( sipCpp->id() );
+    }
+
+    sipRes = PyUnicode_FromString( str.toUtf8().constData() );
+%End
+
+        qsizetype id() const /HoldGIL/;
+%Docstring
+Returns the vertex ID.
+
+.. versionadded:: 4.6
+%End
+
+    QList<qsizetype> incomingEdges() const /HoldGIL/;
+%Docstring
+Returns the incoming edge ids, i.e. edges which end at this node.
+
+.. seealso:: :py:func:`outgoingEdges`
+%End
+
+    QList<qsizetype> outgoingEdges() const /HoldGIL/;
+%Docstring
+Returns outgoing edge ids, i.e. edges which start at this node.
+
+.. seealso:: :py:func:`incomingEdges`
+%End
+
+    QgsPointXY point() const /HoldGIL/;
+%Docstring
+Returns point associated with graph vertex.
+%End
+
+    QVariantMap metadata() const /HoldGIL/;
+%Docstring
+Returns the metadata attached to the vertex.
+
+.. versionadded:: 4.6
+%End
+
+    QVector<double> costs() const /HoldGIL/;
+%Docstring
+Returns the costs attached to the vertex.
+
+.. versionadded:: 4.6
+%End
+
+};
+
+/************************************************************************
+ * This file has been generated automatically from                      *
+ *                                                                      *
+ * src/core/graph/qgsgraphvertex.h                                      *
+ *                                                                      *
+ * Do not edit manually ! Edit header and run scripts/sipify.py again   *
+ ************************************************************************/

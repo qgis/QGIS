@@ -52,6 +52,7 @@ class QgsTemplateProjectsModel : public QStandardItemModel
     enum class TemplateType : int
     {
       Blank,
+      Default,
       Basemap,
       File,
     };
