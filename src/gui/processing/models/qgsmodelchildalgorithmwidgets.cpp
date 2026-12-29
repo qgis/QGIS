@@ -650,6 +650,8 @@ QgsProcessingModelerParametersDialog::QgsProcessingModelerParametersDialog(
   mainLayout->addWidget( mWidget, 1 );
   mainLayout->addWidget( mButtonBox );
   setLayout( mainLayout );
+
+  connect( mWidget, &QgsPanelWidget::panelAccepted, this, &QgsProcessingModelerParametersDialog::reject );
 }
 
 QgsProcessingModelerParametersDialog::~QgsProcessingModelerParametersDialog() = default;
