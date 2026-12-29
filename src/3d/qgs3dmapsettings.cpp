@@ -157,6 +157,8 @@ void Qgs3DMapSettings::readXml( const QDomElement &elem, const QgsReadWriteConte
       mCameraNavigationMode = Qgis::NavigationMode::Walk;
     else if ( cameraNavigationMode == "globe-terrain-based-navigation"_L1 )
       mCameraNavigationMode = Qgis::NavigationMode::GlobeTerrainBased;
+    else if ( cameraNavigationMode == "orbit-navigation"_L1 )
+      mCameraNavigationMode = Qgis::NavigationMode::Orbit;
     mCameraMovementSpeed = elemCamera.attribute( u"camera-movement-speed"_s, u"5.0"_s ).toDouble();
   }
 
@@ -361,6 +363,9 @@ QDomElement Qgs3DMapSettings::writeXml( QDomDocument &doc, const QgsReadWriteCon
       break;
     case Qgis::NavigationMode::GlobeTerrainBased:
       elemCamera.setAttribute( u"camera-navigation-mode"_s, u"globe-terrain-based-navigation"_s );
+      break;
+    case Qgis::NavigationMode::Orbit:
+      elemCamera.setAttribute( u"camera-navigation-mode"_s, u"orbit-navigation"_s );
       break;
   }
   elemCamera.setAttribute( u"camera-movement-speed"_s, mCameraMovementSpeed );
