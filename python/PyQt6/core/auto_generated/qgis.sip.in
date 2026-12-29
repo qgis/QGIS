@@ -187,6 +187,13 @@ The development version
     typedef QFlags<Qgis::LoadStyleFlag> LoadStyleFlags;
 
 
+    enum class StyleLoadResult /BaseType=IntEnum/
+    {
+      Failed,
+      NotFound,
+      Success
+    };
+
     enum class WkbType /BaseType=IntEnum/
     {
       Unknown,
@@ -1510,6 +1517,14 @@ The development version
       Towards,
       AwayFrom,
       Unspecified,
+    };
+
+    enum class CardinalDirection /BaseType=IntEnum/
+    {
+      North,
+      East,
+      South,
+      West,
     };
 
     enum class CoordinateOrder /BaseType=IntEnum/
@@ -3491,6 +3506,9 @@ The development version
       EditFieldDomain,
       DeleteFieldDomain,
       StyleStorage,
+      CreateIndex,
+      ListIndexes,
+      DeleteIndex,
     };
     typedef QFlags<Qgis::DatabaseProviderConnectionCapability2> DatabaseProviderConnectionCapabilities2;
 
@@ -4029,6 +4047,19 @@ The development version
       ReferenceValue,
     };
 
+    enum class WmsDimensionResolutionType /BaseType=IntEnum/
+    {
+      Disabled,
+      Yearly,
+      Monthly,
+      Weekly,
+      Daily,
+      Hourly,
+      EveryMinute,
+      EverySecond,
+      Custom,
+    };
+
     enum class RubberBandIconType /BaseType=IntEnum/
     {
       NoIcon,
@@ -4121,6 +4152,21 @@ The development version
       SLD,
     };
     typedef QFlags<Qgis::SaveStyleFormat> SaveStyleFormats;
+
+
+    enum class NetworkEdgeDirection
+    {
+      Forward,
+      Backward,
+      Both,
+    };
+
+    enum class GraphDirectorFlag /BaseType=IntFlag/
+    {
+      UseSegmentsAsEdges,
+    };
+
+    typedef QFlags<Qgis::GraphDirectorFlag> GraphDirectorFlags;
 
 
     static const double DEFAULT_SEARCH_RADIUS_MM;
@@ -4477,6 +4523,8 @@ QFlags<Qgis::RubberBandComponent> operator|(Qgis::RubberBandComponent f1, QFlags
 QFlags<Qgis::ScaleBarUnitLabelPlacement> operator|(Qgis::ScaleBarUnitLabelPlacement f1, QFlags<Qgis::ScaleBarUnitLabelPlacement> f2);
 
 QFlags<Qgis::SaveStyleFormat> operator|(Qgis::SaveStyleFormat f1, QFlags<Qgis::SaveStyleFormat> f2);
+
+QFlags<Qgis::GraphDirectorFlag> operator|(Qgis::GraphDirectorFlag f1, QFlags<Qgis::GraphDirectorFlag> f2);
 
 
 

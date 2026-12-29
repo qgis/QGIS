@@ -77,7 +77,7 @@ void QgsTransactionGroup::onEditingStarted()
   if ( mTransaction )
     return;
 
-  mTransaction.reset( QgsTransaction::create( mConnString, mProviderKey ) );
+  mTransaction = QgsTransaction::create( mConnString, mProviderKey );
   if ( !mTransaction )
     return;
 

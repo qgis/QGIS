@@ -106,7 +106,7 @@ QVariantMap QgsShortestPathLayerToPointAlgorithm::processAlgorithm( const QVaria
   QgsFields fields = QgsProcessingUtils::combineFields( startPoints->fields(), newFields );
 
   QString dest;
-  std::unique_ptr<QgsFeatureSink> sink( parameterAsSink( parameters, u"OUTPUT"_s, context, dest, fields, Qgis::WkbType::LineString, mNetwork->sourceCrs() ) );
+  std::unique_ptr<QgsFeatureSink> sink( parameterAsSink( parameters, u"OUTPUT"_s, context, dest, fields, QgsWkbTypes::singleType( mNetwork->wkbType() ), mNetwork->sourceCrs() ) );
   if ( !sink )
     throw QgsProcessingException( invalidSinkError( parameters, u"OUTPUT"_s ) );
 
@@ -117,7 +117,7 @@ QVariantMap QgsShortestPathLayerToPointAlgorithm::processAlgorithm( const QVaria
 
   QVector<QgsPointXY> points;
   points.push_front( endPoint );
-  QHash<int, QgsAttributes> sourceAttributes;
+  QHash<qsizetype, QgsAttributes> sourceAttributes;
   loadPoints( startPoints.get(), &points, &sourceAttributes, context, feedback, nullptr );
 
   feedback->pushInfo( QObject::tr( "Building graph…" ) );
@@ -146,22 +146,18 @@ QVariantMap QgsShortestPathLayerToPointAlgorithm::processAlgorithm( const QVaria
 
   feedback->pushInfo( QObject::tr( "Calculating shortest paths…" ) );
   std::unique_ptr<QgsGraph> graph( mBuilder->takeGraph() );
-  const int idxEnd = graph->findVertex( snappedEndPoint );
-  int idxStart;
-  int currentIdx;
+  const qsizetype idxEnd = graph->findVertex( snappedEndPoint );
+  qsizetype idxStart;
 
-  QVector<int> tree;
+  QVector<qsizetype> tree;
   QVector<double> costs;
-
-  QVector<QgsPointXY> route;
-  double cost;
 
   QgsFeature feat;
   feat.setFields( fields );
   QgsAttributes attributes;
 
   const double step = points.size() > 0 ? 100.0 / points.size() : 1;
-  for ( int i = 1; i < points.size(); i++ )
+  for ( qsizetype i = 1; i < points.size(); i++ )
   {
     if ( feedback->isCanceled() )
     {
@@ -203,7 +199,7 @@ QVariantMap QgsShortestPathLayerToPointAlgorithm::processAlgorithm( const QVaria
     }
 
     idxStart = graph->findVertex( snappedPoint );
-    QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs );
+    QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs, { idxEnd } );
 
     if ( tree.at( idxEnd ) == -1 )
     {
@@ -219,17 +215,9 @@ QVariantMap QgsShortestPathLayerToPointAlgorithm::processAlgorithm( const QVaria
       continue;
     }
 
-    route.clear();
-    route.push_front( graph->vertex( idxEnd ).point() );
-    cost = costs.at( idxEnd );
-    currentIdx = idxEnd;
-    while ( currentIdx != idxStart )
-    {
-      currentIdx = graph->edge( tree.at( currentIdx ) ).fromVertex();
-      route.push_front( graph->vertex( currentIdx ).point() );
-    }
+    const double cost = costs.at( idxEnd );
+    const QgsGeometry path( QgsGraphAnalyzer::constructPathGeometry( *graph.get(), tree, idxStart, idxEnd, QgsWkbTypes::isCurvedType( mNetwork->wkbType() ) ) );
 
-    const QgsGeometry geom = QgsGeometry::fromPolylineXY( route );
     QgsFeature feat;
     feat.setFields( fields );
     attributes = sourceAttributes.value( i );
@@ -237,7 +225,7 @@ QVariantMap QgsShortestPathLayerToPointAlgorithm::processAlgorithm( const QVaria
     attributes.append( endPoint.toString() );
     attributes.append( cost / mMultiplier );
     feat.setAttributes( attributes );
-    feat.setGeometry( geom );
+    feat.setGeometry( path );
     if ( !sink->addFeature( feat, QgsFeatureSink::FastInsert ) )
       throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );
     else

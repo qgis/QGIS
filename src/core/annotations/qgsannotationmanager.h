@@ -154,7 +154,7 @@ class CORE_EXPORT QgsAnnotationManager : public QObject
 
     QList< QgsAnnotation * > mAnnotations;
 
-    QgsAnnotation *createAnnotationFromXml( const QDomElement &element, const QgsReadWriteContext &context );
+    std::unique_ptr<QgsAnnotation> createAnnotationFromXml( const QDomElement &element, const QgsReadWriteContext &context );
 };
 
 #endif // QGSANNOTATIONMANAGER_H

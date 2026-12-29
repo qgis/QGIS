@@ -444,7 +444,8 @@ class _3D_EXPORT Qgs3DUtils
     static QQuaternion rotationFromPitchHeadingAngles( float pitchAngle, float headingAngle );
 
     /**
-     * Transform the given screen point to \a QgsPoint in map coordinates
+     * Transform the given screen point to \a QgsPoint in map coordinates.
+     * The vertical scale is not applied to the returned z value.
      * \note This transformation is not unique as we pick point halfway between near and far plane on the ray from the camera.
      * \param size size of canvas
      * \param screenPoint point in screen coordinates

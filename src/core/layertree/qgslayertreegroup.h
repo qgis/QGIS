@@ -274,13 +274,13 @@ class CORE_EXPORT QgsLayerTreeGroup : public QgsLayerTreeNode
      * Read group (tree) from XML element <layer-tree-group> and return the newly created group (or NULLPTR on error).
      * Does not resolve textual references to layers. Call resolveReferences() afterwards to do it.
      */
-    static QgsLayerTreeGroup *readXml( const QDomElement &element, const QgsReadWriteContext &context ) SIP_FACTORY; // cppcheck-suppress duplInheritedMember
+    static std::unique_ptr<QgsLayerTreeGroup> readXml( const QDomElement &element, const QgsReadWriteContext &context ); // cppcheck-suppress duplInheritedMember
 
     /**
      * Read group (tree) from XML element <layer-tree-group> and return the newly created group (or NULLPTR on error).
      * Also resolves textual references to layers from the project (calls resolveReferences() internally).
      */
-    static QgsLayerTreeGroup *readXml( const QDomElement &element, const QgsProject *project, const QgsReadWriteContext &context ) SIP_FACTORY;
+    static std::unique_ptr<QgsLayerTreeGroup> readXml( const QDomElement &element, const QgsProject *project, const QgsReadWriteContext &context );
 
     /**
      * Write group (tree) as XML element <layer-tree-group> and add it to the given parent element
@@ -362,7 +362,7 @@ class CORE_EXPORT QgsLayerTreeGroup : public QgsLayerTreeNode
      * \see setGroupLayer()
      * \since QGIS 3.24
      */
-    QgsGroupLayer *convertToGroupLayer( const QgsGroupLayer::LayerOptions &options ) SIP_FACTORY;
+    std::unique_ptr<QgsGroupLayer> convertToGroupLayer( const QgsGroupLayer::LayerOptions &options );
 
     /**
      * Returns QGIS Server Properties for the layer tree group

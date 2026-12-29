@@ -19,18 +19,45 @@ Determines creating a graph from a vector line layer.
 #include "qgsvectorlayerdirector.h"
 %End
   public:
-    enum Direction /BaseType=IntEnum/
+    class DirectorParameters
     {
-      DirectionForward,
-      DirectionBackward,
-      DirectionBoth,
+%Docstring(signature="appended")
+Encapsulates parameters for layer to graph conversions.
+
+.. versionadded:: 4.6
+%End
+
+      public:
+        DirectorParameters( const QgsCoordinateTransformContext &transformContext );
+%Docstring
+Constructor for DirectorParameters, with the specified coordinate
+transform context.
+%End
+
+        int directionFieldId;
+
+        QString forwardDirectionValue;
+
+        QString reverseDirectionValue;
+
+        QString bothDirectionsValue;
+
+        Qgis::NetworkEdgeDirection defaultDirection;
+
+        Qgis::GraphDirectorFlags flags;
+
+        QgsCoordinateTransformContext transformContext() const;
+%Docstring
+Returns the associated transform context.
+%End
+
     };
 
-    QgsVectorLayerDirector(
-      QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, Direction defaultDirection
-    );
+ QgsVectorLayerDirector(
+      QgsFeatureSource *source, int directionFieldId, const QString &directDirectionValue, const QString &reverseDirectionValue, const QString &bothDirectionValue, Qgis::NetworkEdgeDirection defaultDirection
+    ) /Deprecated="Since 4.6. Use the constructor with DirectorParameters argument instead."/;
 %Docstring
-Default constructor
+Constructor for QgsVectorLayerDirector.
 
 :param source: feature source representing network
 :param directionFieldId: field containing direction value
@@ -40,13 +67,23 @@ Default constructor
 :param defaultDirection: default direction. Will be used if
                          corresponding attribute value is not set or
                          does not equal to the given values
+
+.. deprecated:: 4.6
+
+   Use the constructor with DirectorParameters argument instead.
+%End
+
+    QgsVectorLayerDirector( QgsFeatureSource *source, const QgsVectorLayerDirector::DirectorParameters &parameters );
+%Docstring
+Constructor for QgsVectorLayerDirector.
+
+:param source: feature source representing network
+:param parameters: parameters which control graph building
+
+.. versionadded:: 4.6
 %End
 
     virtual void makeGraph( QgsGraphBuilderInterface *builder, const QVector<QgsPointXY> &additionalPoints, QVector<QgsPointXY> &snappedPoints /Out/, QgsFeedback *feedback = 0 ) const;
-
-%Docstring
-MANDATORY DIRECTOR PROPERTY DECLARATION
-%End
 
     virtual QString name() const;
 

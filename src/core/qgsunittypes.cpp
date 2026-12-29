@@ -929,6 +929,18 @@ double QgsUnitTypes::fromUnitToUnitFactor( Qgis::DistanceUnit fromUnit, Qgis::Di
   return distanceUnitToMeter( fromUnit ) / distanceUnitToMeter( toUnit );
 }
 
+QString QgsUnitTypes::removeSuffix( const QString &text, Qgis::DistanceUnit unit )
+{
+  QString value = text.trimmed();
+  const QString distanceUnit = QgsUnitTypes::toAbbreviatedString( unit );
+
+  if ( value.endsWith( distanceUnit ) )
+  {
+    value.chop( distanceUnit.length() );
+  }
+  return value.trimmed();
+}
+
 QString QgsUnitTypes::encodeUnit( Qgis::AreaUnit unit )
 {
   switch ( unit )
@@ -1033,6 +1045,32 @@ QString QgsUnitTypes::toString( Qgis::AreaUnit unit )
       return QObject::tr( "square inches", "area" );
     case Qgis::AreaUnit::Unknown:
       return QObject::tr( "<unknown>", "area" );
+  }
+  return QString();
+}
+
+QString QgsUnitTypes::toAbbreviatedString( Qgis::AngleUnit unit )
+{
+  switch ( unit )
+  {
+    case Qgis::AngleUnit::Degrees:
+      return QObject::tr( "°", "angle" );
+    case Qgis::AngleUnit::Radians:
+      return QObject::tr( "rad", "angle" );
+    case Qgis::AngleUnit::Gon:
+      return QObject::tr( "gon", "angle" );
+    case Qgis::AngleUnit::MinutesOfArc:
+      return QObject::tr( "′", "angle minutes" );
+    case Qgis::AngleUnit::SecondsOfArc:
+      return QObject::tr( "″", "angle seconds" );
+    case Qgis::AngleUnit::Turn:
+      return QObject::tr( "tr", "angle turn" );
+    case Qgis::AngleUnit::MilliradiansSI:
+      return QObject::tr( "millirad", "angular mil SI" );
+    case Qgis::AngleUnit::MilNATO:
+      return QObject::tr( "mil", "angular mil NATO" );
+    case Qgis::AngleUnit::Unknown:
+      return QString();
   }
   return QString();
 }
@@ -3009,35 +3047,35 @@ QString QgsUnitTypes::formatAngle( double angle, int decimals, Qgis::AngleUnit u
   switch ( unit )
   {
     case Qgis::AngleUnit::Degrees:
-      unitLabel = QObject::tr( "°", "angle" );
+      unitLabel = QgsUnitTypes::toAbbreviatedString( unit );
       decimalPlaces = 0;
       break;
     case Qgis::AngleUnit::Radians:
-      unitLabel = QObject::tr( " rad", "angle" );
+      unitLabel = QChar( ' ' ) + QgsUnitTypes::toAbbreviatedString( unit );
       decimalPlaces = 2;
       break;
     case Qgis::AngleUnit::Gon:
-      unitLabel = QObject::tr( " gon", "angle" );
+      unitLabel = QChar( ' ' ) + QgsUnitTypes::toAbbreviatedString( unit );
       decimalPlaces = 0;
       break;
     case Qgis::AngleUnit::MinutesOfArc:
-      unitLabel = QObject::tr( "′", "angle minutes" );
+      unitLabel = QgsUnitTypes::toAbbreviatedString( unit );
       decimalPlaces = 0;
       break;
     case Qgis::AngleUnit::SecondsOfArc:
-      unitLabel = QObject::tr( "″", "angle seconds" );
+      unitLabel = QgsUnitTypes::toAbbreviatedString( unit );
       decimalPlaces = 0;
       break;
     case Qgis::AngleUnit::Turn:
-      unitLabel = QObject::tr( " tr", "angle turn" );
+      unitLabel = QChar( ' ' ) + QgsUnitTypes::toAbbreviatedString( unit );
       decimalPlaces = 3;
       break;
     case Qgis::AngleUnit::MilliradiansSI:
-      unitLabel = QObject::tr( " millirad", "angular mil SI" );
+      unitLabel = QChar( ' ' ) + QgsUnitTypes::toAbbreviatedString( unit );
       decimalPlaces = 0;
       break;
     case Qgis::AngleUnit::MilNATO:
-      unitLabel = QObject::tr( " mil", "angular mil NATO" );
+      unitLabel = QChar( ' ' ) + QgsUnitTypes::toAbbreviatedString( unit );
       decimalPlaces = 0;
       break;
     case Qgis::AngleUnit::Unknown:
@@ -3048,6 +3086,18 @@ QString QgsUnitTypes::formatAngle( double angle, int decimals, Qgis::AngleUnit u
     decimalPlaces = decimals;
 
   return u"%L1%2"_s.arg( angle, 0, 'f', decimalPlaces ).arg( unitLabel );
+}
+
+QString QgsUnitTypes::removeSuffix( const QString &text, Qgis::AngleUnit unit )
+{
+  QString value = text.trimmed();
+  const QString angleSuffix = QgsUnitTypes::toAbbreviatedString( unit );
+
+  if ( value.endsWith( angleSuffix ) )
+  {
+    value.chop( angleSuffix.length() );
+  }
+  return value.trimmed();
 }
 
 QgsUnitTypes::DistanceValue QgsUnitTypes::scaledDistance( double distance, Qgis::DistanceUnit unit, int decimals, bool keepBaseUnit )

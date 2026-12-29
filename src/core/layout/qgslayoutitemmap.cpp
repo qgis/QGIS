@@ -403,6 +403,11 @@ void QgsLayoutItemMap::setLayers( const QList<QgsMapLayer *> &layers )
   mLayers = _qgis_listRawToRef( layersCopy );
 }
 
+void QgsLayoutItemMap::setOverlayLayers( const QList<QgsMapLayer *> &layers )
+{
+  mOverlayLayers = layers;
+}
+
 void QgsLayoutItemMap::setLayerStyleOverrides( const QMap<QString, QString> &overrides )
 {
   if ( overrides == mLayerStyleOverrides )
@@ -1680,6 +1685,14 @@ void QgsLayoutItemMap::drawMap( QPainter *painter, const QgsRectangle &extent, Q
   if ( layersToRender( &expressionContext, false ).size() != layersToRender( &expressionContext, true ).size() )
   {
     mRenderingErrors.append( QgsMapRendererJob::Error( QString(), u"Invalid layer(s)"_s ) );
+  }
+
+  if ( !mOverlayLayers.isEmpty() )
+  {
+    QgsMapSettings highlightSettings( ms );
+    highlightSettings.setLayers( mOverlayLayers );
+    QgsMapRendererCustomPainterJob overlayJob( highlightSettings, painter );
+    overlayJob.renderSynchronously();
   }
 }
 

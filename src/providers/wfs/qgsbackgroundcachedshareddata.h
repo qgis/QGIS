@@ -272,7 +272,7 @@ class QgsBackgroundCachedSharedData
     //! Mutex used specifically by registerToCache()
     QMutex mMutexRegisterToCache;
 
-    //! Mutex used only by serializeFeatures()
+    //! Mutex used by serializeFeatures(), deleteFeatures(), changeGeometryValues() and changeAttributeValues()
     QMutex mCacheWriteMutex;
 
     //! For error messages, name of the translated component. For example tr("WFS")

@@ -35,6 +35,7 @@
 #include <QList>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QStyledItemDelegate>
 #include <QUrl>
 #include <QWidget>
 
@@ -132,6 +133,25 @@ class APP_EXPORT QgsIdentifyResultsWebViewItem : public QObject, public QTreeWid
 
   private:
     QgsIdentifyResultsWebView *mWebView = nullptr;
+};
+
+/**
+ * Item delegate for the identify results tree widget.
+ *
+ * Items flagged with the IS_CURRENT_TEMPORAL item data role get a temporal
+ * indicator icon drawn right aligned in the cell, and a tooltip explaining it.
+ * Other items are handled by the default implementation.
+ */
+class APP_EXPORT QgsIdentifyResultsTreeWidgetItemDelegate : public QStyledItemDelegate
+{
+    Q_OBJECT
+
+  public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+    void paint( QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index ) const override;
+    QSize sizeHint( const QStyleOptionViewItem &option, const QModelIndex &index ) const override;
+    bool helpEvent( QHelpEvent *event, QAbstractItemView *view, const QStyleOptionViewItem &option, const QModelIndex &index ) override;
 };
 
 class APP_EXPORT QgsIdentifyPlotCurve

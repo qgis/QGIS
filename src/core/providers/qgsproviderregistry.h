@@ -205,7 +205,7 @@ class CORE_EXPORT QgsProviderRegistry
      * \see createProvider()
      * \since QGIS 3.10
      */
-    QgsRasterDataProvider *createRasterDataProvider(
+    std::unique_ptr<QgsRasterDataProvider> createRasterDataProvider(
       const QString &providerKey,
       const QString &uri,
       const QString &format,
@@ -216,7 +216,7 @@ class CORE_EXPORT QgsProviderRegistry
       double *geoTransform,
       const QgsCoordinateReferenceSystem &crs,
       const QStringList &createOptions = QStringList()
-    ) SIP_FACTORY;
+    );
 
     /**
      * Returns list of raster pyramid resampling methods
@@ -387,7 +387,7 @@ class CORE_EXPORT QgsProviderRegistry
      * Returns new instance of transaction. Ownership is transferred to the caller
      * \since QGIS 3.10
      */
-    QgsTransaction *createTransaction( const QString &providerKey, const QString &connString ) SIP_FACTORY;
+    std::unique_ptr<QgsTransaction> createTransaction( const QString &providerKey, const QString &connString );
 
     /**
      * Gets pointer to provider function
@@ -410,7 +410,7 @@ class CORE_EXPORT QgsProviderRegistry
      *
      * \deprecated QGIS 3.10. Providers may not need to be loaded from a library.
      */
-    Q_DECL_DEPRECATED QLibrary *createProviderLibrary( const QString &providerKey ) const SIP_FACTORY SIP_DEPRECATED;
+    Q_DECL_DEPRECATED std::unique_ptr<QLibrary> createProviderLibrary( const QString &providerKey ) const SIP_DEPRECATED;
 
     //! Returns list of available providers by their keys
     QStringList providerList() const;

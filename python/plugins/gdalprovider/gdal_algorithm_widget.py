@@ -56,10 +56,14 @@ class GdalAlgorithmWidget(AlgorithmWidget):
 class GdalParametersPanel(QgsProcessingParametersWidget):
     def __init__(self, alg, in_place=False, active_layer=None, message_bar=None):
         super().__init__(alg, in_place, active_layer, message_bar)
+        self.text = None
+
+    def finalize(self):
+        self.initWidgets()
 
         w = QWidget()
         layout = QVBoxLayout()
-        layout.setMargin(0)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(6)
         label = QLabel()
         label.setText(self.tr("GDAL/OGR console call"))
@@ -70,8 +74,6 @@ class GdalParametersPanel(QgsProcessingParametersWidget):
         w.setLayout(layout)
         self.addExtraWidget(w)
 
-    def finalize(self):
-        self.initWidgets()
         self.connectParameterSignals()
         self.parametersHaveChanged()
 

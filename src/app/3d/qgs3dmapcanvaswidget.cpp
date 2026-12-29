@@ -21,6 +21,7 @@
 #include "qgs3dcameracontrolswidget.h"
 #include "qgs3ddebugwidget.h"
 #include "qgs3dmapcanvas.h"
+#include "qgs3dmapcanvastoolbarfactory.h"
 #include "qgs3dmapconfigwidget.h"
 #include "qgs3dmapexportsettings.h"
 #include "qgs3dmapexportwidget.h"
@@ -483,14 +484,19 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
   connect( mCanvas, &Qgs3DMapCanvas::viewed2DExtentFrom3DChanged, this, &Qgs3DMapCanvasWidget::onViewed2DExtentFrom3DChanged );
   connect( mCanvas, &Qgs3DMapCanvas::crossSectionEnabledChanged, mActionDisableClippingPlanes, &QAction::setEnabled );
 
+  // The camera control is active when no map tool is set
+  connect( mCanvas, &Qgs3DMapCanvas::mapToolSet, actionCameraControl, [actionCameraControl]( Qgs3DMapTool *newTool ) { actionCameraControl->setChecked( !newTool ); } );
+
   QgsMapToolIdentifyAction *identifyTool2D = QgisApp::instance()->identifyMapTool();
   QgsIdentifyResultsDialog *resultDialog = identifyTool2D->resultsDialog();
   connect( resultDialog, &QgsIdentifyResultsDialog::featureHighlighted, mCanvas, &Qgs3DMapCanvas::highlightFeature );
   connect( resultDialog, &QgsIdentifyResultsDialog::highlightsCleared, mCanvas, &Qgs3DMapCanvas::clearHighlights );
 
   mMapToolIdentify = new Qgs3DMapToolIdentify( mCanvas );
+  mMapToolIdentify->setAction( actionIdentify );
 
   mMapToolMeasureLine = new Qgs3DMapToolMeasureLine( this );
+  mMapToolMeasureLine->setAction( actionMeasurementTool );
 
   mMapToolChangeAttribute = new Qgs3DMapToolPointCloudChangeAttribute( mCanvas );
 
@@ -529,6 +535,13 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
   layout->setSpacing( 0 );
   layout->addLayout( topLayout );
   layout->addWidget( mEditingToolBar );
+
+  // Add a layout for toolbars created by Qgs3DMapCanvasToolBarFactory (a plugin)
+  mFactoryToolBarsLayout = new QVBoxLayout;
+  mFactoryToolBarsLayout->setContentsMargins( 0, 0, 0, 0 );
+  mFactoryToolBarsLayout->setSpacing( 0 );
+  layout->addLayout( mFactoryToolBarsLayout );
+
   layout->addWidget( mMessageBar );
 
   mOpenGLSupported = isOpenGLSupported();
@@ -538,6 +551,7 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
     mContainer = QWidget::createWindowContainer( mCanvas );
     mContainer->setFocusPolicy( Qt::FocusPolicy::StrongFocus );
     mContainer->installEventFilter( mCanvas );
+    mCanvas->installEventFilter( this );
   }
   else
   {
@@ -619,6 +633,34 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
   mEditingToolBar->installEventFilter( this );
 }
 
+void Qgs3DMapCanvasWidget::addToolBarFromFactory( Qgs3DMapCanvasToolBarFactory *factory )
+{
+  if ( !factory || mFactoryToolBars.contains( factory ) )
+  {
+    return;
+  }
+
+  QToolBar *toolBar = factory->createToolBar( mCanvas, this );
+  if ( !toolBar )
+  {
+    return;
+  }
+
+  toolBar->setIconSize( QgsGui::iconSize( mDockableWidgetHelper->isDocked() ? Qgis::UserInterfaceIconType::DockedToolbar : Qgis::UserInterfaceIconType::MainWindowToolbar ) );
+
+  mFactoryToolBarsLayout->addWidget( toolBar );
+  mToolbarMenu->addAction( toolBar->toggleViewAction() );
+  toolBar->installEventFilter( this );
+
+  mFactoryToolBars.insert( factory, toolBar );
+}
+
+void Qgs3DMapCanvasWidget::removeToolBarFromFactory( Qgs3DMapCanvasToolBarFactory *factory )
+{
+  QToolBar *toolbar = mFactoryToolBars.take( factory );
+  delete toolbar;
+}
+
 Qgs3DMapCanvasWidget::~Qgs3DMapCanvasWidget()
 {
   if ( mCrossSectionRubberBand )
@@ -685,13 +727,14 @@ void Qgs3DMapCanvasWidget::measureLine()
 
 void Qgs3DMapCanvasWidget::changePointCloudAttributeByPaintbrush()
 {
-  const QAction *action = qobject_cast<QAction *>( sender() );
+  QAction *action = qobject_cast<QAction *>( sender() );
   if ( !action )
     return;
 
   mCanvas->requestActivate();
   mMapToolChangeAttribute->deleteLater();
   mMapToolChangeAttribute = new Qgs3DMapToolPointCloudChangeAttributePaintbrush( mCanvas );
+  mMapToolChangeAttribute->setAction( action );
   onPointCloudChangeAttributeSettingsChanged();
   mCanvas->setMapTool( mMapToolChangeAttribute );
   mEditingToolsAction->setIcon( action->icon() );
@@ -699,12 +742,13 @@ void Qgs3DMapCanvasWidget::changePointCloudAttributeByPaintbrush()
 
 void Qgs3DMapCanvasWidget::changePointCloudAttributeByPolygon()
 {
-  const QAction *action = qobject_cast<QAction *>( sender() );
+  QAction *action = qobject_cast<QAction *>( sender() );
   if ( !action )
     return;
 
   mMapToolChangeAttribute->deleteLater();
   mMapToolChangeAttribute = new Qgs3DMapToolPointCloudChangeAttributePolygon( mCanvas, Qgs3DMapToolPointCloudChangeAttributePolygon::Polygon );
+  mMapToolChangeAttribute->setAction( action );
   onPointCloudChangeAttributeSettingsChanged();
   mCanvas->setMapTool( mMapToolChangeAttribute );
   mEditingToolsAction->setIcon( action->icon() );
@@ -712,12 +756,13 @@ void Qgs3DMapCanvasWidget::changePointCloudAttributeByPolygon()
 
 void Qgs3DMapCanvasWidget::changePointCloudAttributeByAboveLine()
 {
-  const QAction *action = qobject_cast<QAction *>( sender() );
+  QAction *action = qobject_cast<QAction *>( sender() );
   if ( !action )
     return;
 
   mMapToolChangeAttribute->deleteLater();
   mMapToolChangeAttribute = new Qgs3DMapToolPointCloudChangeAttributePolygon( mCanvas, Qgs3DMapToolPointCloudChangeAttributePolygon::AboveLine );
+  mMapToolChangeAttribute->setAction( action );
   onPointCloudChangeAttributeSettingsChanged();
   mCanvas->setMapTool( mMapToolChangeAttribute );
   mEditingToolsAction->setIcon( action->icon() );
@@ -725,12 +770,13 @@ void Qgs3DMapCanvasWidget::changePointCloudAttributeByAboveLine()
 
 void Qgs3DMapCanvasWidget::changePointCloudAttributeByBelowLine()
 {
-  const QAction *action = qobject_cast<QAction *>( sender() );
+  QAction *action = qobject_cast<QAction *>( sender() );
   if ( !action )
     return;
 
   mMapToolChangeAttribute->deleteLater();
   mMapToolChangeAttribute = new Qgs3DMapToolPointCloudChangeAttributePolygon( mCanvas, Qgs3DMapToolPointCloudChangeAttributePolygon::BelowLine );
+  mMapToolChangeAttribute->setAction( action );
   onPointCloudChangeAttributeSettingsChanged();
   mCanvas->setMapTool( mMapToolChangeAttribute );
   mEditingToolsAction->setIcon( action->icon() );
@@ -1573,7 +1619,7 @@ void Qgs3DMapCanvasWidget::updateProfileCursorPosition( QgsElevationProfile *pro
     data.cursorLineRubberBand = std::make_unique<QgsRubberBand3D>( mCanvas->scene(), Qgis::GeometryType::Line );
     data.cursorLineRubberBand->setColor( QColor( 0, 0, 0, 200 ) );
     data.cursorLineRubberBand->setWidth( 3 );
-    data.cursorLineRubberBand->setMarkersEnabled( false );
+    data.cursorLineRubberBand->setMarkersVisible( false );
   }
 
   QgsGeometry cursorGeom( new QgsLineString(
@@ -1632,7 +1678,7 @@ void Qgs3DMapCanvasWidget::updateProfileCursorPosition( QgsElevationProfile *pro
     data.cursorPolygonRubberBand = std::make_unique<QgsRubberBand3D>( mCanvas->scene(), Qgis::GeometryType::Polygon );
     data.cursorPolygonRubberBand->setColor( QColor( 50, 50, 50, 100 ) );
     data.cursorPolygonRubberBand->setWidth( 0 );
-    data.cursorPolygonRubberBand->setMarkersEnabled( false );
+    data.cursorPolygonRubberBand->setMarkersVisible( false );
   }
 
   data.cursorPolygonRubberBand->setGeometry( polyGeom );
@@ -1728,8 +1774,8 @@ void Qgs3DMapCanvasWidget::updateProfileRubberBands( QgsElevationProfile *profil
     data.rubberBandZMin->setColor( QColor( 200, 200, 200, 200 ) );
     data.rubberBandZMin->setOutlineColor( QColor( 200, 200, 200, 200 ) );
     data.rubberBandZMin->setWidth( 3 );
-    data.rubberBandZMin->setMarkersEnabled( false );
-    data.rubberBandZMin->setFillEnabled( false );
+    data.rubberBandZMin->setMarkersVisible( false );
+    data.rubberBandZMin->setFillVisible( false );
   }
 
   if ( !data.rubberBandZMax )
@@ -1738,8 +1784,8 @@ void Qgs3DMapCanvasWidget::updateProfileRubberBands( QgsElevationProfile *profil
     data.rubberBandZMax->setColor( QColor( 200, 200, 200, 200 ) );
     data.rubberBandZMax->setOutlineColor( QColor( 200, 200, 200, 200 ) );
     data.rubberBandZMax->setWidth( 3 );
-    data.rubberBandZMax->setMarkersEnabled( false );
-    data.rubberBandZMax->setFillEnabled( false );
+    data.rubberBandZMax->setMarkersVisible( false );
+    data.rubberBandZMax->setFillVisible( false );
   }
 
   QgsGeometry geomZMin = rubberBandGeom;
@@ -1835,7 +1881,7 @@ void Qgs3DMapCanvasWidget::updateProfileRubberBands( QgsElevationProfile *profil
       data.rubberBandSideLines[i] = std::make_unique<QgsRubberBand3D>( mCanvas->scene(), Qgis::GeometryType::Line );
       data.rubberBandSideLines[i]->setColor( QColor( 200, 200, 200, 150 ) );
       data.rubberBandSideLines[i]->setWidth( 3 );
-      data.rubberBandSideLines[i]->setMarkersEnabled( false );
+      data.rubberBandSideLines[i]->setMarkersVisible( false );
     }
 
     data.rubberBandSideLines[i]->setGeometry( lineGeom );

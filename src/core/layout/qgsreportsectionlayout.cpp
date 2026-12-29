@@ -40,7 +40,7 @@ QgsReportSectionLayout *QgsReportSectionLayout::clone() const
 
   if ( mBody )
   {
-    copy->mBody.reset( mBody->clone() );
+    copy->mBody = mBody->clone();
   }
   else
     copy->mBody.reset();

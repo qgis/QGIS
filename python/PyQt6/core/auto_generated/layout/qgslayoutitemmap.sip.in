@@ -574,6 +574,15 @@ always follow the map theme.
 .. seealso:: :py:func:`followVisibilityPresetName`
 %End
 
+    void setOverlayLayers( const QList<QgsMapLayer *> &layers );
+%Docstring
+Sets overlay layers. These are rendered above the normal layers, and
+also cover the labeling of the normal layers. Used for WMS GetPrint with
+HIGHLIGHT params
+
+.. versionadded:: 4.6
+%End
+
     bool keepLayerStyles() const;
 %Docstring
 Returns whether current styles of layers should be overridden by

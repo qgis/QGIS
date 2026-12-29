@@ -2372,6 +2372,10 @@ class TestQgsExpression : public QObject
       QTest::newRow( "format_number trim trailing zeros many" ) << "format_number(123.45600,10,trim_trailing_zeroes:=true)" << false << QVariant( "123.456" );
       QTest::newRow( "format_number trim trailing zeros no decimal" ) << "format_number(123,0,trim_trailing_zeroes:=true)" << false << QVariant( "123" );
       QTest::newRow( "format_number language parameter" ) << "format_number(123457.00,2,'fr')" << false << QVariant( "123\u202F457,00" );
+      QTest::newRow( "format_number 10" ) << "format_number(123457.00,10,omit_group_separators:=true)" << false << QVariant( "123457.0000000000" );
+      QTest::newRow( "format_number 17" ) << "format_number(123457.00,17,omit_group_separators:=true)" << false << QVariant( "123457.00000000000000000" );
+      QTest::newRow( "format_number 18" ) << "format_number(123457.00,18,omit_group_separators:=true)" << false << QVariant( "123457.00000000000000000" );
+      QTest::newRow( "format_number -1" ) << "format_number(123457.00,-1)" << true << QVariant();
       QTest::newRow( "lower" ) << "lower('HeLLo')" << false << QVariant( "hello" );
       QTest::newRow( "upper" ) << "upper('HeLLo')" << false << QVariant( "HELLO" );
       QTest::newRow( "length" ) << "length('HeLLo')" << false << QVariant( 5 );
@@ -6821,6 +6825,7 @@ class TestQgsExpression : public QObject
       QTest::newRow( "OR conditions mixed IN reverse" ) << ( QStringList() << u"field IN ('value','value2') OR field = 'value3'"_s ) << true << "\"field\" IN ('value','value2','value3')";
       QTest::newRow( "OR conditions mixed IN different fields" ) << ( QStringList() << u"field2 IN ('value','value2') OR field = 'value3'"_s ) << false << QString();
       QTest::newRow( "OR conditions" ) << ( QStringList() << u"field = 'value' OR field = 'value2'"_s ) << true << "\"field\" IN ('value','value2')";
+      QTest::newRow( "OR conditions with quoted field" ) << ( QStringList() << u"\"field name\" = 'value' OR \"field name\" = 'value2'"_s ) << true << "\"field name\" IN ('value','value2')";
       QTest::newRow( "OR conditions different fields" ) << ( QStringList() << u"field = 'value' OR field2 = 'value2'"_s ) << false << QString();
       QTest::newRow( "OR conditions three" ) << ( QStringList() << u"field = 'value' OR field = 'value2' OR field = 'value3'"_s ) << true << "\"field\" IN ('value','value2','value3')";
       QTest::newRow( "empty" ) << QStringList() << false << QString();
@@ -6831,7 +6836,12 @@ class TestQgsExpression : public QObject
       QTest::newRow( "one NOT IN expression" ) << ( QStringList() << u"field NOT IN ('value', 'value2')"_s ) << false << "\"field\" NOT IN ('value','value2')";
       QTest::newRow( "one IN expression non-literal" ) << ( QStringList() << u"field IN ('value', 'value2', \"a field\")"_s ) << false << QString();
       QTest::newRow( "two expressions" ) << ( QStringList() << u"field = 'value'"_s << u"field = 'value2'"_s ) << true << "\"field\" IN ('value','value2')";
+      QTest::newRow( "two expressions with quoted field" ) << ( QStringList() << u"\"field name\" = 'value'"_s << u"\"field name\" = 'value2'"_s ) << true << "\"field name\" IN ('value','value2')";
       QTest::newRow( "two expressions with IN" ) << ( QStringList() << u"field = 'value'"_s << u"field IN ('value2', 'value3')"_s ) << true << "\"field\" IN ('value','value2','value3')";
+      QTest::newRow( "two expressions with IN and quoted field" )
+        << ( QStringList() << u"\"field name\" = 'value'"_s << u"\"field name\" IN ('value2', 'value3')"_s )
+        << true
+        << "\"field name\" IN ('value','value2','value3')";
       QTest::newRow( "two expressions with a not IN" ) << ( QStringList() << u"field = 'value'"_s << u"field NOT IN ('value2', 'value3')"_s ) << false << QString();
       QTest::newRow( "two expressions with IN not literal" ) << ( QStringList() << u"field = 'value'"_s << u"field IN ('value2', 'value3', \"a field\")"_s ) << false << QString();
       QTest::newRow( "two expressions with IN different field" ) << ( QStringList() << u"field = 'value'"_s << u"field2 IN ('value2', 'value3')"_s ) << false << QString();
@@ -6865,22 +6875,23 @@ class TestQgsExpression : public QObject
       QTest::addColumn<QString>( "expected" );
 
 
-      QTest::newRow( "simple" ) << u"field = 'value' OR field = 'value2'"_s << u"field  IN ('value', 'value2')"_s;
-      QTest::newRow( "simple 2" ) << u"\"field\" = 'value' OR field = 'value2' OR field = 'value3'"_s << u"field  IN ('value', 'value2', 'value3')"_s;
-      QTest::newRow( "simple3 mixed" ) << u"field = 'value' OR field = 'value2' OR field2 = 'value3'"_s << u"field  IN ('value', 'value2') OR field2 = 'value3'"_s;
-      QTest::newRow( "simple3 mixed 2" ) << u"field2 = 'value3' OR field = 'value1' OR field = 'value2'"_s << u"field2 = 'value3' OR field  IN ('value1', 'value2')"_s;
-      QTest::newRow( "simple3 mixed 3" ) << u"field = 'value1' OR field2 = 'value3' OR field = 'value2'"_s << u"field  IN ('value1', 'value2') OR field2 = 'value3'"_s;
-      QTest::newRow( "simple mixed order" ) << u"field = 'value' OR 'value2' = field OR field = 'value3'"_s << u"field  IN ('value', 'value2', 'value3')"_s;
+      QTest::newRow( "simple" ) << u"field = 'value' OR field = 'value2'"_s << u"field IN ('value', 'value2')"_s;
+      QTest::newRow( "simple 2" ) << u"\"field\" = 'value' OR field = 'value2' OR field = 'value3'"_s << u"field IN ('value', 'value2', 'value3')"_s;
+      QTest::newRow( "simple3 mixed" ) << u"field = 'value' OR field = 'value2' OR field2 = 'value3'"_s << u"field IN ('value', 'value2') OR field2 = 'value3'"_s;
+      QTest::newRow( "simple3 mixed 2" ) << u"field2 = 'value3' OR field = 'value1' OR field = 'value2'"_s << u"field2 = 'value3' OR field IN ('value1', 'value2')"_s;
+      QTest::newRow( "simple3 mixed 3" ) << u"field = 'value1' OR field2 = 'value3' OR field = 'value2'"_s << u"field IN ('value1', 'value2') OR field2 = 'value3'"_s;
+      QTest::newRow( "simple mixed order" ) << u"field = 'value' OR 'value2' = field OR field = 'value3'"_s << u"field IN ('value', 'value2', 'value3')"_s;
 
       // test with IN
-      QTest::newRow( "simple IN" ) << u"field IN ('value', 'value2') OR field = 'value3'"_s << u"field  IN ('value', 'value2', 'value3')"_s;
-      QTest::newRow( "simple IN 2" ) << u"field = 'value' OR field IN ('value2', 'value3')"_s << u"field  IN ('value', 'value2', 'value3')"_s;
+      QTest::newRow( "simple IN" ) << u"field IN ('value', 'value2') OR field = 'value3'"_s << u"field IN ('value', 'value2', 'value3')"_s;
+      QTest::newRow( "simple IN 2" ) << u"field = 'value' OR field IN ('value2', 'value3')"_s << u"field IN ('value', 'value2', 'value3')"_s;
+      QTest::newRow( "IN with spaces" ) << u"\"field name\" = 'value' OR \"field name\" IN ('value2', 'value3')"_s << u"\"field name\" IN ('value', 'value2', 'value3')"_s;
       // not in, should fail
       QTest::newRow( "not IN left" ) << u"field NOT IN ('value', 'value2') OR field = 'value3'"_s << u"field NOT IN ('value', 'value2') OR field = 'value3'"_s;
-      QTest::newRow( "not IN right" ) << u"field IN ('value', 'value2') OR field NOT IN ('value3')"_s << u"field  IN ('value', 'value2') OR field NOT IN ('value3')"_s;
-      QTest::newRow( "not IN left same" ) << u"field NOT IN ('value') OR field IN ('value')"_s << u"field NOT IN ('value') OR field  IN ('value')"_s;
-      QTest::newRow( "not IN right same" ) << u"field IN ('value') OR field NOT IN ('value')"_s << u"field  IN ('value') OR field NOT IN ('value')"_s;
-      QTest::newRow( "not IN three" ) << u"\"TYPE\" in ('a') OR \"TYPE\" not in ('b') OR \"TYPE\" in ('c')"_s << u"TYPE  IN ('a') OR TYPE NOT IN ('b') OR TYPE  IN ('c')"_s;
+      QTest::newRow( "not IN right" ) << u"field IN ('value', 'value2') OR field NOT IN ('value3')"_s << u"field IN ('value', 'value2') OR field NOT IN ('value3')"_s;
+      QTest::newRow( "not IN left same" ) << u"field NOT IN ('value') OR field IN ('value')"_s << u"field NOT IN ('value') OR field IN ('value')"_s;
+      QTest::newRow( "not IN right same" ) << u"field IN ('value') OR field NOT IN ('value')"_s << u"field IN ('value') OR field NOT IN ('value')"_s;
+      QTest::newRow( "not IN three" ) << u"\"TYPE\" in ('a') OR \"TYPE\" not in ('b') OR \"TYPE\" in ('c')"_s << u"TYPE IN ('a') OR TYPE NOT IN ('b') OR TYPE IN ('c')"_s;
 
       // could be handled, but isn't right now
       QTest::newRow( "not IN both" ) << u"field NOT IN ('value', 'value2') OR field NOT IN ('value3')"_s << u"field NOT IN ('value', 'value2') OR field NOT IN ('value3')"_s;
@@ -6889,6 +6900,10 @@ class TestQgsExpression : public QObject
       QTest::newRow( "no reduction 1" ) << u"field = 'value' OR field2 = 'value2'"_s << u"field = 'value' OR field2 = 'value2'"_s;
       // this could theoretically be reduced, but we don't currently support this
       QTest::newRow( "no reduction 2" ) << u"field = 'value' OR field != 'value2' OR field = 'value3'"_s << u"field = 'value' OR field <> 'value2' OR field = 'value3'"_s;
+
+      // test with quoted field names
+      QTest::newRow( "OR with spaces" ) << u"\"field name\" = 'value' OR \"field name\" = 'value2'"_s << u"\"field name\" IN ('value', 'value2')"_s;
+      QTest::newRow( "OR with ugly name" ) << u"\"field \"\" name\" = 'value' OR \"field \"\" name\" = 'value2'"_s << u"\"field \"\" name\" IN ('value', 'value2')"_s;
     }
 
     void testCollapseOrValues()

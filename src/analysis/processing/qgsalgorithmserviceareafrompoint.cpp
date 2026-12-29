@@ -17,7 +17,7 @@
 
 #include "qgsalgorithmserviceareafrompoint.h"
 
-#include "qgsgeometryutils.h"
+#include "qgscurve.h"
 #include "qgsgraphanalyzer.h"
 
 #include <QString>
@@ -152,22 +152,20 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
 
   feedback->pushInfo( QObject::tr( "Calculating service area…" ) );
   std::unique_ptr<QgsGraph> graph( mBuilder->takeGraph() );
-  const int idxStart = graph->findVertex( snappedStartPoint );
+  const qsizetype idxStart = graph->findVertex( snappedStartPoint );
 
-  QVector<int> tree;
+  QVector<qsizetype> tree;
   QVector<double> costs;
   QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs );
 
-  QgsMultiPointXY points;
-  QgsMultiPolylineXY lines;
-  QSet<int> vertices;
+  QVector<QgsGeometry> lineParts;
+  QSet<QgsPointXY> vertices;
 
-  int inboundEdgeIndex;
+  qsizetype inboundEdgeIndex;
   double startVertexCost, endVertexCost;
   QgsPointXY edgeStart, edgeEnd;
-  QgsGraphEdge edge;
 
-  for ( int i = 0; i < costs.size(); i++ )
+  for ( qsizetype i = 0; i < costs.size(); i++ )
   {
     inboundEdgeIndex = tree.at( i );
     if ( inboundEdgeIndex == -1 && i != idxStart )
@@ -183,41 +181,64 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
       continue;
     }
 
-    vertices.insert( i );
-    edgeStart = graph->vertex( i ).point();
+    edgeStart = graph->vertexPoint( i );
+    vertices.insert( edgeStart );
 
     // find all edges coming from this vertex
-    const QList<int> outgoingEdges = graph->vertex( i ).outgoingEdges();
-    for ( const int edgeId : outgoingEdges )
+    const QgsGraph::VertexEdgeList &outgoingEdges = graph->outgoingEdges( i );
+    for ( const qsizetype edgeId : outgoingEdges )
     {
-      edge = graph->edge( edgeId );
-      endVertexCost = startVertexCost + edge.cost( 0 ).toDouble();
-      edgeEnd = graph->vertex( edge.toVertex() ).point();
+      const double edgeCost = graph->edgeCost( edgeId, 0 ).toDouble();
+      endVertexCost = startVertexCost + edgeCost;
+      const qsizetype toVertex = graph->edgeToVertex( edgeId );
+      edgeEnd = graph->vertexPoint( toVertex );
+
+      QgsGeometry edgeGeom = graph->edgeGeometry( edgeId );
+      if ( edgeGeom.isNull() )
+      {
+        edgeGeom = QgsGeometry::fromPolylineXY( { edgeStart, edgeEnd } );
+      }
+
       if ( endVertexCost <= travelCost )
       {
         // end vertex is cheap enough to include
-        vertices.insert( edge.toVertex() );
-        lines.push_back( QgsPolylineXY() << edgeStart << edgeEnd );
+        lineParts.push_back( edgeGeom );
       }
       else
       {
         // travelCost sits somewhere on this edge, interpolate position
-        const QgsPointXY interpolatedEndPoint = QgsGeometryUtils::interpolatePointOnLineByValue( edgeStart.x(), edgeStart.y(), startVertexCost, edgeEnd.x(), edgeEnd.y(), endVertexCost, travelCost );
-
-        points.push_back( interpolatedEndPoint );
-        lines.push_back( QgsPolylineXY() << edgeStart << interpolatedEndPoint );
+        const double fraction = std::clamp( ( travelCost - startVertexCost ) / edgeCost, 0.0, 1.0 );
+        if ( const QgsCurve *curve = qgsgeometry_cast<const QgsCurve *>( edgeGeom.constGet() ) )
+        {
+          const double splitLength = curve->length() * fraction;
+          std::unique_ptr<QgsCurve> subCurve( curve->curveSubstring( 0.0, splitLength ) );
+          if ( subCurve && !subCurve->isEmpty() )
+          {
+            lineParts.push_back( QgsGeometry( std::move( subCurve ) ) );
+          }
+        }
       }
     } // edges
   } // costs
 
-  // convert to list and sort to maintain same order of points between algorithm runs
-  QList<int> verticesList = qgis::setToList( vertices );
-  points.reserve( verticesList.size() );
-  std::sort( verticesList.begin(), verticesList.end() );
-  for ( const int v : verticesList )
+  QgsGeometry dissolvedLines;
+  if ( !lineParts.isEmpty() )
   {
-    points.push_back( graph->vertex( v ).point() );
+    dissolvedLines = QgsGeometry::unaryUnion( lineParts, QgsGeometryParameters(), feedback );
+    for ( auto it = dissolvedLines.vertices_begin(); it != dissolvedLines.vertices_end(); ++it )
+    {
+      vertices.insert( QgsPointXY( *it ) );
+    }
   }
+  dissolvedLines.convertToMultiType();
+
+  // convert to list and sort to maintain same order of points between algorithm runs
+  QgsMultiPointXY points = qgis::setToList( vertices );
+  std::sort( points.begin(), points.end(), []( const QgsPointXY &a, const QgsPointXY &b ) {
+    if ( a.x() != b.x() )
+      return a.x() < b.x();
+    return a.y() < b.y();
+  } );
 
   feedback->pushInfo( QObject::tr( "Writing results…" ) );
 
@@ -248,14 +269,14 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
     if ( includeBounds )
     {
       QgsMultiPointXY upperBoundary, lowerBoundary;
-      QVector<int> nodes;
+      QVector<qsizetype> nodes;
 
-      int vertexId;
-      for ( int i = 0; i < costs.size(); i++ )
+      qsizetype vertexId;
+      for ( qsizetype i = 0; i < costs.size(); i++ )
       {
         if ( costs.at( i ) > travelCost && tree.at( i ) != -1 )
         {
-          vertexId = graph->edge( tree.at( i ) ).fromVertex();
+          vertexId = graph->edgeFromVertex( tree.at( i ) );
           if ( costs.at( vertexId ) <= travelCost )
           {
             nodes.push_back( i );
@@ -265,10 +286,10 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
 
       upperBoundary.reserve( nodes.size() );
       lowerBoundary.reserve( nodes.size() );
-      for ( const int i : nodes )
+      for ( const qsizetype i : nodes )
       {
-        upperBoundary.push_back( graph->vertex( graph->edge( tree.at( i ) ).toVertex() ).point() );
-        lowerBoundary.push_back( graph->vertex( graph->edge( tree.at( i ) ).fromVertex() ).point() );
+        upperBoundary.push_back( graph->vertexPoint( graph->edgeToVertex( tree.at( i ) ) ) );
+        lowerBoundary.push_back( graph->vertexPoint( graph->edgeFromVertex( tree.at( i ) ) ) );
       } // nodes
 
       const QgsGeometry geomUpper = QgsGeometry::fromMultiPointXY( upperBoundary );
@@ -299,8 +320,9 @@ QVariantMap QgsServiceAreaFromPointAlgorithm::processAlgorithm( const QVariantMa
   if ( linesSink )
   {
     outputs.insert( u"OUTPUT_LINES"_s, linesSinkId );
-    const QgsGeometry geomLines = QgsGeometry::fromMultiPolylineXY( lines );
-    feat.setGeometry( geomLines );
+
+    feat.setGeometry( dissolvedLines );
+
     feat.setAttributes( QgsAttributes() << u"lines"_s << startPoint.toString() );
     if ( !linesSink->addFeature( feat, QgsFeatureSink::FastInsert ) )
       throw QgsProcessingException( writeFeatureError( linesSink.get(), parameters, u"OUTPUT_LINES"_s ) );

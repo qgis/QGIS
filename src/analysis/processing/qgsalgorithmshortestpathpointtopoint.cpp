@@ -17,7 +17,11 @@
 
 #include "qgsalgorithmshortestpathpointtopoint.h"
 
+#include "qgscompoundcurve.h"
+#include "qgscurve.h"
 #include "qgsgraphanalyzer.h"
+#include "qgslinestring.h"
+#include "qgssimplecurve.h"
 
 #include <QString>
 
@@ -86,7 +90,7 @@ QVariantMap QgsShortestPathPointToPointAlgorithm::processAlgorithm( const QVaria
   fields.append( QgsField( u"cost"_s, QMetaType::Type::Double ) );
 
   QString dest;
-  std::unique_ptr<QgsFeatureSink> sink( parameterAsSink( parameters, u"OUTPUT"_s, context, dest, fields, Qgis::WkbType::LineString, mNetwork->sourceCrs() ) );
+  std::unique_ptr<QgsFeatureSink> sink( parameterAsSink( parameters, u"OUTPUT"_s, context, dest, fields, QgsWkbTypes::singleType( mNetwork->wkbType() ), mNetwork->sourceCrs() ) );
   if ( !sink )
     throw QgsProcessingException( invalidSinkError( parameters, u"OUTPUT"_s ) );
 
@@ -138,34 +142,32 @@ QVariantMap QgsShortestPathPointToPointAlgorithm::processAlgorithm( const QVaria
   feedback->pushInfo( QObject::tr( "Calculating shortest path…" ) );
   std::unique_ptr<QgsGraph> graph( mBuilder->takeGraph() );
 
-  const int idxStart = graph->findVertex( snappedStartPoint );
-  int idxEnd = graph->findVertex( snappedEndPoint );
+  const qsizetype idxStart = graph->findVertex( snappedStartPoint );
+  qsizetype idxEnd = graph->findVertex( snappedEndPoint );
 
-  QVector<int> tree;
+  QVector<qsizetype> tree;
   QVector<double> costs;
-  QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs );
+  QgsGraphAnalyzer::dijkstra( graph.get(), idxStart, 0, &tree, &costs, { idxEnd } );
 
   if ( tree.at( idxEnd ) == -1 )
   {
     throw QgsProcessingException( QObject::tr( "There is no route from start point to end point." ) );
   }
 
-  QVector<QgsPointXY> route;
-  route.push_front( graph->vertex( idxEnd ).point() );
   const double cost = costs.at( idxEnd );
-  while ( idxEnd != idxStart )
+
+  const QgsGeometry path( QgsGraphAnalyzer::constructPathGeometry( *graph.get(), tree, idxStart, idxEnd, QgsWkbTypes::isCurvedType( mNetwork->wkbType() ) ) );
+  if ( path.isNull() )
   {
-    idxEnd = graph->edge( tree.at( idxEnd ) ).fromVertex();
-    route.push_front( graph->vertex( idxEnd ).point() );
+    throw QgsProcessingException( QObject::tr( "There is no route from start point to end point." ) );
   }
 
   feedback->pushInfo( QObject::tr( "Writing results…" ) );
-  const QgsGeometry geom = QgsGeometry::fromPolylineXY( route );
   QgsFeature feat;
   feat.setFields( fields );
   QgsAttributes attributes;
   attributes << startPoint.toString() << endPoint.toString() << cost / mMultiplier;
-  feat.setGeometry( geom );
+  feat.setGeometry( path );
   feat.setAttributes( attributes );
   if ( !sink->addFeature( feat, QgsFeatureSink::FastInsert ) )
     throw QgsProcessingException( writeFeatureError( sink.get(), parameters, u"OUTPUT"_s ) );

@@ -127,7 +127,7 @@ class CORE_EXPORT QgsProviderSublayerDetails
      *
      * Caller takes ownership of the returned layer.
      */
-    QgsMapLayer *toLayer( const LayerOptions &options ) const SIP_FACTORY;
+    std::unique_ptr<QgsMapLayer> toLayer( const LayerOptions &options ) const;
 
     /**
      * Returns the layer's name.

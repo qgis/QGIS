@@ -58,7 +58,7 @@ Returns the path to the Qt Designer UI file to show in the annotation.
     virtual void setAssociatedFeature( const QgsFeature &feature );
 
 
-    static QgsFormAnnotation *create() /Factory/;
+    static std::unique_ptr<QgsFormAnnotation> create();
 %Docstring
 Returns a new QgsFormAnnotation object.
 %End

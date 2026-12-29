@@ -1012,6 +1012,11 @@ QColor QgsProcessingAlgorithm::parameterAsColor( const QVariantMap &parameters, 
   return QgsProcessingParameters::parameterAsColor( parameterDefinition( name ), parameters, context );
 }
 
+std::unique_ptr<QgsSymbol> QgsProcessingAlgorithm::parameterAsSymbol( const QVariantMap &parameters, const QString &name, QgsProcessingContext &context ) const
+{
+  return QgsProcessingParameters::parameterAsSymbol( parameterDefinition( name ), parameters, context );
+}
+
 QString QgsProcessingAlgorithm::parameterAsConnectionName( const QVariantMap &parameters, const QString &name, QgsProcessingContext &context ) const
 {
   return QgsProcessingParameters::parameterAsConnectionName( parameterDefinition( name ), parameters, context );

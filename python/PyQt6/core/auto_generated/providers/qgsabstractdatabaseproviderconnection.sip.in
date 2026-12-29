@@ -330,6 +330,17 @@ This information is calculated from the geometry columns types.
         QString geometryColumnName;
     };
 
+    struct Index
+    {
+        Index( const QString &name = QString(), const QString &schema = QString(), const QString &table = QString(), const QStringList &columns = QStringList() );
+        QString name;
+        QString schema;
+        QString table;
+        QStringList columns;
+
+        bool operator==( const Index &other ) const;
+    };
+
     enum Capability /BaseType=IntEnum/
     {
       CreateVectorTable,
@@ -773,6 +784,37 @@ Deletes the existing spatial index for the database table with given
 :raises QgsProviderConnectionException: if any errors are encountered.
 
 .. versionadded:: 3.14
+%End
+
+    virtual void createIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const;
+%Docstring
+Creates an index using the properties defined in ``index``.
+
+:raises QgsProviderConnectionException: if any errors are encountered.
+
+.. versionadded:: 4.6
+%End
+
+    virtual QList<QgsAbstractDatabaseProviderConnection::Index> indexes( const QString &schema, const QString &table ) const;
+%Docstring
+Returns a list of indexes.
+
+Indexes backing a primary key or unique constraint are not reported, as
+they cannot be removed with
+:py:func:`~QgsAbstractDatabaseProviderConnection.deleteIndex`.
+
+:raises QgsProviderConnectionException: if any errors are encountered.
+
+.. versionadded:: 4.6
+%End
+
+    virtual void deleteIndex( const QgsAbstractDatabaseProviderConnection::Index &index ) const;
+%Docstring
+Deletes the index using the properties defined in ``index``.
+
+:raises QgsProviderConnectionException: if any errors are encountered.
+
+.. versionadded:: 4.6
 %End
 
 

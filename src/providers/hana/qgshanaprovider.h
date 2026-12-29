@@ -179,6 +179,7 @@ class QgsHanaProviderMetadata : public QgsProviderMetadata
   public:
     QgsHanaProviderMetadata();
     QgsProviderMetadata::ProviderMetadataCapabilities capabilities() const override;
+    ProviderCapabilities providerCapabilities() const override;
     QIcon icon() const override;
 
     void cleanupProvider() override;

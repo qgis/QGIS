@@ -16,10 +16,11 @@
 
 #include "qgsprovidersublayerdetails.h"
 
+#include "qgsmaplayer.h"
 #include "qgsmaplayerfactory.h"
 #include "qgsmimedatautils.h"
 
-QgsMapLayer *QgsProviderSublayerDetails::toLayer( const LayerOptions &options ) const
+std::unique_ptr<QgsMapLayer> QgsProviderSublayerDetails::toLayer( const LayerOptions &options ) const
 {
   QgsMapLayerFactory::LayerOptions layerOptions( options.transformContext );
   layerOptions.loadDefaultStyle = options.loadDefaultStyle;
