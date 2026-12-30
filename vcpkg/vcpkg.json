@@ -117,7 +117,12 @@
       "name": "qtmultimedia",
       "platform": "!emscripten"
     },
-    "qtsvg",
+    {
+      "name": "qtsvg",
+      "features": [
+        "widgets"
+      ]
+    },
     "qt5compat",
     "qtkeychain-qt6",
     {
