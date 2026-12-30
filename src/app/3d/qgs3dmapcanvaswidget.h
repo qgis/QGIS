@@ -116,7 +116,7 @@ class APP_EXPORT Qgs3DMapCanvasWidget : public QWidget
 
     void nudgeRight();
 
-    void nudgeCurve( Qgis::BufferSide side );
+    void nudgeCurve( double distance );
 
     void setProfileData( QgsElevationProfile *profile, double zMin, double zMax );
 

@@ -243,6 +243,12 @@ class _3D_EXPORT Qgs3DMapCanvas : public QWindow
      */
     void mapToolSet( Qgs3DMapTool *newTool, Qgs3DMapTool *oldTool );
 
+    /**
+     * Emitted to request the nudging of the cross section by \a distance.
+     * Positive value moves the cross section to the left, negative value moves the cross section to the right.
+    */
+    void crossSectionNudgeRequested( double distance );
+
 #endif
     /**
      *  Emitted when the cross section mode is enabled or disabled
@@ -292,6 +298,9 @@ class _3D_EXPORT Qgs3DMapCanvas : public QWindow
 
     //! Events handled by the container
     bool containerEventFilter( QEvent *event );
+
+    //! Events handled by the canvas
+    void handleCrossSectionWheelNudge( QWheelEvent *event );
 
   private:
     std::unique_ptr<Qt3DCore::QAspectEngine> m_aspectEngine;

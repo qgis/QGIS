@@ -483,6 +483,7 @@ Qgs3DMapCanvasWidget::Qgs3DMapCanvasWidget( const QString &name, bool isDocked )
   connect( mCanvas, &Qgs3DMapCanvas::cameraNavigationSpeedChanged, this, &Qgs3DMapCanvasWidget::cameraNavigationSpeedChanged );
   connect( mCanvas, &Qgs3DMapCanvas::viewed2DExtentFrom3DChanged, this, &Qgs3DMapCanvasWidget::onViewed2DExtentFrom3DChanged );
   connect( mCanvas, &Qgs3DMapCanvas::crossSectionEnabledChanged, mActionDisableClippingPlanes, &QAction::setEnabled );
+  connect( mCanvas, &Qgs3DMapCanvas::crossSectionNudgeRequested, this, &Qgs3DMapCanvasWidget::nudgeCurve );
 
   // The camera control is active when no map tool is set
   connect( mCanvas, &Qgs3DMapCanvas::mapToolSet, actionCameraControl, [actionCameraControl]( Qgs3DMapTool *newTool ) { actionCameraControl->setChecked( !newTool ); } );
@@ -877,12 +878,6 @@ bool Qgs3DMapCanvasWidget::eventFilter( QObject *watched, QEvent *event )
 
     mToolbarMenu->exec( mouseEvent->globalPos() );
     return false;
-  }
-  else if ( watched == mCanvas && event->type() == QEvent::MouseButtonPress )
-  {
-    // window container must be focused in order for keyboard events to be passed to it
-    // so we treat a click on the canvas as focusing the container (Qt doesn't do this automatically)
-    mContainer->setFocus( Qt::MouseFocusReason );
   }
   return QObject::eventFilter( watched, event );
 }
@@ -1539,25 +1534,29 @@ void Qgs3DMapCanvasWidget::disableCrossSection()
 
 void Qgs3DMapCanvasWidget::nudgeLeft()
 {
-  nudgeCurve( Qgis::BufferSide::Left );
+  const QgsCrossSection crossSection = mCanvas->crossSection();
+  if ( !crossSection.isValid() )
+    return;
+
+  nudgeCurve( mCanvas->crossSection().halfWidth() * 2 );
 }
 
 void Qgs3DMapCanvasWidget::nudgeRight()
 {
-  nudgeCurve( Qgis::BufferSide::Right );
+  const QgsCrossSection crossSection = mCanvas->crossSection();
+  if ( !crossSection.isValid() )
+    return;
+
+  nudgeCurve( -mCanvas->crossSection().halfWidth() * 2 );
 }
 
-void Qgs3DMapCanvasWidget::nudgeCurve( Qgis::BufferSide side )
+void Qgs3DMapCanvasWidget::nudgeCurve( double distance )
 {
   QgsCrossSection crossSection = mCanvas->crossSection();
-  double distance = crossSection.halfWidth() * 2;
 
   const QgsPoint previousStartPoint = crossSection.startPoint();
 
-  if ( side == Qgis::BufferSide::Left )
-    crossSection.nudgeLeft( distance );
-  else
-    crossSection.nudgeRight( distance );
+  crossSection.nudgeLeft( distance );
 
   mCanvas->setCrossSection( crossSection );
 
