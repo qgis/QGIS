@@ -122,7 +122,7 @@ class TestStyle : public QgsTest
     void testIsStyleXml();
     void testVisitor();
     void testColorRampShaderClassificationEqualInterval();
-    void testColorRampShaderClassificationContinius();
+    void testColorRampShaderClassificationContinuous();
     void testDefaultLabelTextFormat();
 };
 
@@ -1890,24 +1890,27 @@ void TestStyle::testColorRampShaderClassificationEqualInterval()
     QVERIFY( compareItemLists( itemsList, itemsList2 ) );
   }
 
-  // Test when min == max for EqualInterval mode
-  for ( int i = 0; i < 3; ++i )
+  // Test when min == max for EqualInterval mode, for both a zero and a non-zero value
+  for ( const double value : { 0.0, 1.0 } )
   {
-    const Qgis::ShaderInterpolationMethod type = static_cast<Qgis::ShaderInterpolationMethod>( i );
-    auto shader = std::make_unique<QgsColorRampShader>( 0.0, 0.0, new QgsGradientColorRamp( Qt::green, Qt::blue ), type, Qgis::ShaderClassificationMethod::EqualInterval );
-    shader->classifyColorRamp( 5, -1 );
+    for ( int i = 0; i < 3; ++i )
+    {
+      const Qgis::ShaderInterpolationMethod type = static_cast<Qgis::ShaderInterpolationMethod>( i );
+      auto shader = std::make_unique<QgsColorRampShader>( value, value, new QgsGradientColorRamp( Qt::green, Qt::blue ), type, Qgis::ShaderClassificationMethod::EqualInterval );
+      shader->classifyColorRamp( 5, -1 );
 
-    QList<QgsColorRampShader::ColorRampItem> itemsList = shader->colorRampItemList();
-    QList<QgsColorRampShader::ColorRampItem> itemsList2;
-    itemsList2.append( QgsColorRampShader::ColorRampItem( 0, QColor( 0, 255, 0 ), "0" ) );
-    if ( type == Qgis::ShaderInterpolationMethod::Discrete )
-      itemsList2.append( QgsColorRampShader::ColorRampItem( qInf(), QColor( 0, 0, 255 ), "inf" ) );
+      QList<QgsColorRampShader::ColorRampItem> itemsList = shader->colorRampItemList();
+      QList<QgsColorRampShader::ColorRampItem> itemsList2;
+      itemsList2.append( QgsColorRampShader::ColorRampItem( value, QColor( 0, 255, 0 ), QString::number( value ) ) );
+      if ( type == Qgis::ShaderInterpolationMethod::Discrete )
+        itemsList2.append( QgsColorRampShader::ColorRampItem( qInf(), QColor( 0, 0, 255 ), "inf" ) );
 
-    QVERIFY( compareItemLists( itemsList, itemsList2 ) );
+      QVERIFY( compareItemLists( itemsList, itemsList2 ) );
+    }
   }
 }
 
-void TestStyle::testColorRampShaderClassificationContinius()
+void TestStyle::testColorRampShaderClassificationContinuous()
 {
   // Test Type::Interpolated and ClassificationMode::Continuous
   {
@@ -1948,20 +1951,23 @@ void TestStyle::testColorRampShaderClassificationContinius()
     QVERIFY( compareItemLists( itemsList, itemsList2 ) );
   }
 
-  // Test when min == max for Continuous mode
-  for ( int i = 0; i < 3; ++i )
+  // Test when min == max for Continuous mode, for both a zero and a non-zero value
+  for ( const double value : { 0.0, 1.0 } )
   {
-    const Qgis::ShaderInterpolationMethod type = static_cast<Qgis::ShaderInterpolationMethod>( i );
-    auto shader = std::make_unique<QgsColorRampShader>( 0.0, 0.0, new QgsGradientColorRamp( Qt::green, Qt::blue ), type, Qgis::ShaderClassificationMethod::Continuous );
-    shader->classifyColorRamp( 5, -1 );
+    for ( int i = 0; i < 3; ++i )
+    {
+      const Qgis::ShaderInterpolationMethod type = static_cast<Qgis::ShaderInterpolationMethod>( i );
+      auto shader = std::make_unique<QgsColorRampShader>( value, value, new QgsGradientColorRamp( Qt::green, Qt::blue ), type, Qgis::ShaderClassificationMethod::Continuous );
+      shader->classifyColorRamp( 5, -1 );
 
-    QList<QgsColorRampShader::ColorRampItem> itemsList = shader->colorRampItemList();
-    QList<QgsColorRampShader::ColorRampItem> itemsList2;
-    itemsList2.append( QgsColorRampShader::ColorRampItem( 0, QColor( 0, 255, 0 ), "0" ) );
-    if ( type == Qgis::ShaderInterpolationMethod::Discrete )
-      itemsList2.append( QgsColorRampShader::ColorRampItem( qInf(), QColor( 0, 0, 255 ), "inf" ) );
+      QList<QgsColorRampShader::ColorRampItem> itemsList = shader->colorRampItemList();
+      QList<QgsColorRampShader::ColorRampItem> itemsList2;
+      itemsList2.append( QgsColorRampShader::ColorRampItem( value, QColor( 0, 255, 0 ), QString::number( value ) ) );
+      if ( type == Qgis::ShaderInterpolationMethod::Discrete )
+        itemsList2.append( QgsColorRampShader::ColorRampItem( qInf(), QColor( 0, 0, 255 ), "inf" ) );
 
-    QVERIFY( compareItemLists( itemsList, itemsList2 ) );
+      QVERIFY( compareItemLists( itemsList, itemsList2 ) );
+    }
   }
 }
 
