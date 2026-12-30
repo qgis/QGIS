@@ -170,6 +170,12 @@ void TestQgs3DShadows::testFlatTerrain()
   map->setExtent( fullExtent );
   map->setLayers( QList<QgsMapLayer *>() << mLayerBuildings );
   map->setBackgroundColor( Qt::white );
+
+  QgsFlatTerrainSettings *terrainSettings = new QgsFlatTerrainSettings;
+  // Compensate for fixes in screen error calculation
+  terrainSettings->setMaximumScreenError( 2.25 );
+  map->setTerrainSettings( terrainSettings );
+
   QgsDirectionalLightSettings defaultLight;
 
   const double horizontalVectorMagnitude = cos( lightAltitude / 180 * M_PI );
