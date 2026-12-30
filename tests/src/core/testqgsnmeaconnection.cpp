@@ -23,6 +23,7 @@
 #include <QObject>
 #include <QSignalSpy>
 #include <QString>
+#include <qtestcase.h>
 
 using namespace Qt::StringLiterals;
 
@@ -122,6 +123,7 @@ void TestQgsNmeaConnection::testBasic()
 
   QgsGpsInformation info = connection.push( u"$%1GSV,3,1,12,07,41,181,26,05,34,292,30,16,34,060,36,26,24,031,24*7B"_s.arg( talkerId ) );
   QVERIFY( info.isValid() );
+  QCOMPARE( info.satellitesInView.count(), 4 );
   QVERIFY( !info.satInfoComplete );
   Qgis::GnssConstellation constellation = Qgis::GnssConstellation::Unknown;
   QCOMPARE( info.bestFixStatus( constellation ), Qgis::GpsFixStatus::NoData );
@@ -134,6 +136,7 @@ void TestQgsNmeaConnection::testBasic()
 
   info = connection.push( u"$%1GSV,3,2,12,02,61,115,,21,53,099,,03,51,111,,19,32,276,*72"_s.arg( talkerId ) );
   QVERIFY( info.isValid() );
+  QCOMPARE( info.satellitesInView.count(), 8 );
   QVERIFY( !info.satInfoComplete );
   QCOMPARE( info.bestFixStatus( constellation ), Qgis::GpsFixStatus::NoData );
   QCOMPARE( info.qualityDescription(), u"Unknown (-1)"_s );
@@ -144,6 +147,7 @@ void TestQgsNmeaConnection::testBasic()
 
   info = connection.push( u"$%1GSV,3,3,12,17,31,279,,28,27,320,,23,23,026,,14,22,060,*7B"_s.arg( talkerId ) );
   QVERIFY( info.isValid() );
+  QCOMPARE( info.satellitesInView.count(), 12 );
   QVERIFY( !info.satInfoComplete );
   QCOMPARE( info.bestFixStatus( constellation ), Qgis::GpsFixStatus::NoData );
   QCOMPARE( info.qualityDescription(), u"Unknown (-1)"_s );
@@ -424,50 +428,85 @@ void TestQgsNmeaConnection::testConstellation()
   ReplayNmeaConnection connection;
   // GSV sentences
 
-  QgsGpsInformation info = connection.push( u"$GPGSV,8,5,30,06,33,224,00,08,19,298,00,09,21,234,00,13,18,286,00*7E"_s );
+  // GPS satellites with IDs 6,8,9,13
+  QgsGpsInformation info = connection.push( u"$GPGSV,1,1,4,06,33,224,00,08,19,298,00,09,21,234,00,13,18,286,00*7E"_s );
   QCOMPARE( info.satellitesInView.count(), 4 );
   QCOMPARE( info.satellitesInView.at( 0 ).constellation(), Qgis::GnssConstellation::Gps );
   QCOMPARE( info.satellitesInView.at( 1 ).constellation(), Qgis::GnssConstellation::Gps );
   QCOMPARE( info.satellitesInView.at( 2 ).constellation(), Qgis::GnssConstellation::Gps );
   QCOMPARE( info.satellitesInView.at( 3 ).constellation(), Qgis::GnssConstellation::Gps );
 
-  info = connection.push( u"$GLGSV,8,5,30,06,33,224,00,08,19,298,00,09,21,234,00,13,18,286,00*7E"_s );
-  QCOMPARE( info.satellitesInView.count(), 5 );
-  QCOMPARE( info.satellitesInView.at( 0 ).constellation(), Qgis::GnssConstellation::Gps );
-  QCOMPARE( info.satellitesInView.at( 1 ).constellation(), Qgis::GnssConstellation::Gps );
-  QCOMPARE( info.satellitesInView.at( 2 ).constellation(), Qgis::GnssConstellation::Gps );
-  QCOMPARE( info.satellitesInView.at( 3 ).constellation(), Qgis::GnssConstellation::Gps );
-  QCOMPARE( info.satellitesInView.at( 4 ).constellation(), Qgis::GnssConstellation::Glonass );
-
-  info = connection.push( u"$GAGSV,8,5,30,31,33,224,00,08,19,298,00,09,21,234,00,13,18,286,00*7E"_s );
-  QCOMPARE( info.satellitesInView.count(), 6 );
-  QCOMPARE( info.satellitesInView.at( 0 ).constellation(), Qgis::GnssConstellation::Gps );
-  QCOMPARE( info.satellitesInView.at( 1 ).constellation(), Qgis::GnssConstellation::Gps );
-  QCOMPARE( info.satellitesInView.at( 2 ).constellation(), Qgis::GnssConstellation::Gps );
-  QCOMPARE( info.satellitesInView.at( 3 ).constellation(), Qgis::GnssConstellation::Gps );
-  QCOMPARE( info.satellitesInView.at( 4 ).constellation(), Qgis::GnssConstellation::Glonass );
-  QCOMPARE( info.satellitesInView.at( 5 ).constellation(), Qgis::GnssConstellation::Galileo );
-
-  info = connection.push( u"$GQGSV,8,5,30,7,33,224,00,08,19,298,00,09,21,234,00,13,18,286,00*7E"_s );
-  QCOMPARE( info.satellitesInView.count(), 7 );
-  QCOMPARE( info.satellitesInView.at( 0 ).constellation(), Qgis::GnssConstellation::Gps );
-  QCOMPARE( info.satellitesInView.at( 1 ).constellation(), Qgis::GnssConstellation::Gps );
-  QCOMPARE( info.satellitesInView.at( 2 ).constellation(), Qgis::GnssConstellation::Gps );
-  QCOMPARE( info.satellitesInView.at( 3 ).constellation(), Qgis::GnssConstellation::Gps );
-  QCOMPARE( info.satellitesInView.at( 4 ).constellation(), Qgis::GnssConstellation::Glonass );
-  QCOMPARE( info.satellitesInView.at( 5 ).constellation(), Qgis::GnssConstellation::Galileo );
-  QCOMPARE( info.satellitesInView.at( 6 ).constellation(), Qgis::GnssConstellation::Qzss );
-
-  info = connection.push( u"$GBGSV,8,5,30,64,33,224,00,08,19,298,00,09,21,234,00,13,18,286,00*7E"_s );
+  // Glonass satellites with IDs 6,8,9,13
+  info = connection.push( u"$GLGSV,1,1,4,06,33,224,00,08,19,298,00,09,21,234,00,13,18,286,00*7E"_s );
   QCOMPARE( info.satellitesInView.count(), 8 );
   QCOMPARE( info.satellitesInView.at( 0 ).constellation(), Qgis::GnssConstellation::Gps );
   QCOMPARE( info.satellitesInView.at( 1 ).constellation(), Qgis::GnssConstellation::Gps );
   QCOMPARE( info.satellitesInView.at( 2 ).constellation(), Qgis::GnssConstellation::Gps );
   QCOMPARE( info.satellitesInView.at( 3 ).constellation(), Qgis::GnssConstellation::Gps );
   QCOMPARE( info.satellitesInView.at( 4 ).constellation(), Qgis::GnssConstellation::Glonass );
-  QCOMPARE( info.satellitesInView.at( 5 ).constellation(), Qgis::GnssConstellation::Galileo );
-  QCOMPARE( info.satellitesInView.at( 6 ).constellation(), Qgis::GnssConstellation::Qzss );
-  QCOMPARE( info.satellitesInView.at( 7 ).constellation(), Qgis::GnssConstellation::BeiDou );
+  QCOMPARE( info.satellitesInView.at( 5 ).constellation(), Qgis::GnssConstellation::Glonass );
+  QCOMPARE( info.satellitesInView.at( 6 ).constellation(), Qgis::GnssConstellation::Glonass );
+  QCOMPARE( info.satellitesInView.at( 7 ).constellation(), Qgis::GnssConstellation::Glonass );
+
+  // Galileo satellites with IDs 6,8,9,13
+  info = connection.push( u"$GAGSV,1,1,4,31,33,224,00,08,19,298,00,09,21,234,00,13,18,286,00*7E"_s );
+  QCOMPARE( info.satellitesInView.count(), 12 );
+  QCOMPARE( info.satellitesInView.at( 0 ).constellation(), Qgis::GnssConstellation::Gps );
+  QCOMPARE( info.satellitesInView.at( 1 ).constellation(), Qgis::GnssConstellation::Gps );
+  QCOMPARE( info.satellitesInView.at( 2 ).constellation(), Qgis::GnssConstellation::Gps );
+  QCOMPARE( info.satellitesInView.at( 3 ).constellation(), Qgis::GnssConstellation::Gps );
+  QCOMPARE( info.satellitesInView.at( 4 ).constellation(), Qgis::GnssConstellation::Glonass );
+  QCOMPARE( info.satellitesInView.at( 5 ).constellation(), Qgis::GnssConstellation::Glonass );
+  QCOMPARE( info.satellitesInView.at( 6 ).constellation(), Qgis::GnssConstellation::Glonass );
+  QCOMPARE( info.satellitesInView.at( 7 ).constellation(), Qgis::GnssConstellation::Glonass );
+  QCOMPARE( info.satellitesInView.at( 8 ).constellation(), Qgis::GnssConstellation::Galileo );
+  QCOMPARE( info.satellitesInView.at( 9 ).constellation(), Qgis::GnssConstellation::Galileo );
+  QCOMPARE( info.satellitesInView.at( 10 ).constellation(), Qgis::GnssConstellation::Galileo );
+  QCOMPARE( info.satellitesInView.at( 11 ).constellation(), Qgis::GnssConstellation::Galileo );
+
+  // Qzss satellites with IDs 7,8,9,13
+  info = connection.push( u"$GQGSV,1,1,4,7,33,224,00,08,19,298,00,09,21,234,00,13,18,286,00*7E"_s );
+  QCOMPARE( info.satellitesInView.count(), 16 );
+  QCOMPARE( info.satellitesInView.at( 0 ).constellation(), Qgis::GnssConstellation::Gps );
+  QCOMPARE( info.satellitesInView.at( 1 ).constellation(), Qgis::GnssConstellation::Gps );
+  QCOMPARE( info.satellitesInView.at( 2 ).constellation(), Qgis::GnssConstellation::Gps );
+  QCOMPARE( info.satellitesInView.at( 3 ).constellation(), Qgis::GnssConstellation::Gps );
+  QCOMPARE( info.satellitesInView.at( 4 ).constellation(), Qgis::GnssConstellation::Glonass );
+  QCOMPARE( info.satellitesInView.at( 5 ).constellation(), Qgis::GnssConstellation::Glonass );
+  QCOMPARE( info.satellitesInView.at( 6 ).constellation(), Qgis::GnssConstellation::Glonass );
+  QCOMPARE( info.satellitesInView.at( 7 ).constellation(), Qgis::GnssConstellation::Glonass );
+  QCOMPARE( info.satellitesInView.at( 8 ).constellation(), Qgis::GnssConstellation::Galileo );
+  QCOMPARE( info.satellitesInView.at( 9 ).constellation(), Qgis::GnssConstellation::Galileo );
+  QCOMPARE( info.satellitesInView.at( 10 ).constellation(), Qgis::GnssConstellation::Galileo );
+  QCOMPARE( info.satellitesInView.at( 11 ).constellation(), Qgis::GnssConstellation::Galileo );
+  QCOMPARE( info.satellitesInView.at( 12 ).constellation(), Qgis::GnssConstellation::Qzss );
+  QCOMPARE( info.satellitesInView.at( 13 ).constellation(), Qgis::GnssConstellation::Qzss );
+  QCOMPARE( info.satellitesInView.at( 14 ).constellation(), Qgis::GnssConstellation::Qzss );
+  QCOMPARE( info.satellitesInView.at( 15 ).constellation(), Qgis::GnssConstellation::Qzss );
+
+  // Beidou satellites with IDs 8,9,13,64
+  info = connection.push( u"$GBGSV,1,1,4,08,33,224,00,09,19,298,00,13,21,234,00,64,18,286,00*7E"_s );
+  QCOMPARE( info.satellitesInView.count(), 20 );
+  QCOMPARE( info.satellitesInView.at( 0 ).constellation(), Qgis::GnssConstellation::Gps );
+  QCOMPARE( info.satellitesInView.at( 1 ).constellation(), Qgis::GnssConstellation::Gps );
+  QCOMPARE( info.satellitesInView.at( 2 ).constellation(), Qgis::GnssConstellation::Gps );
+  QCOMPARE( info.satellitesInView.at( 3 ).constellation(), Qgis::GnssConstellation::Gps );
+  QCOMPARE( info.satellitesInView.at( 4 ).constellation(), Qgis::GnssConstellation::Glonass );
+  QCOMPARE( info.satellitesInView.at( 5 ).constellation(), Qgis::GnssConstellation::Glonass );
+  QCOMPARE( info.satellitesInView.at( 6 ).constellation(), Qgis::GnssConstellation::Glonass );
+  QCOMPARE( info.satellitesInView.at( 7 ).constellation(), Qgis::GnssConstellation::Glonass );
+  QCOMPARE( info.satellitesInView.at( 8 ).constellation(), Qgis::GnssConstellation::Galileo );
+  QCOMPARE( info.satellitesInView.at( 9 ).constellation(), Qgis::GnssConstellation::Galileo );
+  QCOMPARE( info.satellitesInView.at( 10 ).constellation(), Qgis::GnssConstellation::Galileo );
+  QCOMPARE( info.satellitesInView.at( 11 ).constellation(), Qgis::GnssConstellation::Galileo );
+  QCOMPARE( info.satellitesInView.at( 12 ).constellation(), Qgis::GnssConstellation::Qzss );
+  QCOMPARE( info.satellitesInView.at( 13 ).constellation(), Qgis::GnssConstellation::Qzss );
+  QCOMPARE( info.satellitesInView.at( 14 ).constellation(), Qgis::GnssConstellation::Qzss );
+  QCOMPARE( info.satellitesInView.at( 15 ).constellation(), Qgis::GnssConstellation::Qzss );
+  QCOMPARE( info.satellitesInView.at( 16 ).constellation(), Qgis::GnssConstellation::BeiDou );
+  QCOMPARE( info.satellitesInView.at( 17 ).constellation(), Qgis::GnssConstellation::BeiDou );
+  QCOMPARE( info.satellitesInView.at( 18 ).constellation(), Qgis::GnssConstellation::BeiDou );
+  QCOMPARE( info.satellitesInView.at( 19 ).constellation(), Qgis::GnssConstellation::BeiDou );
 }
 
 void TestQgsNmeaConnection::testPosition_data()

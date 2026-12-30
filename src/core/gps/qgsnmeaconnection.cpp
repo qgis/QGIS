@@ -456,7 +456,7 @@ void QgsNmeaConnection::processGsvSentence( const char *data, int len )
         for ( int i = 0; i < mLastGPSInformation.satellitesInView.size(); ++i )
         {
           QgsSatelliteInfo &existingSatInView = mLastGPSInformation.satellitesInView[i];
-          if ( existingSatInView.id == currentSatellite.id )
+          if ( existingSatInView.id == currentSatellite.id && existingSatInView.constellation() == satelliteInfo.constellation() )
           {
             idAlreadyPresent = true;
             // Signal averaging
