@@ -5199,6 +5199,203 @@ CREATE UNLOGGED TABLE public.qgis_issue_gh_28835 (
         self.assertEqual(feat["a"], "101")
         self.assertEqual(feat["b"], "00")
 
+    def testCopyInsertValues(self):
+        """Features added with COPY get the expected attributes and geometries"""
+        self.execSQLCommand("DROP TABLE IF EXISTS qgis_test.copy_insert CASCADE")
+        self.execSQLCommand(
+            "CREATE TABLE qgis_test.copy_insert (pk serial PRIMARY KEY, num integer, txt text, geom geometry(Point, 4326))"
+        )
+        vl = QgsVectorLayer(
+            self.dbconn
+            + ' sslmode=disable key=\'pk\' srid=4326 type=POINT table="qgis_test"."copy_insert" (geom) sql=',
+            "copy_insert",
+            "postgres",
+        )
+        self.assertTrue(vl.isValid())
+
+        f1 = QgsFeature(vl.fields())
+        f1["num"] = 1
+        f1["txt"] = "one"
+        f1.setGeometry(QgsGeometry.fromWkt("Point (1 2)"))
+        f2 = QgsFeature(vl.fields())
+        f2["num"] = 2
+        f2["txt"] = "two"
+
+        ok, _ = vl.dataProvider().addFeatures([f1, f2], QgsFeatureSink.Flag.FastInsert)
+        self.assertTrue(ok, vl.dataProvider().lastError())
+        self.assertEqual(vl.dataProvider().featureCount(), 2)
+        cur = self.con.cursor()
+        cur.execute(
+            "SELECT pk, num, txt, ST_AsEWKT(geom) FROM qgis_test.copy_insert ORDER BY pk"
+        )
+        self.assertEqual(
+            cur.fetchall(),
+            [(1, 1, "one", "SRID=4326;POINT(1 2)"), (2, 2, "two", None)],
+        )
+
+    def testCopyInsertEscapeCharacters(self):
+        """Text with COPY special characters is stored unchanged"""
+        self.execSQLCommand("DROP TABLE IF EXISTS qgis_test.copy_insert CASCADE")
+        self.execSQLCommand(
+            "CREATE TABLE qgis_test.copy_insert (pk serial PRIMARY KEY, num integer, txt text, geom geometry(Point, 4326))"
+        )
+        vl = QgsVectorLayer(
+            self.dbconn
+            + ' sslmode=disable key=\'pk\' srid=4326 type=POINT table="qgis_test"."copy_insert" (geom) sql=',
+            "copy_insert",
+            "postgres",
+        )
+        self.assertTrue(vl.isValid())
+
+        values = [
+            "back\\slash",
+            "tab\there",
+            "new\nline",
+            "carriage\rreturn",
+            "\\N",
+            "\\.",
+            'quote \' and "double"',
+            "unicode čćžšđ škafiškafnjak ✓",
+            "",
+            None,
+        ]
+        features = []
+        for value in values:
+            f = QgsFeature(vl.fields())
+            f["txt"] = value
+            features.append(f)
+
+        ok, _ = vl.dataProvider().addFeatures(features, QgsFeatureSink.Flag.FastInsert)
+        self.assertTrue(ok, vl.dataProvider().lastError())
+        cur = self.con.cursor()
+        cur.execute("SELECT txt FROM qgis_test.copy_insert ORDER BY pk")
+        self.assertEqual([row[0] for row in cur.fetchall()], values)
+
+    def testCopyInsertDisabled(self):
+        """FastInsert uses COPY, unless disableCopyInserts=1 is set"""
+        self.execSQLCommand("DROP TABLE IF EXISTS qgis_test.copy_insert CASCADE")
+        self.execSQLCommand(
+            "CREATE TABLE qgis_test.copy_insert (pk serial PRIMARY KEY, num integer, txt text, geom geometry(Point, 4326))"
+        )
+        # COPY does not apply rules, INSERT does
+        self.execSQLCommand("DROP TABLE IF EXISTS qgis_test.copy_insert_log")
+        self.execSQLCommand("CREATE TABLE qgis_test.copy_insert_log (txt text)")
+        self.execSQLCommand(
+            "CREATE RULE copy_insert_log AS ON INSERT TO qgis_test.copy_insert DO ALSO INSERT INTO qgis_test.copy_insert_log VALUES (NEW.txt)"
+        )
+
+        vl = QgsVectorLayer(
+            self.dbconn
+            + ' sslmode=disable key=\'pk\' srid=4326 type=POINT table="qgis_test"."copy_insert" (geom) sql=',
+            "copy_insert",
+            "postgres",
+        )
+        self.assertTrue(vl.isValid())
+
+        f = QgsFeature(vl.fields())
+        f["txt"] = "copy"
+        ok, _ = vl.dataProvider().addFeatures([f], QgsFeatureSink.Flag.FastInsert)
+        self.assertTrue(ok, vl.dataProvider().lastError())
+
+        f = QgsFeature(vl.fields())
+        f["txt"] = "insert"
+        ok, _ = vl.dataProvider().addFeatures([f])
+        self.assertTrue(ok, vl.dataProvider().lastError())
+
+        vl_no_copy = QgsVectorLayer(
+            self.dbconn
+            + ' sslmode=disable disableCopyInserts=1 key=\'pk\' srid=4326 type=POINT table="qgis_test"."copy_insert" (geom) sql=',
+            "copy_insert",
+            "postgres",
+        )
+        self.assertTrue(vl_no_copy.isValid())
+
+        f = QgsFeature(vl_no_copy.fields())
+        f["txt"] = "insert no copy"
+        ok, _ = vl_no_copy.dataProvider().addFeatures(
+            [f], QgsFeatureSink.Flag.FastInsert
+        )
+        self.assertTrue(ok, vl_no_copy.dataProvider().lastError())
+
+        cur = self.con.cursor()
+        cur.execute("SELECT txt FROM qgis_test.copy_insert ORDER BY pk")
+        self.assertEqual(
+            [row[0] for row in cur.fetchall()], ["copy", "insert", "insert no copy"]
+        )
+        cur.execute("SELECT txt FROM qgis_test.copy_insert_log ORDER BY txt")
+        self.assertEqual(
+            [row[0] for row in cur.fetchall()], ["insert", "insert no copy"]
+        )
+
+    def testCopyInsertInvalidValue(self):
+        """A failing COPY returns False, reports the error and adds nothing"""
+        self.execSQLCommand("DROP TABLE IF EXISTS qgis_test.copy_insert CASCADE")
+        self.execSQLCommand(
+            "CREATE TABLE qgis_test.copy_insert (pk serial PRIMARY KEY, num integer, txt text, geom geometry(Point, 4326))"
+        )
+        vl = QgsVectorLayer(
+            self.dbconn
+            + ' sslmode=disable key=\'pk\' srid=4326 type=POINT table="qgis_test"."copy_insert" (geom) sql=',
+            "copy_insert",
+            "postgres",
+        )
+        self.assertTrue(vl.isValid())
+
+        good = QgsFeature(vl.fields())
+        good["num"] = 1
+        bad = QgsFeature(vl.fields())
+        bad["num"] = "not a number"
+
+        ok, _ = vl.dataProvider().addFeatures(
+            [good, bad], QgsFeatureSink.Flag.FastInsert
+        )
+        self.assertFalse(ok)
+        self.assertIn(
+            "invalid input syntax for type integer", vl.dataProvider().lastError()
+        )
+        cur = self.con.cursor()
+        cur.execute("SELECT pk FROM qgis_test.copy_insert")
+        self.assertEqual(cur.fetchall(), [])
+
+    def testCopyInsertDuplicateKey(self):
+        """A failing COPY adds nothing and the provider can still add features"""
+        self.execSQLCommand("DROP TABLE IF EXISTS qgis_test.copy_insert CASCADE")
+        self.execSQLCommand(
+            "CREATE TABLE qgis_test.copy_insert (pk serial PRIMARY KEY, num integer, txt text, geom geometry(Point, 4326))"
+        )
+        vl = QgsVectorLayer(
+            self.dbconn
+            + ' sslmode=disable key=\'pk\' srid=4326 type=POINT table="qgis_test"."copy_insert" (geom) sql=',
+            "copy_insert",
+            "postgres",
+        )
+        self.assertTrue(vl.isValid())
+
+        f1 = QgsFeature(vl.fields())
+        f1["pk"] = 1
+        ok, _ = vl.dataProvider().addFeatures([f1], QgsFeatureSink.Flag.FastInsert)
+        self.assertTrue(ok, vl.dataProvider().lastError())
+
+        f2 = QgsFeature(vl.fields())
+        f2["pk"] = 2
+        duplicate = QgsFeature(vl.fields())
+        duplicate["pk"] = 1
+        ok, _ = vl.dataProvider().addFeatures(
+            [f2, duplicate], QgsFeatureSink.Flag.FastInsert
+        )
+        self.assertFalse(ok)
+        self.assertIn("duplicate key value", vl.dataProvider().lastError())
+        cur = self.con.cursor()
+        cur.execute("SELECT pk FROM qgis_test.copy_insert ORDER BY pk")
+        self.assertEqual(cur.fetchall(), [(1,)])
+
+        f3 = QgsFeature(vl.fields())
+        f3["pk"] = 3
+        ok, _ = vl.dataProvider().addFeatures([f3], QgsFeatureSink.Flag.FastInsert)
+        self.assertTrue(ok, vl.dataProvider().lastError())
+        cur.execute("SELECT pk FROM qgis_test.copy_insert ORDER BY pk")
+        self.assertEqual(cur.fetchall(), [(1,), (3,)])
+
 
 class TestPyQgsPostgresProviderCompoundKey(QgisTestCase, ProviderTestCase):
     @classmethod
