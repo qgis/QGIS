@@ -899,6 +899,23 @@ class CORE_EXPORT QgsMapBoxGlStyleConverter
     QgsMapBoxGlStyleConverter( const QgsMapBoxGlStyleConverter &other );
 #endif
 
+    /**
+     * Interpolates a color list whose interpolation input is a feature property rather than the map zoom.
+     *
+     * A tiled layer carries a single symbol per style layer, so the result is a data defined
+     * color expression mixing the surrounding stop colors, not a set of renderer classes.
+     *
+     * \param json the complete "interpolate" list
+     * \param context conversion context
+     * \param type interpolation type (non-linear types are approximated with a linear one)
+     * \param defaultColor optional storage for a reasonable "default" color representing the overall property.
+     *
+     * \returns QgsProperty representing the interpolated color, or an invalid property if it cannot be expressed
+     */
+    static QgsProperty parseInterpolateColorByProperty(
+      const QVariantList &json, QgsMapBoxGlStyleConversionContext &context, QgsMapBoxGlStyleConverter::InterpolationType type, QColor *defaultColor = nullptr
+    );
+
     static QString parseValue( const QVariant &value, QgsMapBoxGlStyleConversionContext &context, bool colorExpected = false );
 
     static QString parseKey( const QVariant &value, QgsMapBoxGlStyleConversionContext &context );

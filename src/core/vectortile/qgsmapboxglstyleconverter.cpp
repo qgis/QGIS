@@ -3439,8 +3439,13 @@ QgsProperty QgsMapBoxGlStyleConverter::parseStepList(
   {
     const QVariant stepValue = json.value( i + 1 );
 
+    // NOTE: a QVariant holding a string also satisfies canConvert< QVariantList >(), while
+    // toList() does not give the string back. Only treat actual lists as nested expressions,
+    // otherwise plain literals (e.g. the color "#f03b20") are emitted as the empty literal "()".
+    const bool stepValueIsList = stepValue.userType() == QMetaType::Type::QVariantList || stepValue.userType() == QMetaType::Type::QStringList;
+
     QString valueString;
-    if ( stepValue.canConvert<QVariantList>() && ( stepValue.toList().count() != 2 || type != PropertyType::Point ) && type != PropertyType::NumericArray && type != PropertyType::DashArray )
+    if ( stepValueIsList && ( stepValue.toList().count() != 2 || type != PropertyType::Point ) && type != PropertyType::NumericArray && type != PropertyType::DashArray )
     {
       valueString = parseValueList( stepValue.toList(), type, context, multiplier, maxOpacity, defaultColor, defaultNumber ).expressionString();
     }
@@ -3451,6 +3456,11 @@ QgsProperty QgsMapBoxGlStyleConverter::parseStepList(
         case PropertyType::Color:
         {
           const QColor color = parseColor( stepValue, context );
+          // the last branch of the CASE is the step's default output, which is the most
+          // reasonable static color for the symbol to fall back on
+          if ( defaultColor && i == 1 )
+            *defaultColor = color;
+
           valueString = QgsExpression::quotedString( color.name() );
           break;
         }
@@ -3566,9 +3576,17 @@ QgsProperty QgsMapBoxGlStyleConverter::parseInterpolateListByZoom(
     return QgsProperty();
   }
 
-  if ( json.value( 2 ).toList().value( 0 ).toString() != "zoom"_L1 )
+  const QVariantList interpolationInput = json.value( 2 ).toList();
+  if ( interpolationInput.value( 0 ).toString() != "zoom"_L1 )
   {
-    context.pushWarning( QObject::tr( "%1: Skipping not implemented interpolation input %2" ).arg( context.layerId(), json.value( 2 ).toString() ) );
+    // the interpolation is driven by a feature property instead of the map zoom
+    if ( type == PropertyType::Color )
+      return parseInterpolateColorByProperty( json, context, interpolationType, defaultColor );
+
+    QString inputDescription = interpolationInput.value( 0 ).toString();
+    if ( inputDescription.isEmpty() )
+      inputDescription = json.value( 2 ).toString();
+    context.pushWarning( QObject::tr( "%1: Skipping not implemented interpolation input %2" ).arg( context.layerId(), inputDescription ) );
     return QgsProperty();
   }
 
@@ -3601,6 +3619,82 @@ QgsProperty QgsMapBoxGlStyleConverter::parseInterpolateListByZoom(
       return QgsProperty();
   }
   return QgsProperty();
+}
+
+QgsProperty QgsMapBoxGlStyleConverter::parseInterpolateColorByProperty( const QVariantList &json, QgsMapBoxGlStyleConversionContext &context, InterpolationType type, QColor *defaultColor )
+{
+  const QString inputExpression = parseExpression( json.value( 2 ).toList(), context );
+  if ( inputExpression.isEmpty() )
+  {
+    context.pushWarning( QObject::tr( "%1: Could not interpret color interpolation input" ).arg( context.layerId() ) );
+    return QgsProperty();
+  }
+
+  struct ColorStop
+  {
+      double value;
+      QColor color;
+  };
+
+  // collect the stops, which must be numeric and strictly increasing
+  QList< ColorStop > stops;
+  for ( int i = 3; i + 1 < json.length(); i += 2 )
+  {
+    bool ok = false;
+    const double stop = json.value( i ).toDouble( &ok );
+    if ( !ok )
+    {
+      context.pushWarning( QObject::tr( "%1: Skipping color interpolation with non-numeric stop %2" ).arg( context.layerId(), json.value( i ).toString() ) );
+      return QgsProperty();
+    }
+
+    const QColor color = parseColor( json.value( i + 1 ), context );
+    if ( !color.isValid() )
+      return QgsProperty();
+
+    if ( !stops.isEmpty() && stop <= stops.constLast().value )
+    {
+      context.pushWarning( QObject::tr( "%1: Skipping color interpolation whose stops do not increase" ).arg( context.layerId() ) );
+      return QgsProperty();
+    }
+
+    stops.append( ColorStop { stop, color } );
+  }
+
+  if ( stops.size() < 2 )
+  {
+    context.pushWarning( QObject::tr( "%1: Skipping color interpolation with less than two stops" ).arg( context.layerId() ) );
+    return QgsProperty();
+  }
+
+  if ( type != InterpolationType::Linear )
+  {
+    context.pushWarning( QObject::tr( "%1: Approximating non-linear interpolation of a property driven color with a linear one" ).arg( context.layerId() ) );
+  }
+
+  // the first stop's color is the most reasonable static color for the symbol to fall back on
+  if ( defaultColor )
+    *defaultColor = stops.constFirst().color;
+
+  // a tiled layer carries a single symbol, so the color has to be a data defined expression
+  // which mixes the surrounding stop colors in proportion to where the property value falls
+  const QString input = u"to_real(%1)"_s.arg( inputExpression );
+  QString caseString = u"CASE WHEN %1 IS NULL THEN NULL "_s.arg( input );
+  caseString += u"WHEN %1 <= %2 THEN %3 "_s.arg( input, QString::number( stops.constFirst().value ), QgsExpression::quotedString( stops.constFirst().color.name() ) );
+
+  for ( int i = 1; i < stops.size(); ++i )
+  {
+    const double lower = stops.at( i - 1 ).value;
+    const double upper = stops.at( i ).value;
+    const QString lowerColor = QgsExpression::quotedString( stops.at( i - 1 ).color.name() );
+    const QString upperColor = QgsExpression::quotedString( stops.at( i ).color.name() );
+    const QString ratio = u"(%1 - %2) / %3"_s.arg( input, QString::number( lower ), QString::number( upper - lower ) );
+    caseString += u"WHEN %1 < %2 THEN color_mix_rgb(%3,%4,%5) "_s.arg( input, QString::number( upper ), lowerColor, upperColor, ratio );
+  }
+
+  caseString += u"ELSE %1 END"_s.arg( QgsExpression::quotedString( stops.constLast().color.name() ) );
+
+  return QgsProperty::fromExpression( caseString );
 }
 
 QString QgsMapBoxGlStyleConverter::parseColorExpression( const QVariant &colorExpression, QgsMapBoxGlStyleConversionContext &context )

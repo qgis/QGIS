@@ -335,6 +335,134 @@ class TestQgsMapBoxGlStyleConverter(QgisTestCase):
             'CASE  WHEN @vector_tile_zoom >= 13 THEN (0)  WHEN @vector_tile_zoom >= 12 THEN (255)  WHEN @vector_tile_zoom >= 11 THEN (CASE WHEN ("28" > "rank") THEN 1 ELSE 0 END)  WHEN @vector_tile_zoom >= 10 THEN (CASE WHEN ("18" > "rank") THEN 1 ELSE 0 END)  WHEN @vector_tile_zoom >= 9 THEN (CASE WHEN ("15" > "rank") THEN 1 ELSE 0 END)  WHEN @vector_tile_zoom >= 8 THEN (CASE WHEN ("14" > "rank") THEN 1 ELSE 0 END)  WHEN @vector_tile_zoom >= 7 THEN (CASE WHEN "capital" IN (2,4) THEN 255 ELSE 0 END) ELSE (0) END',
         )
 
+    def testParseStepListColor(self):
+        """Colors stepped over a feature property, see GH #68733"""
+        conversion_context = QgsMapBoxGlStyleConversionContext()
+        res, default_color, default_number = QgsMapBoxGlStyleConverter.parseStepList(
+            ["step", ["get", "SS"], "#ffffcc", 1, "#ffeda0", 5, "#f03b20"],
+            QgsMapBoxGlStyleConverter.PropertyType.Color,
+            conversion_context,
+            1,
+            255,
+        )
+        self.assertEqual(
+            res.asExpression(),
+            "CASE  WHEN \"SS\" >= 5 THEN ('#f03b20')  WHEN \"SS\" >= 1 THEN ('#ffeda0') ELSE ('#ffffcc') END",
+        )
+        # the step's default output is the symbol's static color
+        self.assertEqual(default_color.name(), "#ffffcc")
+        self.assertFalse(conversion_context.warnings())
+
+    def testParseInterpolateColorByProperty(self):
+        """Colors interpolated over a feature property, see GH #68733"""
+        conversion_context = QgsMapBoxGlStyleConversionContext()
+        res, default_color, default_number = QgsMapBoxGlStyleConverter.parseValueList(
+            [
+                "interpolate",
+                ["linear"],
+                ["get", "share_damaged"],
+                0,
+                "#fff5eb",
+                1,
+                "#7f2704",
+            ],
+            QgsMapBoxGlStyleConverter.PropertyType.Color,
+            conversion_context,
+            1,
+            255,
+        )
+        self.assertEqual(
+            res.asExpression(),
+            'CASE WHEN to_real("share_damaged") IS NULL THEN NULL '
+            "WHEN to_real(\"share_damaged\") <= 0 THEN '#fff5eb' "
+            'WHEN to_real("share_damaged") < 1 THEN '
+            "color_mix_rgb('#fff5eb','#7f2704',(to_real(\"share_damaged\") - 0) / 1) "
+            "ELSE '#7f2704' END",
+        )
+        # the first stop's color is the symbol's static color
+        self.assertEqual(default_color.name(), "#fff5eb")
+        self.assertFalse(conversion_context.warnings())
+
+        # three stops, and a non-linear method which is approximated with a linear one
+        conversion_context = QgsMapBoxGlStyleConversionContext()
+        res, default_color, default_number = QgsMapBoxGlStyleConverter.parseValueList(
+            [
+                "interpolate",
+                ["exponential", 2],
+                ["get", "pop"],
+                0,
+                "#ffffcc",
+                50,
+                "#ffeda0",
+                100,
+                "#f03b20",
+            ],
+            QgsMapBoxGlStyleConverter.PropertyType.Color,
+            conversion_context,
+            1,
+            255,
+        )
+        self.assertEqual(
+            res.asExpression(),
+            'CASE WHEN to_real("pop") IS NULL THEN NULL '
+            "WHEN to_real(\"pop\") <= 0 THEN '#ffffcc' "
+            'WHEN to_real("pop") < 50 THEN '
+            "color_mix_rgb('#ffffcc','#ffeda0',(to_real(\"pop\") - 0) / 50) "
+            'WHEN to_real("pop") < 100 THEN '
+            "color_mix_rgb('#ffeda0','#f03b20',(to_real(\"pop\") - 50) / 50) "
+            "ELSE '#f03b20' END",
+        )
+        self.assertEqual(len(conversion_context.warnings()), 1)
+
+        # a non color property interpolated over a property is still skipped, with a
+        # warning which names the input
+        conversion_context = QgsMapBoxGlStyleConversionContext()
+        res, default_color, default_number = QgsMapBoxGlStyleConverter.parseValueList(
+            ["interpolate", ["linear"], ["get", "pop"], 0, 1, 100, 5],
+            QgsMapBoxGlStyleConverter.PropertyType.Numeric,
+            conversion_context,
+            1,
+            255,
+        )
+        self.assertFalse(res.isActive())
+        self.assertEqual(
+            conversion_context.warnings(),
+            [": Skipping not implemented interpolation input get"],
+        )
+
+    def testFillColorInterpolatedByProperty(self):
+        """A data driven fill color must not convert to a transparent symbol, see GH #68733"""
+        context = QgsMapBoxGlStyleConversionContext()
+        style = {
+            "id": "damage",
+            "type": "fill",
+            "source": "src",
+            "source-layer": "buildings",
+            "paint": {
+                "fill-color": [
+                    "interpolate",
+                    ["linear"],
+                    ["get", "share_damaged"],
+                    0,
+                    "#fff5eb",
+                    1,
+                    "#7f2704",
+                ]
+            },
+        }
+        has_renderer, renderer = QgsMapBoxGlStyleConverter.parseFillLayer(
+            style, context
+        )
+        self.assertTrue(has_renderer)
+        self.assertEqual(renderer.symbol()[0].color().name(), "#fff5eb")
+        prop = (
+            renderer.symbol()[0]
+            .dataDefinedProperties()
+            .property(QgsSymbolLayer.Property.FillColor)
+        )
+        self.assertTrue(prop.isActive())
+        self.assertIn("color_mix_rgb", prop.asExpression())
+
     def testParseValueList(self):
         conversion_context = QgsMapBoxGlStyleConversionContext()
         res, default_color, default_number = QgsMapBoxGlStyleConverter.parseValueList(
