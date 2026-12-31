@@ -89,6 +89,7 @@ class GUI_EXPORT QgsBrowserTreeView : public QTreeView
 
   protected:
     void keyPressEvent( QKeyEvent *event ) override;
+    void resizeEvent( QResizeEvent *event ) override;
 
   protected slots:
     void rowsInserted( const QModelIndex &parentIndex, int start, int end ) override;

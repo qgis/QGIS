@@ -83,6 +83,8 @@ select the path too.
   protected:
     virtual void keyPressEvent( QKeyEvent *event );
 
+    virtual void resizeEvent( QResizeEvent *event );
+
 
   protected slots:
     virtual void rowsInserted( const QModelIndex &parentIndex, int start, int end );

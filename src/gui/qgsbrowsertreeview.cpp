@@ -26,8 +26,10 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QHeaderView>
 #include <QKeyEvent>
 #include <QRegularExpression>
+#include <QResizeEvent>
 #include <QSortFilterProxyModel>
 #include <QString>
 
@@ -41,6 +43,12 @@ QgsBrowserTreeView::QgsBrowserTreeView( QWidget *parent )
 {
   setEditTriggers( QAbstractItemView::EditKeyPressed );
   setIndentation( QgsGuiUtils::scaleIconSize( 16 ) );
+}
+
+void QgsBrowserTreeView::resizeEvent( QResizeEvent *event )
+{
+  header()->setMinimumSectionSize( viewport()->width() );
+  QTreeView::resizeEvent( event );
 }
 
 void QgsBrowserTreeView::keyPressEvent( QKeyEvent *event )
