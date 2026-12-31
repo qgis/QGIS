@@ -545,7 +545,7 @@ void QgsModelGraphicsView::copySelectedItems( QgsModelGraphicsView::ClipboardOpe
 
 void QgsModelGraphicsView::copyItems( const QList<QgsModelComponentGraphicItem *> &items, QgsModelGraphicsView::ClipboardOperation operation )
 {
-  if ( !modelScene() )
+  if ( !modelScene() || items.isEmpty() )
     return;
 
   QgsReadWriteContext context;
