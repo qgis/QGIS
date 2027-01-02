@@ -2,23 +2,24 @@
   "vcpkg-configuration": {
     "default-registry": {
       "kind": "git",
-      "baseline": "177e8175121536d414f405ed8b3099b325a42638",
+      "baseline": "97085b00efdb109e522b6a19ee6261358b3a7b31",
       "repository": "https://github.com/microsoft/vcpkg"
     },
     "registries": [
       {
         "kind": "git",
-        "baseline": "c990291f2c4a3040cd021a2763333d6bee8c88d3",
+        "baseline": "281315359a766892962ff92a4a9af0d8dcee9de7",
+        "reference": "281315359a766892962ff92a4a9af0d8dcee9de7",
         "repository": "https://github.com/open-vcpkg/python-registry",
         "packages": [
           "arrow",
           "python3",
           "py-*",
+          "pybind11",
           "gdal",
           "vcpkg-python-scripts",
           "vcpkg-tool-mercurial",
-          "vcpkg-tool-rust",
-          "pybind11"
+          "vcpkg-tool-rust"
         ]
       }
     ],
@@ -116,7 +117,12 @@
       "name": "qtmultimedia",
       "platform": "!emscripten"
     },
-    "qtsvg",
+    {
+      "name": "qtsvg",
+      "features": [
+        "widgets"
+      ]
+    },
     "qt5compat",
     "qtkeychain-qt6",
     {
@@ -226,7 +232,10 @@
             "qtserialport"
           ]
         },
-        "py-pysal",
+        {
+          "name": "py-pysal",
+          "platform": "!(windows & arm)"
+        },
         "py-pysfcgal",
         "py-pytz",
         "py-pyyaml",
@@ -235,7 +244,7 @@
         "py-requests",
         {
           "name": "py-scipy",
-          "platform": "!windows"
+          "platform": "!(windows & arm)"
         },
         "py-shapely",
         "py-six",

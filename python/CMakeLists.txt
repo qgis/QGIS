@@ -22,7 +22,7 @@ endif()
 
 # Non-default/non-option-controlled target to stage and compile plugins and extras
 add_custom_target(staged-plugins-pyc DEPENDS staged-plugins
-  COMMAND ${Python_EXECUTABLE} -m compileall -q "${PYTHON_OUTPUT_DIRECTORY}"
+  COMMAND ${Python_HOST_EXECUTABLE} -m compileall -q "${PYTHON_OUTPUT_DIRECTORY}"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
   COMMENT "Byte-compiling build output/python directory..."
 )
@@ -37,7 +37,7 @@ macro(PY_COMPILE TARGET_NAME RESOURCE_PATHS)
   if(WITH_PY_COMPILE)
     add_custom_command(TARGET ${TARGET_NAME}
       POST_BUILD
-      COMMAND ${Python_EXECUTABLE} -m compileall -q ${RESOURCE_PATHS}
+      COMMAND ${Python_HOST_EXECUTABLE} -m compileall -q ${RESOURCE_PATHS}
       WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
       COMMENT "Byte-compiling staged resource..."
     )
@@ -356,20 +356,13 @@ if(WITH_QSCIAPI)
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
     COMMENT "Generating pyqgis api file" VERBATIM)
 
-  # generate a .pap file to be immediately installed in QGIS source tree (the default .pap)
-  if(NATIVE_Python_EXECUTABLE)
-     set(_python ${NATIVE_Python_EXECUTABLE})
-  else()
-     set(_python ${Python_EXECUTABLE})
-  endif()
-
   if (QSCI_SIP_DIR)
     configure_file("${APIS_SRC_DIR}/generate_console_pap.py.in" ${CMAKE_BINARY_DIR}/generate_console_pap.py)
 
     add_custom_command(
       OUTPUT "${QGIS_PYTHON_PAP_FILE}"
       DEPENDS "${QGIS_PYTHON_API_FILE}"
-      COMMAND ${_python} "${CMAKE_BINARY_DIR}/generate_console_pap.py" -platform offscreen "${QGIS_PYTHON_PAP_FILE}" "${APIS_SRC_DIR}" "${APIS_OUT_DIR}"
+      COMMAND ${Python_HOST_EXECUTABLE} "${CMAKE_BINARY_DIR}/generate_console_pap.py" -platform offscreen "${QGIS_PYTHON_PAP_FILE}" "${APIS_SRC_DIR}" "${APIS_OUT_DIR}"
       WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
       COMMENT "Generating pap file for console auto-completion" VERBATIM)
 

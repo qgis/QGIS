@@ -968,21 +968,18 @@ set(Python_FIND_FRAMEWORK "LAST")
 
 if (WITH_BINDINGS)
   find_package(Python ${MIN_PYTHON_VERSION} REQUIRED COMPONENTS Interpreter Development)
-else()
-  find_package(Python ${MIN_PYTHON_VERSION} REQUIRED COMPONENTS Interpreter)
 endif()
+
+set(Python_ARTIFACTS_PREFIX "_HOST")
+find_package(Python ${MIN_PYTHON_VERSION} REQUIRED COMPONENTS Interpreter)
 
 # Fix python site-packages for Fedora
 # See https://github.com/qgis/QGIS/issues/54348#issuecomment-1694216152
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   if(EXISTS "/etc/fedora-release")
-    EXECUTE_PROCESS(COMMAND ${Python_EXECUTABLE} -c "import sysconfig;print(sysconfig.get_path(\"platlib\", \"rpm_prefix\"), end=\"\")" OUTPUT_VARIABLE Python_SITEARCH)
+    EXECUTE_PROCESS(COMMAND ${Python_HOST_EXECUTABLE} -c "import sysconfig;print(sysconfig.get_path(\"platlib\", \"rpm_prefix\"), end=\"\")" OUTPUT_VARIABLE Python_SITEARCH)
   endif()
 endif()
-
-message("-- Found Python executable: ${Python_EXECUTABLE} (version ${Python_VERSION})")
-message("-- Python library: ${Python_LIBRARIES}")
-message("-- Python site-packages: ${Python_SITEARCH}")
 
 #############################################################
 # platform specific stuff
@@ -1034,7 +1031,7 @@ if (WITH_CORE)
       set(APP_RESOURCES_DIR "${APP_CONTENTS_DIR}/Resources")
       set(APP_PLUGINS_DIR "${APP_CONTENTS_DIR}/PlugIns")
 
-      cmake_path(RELATIVE_PATH Python_SITEARCH BASE_DIRECTORY "${TARGET_SYSROOT}" OUTPUT_VARIABLE _RELATIVE_SITEARCH)
+      cmake_path(RELATIVE_PATH Python_HOST_H BASE_DIRECTORY "${TARGET_SYSROOT}" OUTPUT_VARIABLE _RELATIVE_SITEARCH)
 
       set(DEFAULT_BIN_SUBDIR      ${APP_MACOS_DIR})
       set(DEFAULT_LIB_SUBDIR      ${APP_FRAMEWORKS_DIR})
